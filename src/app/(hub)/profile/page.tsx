@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Avatar, ConnectButton } from "@/components/auth/ConnectButton";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { SESSION_LABEL, useAuth } from "@/components/auth/AuthProvider";
+import { PassportLink } from "@/components/profile/PassportLink";
 import { games } from "@/lib/games/catalog";
 import { usePlayerProgress } from "@/lib/progress";
 import { explorerAccountUrl } from "@/lib/stellar/config";
@@ -44,7 +45,7 @@ export default function ProfilePage() {
           <NameForm key={profile.displayName} />
 
           <p className="mt-1 px-2 text-xs text-muted">
-            {session.kind === "passkey" ? "Smart account con passkey" : "Wallet de Stellar"} · testnet
+            {SESSION_LABEL[session.kind]} · testnet
           </p>
           <a
             href={explorerAccountUrl(session.address)}
@@ -67,12 +68,16 @@ export default function ProfilePage() {
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
         <Stat label="Partidas" value={totalPlays} />
         <Stat label="Logros" value={`${unlocked.length} / ${totalAchievements}`} />
-        {session.kind === "wallet" ? (
+        {session.address.startsWith("G") ? (
           <Balance key={session.address} address={session.address} />
         ) : (
           <Stat label="Cuenta" value="Passkey" />
         )}
       </section>
+
+      <div className="mt-6">
+        <PassportLink address={session.address} />
+      </div>
 
       <section className="mt-10">
         <h2 className="mb-3 text-lg font-extrabold tracking-tight">Logros desbloqueados</h2>

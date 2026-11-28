@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { connectWithWalletKit, disconnectWalletKit } from "@/lib/stellar/wallet-kit";
+import { connectCosmosWallet } from "@/lib/stellar/cosmos-wallet";
 import {
   createPasskeyAccount,
   loginWithPasskey,
@@ -10,15 +11,23 @@ import {
 } from "@/lib/stellar/passkey";
 
 /**
- * Sesión del jugador. Dos formas de entrar, un solo perfil:
+ * Sesión del jugador. Tres formas de entrar, un solo perfil:
  *  - wallet: cualquier wallet de Stellar vía Stellar Wallets Kit (G...)
+ *  - cosmos: la Cosmos Pay Wallet, extensión o versión web (G...)
  *  - passkey: smart account con huella o PIN, sin extensión (C...)
  * Sin sesión se juega igual como invitado; el progreso queda en "guest".
  */
 
 export type Session =
   | { kind: "wallet"; address: string }
+  | { kind: "cosmos"; address: string }
   | { kind: "passkey"; address: string };
+
+export const SESSION_LABEL: Record<Session["kind"], string> = {
+  wallet: "Wallet de Stellar",
+  cosmos: "Cosmos Pay Wallet",
+  passkey: "Smart account con passkey",
+};
 
 type Profile = { displayName: string };
 
@@ -30,6 +39,7 @@ type AuthState = {
   busy: boolean;
   error: string | null;
   connectWallet: () => Promise<boolean>;
+  connectCosmos: () => Promise<boolean>;
   createPasskey: (name: string) => Promise<boolean>;
   loginPasskey: () => Promise<boolean>;
   disconnect: () => Promise<void>;
@@ -127,6 +137,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       error,
       connectWallet: () =>
         run(async () => ({ kind: "wallet", address: await connectWithWalletKit() })),
+      connectCosmos: () =>
+        run(async () => ({ kind: "cosmos", address: await connectCosmosWallet() })),
       createPasskey: (name) =>
         run(async () => {
           const address = await createPasskeyAccount(name);

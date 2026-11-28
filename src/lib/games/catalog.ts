@@ -1,11 +1,41 @@
 import type { GameManifest } from "./types";
+import { ecosystemGames } from "./ecosystem";
 
 /**
  * Catálogo del hub. Para sumar un juego alcanza con poner su build web en
  * `public/games/<id>/` (o apuntar `entry` a otra URL que permita iframe) y
  * agregar su manifiesto acá.
  */
-export const games: GameManifest[] = [
+const hubGames: GameManifest[] = [
+  {
+    id: "runa",
+    title: "Runa",
+    tagline: "El RPG de terminal que se volvió un mundo 3D.",
+    description:
+      "Empezó como un RPG en ASCII donde no controlás a tu personaje: escribís las reglas que sigue. Hoy el héroe, el Coloso y el reino son modelos 3D generados con Tripo, y el mundo se sincroniza peer to peer mientras jugás. Vinculá tu wallet de Stellar para el PvP y entrá a la sala pública con hasta 8 jugadores.",
+    genres: ["RPG", "Multijugador"],
+    entry: "https://playruna.vercel.app/jugar",
+    controls:
+      "WASD para moverte, Shift para correr, E para hablar o desafiar, I inventario, F atacar al Coloso, V wallet y PvP, Tab pantalla de texto.",
+    orientation: "landscape",
+    author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
+    license: "Apache-2.0",
+    licenseUrl: "https://github.com/Bitcoindefi/runa/blob/main/LICENSE",
+    repoUrl: "https://github.com/Bitcoindefi/runa",
+    websiteUrl: "https://playruna.vercel.app",
+    origin: "ecosystem",
+    source: "Aleph Hackathon 2026, track Pears",
+    stellar: {
+      network: "testnet",
+      wallet: "optional",
+      features: ["Wallet de Stellar para PvP", "Mundo peer to peer"],
+    },
+    sdk: false,
+    achievements: [],
+    cover: { from: "#14110d", to: "#e0b850", glyph: "sword", image: "https://playruna.vercel.app/img/bg-coloso.jpg" },
+    featured: true,
+    releasedAt: "2026-11-01",
+  },
   {
     id: "lumen-dash",
     title: "Lumen Dash",
@@ -94,6 +124,8 @@ export const games: GameManifest[] = [
   },
 ];
 
+export const games: GameManifest[] = [...hubGames, ...ecosystemGames];
+
 export function getGame(id: string) {
   return games.find((g) => g.id === id);
 }
@@ -105,3 +137,16 @@ export function gamesByGenre(genre: string) {
 }
 
 export const allGenres = Array.from(new Set(games.flatMap((g) => g.genres))).sort();
+
+/** Juegos que usan Stellar de verdad (wallet, contratos, pruebas on-chain). */
+export const stellarGames = games.filter((g) => g.stellar);
+
+/** Podio de Stellar Hacks: ZK Gaming, en orden de puesto. */
+export const zkGamingWinners = games
+  .map((g) => ({ g, place: Number(g.source?.match(/^Stellar Hacks: ZK Gaming, (\d)/)?.[1]) }))
+  .filter((x) => x.place)
+  .sort((a, b) => a.place - b.place)
+  .map((x) => x.g);
+
+/** Más nuevos primero; los que no tienen fecha conocida van al final. */
+export const newestGames = [...games].sort((a, b) => (b.releasedAt ?? "").localeCompare(a.releasedAt ?? ""));

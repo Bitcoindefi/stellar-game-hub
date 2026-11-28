@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { GameManifest } from "@/lib/games/types";
+import { isExternal, type GameManifest } from "@/lib/games/types";
+import { CoverArt } from "@/components/games/CoverArt";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 
@@ -17,6 +18,23 @@ import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from 
  */
 
 type Toast = { id: number; title: string; body: string };
+
+/*
+ * Dos perfiles de sandbox:
+ *  - Local (servido desde este dominio): SIN allow-same-origin. Con el mismo
+ *    origen que el hub, allow-scripts + allow-same-origin le daría acceso a la
+ *    sesión del jugador. Corre con origen opaco.
+ *  - Externo (otro dominio): CON allow-same-origin, que acá significa "su propio
+ *    origen", no el nuestro. Así conserva su storage, su login y sus wallets, y
+ *    sigue sin poder leer nada del hub. Puede abrir popups (wallets web) y
+ *    usar passkeys.
+ */
+const SANDBOX_LOCAL = "allow-scripts allow-pointer-lock";
+const SANDBOX_EXTERNAL =
+  "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
+const ALLOW_LOCAL = "autoplay; gamepad; fullscreen";
+const ALLOW_EXTERNAL =
+  "autoplay; gamepad; fullscreen; clipboard-write; publickey-credentials-get; publickey-credentials-create; xr-spatial-tracking";
 
 const noopSubscribe = () => () => {};
 
@@ -51,6 +69,8 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const [score, setScore] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const external = isExternal(game);
+  const blocked = game.embeddable === false;
   const canFullscreen = useSyncExternalStore(
     noopSubscribe,
     () => Boolean(document.fullscreenEnabled),
@@ -157,6 +177,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             type="button"
             onClick={restart}
             aria-label="Reiniciar"
+            hidden={blocked}
             className="whitespace-nowrap rounded-lg bg-surface-2 px-3 py-1.5 text-xs font-bold hover:bg-surface-3"
           >
             <svg aria-hidden="true" className="sm:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
@@ -165,8 +186,23 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             </svg>
             <span className="hidden sm:inline">Reiniciar</span>
           </button>
+          {external && (
+            <a
+              href={game.entry}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Abrir en una pestaña nueva"
+              title="Si tu wallet no responde adentro del hub, abrilo en una pestaña"
+              className="whitespace-nowrap rounded-lg bg-surface-2 px-3 py-1.5 text-xs font-bold hover:bg-surface-3"
+            >
+              <svg aria-hidden="true" className="sm:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+              </svg>
+              <span className="hidden sm:inline">Abrir en pestaña</span>
+            </a>
+          )}
           {/* iPhone no permite fullscreen fuera de <video>: ahí el botón no aparece. */}
-          {canFullscreen && (
+          {canFullscreen && !blocked && (
             <button
               type="button"
               onClick={fullscreen}
@@ -183,17 +219,46 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       </header>
 
       <div ref={stageRef} className="relative flex-1 bg-black">
+        {blocked ? (
+          <div className="absolute inset-0">
+            <CoverArt game={game} variant="hero" className="opacity-40" />
+            <div className="absolute inset-0 grid place-items-center p-6 text-center">
+              <div className="max-w-md rounded-2xl border border-line bg-bg/85 p-6 backdrop-blur">
+                <p className="text-xl font-black tracking-tight">{game.title} se juega en su sitio</p>
+                <p className="mt-2 text-sm text-muted">
+                  Su página no permite abrirse dentro de otra web, así que el hub la abre en una pestaña nueva.
+                </p>
+                <a
+                  href={game.entry}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 inline-block rounded-lg bg-accent px-6 py-3 text-sm font-extrabold text-accent-ink hover:brightness-95"
+                >
+                  Abrir {game.title}
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
         {!loaded && (
           <div className="absolute inset-0 grid place-items-center text-sm text-muted">Cargando {game.title}…</div>
         )}
         <iframe
           ref={frameRef}
           title={game.title}
-          onLoad={() => setLoaded(true)}
-          sandbox="allow-scripts allow-pointer-lock"
-          allow="autoplay; gamepad; fullscreen"
+          onLoad={() => {
+            setLoaded(true);
+            // Los juegos de teclado responden sin que haya que hacer clic primero.
+            frameRef.current?.focus();
+          }}
+          sandbox={external ? SANDBOX_EXTERNAL : SANDBOX_LOCAL}
+          allow={external ? ALLOW_EXTERNAL : ALLOW_LOCAL}
+          referrerPolicy="strict-origin-when-cross-origin"
           className={`absolute inset-0 h-full w-full border-0 transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
         />
+          </>
+        )}
       </div>
 
       <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2">

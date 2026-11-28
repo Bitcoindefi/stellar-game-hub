@@ -1,16 +1,24 @@
 import { HeroCarousel } from "@/components/games/HeroCarousel";
 import { GameCard, GameRow } from "@/components/games/GameCard";
-import { featuredGames, games, gamesByGenre } from "@/lib/games/catalog";
+import { featuredGames, games, gamesByGenre, newestGames, stellarGames, zkGamingWinners } from "@/lib/games/catalog";
 
 export default function StorePage() {
-  const newest = [...games].sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
-
   return (
     <div className="mx-auto max-w-7xl">
       <HeroCarousel games={featuredGames} />
 
-      <GameRow title="Nuevos en el hub" games={newest} />
+      <GameRow
+        title="Ganadores de Stellar Hacks: ZK Gaming"
+        subtitle="El podio del hackathon de juegos con conocimiento cero."
+        games={zkGamingWinners}
+        ranked
+      />
+      <GameRow title="Hecho en Stellar" games={stellarGames} />
+      <GameRow title="Nuevos en el hub" games={newestGames} />
+      <GameRow title="Cartas" games={gamesByGenre("Cartas")} />
+      <GameRow title="Estrategia" games={gamesByGenre("Estrategia")} />
       <GameRow title="Arcade" games={gamesByGenre("Arcade")} />
+      <GameRow title="Peleas" games={gamesByGenre("Peleas")} />
       <GameRow title="Puzzle" games={gamesByGenre("Puzzle")} />
 
       <section className="mt-14 grid gap-4 md:grid-cols-3">

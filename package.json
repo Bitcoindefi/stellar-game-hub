@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@cosmosapp/pay_sdk": "^2.5.0",
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "@stellar/stellar-sdk": "^17.4.0",
     "next": "16.4.6",

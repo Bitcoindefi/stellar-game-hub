@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CoverArt } from "@/components/games/CoverArt";
 import { GameProgressPanel } from "@/components/games/GameProgressPanel";
 import { games, getGame } from "@/lib/games/catalog";
+import { isExternal } from "@/lib/games/types";
 
 export function generateStaticParams() {
   return games.map((g) => ({ id: g.id }));
@@ -61,7 +62,42 @@ export default async function GamePage({ params }: PageProps<"/games/[id]">) {
                 )
               }
             />
+            {game.source && <Info label="Origen" value={game.source} />}
+            {(game.repoUrl || game.websiteUrl) && (
+              <Info
+                label="Links"
+                value={
+                  <span className="flex flex-wrap gap-x-4 gap-y-1">
+                    {game.websiteUrl && (
+                      <a href={game.websiteUrl} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:text-accent">
+                        Sitio del juego
+                      </a>
+                    )}
+                    {game.repoUrl && (
+                      <a href={game.repoUrl} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:text-accent">
+                        Código fuente
+                      </a>
+                    )}
+                  </span>
+                }
+              />
+            )}
           </dl>
+
+          {game.stellar && (
+            <section className="mt-10 max-w-2xl rounded-2xl border border-accent/30 bg-accent/5 p-5">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-accent">En Stellar</h2>
+              <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                <li className="rounded-full bg-surface-2 px-3 py-1">Red: {game.stellar.network}</li>
+                <li className="rounded-full bg-surface-2 px-3 py-1">
+                  {{ required: "Necesita wallet", optional: "Wallet opcional", none: "Sin wallet" }[game.stellar.wallet]}
+                </li>
+                {game.stellar.features.map((f) => (
+                  <li key={f} className="rounded-full bg-surface-2 px-3 py-1">{f}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {game.achievements.length > 0 && (
             <section className="mt-10">
@@ -83,7 +119,9 @@ export default async function GamePage({ params }: PageProps<"/games/[id]">) {
             <GameProgressPanel game={game} mode="stats" />
             {!game.sdk && (
               <p className="mt-4 text-xs text-faint">
-                Este juego corre sin modificaciones y no reporta puntajes al hub.
+                {isExternal(game)
+                  ? "Corre desde su propio sitio, adentro del hub. Sus puntajes quedan en el juego."
+                  : "Este juego corre sin modificaciones y no reporta puntajes al hub."}
               </p>
             )}
           </div>

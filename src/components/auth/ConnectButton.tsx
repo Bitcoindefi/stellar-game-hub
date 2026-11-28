@@ -5,6 +5,18 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "./AuthProvider";
 import { shortAddress } from "@/lib/stellar/config";
 import { passkeysSupported } from "@/lib/stellar/passkey";
+import { preloadCosmos } from "@/lib/stellar/cosmos-wallet";
+
+/** Marca genérica para el botón de Cosmos (no usa el logo de CosmosPay). */
+function CosmosMark() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
+      <circle cx="14" cy="14" r="13" fill="#1d1d23" stroke="#2c2c35" />
+      <circle cx="14" cy="14" r="4.5" fill="#fdda24" />
+      <ellipse cx="14" cy="14" rx="10" ry="4" fill="none" stroke="#f6f5f1" strokeWidth="1.4" transform="rotate(35 14 14)" />
+    </svg>
+  );
+}
 
 export function ConnectButton() {
   const { session, profile, busy } = useAuth();
@@ -59,14 +71,19 @@ const noopSubscribe = () => () => {};
 
 function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { connectWallet, createPasskey, loginPasskey, busy, error, clearError } = useAuth();
+  const { connectWallet, connectCosmos, createPasskey, loginPasskey, busy, error, clearError } = useAuth();
   const [name, setName] = useState("");
   const canPasskey = useSyncExternalStore(noopSubscribe, passkeysSupported, () => false);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // La wallet web de Cosmos abre una ventana: con el SDK ya cargado, el
+      // clic la abre en el acto y el navegador no la toma como popup suelto.
+      preloadCosmos().catch(() => {});
+    }
     if (!open && d.open) d.close();
   }, [open]);
 
@@ -149,7 +166,20 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           className="w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-left hover:bg-surface-3 disabled:opacity-50"
         >
           <span className="block text-sm font-bold">Con una wallet de Stellar</span>
-          <span className="block text-xs text-muted">Freighter, xBull, LOBSTR, Albedo, Hana y más.</span>
+          <span className="block text-xs text-muted">Varial (ex Freighter), xBull, LOBSTR, Albedo, Hana y más.</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => attempt(connectCosmos)}
+          disabled={busy}
+          className="mt-2 flex w-full items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-left hover:bg-surface-3 disabled:opacity-50"
+        >
+          <CosmosMark />
+          <span>
+            <span className="block text-sm font-bold">Con Cosmos Pay Wallet</span>
+            <span className="block text-xs text-muted">Extensión o versión web: si no la tenés, se abre en una ventana.</span>
+          </span>
         </button>
 
         {busy && <p className="mt-4 text-sm text-muted">Esperando confirmación…</p>}
