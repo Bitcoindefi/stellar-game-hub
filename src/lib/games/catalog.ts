@@ -38,6 +38,33 @@ const hubGames: GameManifest[] = [
     releasedAt: "2026-11-01",
   },
   {
+    id: "human-vs-bots",
+    title: "Human vs Bots",
+    tagline: "Estrategia por turnos en un mapa hexagonal, contra LLMs.",
+    description:
+      "Batallas por turnos en un mapa de hexágonos: producí unidades desde tus edificios, conquistá territorio y eliminá al rival. Jugás contra un LLM o mirás a dos LLMs enfrentarse, con dificultad visible por modelo. Cada partida genera snapshots de prueba ZK pensados para verificarse en Stellar.",
+    genres: ["Estrategia", "Multijugador"],
+    entry: "https://human-vs-bots.vercel.app/demo/human-vs-bots/",
+    controls: "Clic para seleccionar y mover unidades, rueda para el zoom. Los controles de la partida están en el panel lateral.",
+    orientation: "landscape",
+    author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
+    // El repo sólo trae licencias de terceros (Unciv MPL-2.0, Stellar MIT); la
+    // propia del proyecto no está declarada todavía.
+    license: "Ver repo",
+    repoUrl: "https://github.com/Bitcoindefi/Human-vs-bots",
+    websiteUrl: "https://human-vs-bots.vercel.app",
+    origin: "ecosystem",
+    stellar: {
+      network: "testnet",
+      wallet: "optional",
+      features: ["Humano vs LLM", "LLM vs LLM", "Snapshots de prueba ZK"],
+    },
+    sdk: false,
+    achievements: [],
+    cover: { from: "#0a1322", to: "#6db8ff", glyph: "shield" },
+    featured: true,
+  },
+  {
     id: "space-tokens",
     title: "Space Tokens",
     tagline: "Explorá exoplanetas reales de la NASA en 3D.",
