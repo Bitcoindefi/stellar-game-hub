@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stellar Game Hub
 
-## Getting Started
+Un launcher de juegos que es, él mismo, una web app. Abre juegos web (HTML5,
+canvas, WebGL) adentro de la tienda, sin instalar nada, y ata tu perfil, tus
+récords y tus logros a una cuenta de Stellar.
 
-First, run the development server:
+- **Tienda**: destacados, filas por género y búsqueda.
+- **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
+  reinicio y pantalla completa.
+- **Cuenta**: entrás con una passkey (smart account, sin extensiones) o con
+  cualquier wallet de Stellar (Freighter, xBull, LOBSTR, Albedo, Hana...).
+- **PWA**: se instala como app.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Corre en **testnet**. Nada de lo que hace esta versión usa dinero real.
+
+## Correrlo
+
+```sh
+pnpm install
+pnpm dev            # http://localhost:3000
+pnpm build && pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node 20 o más nuevo. Las variables son opcionales: sin `.env` usa los valores
+de testnet que están en `.env.example`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cómo sumar un juego
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Poné el build web en `public/games/<id>/` (tiene que tener un `index.html`).
+2. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts):
+   título, géneros, portada (dos colores y un glifo), autor, licencia y logros.
+3. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
 
-## Learn More
+También se puede apuntar `entry` a una URL externa, siempre que ese sitio
+permita ser embebido en un iframe.
 
-To learn more about Next.js, take a look at the following resources:
+Los juegos de terceros van **sin modificar**, con su `LICENSE` al lado y su
+autor visible en la ficha (como 2048, en `public/games/2048/`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## SDK del hub (opcional)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Un juego que quiera reportar puntajes y logros incluye una línea:
 
-## Deploy on Vercel
+```html
+<script src="/sdk/hub-sdk.js"></script>
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+y usa `window.StellarHub`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```js
+StellarHub.onInit(({ player }) => {
+  // player.name, player.address (null si juega como invitado)
+});
+StellarHub.score(120);               // puntaje en vivo, se ve en el HUD
+StellarHub.gameOver(120);            // fin de partida: guarda el récord
+StellarHub.achievement("score-500"); // id declarado en el manifiesto
+```
+
+Si el juego se abre fuera del hub, todas las llamadas son no-ops: el mismo
+build sirve suelto o embebido. Los logros que no estén en el manifiesto se
+ignoran.
+
+### Aislamiento
+
+El iframe usa `sandbox="allow-scripts allow-pointer-lock"`, **sin**
+`allow-same-origin`. El juego corre con origen opaco aunque se sirva desde el
+mismo dominio, así que no puede leer el storage, la sesión ni la wallet del
+hub. El launcher acepta mensajes sólo de la ventana de ese iframe. Por el
+origen opaco, `/games/*` y `/sdk/*` se sirven con CORS abierto (son assets
+estáticos y públicos).
+
+## Cuentas en Stellar
+
+| Forma | Qué es | Librería |
+|---|---|---|
+| Passkey | Smart account (contrato `C...`) firmada con huella, cara o PIN. El relayer de testnet paga el deploy. | `smart-account-kit` 0.10, cuentas stellar-accounts v0.8.0 |
+| Wallet | Cuenta clásica `G...` de cualquier wallet compatible | `@creit.tech/stellar-wallets-kit` 2.x |
+
+En el perfil, las cuentas `G...` muestran su saldo de testnet y se pueden
+fondear con Friendbot.
+
+## Qué falta (fase 2)
+
+- Récords y logros **on-chain**: hoy viven en `localStorage` por cuenta, con la
+  misma forma de datos que va a tener el contrato de Soroban.
+- Tablas de posiciones entre jugadores.
+- Service worker para jugar offline.
+- Mainnet: requiere un relayer propio para el deploy de las smart accounts.
+
+## Licencia
+
+El código del hub es MIT. Cada juego de terceros conserva la suya.

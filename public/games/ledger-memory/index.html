@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ledger Memory</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #3a0ca3 0%, #12052e 60%);
+    color: #f6f5f1; font-family: system-ui, sans-serif;
+    display: grid; place-items: center; user-select: none;
+  }
+  main { width: min(92vw, 70vh, 460px); }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+  .stats { font-size: 13px; color: #c7b8f5; }
+  .stats b { color: #fff; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .card {
+    aspect-ratio: 3 / 4; border: 0; border-radius: 12px; padding: 0; cursor: pointer;
+    perspective: 600px; background: transparent;
+  }
+  .inner {
+    position: relative; width: 100%; height: 100%; transition: transform 300ms ease;
+    transform-style: preserve-3d;
+  }
+  .card.open .inner, .card.done .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .back { background: linear-gradient(135deg, #2b0a6b, #4c1d95); border: 1px solid rgba(255,255,255,0.15); }
+  .back::after { content: ""; width: 34%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(253,218,36,0.5); }
+  .front { background: #f6f5f1; color: #12052e; transform: rotateY(180deg); font-size: clamp(22px, 7vw, 40px); }
+  .card.done .front { background: #f72585; color: #fff; }
+  .card:focus-visible { outline: 2px solid #fdda24; outline-offset: 3px; }
+  .overlay {
+    position: fixed; inset: 0; display: none; place-items: center; text-align: center;
+    background: rgba(18,5,46,0.82);
+  }
+  .overlay.show { display: grid; }
+  .overlay h2 { margin: 0 0 8px; font-size: 34px; font-weight: 900; }
+  .overlay p { margin: 0 0 20px; color: #c7b8f5; }
+  .overlay button {
+    border: 0; border-radius: 10px; background: #fdda24; color: #0b0b0d;
+    font-weight: 800; font-size: 15px; padding: 12px 22px; cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) { .inner { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ledger Memory</h1>
+    <div class="stats">Movimientos <b id="moves">0</b> · Pares <b id="pairs">0</b>/8</div>
+  </header>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="overlay" id="overlay">
+  <div>
+    <h2>Ledger cerrado</h2>
+    <p id="summary"></p>
+    <button id="again">Otro tablero</button>
+  </div>
+</div>
+<script src="/sdk/hub-sdk.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SYMBOLS = ["☀", "☾", "★", "✦", "☄", "♁", "◉", "✧"];
+  var grid = document.getElementById("grid");
+  var movesEl = document.getElementById("moves");
+  var pairsEl = document.getElementById("pairs");
+  var overlay = document.getElementById("overlay");
+  var summary = document.getElementById("summary");
+
+  var open = [], moves = 0, pairs = 0, locked = false;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function score() { return Math.max(100, 1000 - Math.max(0, moves - 8) * 40); }
+
+  function build() {
+    grid.innerHTML = "";
+    open = []; moves = 0; pairs = 0; locked = false;
+    movesEl.textContent = "0"; pairsEl.textContent = "0";
+    overlay.classList.remove("show");
+    shuffle(SYMBOLS.concat(SYMBOLS)).forEach(function (s) {
+      var b = document.createElement("button");
+      b.className = "card";
+      b.dataset.symbol = s;
+      b.setAttribute("aria-label", "Carta boca abajo");
+      b.innerHTML = '<span class="inner"><span class="face back"></span><span class="face front">' + s + "</span></span>";
+      b.addEventListener("click", function () { flip(b); });
+      grid.appendChild(b);
+    });
+  }
+
+  function flip(card) {
+    if (locked || card.classList.contains("open") || card.classList.contains("done")) return;
+    card.classList.add("open");
+    card.setAttribute("aria-label", "Carta " + card.dataset.symbol);
+    open.push(card);
+    if (open.length < 2) return;
+
+    moves++;
+    movesEl.textContent = String(moves);
+    var a = open[0], b = open[1];
+    open = [];
+
+    if (a.dataset.symbol === b.dataset.symbol) {
+      a.classList.add("done"); b.classList.add("done");
+      pairs++;
+      pairsEl.textContent = String(pairs);
+      StellarHub.score(score());
+      if (pairs === SYMBOLS.length) finish();
+    } else {
+      locked = true;
+      setTimeout(function () {
+        [a, b].forEach(function (c) { c.classList.remove("open"); c.setAttribute("aria-label", "Carta boca abajo"); });
+        locked = false;
+      }, 750);
+    }
+  }
+
+  function finish() {
+    var s = score();
+    summary.textContent = moves + " movimientos · " + s + " puntos";
+    setTimeout(function () { overlay.classList.add("show"); }, 400);
+    StellarHub.achievement("first-run");
+    if (moves <= 12) StellarHub.achievement("sharp-mind");
+    StellarHub.gameOver(s);
+  }
+
+  document.getElementById("again").addEventListener("click", build);
+  build();
+})();
+</script>
+</body>
+</html>

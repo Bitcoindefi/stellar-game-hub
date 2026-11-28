@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Builds de juegos: los de terceros van sin modificar y los propios son
+    // scripts sueltos de navegador, fuera del código de la app.
+    "public/games/**",
   ]),
 ]);
 
