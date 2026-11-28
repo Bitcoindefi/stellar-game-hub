@@ -1,3 +1,11 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Dependencias transitivas de los kits de wallet. Sus scripts son opcionales
+  # (aceleradores nativos de ws, binding nativo de secp256k1 con fallback en JS,
+  # chequeo de versión de appkit), así que no corren. Declararlos evita que
+  # pnpm 11 corte el install en CI.
+  "@reown/appkit": false
+  bufferutil: false
+  secp256k1: false
+  utf-8-validate: false
