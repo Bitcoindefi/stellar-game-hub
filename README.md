@@ -13,6 +13,9 @@ récords y tus logros a una cuenta de Stellar.
 
 Corre en **testnet**. Nada de lo que hace esta versión usa dinero real.
 
+En vivo: **https://stellargame.vercel.app**. Cada push a `main` despliega a
+producción en Vercel.
+
 ## Correrlo
 
 ```sh
