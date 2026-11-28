@@ -32,10 +32,13 @@ de testnet que están en `.env.example`.
 
 ## Cómo sumar un juego
 
-1. Poné el build web en `public/games/<id>/` (tiene que tener un `index.html`).
-2. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts):
-   título, géneros, portada (dos colores y un glifo), autor, licencia y logros.
-3. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
+La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
+
+1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
+   (juegos propios) o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
+   URL, título, géneros, portada (imagen, o dos colores y un glifo), autor,
+   licencia, repo y qué usa de Stellar.
+2. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
 
 ### Juegos de otros sitios
 
@@ -47,9 +50,6 @@ en una pestaña nueva. Antes de sumar uno, chequeá esos headers.
 
 Casi todos usan contratos de testnet: si la red se reinicia, un juego puede
 cargar pero dejar de andar.
-
-Los juegos de terceros van **sin modificar**, con su `LICENSE` al lado y su
-autor visible en la ficha (como 2048, en `public/games/2048/`).
 
 ## SDK del hub (opcional)
 
