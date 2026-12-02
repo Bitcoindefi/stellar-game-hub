@@ -1,0 +1,170 @@
+{
+  "alpha-duel": {
+    "wide": [
+      "/screens/alpha-duel/wide-1.jpg"
+    ],
+    "tall": "/screens/alpha-duel/tall.jpg"
+  },
+  "battle-zero": {
+    "wide": [
+      "/screens/battle-zero/wide-1.jpg"
+    ],
+    "tall": "/screens/battle-zero/tall.jpg"
+  },
+  "case-closed": {
+    "wide": [
+      "/screens/case-closed/wide-1.jpg",
+      "/screens/case-closed/wide-2.jpg",
+      "/screens/case-closed/wide-3.jpg"
+    ],
+    "tall": "/screens/case-closed/tall.jpg"
+  },
+  "chickenz": {
+    "wide": [
+      "/screens/chickenz/wide-1.jpg"
+    ],
+    "tall": null
+  },
+  "cyberbrawl": {
+    "wide": [
+      "/screens/cyberbrawl/wide-1.jpg",
+      "/screens/cyberbrawl/wide-2.jpg"
+    ],
+    "tall": "/screens/cyberbrawl/tall.jpg"
+  },
+  "human-vs-bots": {
+    "wide": [
+      "/screens/human-vs-bots/wide-1.jpg"
+    ],
+    "tall": "/screens/human-vs-bots/tall.jpg"
+  },
+  "kale-grab-rush": {
+    "wide": [
+      "/screens/kale-grab-rush/wide-1.jpg",
+      "/screens/kale-grab-rush/wide-2.jpg"
+    ],
+    "tall": "/screens/kale-grab-rush/tall.jpg"
+  },
+  "kalien": {
+    "wide": [
+      "/screens/kalien/wide-1.jpg",
+      "/screens/kalien/wide-2.jpg"
+    ],
+    "tall": "/screens/kalien/tall.jpg"
+  },
+  "lantern-chess": {
+    "wide": [
+      "/screens/lantern-chess/wide-1.jpg"
+    ],
+    "tall": "/screens/lantern-chess/tall.jpg"
+  },
+  "runa": {
+    "wide": [
+      "/screens/runa/wide-1.jpg",
+      "/screens/runa/wide-2.jpg",
+      "/screens/runa/wide-3.jpg"
+    ],
+    "tall": "/screens/runa/tall.jpg"
+  },
+  "space-tokens": {
+    "wide": [
+      "/screens/space-tokens/wide-1.jpg",
+      "/screens/space-tokens/wide-2.jpg"
+    ],
+    "tall": "/screens/space-tokens/tall.jpg"
+  },
+  "splicers": {
+    "wide": [
+      "/screens/splicers/wide-1.jpg"
+    ],
+    "tall": "/screens/splicers/tall.jpg"
+  },
+  "stellar-explorer": {
+    "wide": [
+      "/screens/stellar-explorer/wide-1.jpg"
+    ],
+    "tall": "/screens/stellar-explorer/tall.jpg"
+  },
+  "stellar-poker": {
+    "wide": [
+      "/screens/stellar-poker/wide-1.jpg",
+      "/screens/stellar-poker/wide-2.jpg"
+    ],
+    "tall": "/screens/stellar-poker/tall.jpg"
+  },
+  "veilstar-brawl": {
+    "wide": [
+      "/screens/veilstar-brawl/wide-1.jpg",
+      "/screens/veilstar-brawl/wide-2.jpg"
+    ],
+    "tall": "/screens/veilstar-brawl/tall.jpg"
+  },
+  "xray-games": {
+    "wide": [
+      "/screens/xray-games/wide-1.jpg",
+      "/screens/xray-games/wide-2.jpg",
+      "/screens/xray-games/wide-3.jpg"
+    ],
+    "tall": "/screens/xray-games/tall.jpg"
+  },
+  "zero-trust": {
+    "wide": [
+      "/screens/zero-trust/wide-1.jpg"
+    ],
+    "tall": "/screens/zero-trust/tall.jpg"
+  },
+  "zk-mastermind": {
+    "wide": [
+      "/screens/zk-mastermind/wide-1.jpg",
+      "/screens/zk-mastermind/wide-2.jpg"
+    ],
+    "tall": "/screens/zk-mastermind/tall.jpg"
+  },
+  "zk-scotland-yard": {
+    "wide": [
+      "/screens/zk-scotland-yard/wide-1.jpg"
+    ],
+    "tall": "/screens/zk-scotland-yard/tall.jpg"
+  },
+  "zk-seep": {
+    "wide": [
+      "/screens/zk-seep/wide-1.jpg"
+    ],
+    "tall": "/screens/zk-seep/tall.jpg"
+  },
+  "zk-throne": {
+    "wide": [
+      "/screens/zk-throne/wide-1.jpg",
+      "/screens/zk-throne/wide-2.jpg",
+      "/screens/zk-throne/wide-3.jpg"
+    ],
+    "tall": "/screens/zk-throne/tall.jpg"
+  },
+  "zk-uno": {
+    "wide": [
+      "/screens/zk-uno/wide-1.jpg"
+    ],
+    "tall": "/screens/zk-uno/tall.jpg"
+  },
+  "zkarcade": {
+    "wide": [
+      "/screens/zkarcade/wide-1.jpg",
+      "/screens/zkarcade/wide-2.jpg"
+    ],
+    "tall": "/screens/zkarcade/tall.jpg"
+  },
+  "zkombat": {
+    "wide": [
+      "/screens/zkombat/wide-1.jpg",
+      "/screens/zkombat/wide-2.jpg"
+    ],
+    "tall": "/screens/zkombat/tall.jpg"
+  },
+  "zkpoker": {
+    "wide": [
+      "/screens/zkpoker/wide-1.jpg",
+      "/screens/zkpoker/wide-2.jpg"
+    ],
+    "tall": "/screens/zkpoker/tall.jpg"
+  }
+}
