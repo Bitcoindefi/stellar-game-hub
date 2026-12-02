@@ -2,17 +2,17 @@
   {
     "id": "alpha-duel",
     "url": "https://alpha-duel.vercel.app",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": false,
     "pageTitle": "Alpha Duel",
     "shots": [
       "wide-1.jpg",
-      "wide-2.jpg",
       "tall.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "battle-zero",
@@ -27,6 +27,7 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
@@ -42,6 +43,9 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [
+      "click /solo investigation/i: ok"
+    ],
     "error": null
   },
   {
@@ -54,9 +58,14 @@
     "shots": [
       "wide-1.jpg",
       "wide-2.jpg",
+      "wide-3.jpg",
       "tall.jpg"
     ],
-    "entered": "Skip",
+    "entered": null,
+    "steps": [
+      "click /play tutorial/i: ok",
+      "hold ArrowRight"
+    ],
     "error": null
   },
   {
@@ -68,26 +77,30 @@
     "pageTitle": "Cosmic Coder — Prove Your Skill. On-Chain",
     "shots": [
       "wide-1.jpg",
-      "wide-2.jpg",
-      "tall.jpg"
+      "wide-2.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [
+      "press Escape"
+    ],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "cyberbrawl",
     "url": "https://cyberbrawl.io",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": false,
     "pageTitle": "Cyberbrawl",
     "shots": [
-      "wide-1.jpg",
-      "wide-2.jpg",
-      "tall.jpg"
+      "wide-1.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [
+      "press Escape",
+      "clickAt 0.827,0.096"
+    ],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "human-vs-bots",
@@ -101,6 +114,7 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
@@ -113,25 +127,33 @@
     "shots": [
       "wide-1.jpg",
       "wide-2.jpg",
+      "wide-3.jpg",
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [
+      "press Enter",
+      "hold ArrowRight"
+    ],
     "error": null
   },
   {
     "id": "kalien",
     "url": "https://kalien.xyz",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": false,
     "pageTitle": "Play & Prove | Kalien",
     "shots": [
-      "wide-1.jpg",
-      "wide-2.jpg",
-      "tall.jpg"
+      "wide-1.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [
+      "press Enter",
+      "hold ArrowUp",
+      "press Space"
+    ],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "lantern-chess",
@@ -145,22 +167,25 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
     "id": "runa",
     "url": "https://playruna.vercel.app/jugar",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": false,
     "pageTitle": "Runa x Tripo",
     "shots": [
       "wide-1.jpg",
-      "wide-2.jpg",
       "tall.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [
+      "click /explore the 3d world/i: no encontrado"
+    ],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "space-tokens",
@@ -172,25 +197,29 @@
     "shots": [
       "wide-1.jpg",
       "wide-2.jpg",
+      "wide-3.jpg",
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [
+      "click /^despegar$/i: ok",
+      "hold w"
+    ],
     "error": null
   },
   {
     "id": "splicers",
     "url": "https://splicers.net",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": true,
     "pageTitle": "Splicers - Create Monsters, Save the World",
     "shots": [
-      "wide-1.jpg",
-      "wide-2.jpg",
       "tall.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "stellar-explorer",
@@ -205,6 +234,7 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
@@ -220,12 +250,15 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [
+      "clickAt 0.5,0.5"
+    ],
     "error": null
   },
   {
     "id": "veilstar-brawl",
     "url": "https://veilstar-brawl.vercel.app",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": false,
     "pageTitle": "Veilstar Brawl - ZK Fighting Game on Stellar",
@@ -234,8 +267,12 @@
       "wide-2.jpg",
       "tall.jpg"
     ],
-    "entered": "PLAY NOW",
-    "error": null
+    "entered": null,
+    "steps": [
+      "click /play now/i: ok",
+      "click /practice/i: ok"
+    ],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "xray-games",
@@ -249,7 +286,10 @@
       "wide-2.jpg",
       "tall.jpg"
     ],
-    "entered": "PRACTICE",
+    "entered": null,
+    "steps": [
+      "click /enter arcade/i: ok"
+    ],
     "error": null
   },
   {
@@ -264,6 +304,7 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
@@ -278,7 +319,10 @@
       "wide-2.jpg",
       "tall.jpg"
     ],
-    "entered": "START GAME",
+    "entered": null,
+    "steps": [
+      "click /start game/i: ok"
+    ],
     "error": null
   },
   {
@@ -293,7 +337,10 @@
       "wide-2.jpg",
       "tall.jpg"
     ],
-    "entered": "Start",
+    "entered": null,
+    "steps": [
+      "click /enter game/i: ok"
+    ],
     "error": null
   },
   {
@@ -309,6 +356,7 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
@@ -324,6 +372,9 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [
+      "click /enter the throne/i: ok"
+    ],
     "error": null
   },
   {
@@ -338,22 +389,24 @@
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [],
     "error": null
   },
   {
     "id": "zkarcade",
     "url": "https://oppia-zkarcade.vercel.app",
-    "ok": true,
+    "ok": false,
     "httpStatus": 200,
     "frameBlocked": false,
     "pageTitle": "Oppia zkArcade",
     "shots": [
-      "wide-1.jpg",
-      "wide-2.jpg",
-      "tall.jpg"
+      "wide-1.jpg"
     ],
     "entered": null,
-    "error": null
+    "steps": [
+      "clickAt 0.246,0.707"
+    ],
+    "error": "page.screenshot: Timeout 30000ms exceeded."
   },
   {
     "id": "zkombat",
@@ -367,7 +420,10 @@
       "wide-2.jpg",
       "tall.jpg"
     ],
-    "entered": "Play now",
+    "entered": null,
+    "steps": [
+      "click /^enter$/i: ok"
+    ],
     "error": null
   },
   {
@@ -379,9 +435,14 @@
     "pageTitle": "zkPoker Game",
     "shots": [
       "wide-1.jpg",
+      "wide-2.jpg",
       "tall.jpg"
     ],
     "entered": null,
+    "steps": [
+      "click /1 player/i: ok",
+      "click /^\\s*play\\s*$/i: no encontrado"
+    ],
     "error": null
   }
 ]

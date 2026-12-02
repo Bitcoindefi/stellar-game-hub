@@ -1,29 +1,29 @@
 $ tsx scripts/capture-screens.ts
 ok  human-vs-bots        200 wide-1.jpg,tall.jpg
-ok  space-tokens         200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  runa                 200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  chickenz             200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Skip)
-ok  xray-games           200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: PRACTICE)
-ok  stellar-poker        200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  cosmic-coder         200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  zkarcade             200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  kalien               200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  splicers             200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  kale-grab-rush       200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  cyberbrawl           200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  zk-mastermind        200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: START GAME)
-ok  zk-uno               200 wide-1.jpg,tall.jpg
-ok  zk-seep              200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  space-tokens         200 wide-1.jpg,wide-2.jpg,wide-3.jpg,tall.jpg [click /^despegar$/i: ok; hold w]
+ok  chickenz             200 wide-1.jpg,wide-2.jpg,wide-3.jpg,tall.jpg [click /play tutorial/i: ok; hold ArrowRight]
+ok  xray-games           200 wide-1.jpg,wide-2.jpg,tall.jpg [click /enter arcade/i: ok]
+ERR runa                 200 wide-1.jpg,tall.jpg [click /explore the 3d world/i: no encontrado] · page.screenshot: Timeout 30000ms exceeded.
+ok  stellar-poker        200 wide-1.jpg,wide-2.jpg,tall.jpg [clickAt 0.5,0.5]
+ok  cosmic-coder         200 wide-1.jpg,wide-2.jpg [press Escape] · page.screenshot: Timeout 30000ms exceeded.
+ERR zkarcade             200 wide-1.jpg [clickAt 0.246,0.707] · page.screenshot: Timeout 30000ms exceeded.
+ERR kalien               200 wide-1.jpg [press Enter; hold ArrowUp; press Space] · page.screenshot: Timeout 30000ms exceeded.
+ERR cyberbrawl           200 wide-1.jpg [press Escape; clickAt 0.827,0.096] · page.screenshot: Timeout 30000ms exceeded.
+ERR splicers             200 tall.jpg · page.screenshot: Timeout 30000ms exceeded.
 ok  lantern-chess        200 wide-1.jpg,tall.jpg
-ok  zk-scotland-yard     200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Start)
-ok  zkombat              200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Play now)
-ok  alpha-duel           200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  veilstar-brawl       200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: PLAY NOW)
+ok  zk-mastermind        200 wide-1.jpg,wide-2.jpg,tall.jpg [click /start game/i: ok]
+ok  kale-grab-rush       200 wide-1.jpg,wide-2.jpg,wide-3.jpg,tall.jpg [press Enter; hold ArrowRight]
+ok  zk-seep              200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  zk-uno               200 wide-1.jpg,tall.jpg
+ok  zk-scotland-yard     200 wide-1.jpg,wide-2.jpg,tall.jpg [click /enter game/i: ok]
+ok  zkombat              200 wide-1.jpg,wide-2.jpg,tall.jpg [click /^enter$/i: ok]
+ERR alpha-duel           200 wide-1.jpg,tall.jpg · page.screenshot: Timeout 30000ms exceeded.
 ok  battle-zero          200 wide-1.jpg,wide-2.jpg,tall.jpg
+ERR veilstar-brawl       200 wide-1.jpg,wide-2.jpg,tall.jpg [click /play now/i: ok; click /practice/i: ok] · page.screenshot: Timeout 30000ms exceeded.
+ok  zk-throne            200 wide-1.jpg,wide-2.jpg,tall.jpg [click /enter the throne/i: ok]
 ok  stellar-explorer     200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  case-closed          200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  zk-throne            200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  zkpoker              200 wide-1.jpg,tall.jpg
+ok  case-closed          200 wide-1.jpg,wide-2.jpg,tall.jpg [click /solo investigation/i: ok]
+ok  zkpoker              200 wide-1.jpg,wide-2.jpg,tall.jpg [click /1 player/i: ok; click /^\s*play\s*$/i: no encontrado]
 ok  zero-trust           200 wide-1.jpg,tall.jpg
 
-26/26 juegos capturados.
+19/26 juegos capturados.
