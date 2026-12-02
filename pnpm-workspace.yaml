@@ -9,3 +9,5 @@ allowBuilds:
   bufferutil: false
   secp256k1: false
   utf-8-validate: false
+  # esbuild llega con tsx (scripts/); su postinstall sólo valida el binario.
+  esbuild: false

@@ -1,0 +1,56 @@
+name: Capturas de los juegos
+
+# Saca capturas reales de cada juego del catálogo con Playwright y las commitea
+# en la misma rama. Se dispara a mano (Actions -> Run workflow) o empujando una
+# rama `screens/<lo-que-sea>`; así las capturas se revisan antes de ir a main.
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: "Ids separados por espacio (vacío = todos)"
+        required: false
+        default: ""
+  push:
+    branches: ["screens/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar dependencias
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Instalar Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Capturar
+        env:
+          GAMES: ${{ inputs.games }}
+        run: |
+          set -o pipefail
+          pnpm capture:screens $GAMES 2>&1 | tee screens-capture.log
+      - name: Commitear capturas
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/screens
+          git add -f screens-report.json screens-capture.log 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+          else
+            git commit -m "Actualizar capturas de los juegos"
+            git push
+          fi
