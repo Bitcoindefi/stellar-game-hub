@@ -54,20 +54,21 @@ type Step =
 const SHOT: Step = { shot: true };
 
 const RECIPES: Record<string, Step[]> = {
-  runa: [{ click: /explore the 3d world/i }, { wait: 16000 }, SHOT, { hold: ["w", 2500] }, { wait: 1500 }, SHOT],
+  // El menú de Runa se dibuja en un canvas: no hay texto que buscar.
+  runa: [{ clickAt: [0.23, 0.6] }, { wait: 20000 }, SHOT, { hold: ["w", 2500] }, { wait: 1500 }, SHOT],
   "space-tokens": [{ click: /^despegar$/i }, { wait: 9000 }, SHOT, { hold: ["w", 2000] }, SHOT],
   kalien: [{ press: "Enter" }, { wait: 2500 }, { hold: ["ArrowUp", 1200] }, { press: "Space" }, SHOT, { wait: 3000 }, SHOT],
-  "kale-grab-rush": [{ press: "Enter" }, { wait: 4000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
+  "kale-grab-rush": [{ press: "Enter" }, { wait: 3000 }, { press: "1" }, { wait: 4000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
   "stellar-poker": [{ clickAt: [0.5, 0.5] }, { wait: 7000 }, SHOT],
-  "case-closed": [{ click: /solo investigation/i }, { wait: 7000 }, SHOT],
-  "zk-throne": [{ click: /enter the throne/i }, { wait: 7000 }, SHOT],
-  "xray-games": [{ click: /enter arcade/i }, { wait: 7000 }, SHOT],
+  "case-closed": [{ click: /solo investigation/i }, { wait: 7000 }, SHOT, { click: /select kit/i }, { wait: 8000 }, SHOT],
+  "zk-throne": [{ click: /enter the throne/i }, { wait: 7000 }, SHOT, { click: /1 trial/i }, { wait: 7000 }, SHOT],
+  "xray-games": [{ click: /enter arcade/i }, { wait: 7000 }, SHOT, { click: /^practice$/i }, { wait: 9000 }, SHOT],
   "zk-scotland-yard": [{ click: /enter game/i }, { wait: 7000 }, SHOT],
   zkombat: [{ click: /^enter$/i }, { wait: 5000 }, SHOT],
   chickenz: [{ click: /play tutorial/i }, { wait: 12000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
   cyberbrawl: [{ press: "Escape" }, { clickAt: [0.827, 0.096] }, { wait: 2500 }, SHOT],
-  "cosmic-coder": [{ press: "Escape" }, { wait: 2500 }, SHOT],
-  zkpoker: [{ click: /1 player/i }, { click: /^\s*play\s*$/i }, { wait: 8000 }, SHOT],
+  "cosmic-coder": [{ press: "Enter" }, { wait: 5000 }, SHOT, { press: "Enter" }, { wait: 5000 }, SHOT],
+  zkpoker: [{ click: /1 player/i }, { clickAt: [0.34, 0.907] }, { wait: 9000 }, SHOT],
   "veilstar-brawl": [{ click: /play now/i }, { wait: 6000 }, SHOT, { click: /practice/i }, { wait: 9000 }, SHOT],
   "zk-mastermind": [{ click: /start game/i }, { wait: 5000 }, SHOT],
   zkarcade: [{ clickAt: [0.246, 0.707] }, { wait: 7000 }, SHOT],
@@ -96,7 +97,8 @@ function frameBlocked(headers: Record<string, string>) {
 }
 
 async function shoot(page: Page, file: string) {
-  const buf = await page.screenshot({ type: "jpeg", quality: 82, animations: "allow", caret: "hide" });
+  // Los juegos 3D tardan en soltar un cuadro cuando el runner no tiene GPU.
+  const buf = await page.screenshot({ type: "jpeg", quality: 82, animations: "allow", caret: "hide", timeout: 90_000 });
   await writeFile(file, buf);
   return createHash("sha1").update(buf).digest("hex");
 }
