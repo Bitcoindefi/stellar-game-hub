@@ -24,7 +24,7 @@ export default function ProfilePage() {
   if (!session) {
     return (
       <div className="panel mx-auto mt-6 max-w-lg px-6 py-12 text-center">
-        <h1 className="title text-2xl">{t.profile.guestTitle}</h1>
+        <h1 className="heading text-2xl">{t.profile.guestTitle}</h1>
         <p className="mx-auto mt-2 max-w-sm text-muted">{t.profile.guestBody}</p>
         <div className="mt-6 flex justify-center">
           <ConnectButton />
@@ -44,12 +44,12 @@ export default function ProfilePage() {
         <div className="min-w-0 flex-1">
           {/* key: si el nombre cambia desde afuera, el formulario arranca de nuevo. */}
           <NameForm key={profile.displayName} />
-          <p className="mt-2 text-[0.8125rem] text-muted">{t.profile.onTestnet(kind)}</p>
-          <a href={explorerAccountUrl(session.address)} target="_blank" rel="noreferrer" className="link mt-0.5 block truncate text-xs text-faint">
+          <p className="mt-2 text-sm text-muted">{t.profile.onTestnet(kind)}</p>
+          <a href={explorerAccountUrl(session.address)} target="_blank" rel="noreferrer" className="link mt-0.5 block truncate text-[0.8125rem] text-muted">
             {session.address}
           </a>
         </div>
-        <button type="button" onClick={disconnect} className="btn btn-outline self-start">
+        <button type="button" onClick={disconnect} className="btn btn-secondary self-start">
           {t.profile.signOut}
         </button>
       </section>
@@ -69,7 +69,7 @@ export default function ProfilePage() {
       </div>
 
       <section className="mt-10">
-        <h2 className="heading mb-3 text-lg">{t.profile.unlockedTitle}</h2>
+        <h2 className="heading mb-3 text-xl">{t.profile.unlockedTitle}</h2>
         {unlocked.length === 0 ? (
           <p className="max-w-[60ch] text-muted">{t.profile.unlockedEmpty}</p>
         ) : (
@@ -82,8 +82,8 @@ export default function ProfilePage() {
                   </svg>
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold">{a.title}</span>
-                  <span className="block text-[0.8125rem] text-muted">{game.title}</span>
+                  <span className="block font-medium">{a.title}</span>
+                  <span className="block text-sm text-muted">{game.title}</span>
                 </span>
               </li>
             ))}
@@ -97,7 +97,7 @@ export default function ProfilePage() {
 function Stat({ label, value, children }: { label: string; value: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="panel p-5">
-      <p className="text-xs text-muted">{label}</p>
+      <p className="text-sm text-muted">{label}</p>
       <p className="score mt-1.5 text-2xl leading-none">{value}</p>
       {children}
     </div>
@@ -115,20 +115,26 @@ function NameForm() {
         e.preventDefault();
         setDisplayName(name);
       }}
-      className="flex max-w-md gap-2"
+      className="max-w-md"
     >
+      <label className="field-label" htmlFor="sgh-profile-name">
+        {t.profile.nameLabel}
+      </label>
+      <div className="flex gap-2">
       <input
+        id="sgh-profile-name"
         value={name}
         onChange={(e) => setName(e.target.value)}
         maxLength={32}
-        aria-label={t.profile.nameLabel}
-        className="input min-w-0 flex-1 text-[0.9375rem] font-semibold"
+        autoComplete="nickname"
+        className="input min-w-0 flex-1"
       />
       {name !== profile.displayName && (
-        <button type="submit" className="btn btn-primary shrink-0">
+        <button type="submit" className="btn btn-primary h-11 shrink-0">
           {t.profile.saveName}
         </button>
       )}
+      </div>
     </form>
   );
 }

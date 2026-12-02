@@ -27,24 +27,35 @@ En vivo: **https://stellargame.vercel.app**. Cada push a `main` despliega a
 producción en Vercel.
 
 Stack: Next.js 16 (App Router, Cache Components), React 19, Tailwind 4 y
-TypeScript. La fuente (Inter) va self-hosteada en `src/app/fonts/`, así el
-build no depende de ningún servicio externo.
+TypeScript. Usa la tipografía del sistema de cada dispositivo, así que no
+carga fuentes y el build no depende de ningún servicio externo.
 
 ## Diseño
 
-El hub se ve y se usa como un launcher: barra lateral con acceso rápido a lo
-último que jugaste, destacados con la lista al costado, cards verticales y
-listas compactas. Los controles se definen **una sola vez** en
+El hub se ve y se usa como un launcher, y tiene que sentirse como una app:
+fondo negro plano, la tipografía del sistema de cada dispositivo, superficies
+sólidas (sin degradados, transparencias ni blur) y controles rectangulares.
+
+- **Celular**: pantalla "Descubrir" con el destacado y listas de filas (ícono,
+  título, autor y el botón `JUGAR`); la ficha de un juego abre con la captura
+  a todo el ancho, el ícono y el título, y el botón de jugar ocupando el ancho.
+- **Escritorio**: barra lateral con acceso rápido a lo último que jugaste,
+  destacados con la lista al costado y carriles de cards verticales.
+
+Los controles se definen **una sola vez** en
 [`src/app/globals.css`](src/app/globals.css) y se usan por nombre:
 
 | Clase | Para qué |
 |---|---|
-| `btn` + `btn-primary` / `btn-secondary` / `btn-outline` / `btn-ghost` | Botones. Tamaños `btn-sm`, `btn-lg`; `btn-icon`, `btn-block`. |
-| `input`, `input-search` | Campos de texto y la búsqueda con forma de píldora. |
+| `btn` + `btn-primary` | La acción principal de la pantalla: sólido, color de acento. |
+| `btn` + `btn-secondary` | Acciones al lado de la principal: gris sólido. |
+| `btn` + `btn-get` | El botón chico de las filas: borde fino y mayúsculas. |
+| `btn` + `btn-ghost` | Acciones de barra. Tamaños `btn-sm`, `btn-lg`; `btn-icon`, `btn-block`. |
+| `input`, `input-search`, `field-label` | Campo de texto con borde, la búsqueda y la etiqueta de un campo. |
 | `tag` | Etiquetas de filtro; `aria-pressed="true"` las marca. |
 | `tab` | Pestañas de la barra superior; `aria-current="page"` la activa. |
-| `link`, `panel` | Links dentro de texto y cajas de contenido. |
-| `title`, `heading`, `score` | Título de página, título de sección y números. |
+| `link`, `panel`, `infobox` | Links dentro de texto, cajas sólidas y cajas de datos con borde. |
+| `title`, `heading`, `score` | Título de pantalla, título de sección y números. |
 
 Un botón nuevo es una de esas variantes, no clases sueltas.
 

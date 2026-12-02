@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -9,15 +8,6 @@ import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { SITE_IMAGE, SITE_URL } from "@/lib/site";
 import "../globals.css";
-
-// Fuente self-hosteada (ver src/app/fonts/README.md): el build no depende de
-// ningún servicio externo.
-const ui = localFont({
-  src: "../fonts/inter-latin.woff2",
-  variable: "--font-ui",
-  weight: "100 900",
-  display: "swap",
-});
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -49,7 +39,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 }
 
 export const viewport: Viewport = {
-  themeColor: "#101013",
+  themeColor: "#0b0b0c",
   colorScheme: "dark",
   viewportFit: "cover",
 };
@@ -59,7 +49,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={`${ui.variable} h-full antialiased`}>
+    <html lang={lang} className="h-full">
       <body className="min-h-full">
         <I18nProvider lang={lang}>
           <AuthProvider>{children}</AuthProvider>

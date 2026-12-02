@@ -100,8 +100,11 @@ describe("diccionarios", () => {
   });
 
   it("el inglés no arrastra texto en español", () => {
-    const text = JSON.stringify(en);
-    expect(text).not.toMatch(/[áéíóúñ¿¡]/i);
+    // El botón de idioma nombra al otro idioma en ese idioma, a propósito.
+    const { switchLanguage, otherLanguage, ...nav } = en.nav;
+    expect(switchLanguage).toBe("Cambiar a español");
+    expect(otherLanguage).toBe("Español");
+    expect(JSON.stringify({ ...en, nav })).not.toMatch(/[áéíóúñ¿¡]/i);
   });
 
   it("los plurales cambian con la cantidad", () => {

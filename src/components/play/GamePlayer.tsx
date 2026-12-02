@@ -170,7 +170,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
           </ToolIcon>
           <span className="hidden sm:inline">{t.exitShort}</span>
         </Link>
-        <p className="heading min-w-0 truncate text-sm">{game.title}</p>
+        <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
           {game.sdk && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
@@ -208,7 +208,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       </header>
 
       {showRotateHint && (
-        <div className="flex items-center gap-3 bg-surface-2 px-4 py-2 text-[0.8125rem]">
+        <div className="flex items-center gap-3 bg-surface-2 px-4 py-2 text-sm">
           <p className="flex-1 text-muted">{t.rotate}</p>
           <button type="button" onClick={() => setHintDismissed(true)} className="btn btn-secondary btn-sm shrink-0">
             {t.gotIt}
@@ -219,11 +219,11 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       <div ref={stageRef} className="relative flex-1 bg-black">
         {blocked ? (
           <div className="absolute inset-0">
-            <CoverArt game={game} shape="hero" alt="" className="opacity-30" />
+            <CoverArt game={game} alt="" className="opacity-25" />
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
-              <div className="max-w-sm rounded-(--radius-panel) bg-surface p-6 shadow-2xl shadow-black/60">
-                <p className="title text-xl">{t.blockedTitle(game.title)}</p>
-                <p className="mt-2 text-[0.8125rem] text-muted">{t.blockedBody}</p>
+              <div className="max-w-sm rounded-(--radius-panel) bg-surface p-6">
+                <p className="heading text-xl">{t.blockedTitle(game.title)}</p>
+                <p className="mt-2 text-sm text-muted">{t.blockedBody}</p>
                 <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
                   {t.openGame(game.title)}
                 </a>
@@ -234,18 +234,18 @@ export function GamePlayer({ game }: { game: GameManifest }) {
           <>
             {!loaded && (
               <div className="absolute inset-0" role="status">
-                <CoverArt game={game} shape="hero" alt="" className="scale-105 opacity-25 blur-md" />
+                <CoverArt game={game} alt="" className="opacity-20" />
                 <div className="absolute inset-0 grid place-items-center p-6 text-center">
                   <div>
                     <span
                       aria-hidden="true"
-                      className="mx-auto block h-8 w-8 rounded-full border-2 border-white/20 border-t-white"
+                      className="mx-auto block h-8 w-8 rounded-full border-2 border-surface-3 border-t-text"
                       style={{ animation: "spin-slow 800ms linear infinite" }}
                     />
                     <p className="heading mt-4 text-base">{t.loading(game.title)}</p>
                     {slow && (
                       <div className="mt-3">
-                        <p className="text-[0.8125rem] text-muted">{t.slow}</p>
+                        <p className="text-sm text-muted">{t.slow}</p>
                         {external ? (
                           <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm mt-3">
                             {t.slowOpen}
@@ -282,9 +282,9 @@ export function GamePlayer({ game }: { game: GameManifest }) {
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2">
         {toasts.map((item) => (
-          <div key={item.id} className="animate-toast rounded-(--radius-screen) bg-surface-2 px-4 py-3 shadow-2xl shadow-black/60">
-            <p className="text-xs font-medium text-muted">{item.title}</p>
-            <p className="text-sm font-semibold">{item.body}</p>
+          <div key={item.id} className="animate-toast rounded-(--radius-screen) border border-line bg-surface-2 px-4 py-3">
+            <p className="text-[0.8125rem] text-muted">{item.title}</p>
+            <p className="font-medium">{item.body}</p>
           </div>
         ))}
       </div>

@@ -8,6 +8,7 @@ import { useRecentGames } from "@/components/games/ContinuePlaying";
 import { useT } from "@/components/i18n/I18nProvider";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Link } from "@/components/i18n/Link";
+import { getGame } from "@/lib/games/catalog";
 import { splitLocale } from "@/lib/i18n/config";
 import { HeaderSearch } from "./HeaderSearch";
 
@@ -16,9 +17,10 @@ function isActive(path: string, href: string) {
 }
 
 /**
- * El marco del launcher: barra lateral con las secciones y el acceso rápido a
- * lo último que se jugó, barra superior con la búsqueda y las pestañas de la
- * tienda, y en celular una barra de pestañas abajo.
+ * El marco del launcher. En escritorio: barra lateral con las secciones y el
+ * acceso rápido a lo último que se jugó, y barra superior con la búsqueda y
+ * las pestañas de la tienda. En celular: una barra superior de app (con
+ * "volver" en la ficha de un juego) y las pestañas abajo.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useT();
@@ -37,6 +39,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
   // En la barra lateral, "Tienda" cubre también Explorar: son sus dos pestañas.
   const storeActive = isActive(path, "/") || path.startsWith("/explorar");
+  // En la ficha de un juego, la barra del celular es "volver + título".
+  const openGame = path.startsWith("/games/") ? getGame(decodeURIComponent(path.split("/")[2] ?? "")) : undefined;
 
   return (
     <div className="flex min-h-dvh">
@@ -56,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-10 items-center gap-3 rounded-(--radius-control) px-3 text-sm font-medium transition-colors ${
+                className={`flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
                   active ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
                 }`}
               >
@@ -69,8 +73,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <QuickLaunch />
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-          <p className="flex items-center gap-2 text-xs text-muted" title={t.nav.testnetNote}>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-3 py-3">
+          <p className="flex items-center gap-2 px-2 text-[0.8125rem] text-muted" title={t.nav.testnetNote}>
             <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" />
             {t.nav.testnet}
             <span className="sr-only">: {t.nav.testnetNote}</span>
@@ -80,12 +84,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-5 bg-bg/95 px-4 backdrop-blur md:h-16 md:px-8">
-          <Link href="/" className="md:hidden" aria-label={t.nav.home}>
-            <Logo />
-          </Link>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-5 bg-bg px-4 md:h-16 md:px-8">
+          {openGame ? (
+            <Link href="/" className="-ml-2 flex min-w-0 items-center gap-1 py-2 pr-2 md:hidden" aria-label={`${t.nav.back}: ${t.nav.store}`}>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+              <span className="truncate text-base font-semibold">{openGame.title}</span>
+            </Link>
+          ) : (
+            <Link href="/" className="md:hidden" aria-label={t.nav.home}>
+              <Logo />
+            </Link>
+          )}
           <HeaderSearch />
-          <nav aria-label={t.nav.store} className="hidden h-full items-center gap-6 md:flex">
+          <nav aria-label={t.nav.store} className="hidden h-full items-center gap-7 md:flex">
             <Link href="/" className="tab" aria-current={isActive(path, "/") ? "page" : undefined}>
               {t.nav.discover}
             </Link>
@@ -93,19 +106,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {t.nav.browse}
             </Link>
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <div className="md:hidden">
-              <LanguageSwitch />
+              <LanguageSwitch compact />
             </div>
             <ConnectButton />
           </div>
         </header>
-        <main id="contenido" className="flex-1 px-4 pb-24 pt-3 md:px-8 md:pb-16 md:pt-4">
+        <main id="contenido" className="flex-1 px-4 pb-24 pt-2 md:px-8 md:pb-16 md:pt-4">
           {children}
         </main>
       </div>
 
-      <nav aria-label={t.nav.sections} className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 backdrop-blur md:hidden">
+      <nav aria-label={t.nav.sections} className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-bg md:hidden">
         {mobile.map(({ href, label, icon: Icon }) => {
           const active = isActive(path, href);
           return (
@@ -113,9 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium ${
-                active ? "text-text" : "text-faint"
-              }`}
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] ${active ? "text-text" : "text-faint"}`}
             >
               <Icon />
               {label}
@@ -135,16 +146,16 @@ function QuickLaunch() {
 
   return (
     <div className="mt-6 min-h-0 px-3">
-      <p className="px-3 pb-2 text-xs font-medium text-faint">{t.nav.quickLaunch}</p>
+      <p className="px-3 pb-2 text-[0.8125rem] text-faint">{t.nav.quickLaunch}</p>
       <ul className="flex flex-col gap-0.5">
         {recent.map((g) => (
           <li key={g.id}>
             <Link
               href={`/play/${g.id}`}
               title={t.common.playGame(g.title)}
-              className="flex h-10 items-center gap-3 rounded-(--radius-control) px-3 text-[0.8125rem] text-muted transition-colors hover:bg-surface-2 hover:text-text"
+              className="flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-sm text-muted hover:bg-surface-2 hover:text-text"
             >
-              <span className="h-6 w-6 shrink-0 overflow-hidden rounded-[4px] bg-surface-3">
+              <span className="h-7 w-7 shrink-0 overflow-hidden rounded-[6px] bg-surface-3">
                 <CoverArt game={g} shape="tall" alt="" />
               </span>
               <span className="truncate">{g.title}</span>
@@ -157,12 +168,12 @@ function QuickLaunch() {
 }
 
 const iconProps = {
-  width: 18,
-  height: 18,
+  width: 20,
+  height: 20,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2,
+  strokeWidth: 1.8,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,

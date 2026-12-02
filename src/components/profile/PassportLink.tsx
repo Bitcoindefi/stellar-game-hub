@@ -92,7 +92,7 @@ export function PassportLink({ address }: { address: string }) {
   return (
     <section className="panel p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="heading text-sm">Stellar Passport</h2>
+        <h2 className="heading text-base">Stellar Passport</h2>
         {linked && <span className="rounded-[4px] bg-ok/15 px-2 py-0.5 text-xs font-medium text-ok">{t.verified}</span>}
       </div>
 
@@ -115,40 +115,44 @@ export function PassportLink({ address }: { address: string }) {
                 .join(", ")}
             </p>
           </div>
-          <button type="button" onClick={() => write(address, null)} className="btn btn-outline btn-sm">
+          <button type="button" onClick={() => write(address, null)} className="btn btn-get">
             {t.unlink}
           </button>
         </div>
       ) : (
         <>
-          <p className="mt-1.5 max-w-[60ch] text-[0.8125rem] text-muted">{t.intro}</p>
+          <p className="mt-1.5 max-w-[60ch] text-sm text-muted">{t.intro}</p>
           <form
-            className="mt-3 flex max-w-md gap-2"
+            className="mt-4 max-w-md"
             onSubmit={(e) => {
               e.preventDefault();
               if (username.trim()) verify();
             }}
           >
+            <label className="field-label" htmlFor="sgh-passport-user">
+              {t.placeholder}
+            </label>
+            <div className="flex gap-2">
             <input
+              id="sgh-passport-user"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder={t.placeholder}
-              aria-label={t.label}
               maxLength={39}
               autoCapitalize="none"
               autoCorrect="off"
               className="input min-w-0 flex-1"
             />
-            <button type="submit" disabled={state === "checking" || !username.trim()} className="btn btn-secondary shrink-0">
+            <button type="submit" disabled={state === "checking" || !username.trim()} className="btn btn-secondary h-11 shrink-0">
               {state === "checking" ? t.verifying : t.link}
             </button>
+            </div>
           </form>
           {error && (
-            <p role="alert" className="mt-3 text-[0.8125rem] text-danger">
+            <p role="alert" className="mt-3 text-sm text-danger">
               {error}
             </p>
           )}
-          <a href="https://stellarpassport.xyz" target="_blank" rel="noreferrer" className="link mt-3 inline-block text-[0.8125rem]">
+          <a href="https://stellarpassport.xyz" target="_blank" rel="noreferrer" className="link mt-4 inline-block text-sm">
             {t.create}
           </a>
         </>

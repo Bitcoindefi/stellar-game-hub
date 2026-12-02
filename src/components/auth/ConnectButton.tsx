@@ -35,17 +35,16 @@ export function ConnectButton() {
 
   if (session) {
     return (
-      <Link href="/profile" className="btn btn-secondary gap-2 rounded-full pl-1.5 pr-3">
+      <Link href="/profile" className="btn btn-ghost gap-2 px-2" title={shortAddress(session.address)}>
         <Avatar seed={session.address} />
-        <span className="hidden max-w-28 truncate sm:inline">{profile.displayName}</span>
-        <span className="text-xs font-normal text-muted">{shortAddress(session.address)}</span>
+        <span className="hidden max-w-32 truncate text-text sm:inline">{profile.displayName}</span>
       </Link>
     );
   }
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} disabled={busy} className="btn btn-primary">
+      <button type="button" onClick={() => setOpen(true)} disabled={busy} className="btn btn-secondary">
         {busy ? t.auth.connecting : t.auth.signIn}
       </button>
       <SignInDialog open={open} onOpenChange={setOpen} />
@@ -106,13 +105,13 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
       ref={ref}
       onClose={close}
       onClick={(e) => e.target === ref.current && close()}
-      className="m-auto w-[min(420px,calc(100vw-32px))] rounded-(--radius-panel) bg-surface p-0 text-text shadow-2xl shadow-black/60"
+      className="m-auto w-[min(420px,calc(100vw-32px))] rounded-(--radius-panel) bg-surface p-0 text-text shadow-2xl shadow-black"
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="title text-xl">{t.auth.dialogTitle}</h2>
-            <p className="mt-1.5 text-[0.8125rem] text-muted">{t.auth.dialogBody}</p>
+            <h2 className="heading text-xl">{t.auth.dialogTitle}</h2>
+            <p className="mt-1.5 text-sm text-muted">{t.auth.dialogBody}</p>
           </div>
           <button type="button" onClick={close} aria-label={t.common.close} className="btn btn-ghost btn-sm btn-icon -mr-2 -mt-1 shrink-0">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -122,39 +121,42 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
         </div>
 
         <section>
-          <h3 className="heading text-sm">{t.auth.passkeyTitle}</h3>
-          <p className="mt-1 text-xs text-muted">{t.auth.passkeyBody}</p>
+          <h3 className="heading text-base">{t.auth.passkeyTitle}</h3>
+          <p className="mt-1 text-sm text-muted">{t.auth.passkeyBody}</p>
           {canPasskey ? (
             <>
               <form
-                className="mt-3 flex gap-2"
+                className="mt-4"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (name.trim()) attempt(() => createPasskey(name.trim()));
                 }}
               >
+                <label className="field-label" htmlFor="sgh-player-name">
+                  {t.auth.namePlaceholder}
+                </label>
                 <input
+                  id="sgh-player-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={t.auth.namePlaceholder}
-                  aria-label={t.auth.namePlaceholder}
                   maxLength={32}
-                  className="input min-w-0 flex-1"
+                  autoComplete="nickname"
+                  className="input"
                 />
-                <button type="submit" disabled={busy || !name.trim()} className="btn btn-primary shrink-0">
+                <button type="submit" disabled={busy || !name.trim()} className="btn btn-primary btn-lg btn-block mt-3">
                   {t.auth.create}
                 </button>
               </form>
-              <button type="button" onClick={() => attempt(loginPasskey)} disabled={busy} className="btn btn-secondary btn-block mt-2">
+              <button type="button" onClick={() => attempt(loginPasskey)} disabled={busy} className="btn btn-secondary btn-lg btn-block mt-2">
                 {t.auth.havePasskey}
               </button>
             </>
           ) : (
-            <p className="mt-3 text-xs text-danger">{t.auth.noPasskeySupport}</p>
+            <p className="mt-3 text-sm text-danger">{t.auth.noPasskeySupport}</p>
           )}
         </section>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-faint">
+        <div className="my-5 flex items-center gap-3 text-sm text-faint">
           <span className="h-px flex-1 bg-line" /> {t.auth.or} <span className="h-px flex-1 bg-line" />
         </div>
 
@@ -181,9 +183,9 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           />
         </div>
 
-        {busy && <p className="mt-4 text-[0.8125rem] text-muted">{t.auth.waiting}</p>}
+        {busy && <p className="mt-4 text-sm text-muted">{t.auth.waiting}</p>}
         {error && (
-          <p role="alert" className="mt-4 rounded-(--radius-control) bg-danger/10 px-3 py-2.5 text-[0.8125rem] text-danger">
+          <p role="alert" className="mt-4 rounded-(--radius-control) border border-danger px-3 py-2.5 text-sm text-danger">
             {error}
           </p>
         )}
@@ -210,12 +212,12 @@ function ProviderButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-full items-center gap-3 rounded-(--radius-control) bg-surface-2 px-3.5 py-3 text-left transition-colors hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-45"
+      className="flex w-full items-center gap-3 rounded-(--radius-screen) bg-surface-2 px-4 py-3 text-left hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {icon}
       <span className="min-w-0">
-        <span className="block text-sm font-semibold">{title}</span>
-        <span className="mt-0.5 block text-xs text-muted">{body}</span>
+        <span className="block text-[0.9375rem] font-medium">{title}</span>
+        <span className="mt-0.5 block text-[0.8125rem] text-muted">{body}</span>
       </span>
     </button>
   );

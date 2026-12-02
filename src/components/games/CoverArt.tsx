@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { GameManifest } from "@/lib/games/types";
 import { getScreens, primaryImage } from "@/lib/games/screens";
 import { FallbackImage } from "./FallbackImage";
@@ -56,7 +57,10 @@ export function CoverArt({
 
 function GeneratedCover({ game, portrait }: { game: GameManifest; portrait: boolean }) {
   const { from, to, glyph } = game.cover;
-  const id = `cv-${game.id}-${portrait ? "tall" : "wide"}`;
+  // Id único por instancia: el mismo juego puede salir dos veces en la página
+  // (lista de celular y card de escritorio), y un degradado que apunta a un
+  // SVG oculto no se pinta.
+  const id = `cv${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [w, h] = portrait ? [600, 800] : [1600, 900];
   const viewBox = `0 0 ${w} ${h}`;
 

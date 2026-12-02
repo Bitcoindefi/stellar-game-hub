@@ -122,10 +122,10 @@ export function HeaderSearch() {
           id={listId}
           role="listbox"
           aria-label={t.search.results}
-          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) bg-surface-2 p-1.5 shadow-2xl shadow-black/70"
+          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) border border-line bg-surface p-1.5 shadow-2xl shadow-black"
         >
           {results.length === 0 ? (
-            <p className="px-3 py-2.5 text-[0.8125rem] text-muted">{t.search.none}</p>
+            <p className="px-3 py-2.5 text-sm text-muted">{t.search.none}</p>
           ) : (
             <>
               {results.map((g, i) => (
@@ -137,14 +137,14 @@ export function HeaderSearch() {
                   href={`/games/${g.id}`}
                   onClick={reset}
                   onMouseEnter={() => setCursor(i)}
-                  className={`flex items-center gap-3 rounded-(--radius-control) p-2 ${i === cursor ? "bg-surface-3" : ""}`}
+                  className={`flex items-center gap-3 rounded-(--radius-screen) p-2 ${i === cursor ? "bg-surface-2" : ""}`}
                 >
-                  <span className="aspect-[3/4] w-8 shrink-0 overflow-hidden rounded-[3px] bg-surface-3">
+                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-[8px] bg-surface-3">
                     <CoverArt game={g} shape="tall" alt="" />
                   </span>
                   <span className="min-w-0">
-                    <span className="heading block truncate text-[0.8125rem]">{g.title}</span>
-                    <span className="block truncate text-xs text-muted">
+                    <span className="block truncate text-sm font-medium">{g.title}</span>
+                    <span className="block truncate text-[0.8125rem] text-muted">
                       {g.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}
                     </span>
                   </span>
@@ -153,7 +153,7 @@ export function HeaderSearch() {
               <Link
                 href={`/explorar?q=${encodeURIComponent(term)}`}
                 onClick={reset}
-                className="mt-1 block rounded-(--radius-control) px-3 py-2.5 text-[0.8125rem] font-medium text-muted hover:bg-surface-3 hover:text-text"
+                className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm text-muted hover:bg-surface-2 hover:text-text"
               >
                 {t.search.all}
               </Link>

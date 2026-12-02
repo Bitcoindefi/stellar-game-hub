@@ -7,7 +7,7 @@ import { allGenres, games, gamesByGenre, searchGames } from "@/lib/games/catalog
 import { parseFilters, serializeFilters, type Filters } from "@/lib/games/filters";
 import { genreLabel } from "@/lib/games/i18n";
 import { playableWithoutWallet } from "@/lib/games/labels";
-import { GameCard, GameGrid } from "./GameCard";
+import { GameCard, GameGrid, GameRows } from "./GameCard";
 
 /**
  * El catálogo completo con búsqueda y filtros. En escritorio los filtros van
@@ -75,7 +75,7 @@ export function CatalogBrowser() {
             placeholder={t.search.catalogPlaceholder}
             enterKeyHint="search"
             autoComplete="off"
-            className="input input-search h-11 text-[0.9375rem] sm:text-sm"
+            className="input input-search h-11 text-base sm:text-sm"
           />
         </label>
 
@@ -94,12 +94,12 @@ export function CatalogBrowser() {
           ))}
         </div>
 
-        <p className="mt-5 text-[0.8125rem] text-muted" aria-live="polite">
+        <p className="mt-5 text-sm text-muted" aria-live="polite">
           {t.explore.count(results.length, games.length)}
         </p>
 
         {results.length === 0 ? (
-          <div className="mt-4 rounded-(--radius-panel) bg-surface px-6 py-12 text-center">
+          <div className="panel mt-4 px-6 py-12 text-center">
             <p className="heading text-lg">{t.explore.emptyTitle}</p>
             <p className="mt-1.5 text-muted">{t.explore.emptyBody}</p>
             {filtering && (
@@ -109,15 +109,21 @@ export function CatalogBrowser() {
             )}
           </div>
         ) : (
-          <div className="mt-4">
-            <GameGrid dense>
-              {results.map((g, i) => (
-                <li key={g.id}>
-                  <GameCard game={g} priority={i < 5} />
-                </li>
-              ))}
-            </GameGrid>
-          </div>
+          <>
+            {/* Celular: lista de filas. Pantallas anchas: grilla de cards. */}
+            <div className="mt-1 sm:hidden">
+              <GameRows games={results} />
+            </div>
+            <div className="mt-4 hidden sm:block">
+              <GameGrid dense>
+                {results.map((g, i) => (
+                  <li key={g.id}>
+                    <GameCard game={g} priority={i < 5} />
+                  </li>
+                ))}
+              </GameGrid>
+            </div>
+          </>
         )}
       </div>
 
@@ -125,9 +131,9 @@ export function CatalogBrowser() {
       <aside className="hidden lg:block" aria-label={t.explore.filters}>
         <div className="sticky top-24">
           <div className="flex h-11 items-center justify-between">
-            <h2 className="heading text-sm">{t.explore.filters}</h2>
+            <h2 className="heading text-base">{t.explore.filters}</h2>
             {filtering && (
-              <button type="button" onClick={clear} className="text-xs font-medium text-muted hover:text-text">
+              <button type="button" onClick={clear} className="link text-sm">
                 {t.explore.clear}
               </button>
             )}
@@ -139,7 +145,7 @@ export function CatalogBrowser() {
               </FilterRow>
             </li>
           </ul>
-          <p className="border-t border-line px-3 pb-1 pt-4 text-xs font-medium text-faint">{t.explore.genre}</p>
+          <p className="border-t border-line px-3 pb-1 pt-4 text-[0.8125rem] text-faint">{t.explore.genre}</p>
           <ul className="pb-2">
             {allGenres.map((g) => (
               <li key={g}>
@@ -171,7 +177,7 @@ function FilterRow({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex h-10 w-full items-center gap-2 rounded-(--radius-control) px-3 text-left text-[0.8125rem] transition-colors ${
+      className={`flex h-10 w-full items-center gap-2 rounded-(--radius-control) px-3 text-left text-sm ${
         active ? "bg-surface-2 text-text" : "text-muted hover:text-text"
       }`}
     >

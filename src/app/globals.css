@@ -3,28 +3,34 @@
 /*
  * Stellar Game Hub: sistema visual.
  *
- * Es un launcher: grises neutros, una sola familia tipográfica, texto chico y
- * denso, y controles sobrios. El color lo ponen las capturas de los juegos; el
- * amarillo de Stellar queda sólo para la acción principal (jugar).
+ * Es un launcher, y tiene que sentirse como una app y no como una web: fondo
+ * negro plano, la tipografía del sistema de cada dispositivo, superficies
+ * sólidas (sin degradados, sin transparencias, sin blur) y controles
+ * rectangulares y sobrios. El color lo ponen las capturas de los juegos; el
+ * acento queda sólo para la acción principal (jugar).
  *
  * Los controles (botones, campos, filtros, pestañas) se definen una sola vez
  * acá abajo, en `@layer components`, y se usan por nombre en toda la app. Si
  * hace falta un botón nuevo, es una de estas variantes, no clases sueltas.
  */
 :root {
-  --bg: #101013;
-  --surface: #18181c;
-  --surface-2: #202024;
-  --surface-3: #2a2a2f;
-  --line: #2f2f35;
-  --text: #f4f4f5;
-  --muted: #a5a5ad;
-  --faint: #76767f;
-  --accent: #fdda24;
-  --accent-hover: #ffe45c;
-  --accent-ink: #101013;
+  --bg: #0b0b0c;
+  --surface: #161617;
+  --surface-2: #202022;
+  --surface-3: #2c2c2f;
+  --line: #2a2a2d;
+  --line-strong: #5c5c62;
+  --text: #f5f5f5;
+  --muted: #a8a8ad;
+  --faint: #77777d;
+  --accent: #2bb7ff;
+  --accent-hover: #5cc8ff;
+  --accent-active: #1ea2e6;
+  --accent-ink: #050505;
   --ok: #4ade80;
-  --danger: #f87171;
+  --danger: #ff6b6b;
+  /* La fuente de cada sistema: San Francisco, Roboto, Segoe UI. */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
 }
 
 @theme inline {
@@ -40,9 +46,9 @@
   --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
-  --font-sans: var(--font-ui), system-ui, sans-serif;
-  /* Radios: controles 6px, capturas y cards 8px, paneles y diálogos 12px. */
-  --radius-control: 6px;
+  --font-sans: var(--font-ui);
+  /* Radios: botones chicos 3px, campos 4px, botones y capturas 8px, íconos y paneles 12px. */
+  --radius-control: 4px;
   --radius-screen: 8px;
   --radius-panel: 12px;
 }
@@ -56,40 +62,39 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-ui), system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
   line-height: 1.5;
-  font-feature-settings: "cv11", "ss03";
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgb(255 255 255 / 0.22);
+  background: rgb(43 183 255 / 0.35);
 }
 
 :focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.72);
+  background: rgb(0 0 0 / 0.75);
 }
 
 /* ------------------------------------------------------------------ texto */
 
-/* Título de página o de juego. */
+/* Título de pantalla: grande y liviano, como el encabezado de una app. */
 @utility title {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-wrap: balance;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
 }
 
-/* Título de sección y de card. */
+/* Título de juego, de sección y de fila. */
 @utility heading {
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   line-height: 1.25;
 }
 
@@ -116,10 +121,11 @@ dialog::backdrop {
 
 @layer components {
   /*
-   * Botones. Una altura por tamaño, un radio, un peso. Variantes:
-   *   .btn-primary    la acción principal de la pantalla (una sola)
-   *   .btn-secondary  acciones al lado de la principal
-   *   .btn-outline    acciones sueltas sobre el fondo
+   * Botones. Todos planos: un color sólido o un borde, sin sombras ni
+   * transparencias. Variantes:
+   *   .btn-primary    la acción principal de la pantalla (una sola): sólido
+   *   .btn-secondary  acciones al lado de la principal: gris sólido
+   *   .btn-get        el botón chico de las filas ("JUGAR"): borde y mayúsculas
    *   .btn-ghost      acciones de barra (íconos, "salir")
    */
   .btn {
@@ -128,34 +134,31 @@ dialog::backdrop {
     justify-content: center;
     gap: 0.5rem;
     height: 2.5rem;
-    padding: 0 1rem;
+    padding: 0 1.125rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-control);
-    font-size: 0.875rem;
-    font-weight: 600;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    transition:
-      background-color 120ms,
-      border-color 120ms,
-      color 120ms;
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
   }
   .btn-sm {
     height: 2rem;
     padding: 0 0.75rem;
     font-size: 0.8125rem;
+    border-radius: 6px;
   }
   .btn-lg {
     height: 3rem;
     padding: 0 1.5rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
   .btn-icon {
     width: 2.5rem;
@@ -177,110 +180,130 @@ dialog::backdrop {
     background: var(--accent-hover);
   }
   .btn-primary:active:not(:disabled) {
-    background: #e8c600;
+    background: var(--accent-active);
   }
 
   .btn-secondary {
-    background: rgb(255 255 255 / 0.1);
+    background: var(--surface-3);
     color: var(--text);
   }
   .btn-secondary:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.16);
+    background: #3a3a3e;
   }
   .btn-secondary:active:not(:disabled) {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--surface-2);
   }
 
-  .btn-outline {
-    border-color: rgb(255 255 255 / 0.22);
+  .btn-get {
+    height: 1.875rem;
+    padding: 0 0.875rem;
+    border-color: var(--line-strong);
+    border-radius: 3px;
     color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
   }
-  .btn-outline:hover:not(:disabled) {
-    border-color: rgb(255 255 255 / 0.5);
-    background: rgb(255 255 255 / 0.06);
+  .btn-get:hover:not(:disabled) {
+    border-color: var(--text);
+  }
+  .btn-get:active:not(:disabled) {
+    background: var(--surface-2);
   }
 
   .btn-ghost {
     color: var(--muted);
   }
   .btn-ghost:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--surface-2);
     color: var(--text);
   }
 
-  /* Campos de texto. `.input-search` es la búsqueda con forma de píldora. */
+  /*
+   * Campos de texto: caja oscura con borde fino, que se marca al enfocar.
+   * `.input-search` es la búsqueda: sin borde y con lugar para la lupa.
+   */
   .input {
     display: block;
     width: 100%;
-    height: 2.5rem;
-    padding: 0 0.75rem;
-    border: 1px solid transparent;
+    height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid #3d3d42;
     border-radius: var(--radius-control);
-    background: var(--surface-2);
+    background: #111112;
     color: var(--text);
-    font-size: 0.875rem;
+    font-size: 1rem;
     outline: none;
-    transition:
-      background-color 120ms,
-      border-color 120ms;
   }
   .input::placeholder {
     color: var(--faint);
   }
   .input:hover {
-    background: var(--surface-3);
+    border-color: var(--line-strong);
   }
   .input:focus {
-    border-color: rgb(255 255 255 / 0.55);
-    background: var(--surface-2);
+    border-color: var(--accent);
   }
   .input-search {
-    border-radius: 9999px;
+    height: 2.5rem;
     padding-left: 2.5rem;
+    border-color: transparent;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    font-size: 0.875rem;
   }
-  /* El botón nativo de limpiar de type="search", en gris. */
+  .input-search:hover {
+    border-color: transparent;
+    background: var(--surface-3);
+  }
+  .input-search:focus {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
   .input::-webkit-search-cancel-button {
     filter: grayscale(1) brightness(1.6);
     cursor: pointer;
   }
+  /* Etiqueta de un campo, arriba de la caja. */
+  .field-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
 
-  /* Etiqueta de filtro (géneros). Rectangular, no píldora. */
+  /* Etiqueta de filtro (géneros): rectangular, con borde. */
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
     height: 2rem;
     padding: 0 0.75rem;
+    border: 1px solid #3d3d42;
     border-radius: var(--radius-control);
-    background: var(--surface-2);
     color: var(--muted);
     font-size: 0.8125rem;
-    font-weight: 500;
     white-space: nowrap;
-    transition:
-      background-color 120ms,
-      color 120ms;
   }
   a.tag:hover,
   button.tag:hover {
-    background: var(--surface-3);
+    border-color: var(--line-strong);
     color: var(--text);
   }
   .tag[aria-pressed="true"] {
+    border-color: var(--text);
     background: var(--text);
     color: var(--bg);
   }
 
   /* Pestañas de texto de la barra superior. */
   .tab {
-    position: relative;
     display: inline-flex;
     align-items: center;
     height: 100%;
     color: var(--muted);
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: color 120ms;
+    font-size: 0.9375rem;
   }
   .tab:hover {
     color: var(--text);
@@ -293,17 +316,26 @@ dialog::backdrop {
   .link {
     color: var(--text);
     text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-decoration-color: var(--line-strong);
     text-underline-offset: 3px;
   }
   .link:hover {
     text-decoration-color: currentColor;
   }
 
-  /* Panel: caja con borde para contenido agrupado. */
+  /* Panel: caja sólida para contenido agrupado. */
   .panel {
     border-radius: var(--radius-panel);
     background: var(--surface);
+  }
+
+  /* Caja de datos con borde fino y filas separadas por una línea. */
+  .infobox {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-screen);
+  }
+  .infobox > * + * {
+    border-top: 1px solid var(--line);
   }
 }
 

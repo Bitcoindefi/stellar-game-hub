@@ -1,6 +1,6 @@
 "use client";
 
-import { GameCard, GameGrid } from "@/components/games/GameCard";
+import { GameCard, GameGrid, GameRows } from "@/components/games/GameCard";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
@@ -28,19 +28,23 @@ export default function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-2xl sm:text-3xl">{t.library.title}</h1>
-      <p className="mt-1.5 text-[0.8125rem] text-muted">{session ? t.library.signedIn : t.library.guest}</p>
+      <h1 className="title text-[2rem]">{t.library.title}</h1>
+      <p className="mt-2 text-sm text-muted">{session ? t.library.signedIn : t.library.guest}</p>
 
       {played.length === 0 ? (
         <div className="panel mt-6 px-6 py-14 text-center">
           <p className="heading text-lg">{t.library.emptyTitle}</p>
           <p className="mx-auto mt-1.5 max-w-sm text-muted">{t.library.emptyBody}</p>
-          <Link href="/explorar" className="btn btn-primary mt-5">
+          <Link href="/explorar" className="btn btn-primary mt-6">
             {t.library.emptyCta}
           </Link>
         </div>
       ) : (
-        <div className="mt-6">
+        <>
+          <div className="mt-3 sm:hidden">
+            <GameRows games={played} detail={(g) => `${t.common.plays(progress[g.id]!.plays)}, ${when(format, progress[g.id]!.lastPlayedAt, now)}`} />
+          </div>
+          <div className="mt-6 hidden sm:block">
           <GameGrid>
             {played.map((g) => {
               const p = progress[g.id]!;
@@ -49,7 +53,7 @@ export default function LibraryPage() {
                   <GameCard
                     game={g}
                     footer={
-                      <p className="mt-1 truncate text-xs text-muted">
+                      <p className="mt-1.5 truncate text-[0.8125rem] text-muted">
                         {t.common.plays(p.plays)}, {when(format, p.lastPlayedAt, now)}
                         {g.sdk && p.bestScore > 0 && <>, {t.common.record(p.bestScore.toLocaleString(t.locale)).toLowerCase()}</>}
                       </p>
@@ -59,7 +63,8 @@ export default function LibraryPage() {
               );
             })}
           </GameGrid>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

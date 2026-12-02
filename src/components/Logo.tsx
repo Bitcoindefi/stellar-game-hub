@@ -17,9 +17,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-[0.9375rem] font-bold leading-none tracking-tight">
-        Stellar <span className="font-medium text-muted">Game Hub</span>
-      </span>
+      <span className="text-base font-semibold leading-none">Stellar Game Hub</span>
     </span>
   );
 }

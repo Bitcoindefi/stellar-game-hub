@@ -17,7 +17,7 @@ export default function NotFound() {
         <Logo />
       </Link>
       <p className="score mt-10 text-sm text-muted">404</p>
-      <h1 className="title mt-2 text-2xl sm:text-3xl">{t.notFound.title}</h1>
+      <h1 className="heading mt-2 text-2xl">{t.notFound.title}</h1>
       <p className="mt-2 text-muted">{t.notFound.body}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
         <Link href="/" className="btn btn-primary">

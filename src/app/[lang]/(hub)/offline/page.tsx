@@ -17,7 +17,7 @@ export default async function OfflinePage({ params }: PageProps<"/[lang]/offline
 
   return (
     <div className="panel mx-auto mt-6 max-w-lg px-6 py-12 text-center">
-      <h1 className="title text-2xl">{t.offline.title}</h1>
+      <h1 className="heading text-2xl">{t.offline.title}</h1>
       <p className="mx-auto mt-2 max-w-sm text-muted">{t.offline.body}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
         <RetryButton />

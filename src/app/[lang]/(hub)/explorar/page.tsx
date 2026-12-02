@@ -24,7 +24,7 @@ export default async function ExplorePage({ params }: PageProps<"/[lang]/explora
 
   return (
     <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-2xl sm:text-3xl">{t.title}</h1>
+      <h1 className="title text-[2rem]">{t.title}</h1>
       <div className="mt-5">
         {/* El catálogo lee los filtros de la URL, que sólo existen en el pedido. */}
         <Suspense fallback={<p className="text-[0.8125rem] text-muted">{t.loading}</p>}>
