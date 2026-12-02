@@ -2,8 +2,7 @@
 
 Self-hosteadas para que el build no dependa de Google Fonts.
 
-- `saira-latin.woff2`: Saira variable (ejes `wdth` 50-125 y `wght` 100-900). Títulos y números.
-- `instrument-sans-latin*.woff2`: Instrument Sans variable (`wght` 400-700). Texto.
+- `inter-latin.woff2`: Inter variable (`wght` 100-900), subset latin. Toda la
+  interfaz usa esta familia.
 
-Las dos son SIL Open Font License 1.1. Los archivos salen de
-`@fontsource-variable/saira` e `@fontsource-variable/instrument-sans`, subset latin.
+SIL Open Font License 1.1. El archivo sale de `@fontsource-variable/inter`.

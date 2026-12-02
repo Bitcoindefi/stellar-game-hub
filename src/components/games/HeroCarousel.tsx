@@ -1,27 +1,32 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { GameManifest } from "@/lib/games/types";
-import { walletLabel } from "@/lib/games/labels";
+import { genreLabel, localize } from "@/lib/games/i18n";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
+import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
+import { useWalletLabel } from "./GameCard";
 
 const ROTATE_MS = 8000;
 const SWIPE_PX = 48;
 
 /**
- * La marquesina: la captura del destacado a todo el ancho, con su título como
- * cartel, y abajo la tira de destacados para saltar de uno a otro.
+ * Destacados, como en un launcher: la captura grande a la izquierda y la lista
+ * de títulos a la derecha, donde el activo se va llenando hasta que pasa al
+ * siguiente. En celular la lista se vuelve puntos y se pasa deslizando.
  *
- * Rota sola, pero se frena mientras el jugador la mira de cerca: con el mouse
- * encima, con el foco adentro, al tocarla, con la pestaña oculta o si el
- * sistema pide menos movimiento. En celular se pasa deslizando.
+ * La rotación se frena mientras el jugador mira de cerca: con el mouse
+ * encima, con el foco adentro, al tocar, con la pestaña oculta o si el sistema
+ * pide menos movimiento.
  */
 export function HeroCarousel({ games }: { games: GameManifest[] }) {
+  const lang = useLang();
+  const t = useT();
+  const walletLabel = useWalletLabel();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
-  const active = games[index];
 
   useEffect(() => {
     if (paused || games.length < 2) return;
@@ -41,15 +46,15 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
     };
   }, [index, paused, games.length]);
 
-  if (!active) return null;
-
+  if (games.length === 0) return null;
+  const active = localize(games[index], lang);
   const go = (step: number) => setIndex((i) => (i + step + games.length) % games.length);
-  const wallet = walletLabel(active);
 
   return (
     <section
-      aria-roledescription="carrusel"
-      aria-label="Juegos destacados"
+      aria-roledescription="carousel"
+      aria-label={t.hero.label}
+      className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_13.5rem] xl:grid-cols-[minmax(0,1fr)_15rem]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -58,7 +63,7 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
       }}
     >
       <div
-        className="relative -mx-4 aspect-[4/5] overflow-hidden bg-surface-2 sm:mx-0 sm:aspect-[16/9] sm:rounded-(--radius-panel) lg:aspect-[21/9]"
+        className="relative aspect-[4/5] overflow-hidden rounded-(--radius-panel) bg-surface-2 sm:aspect-video"
         onTouchStart={(e) => {
           touchX.current = e.touches[0].clientX;
           setPaused(true);
@@ -77,63 +82,77 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
             aria-hidden={i !== index}
             className={`absolute inset-0 transition-opacity duration-500 ${i === index ? "opacity-100" : "opacity-0"}`}
           >
-            <CoverArt game={g} variant="hero" priority={i === 0} tallOnPhone />
+            <CoverArt game={g} shape="hero" priority={i === 0} alt="" />
           </div>
         ))}
-        {/* Velo para que el cartel se lea sobre cualquier captura. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg from-30% via-bg/85 via-55% to-transparent to-80% sm:bg-gradient-to-r sm:from-bg/95 sm:from-0% sm:via-bg/60 sm:via-50% sm:to-transparent sm:to-100%" />
+        {/* Velo para que el texto se lea sobre cualquier captura. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black from-20% via-black/85 via-50% to-transparent to-85% sm:bg-gradient-to-tr sm:from-black/90 sm:from-0% sm:via-black/35 sm:via-50% sm:to-transparent sm:to-100%" />
 
-        <div className="absolute inset-x-0 bottom-0 p-5 sm:inset-y-0 sm:flex sm:max-w-[34rem] sm:flex-col sm:justify-end sm:p-8 lg:p-10" aria-live="polite">
-          <p className="text-sm font-semibold text-muted">
-            {active.genres.slice(0, 2).join(", ")}
-            {wallet && `, ${wallet.toLowerCase()}`}
+        <div className="absolute inset-x-0 bottom-0 p-5 sm:max-w-md sm:p-8" aria-live="polite">
+          <p className="text-xs font-medium text-white/70">
+            {active.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}
           </p>
-          <h1 className="marquee mt-2 text-[clamp(3rem,14vw,5.5rem)]">{active.title}</h1>
-          <p className="mt-3 max-w-md text-base text-text/85">{active.tagline}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              href={`/play/${active.id}`}
-              className="rounded-lg bg-accent px-7 py-3 text-base font-bold text-accent-ink hover:brightness-95"
-            >
-              Jugar
+          <h1 className="title mt-1.5 text-3xl sm:text-4xl">{active.title}</h1>
+          <p className="mt-2 text-sm text-white/85 sm:text-[0.9375rem]">{active.tagline}</p>
+          <p className="mt-4 text-[0.8125rem] font-medium text-white/70">{walletLabel(active)}</p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            <Link href={`/play/${active.id}`} className="btn btn-primary btn-lg min-w-36">
+              {t.common.playNow}
             </Link>
-            <Link
-              href={`/games/${active.id}`}
-              className="rounded-lg bg-text/10 px-6 py-3 text-base font-semibold text-text backdrop-blur hover:bg-text/20"
-            >
-              Ver ficha
+            <Link href={`/games/${active.id}`} className="btn btn-secondary btn-lg backdrop-blur">
+              {t.common.details}
             </Link>
           </div>
         </div>
-      </div>
 
-      <ol className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-0">
-        {games.map((g, i) => (
-          <li key={g.id} className="shrink-0 sm:min-w-0">
+        {/* Celular: puntos en vez de la lista. */}
+        <div className="absolute right-4 top-4 flex gap-1.5 lg:hidden">
+          {games.map((g, i) => (
             <button
+              key={g.id}
               type="button"
               onClick={() => setIndex(i)}
+              aria-label={t.hero.item(i + 1, games.length, g.title)}
               aria-current={i === index}
-              aria-label={`Destacado ${i + 1} de ${games.length}: ${g.title}`}
-              className={`relative flex w-44 items-center gap-3 overflow-hidden rounded-lg p-2 text-left transition-colors sm:w-full ${
-                i === index ? "bg-surface-2" : "hover:bg-surface"
-              }`}
-            >
-              <span className="h-10 w-16 shrink-0 overflow-hidden rounded-[4px] ring-1 ring-white/10">
-                <CoverArt game={g} alt="" />
-              </span>
-              <span className={`heading truncate text-sm ${i === index ? "text-text" : "text-muted"}`}>{g.title}</span>
-              {i === index && !paused && games.length > 1 && (
-                <span
-                  key={index}
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent"
-                  style={{ animation: `marquee-progress ${ROTATE_MS}ms linear forwards` }}
-                />
-              )}
-            </button>
-          </li>
-        ))}
+              className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/45"}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      <ol className="hidden flex-col gap-1 lg:flex">
+        {games.map((game, i) => {
+          const g = localize(game, lang);
+          const current = i === index;
+          return (
+            <li key={g.id} className="min-h-0 flex-1">
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-current={current}
+                aria-label={t.hero.item(i + 1, games.length, g.title)}
+                className={`relative flex h-full w-full items-center gap-3 overflow-hidden rounded-(--radius-panel) px-3 py-2 text-left transition-colors ${
+                  current ? "bg-surface-2" : "hover:bg-surface"
+                }`}
+              >
+                {current && !paused && games.length > 1 && (
+                  <span
+                    key={index}
+                    aria-hidden="true"
+                    className="absolute inset-0 origin-left bg-white/[0.07]"
+                    style={{ animation: `hero-progress ${ROTATE_MS}ms linear forwards` }}
+                  />
+                )}
+                <span className="relative aspect-[3/4] h-full max-h-14 shrink-0 overflow-hidden rounded-[4px] bg-surface-3">
+                  <CoverArt game={g} shape="tall" alt="" />
+                </span>
+                <span className={`relative line-clamp-2 text-[0.8125rem] leading-snug ${current ? "font-semibold text-text" : "text-muted"}`}>
+                  {g.title}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

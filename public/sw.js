@@ -13,11 +13,13 @@
  *
  * Al cambiar la lógica, subí VERSION: se descartan los caches viejos.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `sgh-static-${VERSION}`;
 const ASSETS = `sgh-assets-${VERSION}`;
 const PAGES = `sgh-pages-${VERSION}`;
-const OFFLINE_URL = "/offline";
+// Una página "sin conexión" por idioma.
+const OFFLINE = { es: "/es/offline", en: "/en/offline" };
+const offlineFor = (url) => (new URL(url).pathname.startsWith("/en") ? OFFLINE.en : OFFLINE.es);
 const MAX_PAGES = 40;
 const MAX_ASSETS = 160;
 
@@ -25,7 +27,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(PAGES)
-      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" })))
+      .then((cache) => Promise.all(Object.values(OFFLINE).map((url) => cache.add(new Request(url, { cache: "reload" })))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -70,12 +72,13 @@ async function pageNetworkFirst(request) {
   const cache = await caches.open(PAGES);
   try {
     const res = await fetch(request);
-    if (res.ok && res.type === "basic") {
+    // Las redirecciones de idioma (URL sin prefijo) dependen del visitante: no se guardan.
+    if (res.ok && res.type === "basic" && !res.redirected) {
       cache.put(request, res.clone()).then(() => trim(PAGES, MAX_PAGES));
     }
     return res;
   } catch {
-    return (await cache.match(request)) || (await cache.match(OFFLINE_URL)) || Response.error();
+    return (await cache.match(request)) || (await cache.match(offlineFor(request.url))) || Response.error();
   }
 }
 

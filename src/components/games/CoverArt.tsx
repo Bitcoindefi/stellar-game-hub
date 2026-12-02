@@ -7,30 +7,33 @@ import { FallbackImage } from "./FallbackImage";
  * no el arte propio del juego, y si no una portada generada desde el manifiesto
  * (dos colores y un glifo), así un juego nuevo tiene arte desde el primer
  * minuto.
+ *
+ * `shape` elige la captura: "wide" la apaisada (16:9), "tall" la vertical (la
+ * vista de celular, para las cards 3:4) y "hero" la apaisada en escritorio y
+ * la vertical en pantallas angostas.
  */
 export function CoverArt({
   game,
-  variant = "card",
+  shape = "wide",
   src,
   alt,
   priority = false,
-  tallOnPhone = false,
   className = "",
 }: {
   game: GameManifest;
-  variant?: "card" | "hero";
+  shape?: "wide" | "tall" | "hero";
   /** Fuerza una imagen puntual (por ejemplo, una captura de la galería). */
   src?: string;
+  /** Por defecto, el título del juego. Pasá "" si la imagen es decorativa. */
   alt?: string;
   /** true para la imagen principal de la página: se carga sin esperar. */
   priority?: boolean;
-  /** En pantallas angostas usa la captura vertical del juego, si hay. */
-  tallOnPhone?: boolean;
   className?: string;
 }) {
-  const image = src ?? primaryImage(game);
-  const tall = tallOnPhone ? getScreens(game.id).tall : null;
-  const generated = <GeneratedCover game={game} variant={variant} />;
+  const { tall } = getScreens(game.id);
+  const wide = primaryImage(game);
+  const image = src ?? (shape === "tall" ? (tall ?? wide) : wide);
+  const generated = <GeneratedCover game={game} portrait={shape === "tall"} />;
   if (!image) return <span className={`block h-full w-full ${className}`}>{generated}</span>;
 
   // La portada generada queda abajo como fondo mientras la imagen carga (o si
@@ -39,10 +42,10 @@ export function CoverArt({
     <span className={`relative block h-full w-full overflow-hidden ${className}`}>
       {generated}
       <picture>
-        {tall && <source media="(max-width: 639px)" srcSet={tall} />}
+        {shape === "hero" && !src && tall && <source media="(max-width: 639px)" srcSet={tall} />}
         <FallbackImage
           src={image}
-          alt={alt ?? `Captura de ${game.title}`}
+          alt={alt ?? game.title}
           priority={priority}
           className="absolute inset-0 h-full w-full object-cover object-top"
         />
@@ -51,10 +54,10 @@ export function CoverArt({
   );
 }
 
-function GeneratedCover({ game, variant }: { game: GameManifest; variant: "card" | "hero" }) {
+function GeneratedCover({ game, portrait }: { game: GameManifest; portrait: boolean }) {
   const { from, to, glyph } = game.cover;
-  const id = `cv-${game.id}-${variant}`;
-  const [w, h] = variant === "hero" ? [1600, 900] : [800, 500];
+  const id = `cv-${game.id}-${portrait ? "tall" : "wide"}`;
+  const [w, h] = portrait ? [600, 800] : [1600, 900];
   const viewBox = `0 0 ${w} ${h}`;
 
   return (
@@ -63,7 +66,7 @@ function GeneratedCover({ game, variant }: { game: GameManifest; variant: "card"
       preserveAspectRatio="xMidYMid slice"
       className="block h-full w-full"
       role="img"
-      aria-label={`Portada de ${game.title}`}
+      aria-label={game.title}
     >
       <defs>
         <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
@@ -77,8 +80,7 @@ function GeneratedCover({ game, variant }: { game: GameManifest; variant: "card"
       </defs>
       <rect width={w} height={h} fill={`url(#${id}-g)`} />
       <Stars w={w} h={h} seed={game.id.length * 7919} />
-      {/* En el hero el glifo va a la derecha para no quedar detrás del título. */}
-      <Glyph glyph={glyph} w={w} h={h} cx={variant === "hero" ? w * 0.7 : w / 2} />
+      <Glyph glyph={glyph} w={w} h={h} cx={w / 2} />
       <rect width={w} height={h} fill={`url(#${id}-v)`} />
     </svg>
   );

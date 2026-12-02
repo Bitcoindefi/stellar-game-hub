@@ -7,14 +7,15 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: SITE_NAME,
     short_name: "Game Hub",
-    description: "Juegos web del ecosistema Stellar, listos para jugar en el navegador.",
-    lang: "es",
+    // El manifiesto es uno solo para los dos idiomas: va en inglés, y las URLs
+    // sin prefijo redirigen al idioma de cada jugador.
+    description: "Web games from the Stellar ecosystem, ready to play in your browser.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: "#0d0e1c",
-    theme_color: "#0d0e1c",
+    background_color: "#101013",
+    theme_color: "#101013",
     categories: ["games", "entertainment"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -23,8 +24,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
     shortcuts: [
-      { name: "Explorar juegos", short_name: "Explorar", url: "/explorar" },
-      { name: "Tu biblioteca", short_name: "Biblioteca", url: "/library" },
+      { name: "Browse games", short_name: "Browse", url: "/explorar" },
+      { name: "Library", short_name: "Library", url: "/library" },
     ],
   };
 }

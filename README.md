@@ -17,6 +17,9 @@ récords y tus logros a una cuenta de Stellar.
   juegos de Stellar, cada uno corriendo desde su propio sitio.
 - **PWA**: se instala como app, con íconos propios y un service worker que
   deja la tienda y tu biblioteca a mano aunque se corte la red.
+- **Español e inglés**: cada página existe en `/es/...` y `/en/...`. Una URL sin
+  prefijo abre en español si el visitante está en un país de habla hispana y
+  en inglés en el resto; el selector ES/EN lo cambia y lo recuerda.
 
 Corre en **testnet**. Nada de lo que hace esta versión usa dinero real.
 
@@ -24,8 +27,43 @@ En vivo: **https://stellargame.vercel.app**. Cada push a `main` despliega a
 producción en Vercel.
 
 Stack: Next.js 16 (App Router, Cache Components), React 19, Tailwind 4 y
-TypeScript. Las fuentes (Saira e Instrument Sans) van self-hosteadas en
-`src/app/fonts/`, así el build no depende de ningún servicio externo.
+TypeScript. La fuente (Inter) va self-hosteada en `src/app/fonts/`, así el
+build no depende de ningún servicio externo.
+
+## Diseño
+
+El hub se ve y se usa como un launcher: barra lateral con acceso rápido a lo
+último que jugaste, destacados con la lista al costado, cards verticales y
+listas compactas. Los controles se definen **una sola vez** en
+[`src/app/globals.css`](src/app/globals.css) y se usan por nombre:
+
+| Clase | Para qué |
+|---|---|
+| `btn` + `btn-primary` / `btn-secondary` / `btn-outline` / `btn-ghost` | Botones. Tamaños `btn-sm`, `btn-lg`; `btn-icon`, `btn-block`. |
+| `input`, `input-search` | Campos de texto y la búsqueda con forma de píldora. |
+| `tag` | Etiquetas de filtro; `aria-pressed="true"` las marca. |
+| `tab` | Pestañas de la barra superior; `aria-current="page"` la activa. |
+| `link`, `panel` | Links dentro de texto y cajas de contenido. |
+| `title`, `heading`, `score` | Título de página, título de sección y números. |
+
+Un botón nuevo es una de esas variantes, no clases sueltas.
+
+## Idiomas
+
+- Textos de la interfaz: [`src/lib/i18n/dictionaries/es.ts`](src/lib/i18n/dictionaries/es.ts)
+  y `en.ts`. TypeScript y un test exigen que tengan las mismas claves.
+- Textos de los juegos: el catálogo se escribe en español y su versión en
+  inglés vive en [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts) (bajada,
+  descripción, controles, características, géneros, licencias). Al sumar un
+  juego, sumá su entrada ahí: un test falla si falta.
+- Qué idioma abre: [`src/proxy.ts`](src/proxy.ts) redirige las URLs sin prefijo
+  con `pickLocale` ([`src/lib/i18n/config.ts`](src/lib/i18n/config.ts)): primero
+  la elección del selector (cookie `sgh_lang`), después el país que informa
+  Vercel (`x-vercel-ip-country`), y si no hay país, el idioma del navegador.
+  Las URLs con prefijo nunca redirigen, así los buscadores indexan los dos
+  idiomas (cada página declara su `hreflang`).
+- Links internos: usá `Link` de `@/components/i18n/Link`, que antepone el
+  idioma actual.
 
 ## Correrlo
 
@@ -53,7 +91,8 @@ La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
 1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
    (juegos propios) o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
    URL, título, géneros, portada (imagen, o dos colores y un glifo), autor,
-   licencia, repo y qué usa de Stellar.
+   licencia, repo y qué usa de Stellar. Sumá sus textos en inglés en
+   [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts).
 2. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
 3. Sacale capturas (ver abajo). Sin capturas usa su `cover.image` o una
    portada generada con sus dos colores y su glifo.

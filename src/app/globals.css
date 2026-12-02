@@ -1,26 +1,30 @@
 @import "tailwindcss";
 
 /*
- * Stellar Game Hub: tokens de marca.
+ * Stellar Game Hub: sistema visual.
  *
- * Una sala de juegos de noche: índigo de medianoche de fondo, papel cálido
- * para el texto y el amarillo de Stellar como único acento, reservado para la
- * acción principal (jugar). El color lo ponen las capturas de los juegos, no
- * el chrome.
+ * Es un launcher: grises neutros, una sola familia tipográfica, texto chico y
+ * denso, y controles sobrios. El color lo ponen las capturas de los juegos; el
+ * amarillo de Stellar queda sólo para la acción principal (jugar).
+ *
+ * Los controles (botones, campos, filtros, pestañas) se definen una sola vez
+ * acá abajo, en `@layer components`, y se usan por nombre en toda la app. Si
+ * hace falta un botón nuevo, es una de estas variantes, no clases sueltas.
  */
 :root {
-  --bg: #0d0e1c;
-  --surface: #151729;
-  --surface-2: #1d2038;
-  --surface-3: #282c4b;
-  --line: #2e3254;
-  --text: #f3f0e6;
-  --muted: #abaec8;
-  --faint: #7c80a8;
+  --bg: #101013;
+  --surface: #18181c;
+  --surface-2: #202024;
+  --surface-3: #2a2a2f;
+  --line: #2f2f35;
+  --text: #f4f4f5;
+  --muted: #a5a5ad;
+  --faint: #76767f;
   --accent: #fdda24;
-  --accent-ink: #14121f;
-  --ok: #5fe0a8;
-  --danger: #ff6b6b;
+  --accent-hover: #ffe45c;
+  --accent-ink: #101013;
+  --ok: #4ade80;
+  --danger: #f87171;
 }
 
 @theme inline {
@@ -36,11 +40,11 @@
   --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
-  --font-sans: var(--font-text), system-ui, sans-serif;
-  --font-display: var(--font-display-face), "Arial Narrow", system-ui, sans-serif;
-  /* Las capturas son pantallas: esquinas apenas redondeadas. Los paneles, más. */
-  --radius-screen: 6px;
-  --radius-panel: 14px;
+  --font-sans: var(--font-ui), system-ui, sans-serif;
+  /* Radios: controles 6px, capturas y cards 8px, paneles y diálogos 12px. */
+  --radius-control: 6px;
+  --radius-screen: 8px;
+  --radius-panel: 12px;
 }
 
 html {
@@ -52,49 +56,50 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-text), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss03";
   -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: rgb(255 255 255 / 0.22);
 }
 
-/*
- * Tipografía. Saira tiene eje de ancho: los títulos van condensados y pesados,
- * como el cartel de una sala de arcade; los subtítulos, un poco más abiertos.
- */
-@utility marquee {
-  font-family: var(--font-display);
-  font-stretch: 68%;
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: -0.005em;
-  text-transform: uppercase;
+:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+
+/* ------------------------------------------------------------------ texto */
+
+/* Título de página o de juego. */
+@utility title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
+/* Título de sección y de card. */
 @utility heading {
-  font-family: var(--font-display);
-  font-stretch: 84%;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0;
-  text-wrap: balance;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
-/* Números de marcador: puntajes, puestos, contadores. */
+/* Números que cambian: puntajes, puestos, contadores. */
 @utility score {
-  font-family: var(--font-display);
-  font-stretch: 78%;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* Scroll horizontal de las filas de juegos sin barra visible. */
+/* Scroll horizontal sin barra visible. */
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -107,14 +112,202 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* -------------------------------------------------------------- controles */
+
+@layer components {
+  /*
+   * Botones. Una altura por tamaño, un radio, un peso. Variantes:
+   *   .btn-primary    la acción principal de la pantalla (una sola)
+   *   .btn-secondary  acciones al lado de la principal
+   *   .btn-outline    acciones sueltas sobre el fondo
+   *   .btn-ghost      acciones de barra (íconos, "salir")
+   */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      color 120ms;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .btn-lg {
+    height: 3rem;
+    padding: 0 1.5rem;
+    font-size: 0.9375rem;
+  }
+  .btn-icon {
+    width: 2.5rem;
+    padding: 0;
+  }
+  .btn-icon.btn-sm {
+    width: 2rem;
+  }
+  .btn-block {
+    display: flex;
+    width: 100%;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    background: #e8c600;
+  }
+
+  .btn-secondary {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--text);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .btn-secondary:active:not(:disabled) {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .btn-outline {
+    border-color: rgb(255 255 255 / 0.22);
+    color: var(--text);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .btn-ghost {
+    color: var(--muted);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--text);
+  }
+
+  /* Campos de texto. `.input-search` es la búsqueda con forma de píldora. */
+  .input {
+    display: block;
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.875rem;
+    outline: none;
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+  .input::placeholder {
+    color: var(--faint);
+  }
+  .input:hover {
+    background: var(--surface-3);
+  }
+  .input:focus {
+    border-color: rgb(255 255 255 / 0.55);
+    background: var(--surface-2);
+  }
+  .input-search {
+    border-radius: 9999px;
+    padding-left: 2.5rem;
+  }
+  /* El botón nativo de limpiar de type="search", en gris. */
+  .input::-webkit-search-cancel-button {
+    filter: grayscale(1) brightness(1.6);
+    cursor: pointer;
+  }
+
+  /* Etiqueta de filtro (géneros). Rectangular, no píldora. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+  a.tag:hover,
+  button.tag:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+  .tag[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* Pestañas de texto de la barra superior. */
+  .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 120ms;
+  }
+  .tab:hover {
+    color: var(--text);
+  }
+  .tab[aria-current="page"] {
+    color: var(--text);
+  }
+
+  /* Link de texto dentro de un párrafo o una ficha. */
+  .link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Panel: caja con borde para contenido agrupado. */
+  .panel {
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
 }
 
-dialog::backdrop {
-  background: rgb(6 7 16 / 0.78);
-}
+/* ------------------------------------------------------------ movimiento */
 
 @keyframes toast-in {
   from {
@@ -130,7 +323,7 @@ dialog::backdrop {
   animation: toast-in 220ms ease-out;
 }
 
-@keyframes marquee-progress {
+@keyframes hero-progress {
   from {
     transform: scaleX(0);
   }

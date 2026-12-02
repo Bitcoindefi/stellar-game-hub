@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 
 /**
  * Galería de capturas de un juego: un carril con snap que se pasa con el dedo,
@@ -8,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
  * captura la abre a pantalla completa.
  */
 export function ScreenGallery({ title, images }: { title: string; images: string[] }) {
+  const t = useT().game;
   const railRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
@@ -51,7 +53,7 @@ export function ScreenGallery({ title, images }: { title: string; images: string
         ref={railRef}
         tabIndex={many ? 0 : undefined}
         role={many ? "group" : undefined}
-        aria-label={many ? `Capturas de ${title}` : undefined}
+        aria-label={many ? t.gallery(title) : undefined}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") show(Math.min(index + 1, images.length - 1));
           if (e.key === "ArrowLeft") show(Math.max(index - 1, 0));
@@ -64,15 +66,15 @@ export function ScreenGallery({ title, images }: { title: string; images: string
             type="button"
             data-index={i}
             onClick={() => setZoomed(i)}
-            aria-label={`Ampliar captura ${i + 1} de ${images.length}`}
-            className={`relative aspect-video shrink-0 snap-center overflow-hidden rounded-(--radius-screen) bg-surface-2 ring-1 ring-white/10 ${
+            aria-label={t.zoom(i + 1, images.length)}
+            className={`relative aspect-video shrink-0 cursor-zoom-in snap-center overflow-hidden rounded-(--radius-screen) bg-surface-2 ${
               many ? "w-[88%] sm:w-full" : "w-full"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- capturas ya dimensionadas */}
             <img
               src={src}
-              alt={`${title}, captura ${i + 1}`}
+              alt={t.shot(title, i + 1)}
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
               decoding="async"
@@ -83,16 +85,16 @@ export function ScreenGallery({ title, images }: { title: string; images: string
       </div>
 
       {many && (
-        <ul className="mt-3 flex gap-2">
+        <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-0.5">
           {images.map((src, i) => (
-            <li key={src} className="w-24 sm:w-28">
+            <li key={src} className="w-24 shrink-0 sm:w-32">
               <button
                 type="button"
                 onClick={() => show(i)}
-                aria-label={`Ver captura ${i + 1}`}
+                aria-label={t.view(i + 1)}
                 aria-current={i === index}
                 className={`block aspect-video w-full overflow-hidden rounded-[4px] transition-opacity ${
-                  i === index ? "opacity-100 ring-2 ring-accent" : "opacity-55 ring-1 ring-white/10 hover:opacity-100"
+                  i === index ? "opacity-100 outline outline-2 outline-white" : "opacity-50 hover:opacity-100"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- miniatura de la misma captura */}
@@ -107,12 +109,12 @@ export function ScreenGallery({ title, images }: { title: string; images: string
         ref={dialogRef}
         onClose={() => setZoomed(null)}
         onClick={() => setZoomed(null)}
-        aria-label={`Captura de ${title}`}
+        aria-label={t.gallery(title)}
         className="m-auto max-h-[92dvh] max-w-[96vw] overflow-hidden rounded-(--radius-screen) bg-transparent p-0"
       >
         {zoomed !== null && (
           // eslint-disable-next-line @next/next/no-img-element -- la misma captura, a tamaño real
-          <img src={images[zoomed]} alt={`${title}, captura ${zoomed + 1}`} className="max-h-[92dvh] w-auto max-w-full" />
+          <img src={images[zoomed]} alt={t.shot(title, zoomed + 1)} className="max-h-[92dvh] w-auto max-w-full" />
         )}
       </dialog>
     </div>

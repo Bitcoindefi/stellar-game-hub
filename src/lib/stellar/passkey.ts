@@ -1,6 +1,7 @@
 "use client";
 
 import { passkeyConfig, stellar } from "./config";
+import { HubError } from "./errors";
 
 /**
  * Cuenta con passkey (smart account de OpenZeppelin vía smart-account-kit).
@@ -38,7 +39,7 @@ export async function createPasskeyAccount(userName: string) {
   const kit = await loadKit();
   const result = await kit.createWallet(passkeyConfig.rpName, userName, { autoSubmit: true });
   if (result.submitResult && !result.submitResult.success) {
-    throw new Error("No se pudo desplegar la cuenta en testnet. Probá de nuevo en un rato.");
+    throw new HubError("passkey_deploy");
   }
   return result.contractId;
 }
@@ -47,7 +48,7 @@ export async function createPasskeyAccount(userName: string) {
 export async function loginWithPasskey() {
   const kit = await loadKit();
   const result = await kit.connectWallet({ prompt: true });
-  if (!result) throw new Error("No se eligió ninguna passkey.");
+  if (!result) throw new HubError("passkey_none");
   return result.contractId;
 }
 

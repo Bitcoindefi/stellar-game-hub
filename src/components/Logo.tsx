@@ -4,8 +4,8 @@
  */
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="var(--text)" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
+      <rect width="32" height="32" rx="7" fill="var(--text)" />
       <ellipse cx="16" cy="16" rx="11" ry="5.5" fill="none" stroke="var(--bg)" strokeWidth="2.2" transform="rotate(-28 16 16)" />
       <circle cx="16" cy="16" r="4" fill="var(--bg)" />
       <circle cx="25.2" cy="10.6" r="2.6" fill="var(--accent)" stroke="var(--text)" strokeWidth="1" />
@@ -17,9 +17,8 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="leading-none">
-        <span className="marquee block text-[1.375rem]">Stellar</span>
-        <span className="heading block text-[0.8125rem] text-muted">Game Hub</span>
+      <span className="text-[0.9375rem] font-bold leading-none tracking-tight">
+        Stellar <span className="font-medium text-muted">Game Hub</span>
       </span>
     </span>
   );

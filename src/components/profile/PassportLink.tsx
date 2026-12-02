@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
 
 /**
  * Tarjeta para vincular el perfil de Stellar Passport del jugador. El servidor
@@ -60,17 +61,8 @@ function subscribe(cb: () => void) {
   return () => window.removeEventListener(EVENT, cb);
 }
 
-const MESSAGES: Record<string, string> = {
-  not_configured: "La vinculación con Passport todavía no está habilitada en este hub.",
-  not_found: "No hay un perfil de Passport con ese usuario de GitHub.",
-  invalid_username: "Ese no es un usuario de GitHub válido.",
-  address_mismatch: "Ese perfil de Passport tiene otra dirección de Stellar. Entrá al hub con la misma cuenta que usás en Passport.",
-  no_address: "Ese perfil de Passport no tiene una dirección de Stellar cargada.",
-  passport_unreachable: "Passport no responde. Probá de nuevo en un rato.",
-  passport_error: "Passport devolvió un error. Probá de nuevo en un rato.",
-};
-
 export function PassportLink({ address }: { address: string }) {
+  const t = useT().passport;
   const linked = useSyncExternalStore(subscribe, () => read(address), () => null);
   const [username, setUsername] = useState("");
   const [state, setState] = useState<"idle" | "checking">("idle");
@@ -88,52 +80,50 @@ export function PassportLink({ address }: { address: string }) {
         write(address, { ...data.profile, verifiedAt: Date.now() });
         setUsername("");
       } else {
-        setError(MESSAGES[data.error ?? data.reason ?? ""] ?? "No se pudo verificar el perfil.");
+        setError(t.errors[data.error ?? data.reason ?? ""] ?? t.fallbackError);
       }
     } catch {
-      setError(MESSAGES.passport_unreachable);
+      setError(t.errors.passport_unreachable);
     } finally {
       setState("idle");
     }
   };
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
+    <section className="panel p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-extrabold">Stellar Passport</h2>
-        {linked && <span className="rounded-full bg-ok/15 px-2.5 py-0.5 text-[11px] font-bold text-ok">Verificado</span>}
+        <h2 className="heading text-sm">Stellar Passport</h2>
+        {linked && <span className="rounded-[4px] bg-ok/15 px-2 py-0.5 text-xs font-medium text-ok">{t.verified}</span>}
       </div>
 
       {linked ? (
         <div className="mt-4 flex items-center gap-3">
           {linked.avatarUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={linked.avatarUrl} alt="" width={44} height={44} className="h-11 w-11 rounded-full" />
+            <img src={linked.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-bold">{linked.displayName ?? linked.githubUsername}</p>
+            <p className="truncate font-semibold">{linked.displayName ?? linked.githubUsername}</p>
             <p className="truncate text-xs text-muted">
-              @{linked.githubUsername}
-              {linked.roleTitle && ` · ${linked.roleTitle}`}
-              {linked.scfTier && ` · SCF ${linked.scfTier}`}
-              {linked.projects !== null && ` · ${linked.projects} ${linked.projects === 1 ? "proyecto" : "proyectos"}`}
+              {[
+                `@${linked.githubUsername}`,
+                linked.roleTitle,
+                linked.scfTier && `SCF ${linked.scfTier}`,
+                linked.projects !== null && t.projects(linked.projects),
+              ]
+                .filter(Boolean)
+                .join(", ")}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => write(address, null)}
-            className="text-xs font-semibold text-muted hover:text-text"
-          >
-            Desvincular
+          <button type="button" onClick={() => write(address, null)} className="btn btn-outline btn-sm">
+            {t.unlink}
           </button>
         </div>
       ) : (
         <>
-          <p className="mt-1 text-xs text-muted">
-            Vinculá tu perfil de builder. Se verifica que tenga la misma dirección de Stellar con la que entraste.
-          </p>
+          <p className="mt-1.5 max-w-[60ch] text-[0.8125rem] text-muted">{t.intro}</p>
           <form
-            className="mt-3 flex gap-2"
+            className="mt-3 flex max-w-md gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               if (username.trim()) verify();
@@ -142,27 +132,24 @@ export function PassportLink({ address }: { address: string }) {
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Tu usuario de GitHub en Passport"
-              aria-label="Usuario de GitHub en Stellar Passport"
+              placeholder={t.placeholder}
+              aria-label={t.label}
               maxLength={39}
-              className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+              autoCapitalize="none"
+              autoCorrect="off"
+              className="input min-w-0 flex-1"
             />
-            <button
-              type="submit"
-              disabled={state === "checking" || !username.trim()}
-              className="rounded-lg bg-accent px-3 py-2 text-sm font-bold text-accent-ink disabled:opacity-50"
-            >
-              {state === "checking" ? "Verificando…" : "Vincular"}
+            <button type="submit" disabled={state === "checking" || !username.trim()} className="btn btn-secondary shrink-0">
+              {state === "checking" ? t.verifying : t.link}
             </button>
           </form>
-          {error && <p role="alert" className="mt-3 text-xs text-danger">{error}</p>}
-          <a
-            href="https://stellarpassport.xyz"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-block text-xs font-semibold text-accent hover:underline"
-          >
-            ¿No tenés Passport? Crealo acá
+          {error && (
+            <p role="alert" className="mt-3 text-[0.8125rem] text-danger">
+              {error}
+            </p>
+          )}
+          <a href="https://stellarpassport.xyz" target="_blank" rel="noreferrer" className="link mt-3 inline-block text-[0.8125rem]">
+            {t.create}
           </a>
         </>
       )}

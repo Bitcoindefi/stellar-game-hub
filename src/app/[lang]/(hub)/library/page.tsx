@@ -1,0 +1,66 @@
+"use client";
+
+import { GameCard, GameGrid } from "@/components/games/GameCard";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { useT } from "@/components/i18n/I18nProvider";
+import { Link } from "@/components/i18n/Link";
+import { games } from "@/lib/games/catalog";
+import { usePlayerProgress } from "@/lib/progress";
+
+/** "hoy", "ayer", "hace 3 días": cuándo fue la última partida. */
+function when(format: Intl.RelativeTimeFormat, timestamp: number, now: number) {
+  const days = Math.round((timestamp - now) / 86_400_000);
+  if (days > -31) return format.format(days, "day");
+  return format.format(Math.round(days / 30), "month");
+}
+
+export default function LibraryPage() {
+  const { profileId, session } = useAuth();
+  const t = useT();
+  const progress = usePlayerProgress(profileId);
+  const format = new Intl.RelativeTimeFormat(t.locale, { numeric: "auto" });
+
+  const played = games
+    .filter((g) => progress[g.id]?.plays)
+    .sort((a, b) => (progress[b.id]?.lastPlayedAt ?? 0) - (progress[a.id]?.lastPlayedAt ?? 0));
+  // La fecha de referencia sale del propio progreso: el render queda puro.
+  const now = Math.max(0, ...played.map((g) => progress[g.id]!.lastPlayedAt));
+
+  return (
+    <div className="mx-auto max-w-[90rem]">
+      <h1 className="title text-2xl sm:text-3xl">{t.library.title}</h1>
+      <p className="mt-1.5 text-[0.8125rem] text-muted">{session ? t.library.signedIn : t.library.guest}</p>
+
+      {played.length === 0 ? (
+        <div className="panel mt-6 px-6 py-14 text-center">
+          <p className="heading text-lg">{t.library.emptyTitle}</p>
+          <p className="mx-auto mt-1.5 max-w-sm text-muted">{t.library.emptyBody}</p>
+          <Link href="/explorar" className="btn btn-primary mt-5">
+            {t.library.emptyCta}
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-6">
+          <GameGrid>
+            {played.map((g) => {
+              const p = progress[g.id]!;
+              return (
+                <li key={g.id}>
+                  <GameCard
+                    game={g}
+                    footer={
+                      <p className="mt-1 truncate text-xs text-muted">
+                        {t.common.plays(p.plays)}, {when(format, p.lastPlayedAt, now)}
+                        {g.sdk && p.bestScore > 0 && <>, {t.common.record(p.bestScore.toLocaleString(t.locale)).toLowerCase()}</>}
+                      </p>
+                    }
+                  />
+                </li>
+              );
+            })}
+          </GameGrid>
+        </div>
+      )}
+    </div>
+  );
+}

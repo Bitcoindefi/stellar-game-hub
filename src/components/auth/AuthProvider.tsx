@@ -1,6 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useT } from "@/components/i18n/I18nProvider";
+import type { Dictionary } from "@/lib/i18n";
+import { HubError } from "@/lib/stellar/errors";
 import { connectWithWalletKit, disconnectWalletKit } from "@/lib/stellar/wallet-kit";
 import { connectCosmosWallet } from "@/lib/stellar/cosmos-wallet";
 import {
@@ -22,12 +25,6 @@ export type Session =
   | { kind: "wallet"; address: string }
   | { kind: "cosmos"; address: string }
   | { kind: "passkey"; address: string };
-
-export const SESSION_LABEL: Record<Session["kind"], string> = {
-  wallet: "Wallet de Stellar",
-  cosmos: "Cosmos Pay Wallet",
-  passkey: "Smart account con passkey",
-};
 
 type Profile = { displayName: string };
 
@@ -75,18 +72,19 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-function errorMessage(e: unknown) {
+/** El mensaje que ve el jugador, en su idioma. Nunca el texto crudo de una librería. */
+function errorMessage(e: unknown, t: Dictionary["auth"]) {
+  if (e instanceof HubError) return t.errors[e.code] ?? t.errorGeneric;
   const msg = e instanceof Error ? e.message : String(e);
-  if (/not ?allowed|cancel|abort|reject|denied/i.test(msg)) return "Cancelaste la operación.";
-  return msg || "Algo salió mal. Probá de nuevo.";
+  if (/not ?allowed|cancel|abort|reject|denied/i.test(msg)) return t.errorCancelled;
+  return t.errorGeneric;
 }
 
-const defaultName = (s: Session | null) =>
-  s ? `Jugador ${s.address.slice(-4)}` : "Invitado";
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const t = useT().auth;
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<Profile>({ displayName: "Invitado" });
+  // null = el jugador no eligió nombre: se muestra uno por defecto en su idioma.
+  const [savedName, setSavedName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -97,8 +95,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(next);
     writeJson(SESSION_KEY, next);
     const id = next?.address ?? "guest";
-    setProfile(readJson<Profile>(profileKey(id)) ?? { displayName: defaultName(next) });
+    setSavedName(readJson<Profile>(profileKey(id))?.displayName ?? null);
   }, []);
+
+  const defaultName = session ? t.playerName(session.address.slice(-4)) : t.guestName;
+  const profile = useMemo<Profile>(() => ({ displayName: savedName ?? defaultName }), [savedName, defaultName]);
 
   // Restaurar al cargar. Para passkey se confirma contra el kit (que verifica
   // la smart account on-chain); si no hay sesión válida, se vuelve a invitado.
@@ -129,12 +130,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       adopt(await fn());
       return true;
     } catch (e) {
-      setError(errorMessage(e));
+      setError(errorMessage(e, t));
       return false;
     } finally {
       setBusy(false);
     }
-  }, [adopt]);
+  }, [adopt, t]);
 
   const value = useMemo<AuthState>(
     () => ({
@@ -162,9 +163,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         adopt(null);
       },
       setDisplayName: (name) => {
-        const next = { displayName: name.trim().slice(0, 32) || defaultName(session) };
-        setProfile(next);
-        writeJson(profileKey(profileId), next);
+        const clean = name.trim().slice(0, 32);
+        setSavedName(clean || null);
+        writeJson(profileKey(profileId), clean ? { displayName: clean } : null);
       },
       clearError: () => setError(null),
     }),

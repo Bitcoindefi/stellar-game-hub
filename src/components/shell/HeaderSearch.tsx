@@ -1,10 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CoverArt } from "@/components/games/CoverArt";
+import { useLang, useLocalePath, useT } from "@/components/i18n/I18nProvider";
+import { Link } from "@/components/i18n/Link";
 import { searchGames } from "@/lib/games/catalog";
+import { genreLabel } from "@/lib/games/i18n";
 
 const MAX_RESULTS = 6;
 
@@ -16,6 +18,9 @@ const MAX_RESULTS = 6;
  */
 export function HeaderSearch() {
   const router = useRouter();
+  const lang = useLang();
+  const t = useT();
+  const to = useLocalePath();
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -24,7 +29,7 @@ export function HeaderSearch() {
   const [cursor, setCursor] = useState(-1);
 
   const term = q.trim();
-  const results = useMemo(() => (term ? searchGames(term).slice(0, MAX_RESULTS) : []), [term]);
+  const results = useMemo(() => (term ? searchGames(term, undefined, lang).slice(0, MAX_RESULTS) : []), [term, lang]);
   const showList = open && term.length > 0;
 
   useEffect(() => {
@@ -55,18 +60,18 @@ export function HeaderSearch() {
   const submit = () => {
     if (!term) return;
     const picked = results[cursor];
-    router.push(picked ? `/games/${picked.id}` : `/explorar?q=${encodeURIComponent(term)}`);
+    router.push(to(picked ? `/games/${picked.id}` : `/explorar?q=${encodeURIComponent(term)}`));
     reset();
     inputRef.current?.blur();
   };
 
   return (
-    <div ref={boxRef} className="relative hidden w-full max-w-sm md:block">
+    <div ref={boxRef} className="relative hidden w-60 md:block lg:w-72">
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint"
-        width="16"
-        height="16"
+        width="15"
+        height="15"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -84,7 +89,7 @@ export function HeaderSearch() {
         aria-controls={listId}
         aria-activedescendant={cursor >= 0 ? `${listId}-${cursor}` : undefined}
         aria-autocomplete="list"
-        aria-label="Buscar juegos"
+        aria-label={t.search.placeholder}
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
@@ -107,28 +112,20 @@ export function HeaderSearch() {
             else inputRef.current?.blur();
           }
         }}
-        placeholder="Buscar juegos"
+        placeholder={t.search.placeholder}
         autoComplete="off"
-        className="w-full rounded-full border border-transparent bg-surface-2 py-2 pl-10 pr-10 text-sm outline-none placeholder:text-faint focus:border-line focus:bg-surface"
+        className="input input-search"
       />
-      {!q && (
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1.5 text-xs text-faint lg:block"
-        >
-          /
-        </kbd>
-      )}
 
       {showList && (
         <div
           id={listId}
           role="listbox"
-          aria-label="Resultados"
-          className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-(--radius-panel) border border-line bg-surface shadow-2xl shadow-black/60"
+          aria-label={t.search.results}
+          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) bg-surface-2 p-1.5 shadow-2xl shadow-black/70"
         >
           {results.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-muted">Ningún juego se llama así.</p>
+            <p className="px-3 py-2.5 text-[0.8125rem] text-muted">{t.search.none}</p>
           ) : (
             <>
               {results.map((g, i) => (
@@ -140,23 +137,25 @@ export function HeaderSearch() {
                   href={`/games/${g.id}`}
                   onClick={reset}
                   onMouseEnter={() => setCursor(i)}
-                  className={`flex items-center gap-3 px-3 py-2 ${i === cursor ? "bg-surface-2" : ""}`}
+                  className={`flex items-center gap-3 rounded-(--radius-control) p-2 ${i === cursor ? "bg-surface-3" : ""}`}
                 >
-                  <span className="h-9 w-14 shrink-0 overflow-hidden rounded-[4px]">
-                    <CoverArt game={g} alt="" />
+                  <span className="aspect-[3/4] w-8 shrink-0 overflow-hidden rounded-[3px] bg-surface-3">
+                    <CoverArt game={g} shape="tall" alt="" />
                   </span>
                   <span className="min-w-0">
-                    <span className="heading block truncate text-sm">{g.title}</span>
-                    <span className="block truncate text-xs text-muted">{g.genres.slice(0, 2).join(", ")}</span>
+                    <span className="heading block truncate text-[0.8125rem]">{g.title}</span>
+                    <span className="block truncate text-xs text-muted">
+                      {g.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}
+                    </span>
                   </span>
                 </Link>
               ))}
               <Link
                 href={`/explorar?q=${encodeURIComponent(term)}`}
                 onClick={reset}
-                className="block border-t border-line px-4 py-2.5 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-text"
+                className="mt-1 block rounded-(--radius-control) px-3 py-2.5 text-[0.8125rem] font-medium text-muted hover:bg-surface-3 hover:text-text"
               >
-                Ver todos los resultados
+                {t.search.all}
               </Link>
             </>
           )}

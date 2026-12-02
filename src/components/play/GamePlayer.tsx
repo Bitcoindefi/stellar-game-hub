@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { CoverArt } from "@/components/games/CoverArt";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useT } from "@/components/i18n/I18nProvider";
+import { Link } from "@/components/i18n/Link";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 
@@ -49,12 +50,13 @@ function subscribePortrait(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-const formatScore = (n: number) => n.toLocaleString("es-AR");
-
 export function GamePlayer({ game }: { game: GameManifest }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const { session, profile, profileId, ready } = useAuth();
+  const dict = useT();
+  const t = dict.play;
+  const formatScore = useCallback((n: number) => n.toLocaleString(dict.locale), [dict.locale]);
   const progress = usePlayerProgress(profileId)[game.id];
   const [score, setScore] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -131,19 +133,19 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         case "sgh:gameover":
           if (msg.score !== undefined) {
             setScore(Math.floor(msg.score));
-            if (recordScore(pid, game.id, msg.score)) toast("Nuevo récord", `${formatScore(Math.floor(msg.score))} puntos`);
+            if (recordScore(pid, game.id, msg.score)) toast(t.toastRecord, t.points(formatScore(Math.floor(msg.score))));
           }
           break;
         case "sgh:achievement": {
           const a = game.achievements.find((x) => x.id === msg.id);
-          if (a && recordAchievement(pid, game.id, a.id)) toast("Logro desbloqueado", a.title);
+          if (a && recordAchievement(pid, game.id, a.id)) toast(t.toastAchievement, a.title);
           break;
         }
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [game, toast]);
+  }, [game, toast, t, formatScore]);
 
   const fullscreen = () => {
     const el = stageRef.current;
@@ -161,58 +163,44 @@ export function GamePlayer({ game }: { game: GameManifest }) {
 
   return (
     <div className="flex h-dvh flex-col bg-black">
-      <header className="flex items-center gap-2 border-b border-line bg-bg px-2 py-2 sm:gap-3 sm:px-4">
-        <Link
-          href={`/games/${game.id}`}
-          aria-label={`Salir de ${game.title}`}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-text"
-        >
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <header className="flex h-12 items-center gap-2 bg-surface px-2 sm:gap-3 sm:px-3">
+        <Link href={`/games/${game.id}`} aria-label={t.exit(game.title)} className="btn btn-ghost btn-sm shrink-0 px-2">
+          <ToolIcon>
             <path d="M15 5l-7 7 7 7" />
-          </svg>
-          <span className="hidden sm:inline">Salir</span>
+          </ToolIcon>
+          <span className="hidden sm:inline">{t.exitShort}</span>
         </Link>
-        <div className="min-w-0">
-          <p className="heading truncate text-base">{game.title}</p>
-          <p className="hidden truncate text-xs text-faint sm:block">{game.author.name}</p>
-        </div>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <p className="heading min-w-0 truncate text-sm">{game.title}</p>
+        <div className="ml-auto flex items-center gap-1.5">
           {game.sdk && (
-            <dl className="flex items-center gap-3 rounded-lg bg-surface px-3 py-1.5 text-xs sm:gap-4">
+            <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
-                <dt className="text-faint">Puntaje</dt>
-                <dd className="score text-base leading-none">{score === null ? "-" : formatScore(score)}</dd>
+                <dt className="text-faint">{t.score}</dt>
+                <dd className="score text-sm">{score === null ? "-" : formatScore(score)}</dd>
               </div>
               <div className="flex items-baseline gap-1.5">
-                <dt className="text-faint">Récord</dt>
-                <dd className="score text-base leading-none text-accent">{formatScore(progress?.bestScore ?? 0)}</dd>
+                <dt className="text-faint">{t.record}</dt>
+                <dd className="score text-sm text-accent">{formatScore(progress?.bestScore ?? 0)}</dd>
               </div>
             </dl>
           )}
           {!blocked && (
-            <ToolButton onClick={restart} label="Reiniciar">
+            <ToolButton onClick={restart} label={t.restart}>
               <path d="M20 12a8 8 0 1 1-2.34-5.66" />
               <path d="M20 4v5h-5" />
             </ToolButton>
           )}
           {external && !blocked && (
-            <a
-              href={game.entry}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Abrir en una pestaña nueva"
-              title="Si tu wallet no responde adentro del hub, abrilo en una pestaña"
-              className="flex items-center gap-2 whitespace-nowrap rounded-lg bg-surface-2 px-3 py-2 text-sm font-semibold hover:bg-surface-3"
-            >
+            <a href={game.entry} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
               <ToolIcon>
                 <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
               </ToolIcon>
-              <span className="hidden lg:inline">Abrir en pestaña</span>
+              <span className="hidden lg:inline">{t.newTab}</span>
             </a>
           )}
           {/* iPhone no permite fullscreen fuera de <video>: ahí el botón no aparece. */}
           {canFullscreen && !blocked && (
-            <ToolButton onClick={fullscreen} label="Pantalla completa" primary>
+            <ToolButton onClick={fullscreen} label={t.fullscreen}>
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </ToolButton>
           )}
@@ -220,10 +208,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       </header>
 
       {showRotateHint && (
-        <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2 text-sm">
-          <p className="flex-1 text-muted">Este juego se ve mejor con el celular en horizontal.</p>
-          <button type="button" onClick={() => setHintDismissed(true)} className="shrink-0 rounded-md px-2 py-1 font-semibold hover:bg-surface-2">
-            Entendido
+        <div className="flex items-center gap-3 bg-surface-2 px-4 py-2 text-[0.8125rem]">
+          <p className="flex-1 text-muted">{t.rotate}</p>
+          <button type="button" onClick={() => setHintDismissed(true)} className="btn btn-secondary btn-sm shrink-0">
+            {t.gotIt}
           </button>
         </div>
       )}
@@ -231,20 +219,13 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       <div ref={stageRef} className="relative flex-1 bg-black">
         {blocked ? (
           <div className="absolute inset-0">
-            <CoverArt game={game} variant="hero" className="opacity-35" />
+            <CoverArt game={game} shape="hero" alt="" className="opacity-30" />
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
-              <div className="max-w-md rounded-(--radius-panel) border border-line bg-bg/90 p-6 backdrop-blur">
-                <p className="heading text-2xl">{game.title} se juega en su sitio</p>
-                <p className="mt-2 text-muted">
-                  Su página no permite abrirse dentro de otra web, así que se abre en una pestaña nueva.
-                </p>
-                <a
-                  href={game.entry}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-5 inline-block rounded-lg bg-accent px-6 py-3 font-bold text-accent-ink hover:brightness-95"
-                >
-                  Abrir {game.title}
+              <div className="max-w-sm rounded-(--radius-panel) bg-surface p-6 shadow-2xl shadow-black/60">
+                <p className="title text-xl">{t.blockedTitle(game.title)}</p>
+                <p className="mt-2 text-[0.8125rem] text-muted">{t.blockedBody}</p>
+                <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
+                  {t.openGame(game.title)}
                 </a>
               </div>
             </div>
@@ -253,28 +234,28 @@ export function GamePlayer({ game }: { game: GameManifest }) {
           <>
             {!loaded && (
               <div className="absolute inset-0" role="status">
-                <CoverArt game={game} variant="hero" alt="" className="scale-105 opacity-30 blur-md" />
+                <CoverArt game={game} shape="hero" alt="" className="scale-105 opacity-25 blur-md" />
                 <div className="absolute inset-0 grid place-items-center p-6 text-center">
                   <div>
                     <span
                       aria-hidden="true"
-                      className="mx-auto block h-9 w-9 rounded-full border-[3px] border-text/20 border-t-accent"
-                      style={{ animation: "spin-slow 900ms linear infinite" }}
+                      className="mx-auto block h-8 w-8 rounded-full border-2 border-white/20 border-t-white"
+                      style={{ animation: "spin-slow 800ms linear infinite" }}
                     />
-                    <p className="heading mt-4 text-xl">Cargando {game.title}</p>
+                    <p className="heading mt-4 text-base">{t.loading(game.title)}</p>
                     {slow && (
-                      <p className="mx-auto mt-2 max-w-xs text-sm text-muted">
-                        Está tardando más de lo normal.{" "}
+                      <div className="mt-3">
+                        <p className="text-[0.8125rem] text-muted">{t.slow}</p>
                         {external ? (
-                          <a href={game.entry} target="_blank" rel="noreferrer" className="font-semibold text-text underline underline-offset-4">
-                            Abrirlo en una pestaña nueva
+                          <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm mt-3">
+                            {t.slowOpen}
                           </a>
                         ) : (
-                          <button type="button" onClick={restart} className="font-semibold text-text underline underline-offset-4">
-                            Reintentar
+                          <button type="button" onClick={restart} className="btn btn-secondary btn-sm mt-3">
+                            {dict.common.retry}
                           </button>
                         )}
-                      </p>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -300,10 +281,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       </div>
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2">
-        {toasts.map((t) => (
-          <div key={t.id} className="animate-toast rounded-(--radius-panel) border border-accent/40 bg-surface px-4 py-3 shadow-2xl">
-            <p className="text-xs font-semibold text-accent">{t.title}</p>
-            <p className="font-semibold">{t.body}</p>
+        {toasts.map((item) => (
+          <div key={item.id} className="animate-toast rounded-(--radius-screen) bg-surface-2 px-4 py-3 shadow-2xl shadow-black/60">
+            <p className="text-xs font-medium text-muted">{item.title}</p>
+            <p className="text-sm font-semibold">{item.body}</p>
           </div>
         ))}
       </div>
@@ -313,32 +294,15 @@ export function GamePlayer({ game }: { game: GameManifest }) {
 
 function ToolIcon({ children }: { children: React.ReactNode }) {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
   );
 }
 
-function ToolButton({
-  onClick,
-  label,
-  primary,
-  children,
-}: {
-  onClick: () => void;
-  label: string;
-  primary?: boolean;
-  children: React.ReactNode;
-}) {
+function ToolButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold ${
-        primary ? "bg-accent text-accent-ink hover:brightness-95" : "bg-surface-2 hover:bg-surface-3"
-      }`}
-    >
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="btn btn-ghost btn-sm px-2 lg:px-3">
       <ToolIcon>{children}</ToolIcon>
       <span className="hidden lg:inline">{label}</span>
     </button>

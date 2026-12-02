@@ -1,12 +1,21 @@
-import Link from "next/link";
+"use client";
+
 import type { GameManifest } from "@/lib/games/types";
-import { walletLabel } from "@/lib/games/labels";
+import { genreLabel, localize } from "@/lib/games/i18n";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
+import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
 import { RowScroller } from "./RowScroller";
 
+/** Lo que el juego pide para empezar, o "Gratis" si no usa wallet. */
+export function useWalletLabel() {
+  const t = useT();
+  return (game: GameManifest) => (game.stellar ? t.wallet[game.stellar.wallet] : t.common.free);
+}
+
 /**
- * Card de la tienda: la captura del juego arriba, y abajo lo que hace falta
- * para decidir si abrirlo (qué es y si pide wallet).
+ * Card de la tienda, vertical como las de un launcher: la captura, el género
+ * en chico, el título y qué pide para jugar.
  */
 export function GameCard({
   game,
@@ -15,78 +24,117 @@ export function GameCard({
   priority,
 }: {
   game: GameManifest;
-  /** Reemplaza la línea de géneros (la biblioteca muestra partidas y récord). */
+  /** Reemplaza la última línea (la biblioteca muestra partidas y récord). */
   footer?: React.ReactNode;
   /** Puesto en un podio. Sólo para listas que de verdad tienen orden. */
   rank?: number;
   priority?: boolean;
 }) {
-  const wallet = walletLabel(game);
+  const lang = useLang();
+  const t = useT();
+  const walletLabel = useWalletLabel();
+  const g = localize(game, lang);
+
   return (
-    <Link href={`/games/${game.id}`} className="group block w-full outline-offset-4">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-(--radius-screen) bg-surface-2 ring-1 ring-white/10 transition-shadow group-hover:ring-2 group-hover:ring-accent/80">
-        <CoverArt game={game} priority={priority} className="transition-transform duration-300 group-hover:scale-[1.03]" />
+    <Link href={`/games/${g.id}`} className="group block w-full rounded-(--radius-screen) outline-offset-4">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-(--radius-screen) bg-surface-2">
+        <CoverArt game={g} shape="tall" priority={priority} />
+        <span aria-hidden="true" className="absolute inset-0 bg-white/0 transition-colors duration-150 group-hover:bg-white/10" />
         {rank !== undefined && (
           <span
-            aria-label={`Puesto ${rank}`}
-            className="score absolute bottom-0 left-0 grid h-11 min-w-11 place-items-center rounded-tr-(--radius-panel) bg-bg px-2 text-2xl text-accent"
+            aria-label={t.common.rank(rank)}
+            className="score absolute left-2 top-2 grid h-7 min-w-7 place-items-center rounded-[4px] bg-black/75 px-1.5 text-sm text-white backdrop-blur"
           >
             {rank}
           </span>
         )}
       </div>
-      <p className="heading mt-2.5 truncate text-[1.0625rem]">{game.title}</p>
-      {footer ?? (
-        <p className="mt-0.5 flex items-baseline justify-between gap-2 text-[0.8125rem] text-muted">
-          <span className="truncate">{game.genres.slice(0, 2).join(", ")}</span>
-          {wallet && game.stellar?.wallet === "required" && <span className="shrink-0 text-faint">{wallet}</span>}
-        </p>
-      )}
+      <p className="mt-2.5 truncate text-xs text-faint">{genreLabel(g.genres[0], lang)}</p>
+      <p className="heading mt-0.5 truncate text-sm">{g.title}</p>
+      {footer ?? <p className="mt-1 truncate text-xs text-muted">{walletLabel(g)}</p>}
     </Link>
   );
 }
 
-/** Fila con scroll horizontal, como las de una tienda. */
+/** Fila con scroll horizontal y flechas, como las de una tienda. */
 export function GameRow({
   title,
   subtitle,
   games,
   ranked,
-  action,
+  href,
 }: {
   title: string;
   subtitle?: string;
   games: GameManifest[];
   ranked?: boolean;
-  /** Link de "ver todos" a la derecha del título. */
-  action?: { href: string; label: string };
+  /** Si hay, el título es un link a la lista completa. */
+  href?: string;
 }) {
   if (games.length === 0) return null;
   return (
-    <section className="mt-12">
-      <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="heading text-2xl">{title}</h2>
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
-        </div>
-        {action && (
-          <Link href={action.href} className="shrink-0 text-sm font-semibold text-muted underline decoration-line underline-offset-4 hover:text-text">
-            {action.label}
-          </Link>
-        )}
-      </div>
-      <RowScroller label={title}>
-        {games.map((g, i) => (
-          <li key={g.id} className="w-[72vw] max-w-72 shrink-0 snap-start sm:w-64 lg:w-72">
-            <GameCard game={g} rank={ranked ? i + 1 : undefined} />
-          </li>
-        ))}
-      </RowScroller>
-    </section>
+    <RowScroller title={title} subtitle={subtitle} href={href}>
+      {games.map((g, i) => (
+        <li key={g.id} className="w-[40vw] max-w-44 shrink-0 snap-start sm:w-44 xl:w-48 xl:max-w-48">
+          <GameCard game={g} rank={ranked ? i + 1 : undefined} />
+        </li>
+      ))}
+    </RowScroller>
   );
 }
 
 /** Grilla de cards, para el catálogo y la biblioteca. */
-export function GameGrid({ children }: { children: React.ReactNode }) {
-  return <ul className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 xl:grid-cols-4">{children}</ul>;
+export function GameGrid({ children, dense }: { children: React.ReactNode; dense?: boolean }) {
+  return (
+    <ul
+      className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 ${dense ? "lg:grid-cols-4" : "lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"}`}
+    >
+      {children}
+    </ul>
+  );
+}
+
+/**
+ * Lista compacta: miniatura, título y una línea de dato. Para las columnas de
+ * "los más..." de la tienda.
+ */
+export function GameList({ title, games, ranked, href }: { title: string; games: GameManifest[]; ranked?: boolean; href?: string }) {
+  const lang = useLang();
+  const t = useT();
+  const walletLabel = useWalletLabel();
+  if (games.length === 0) return null;
+
+  return (
+    <section>
+      <div className="mb-3 flex h-8 items-center justify-between gap-3">
+        <h2 className="heading text-base">{title}</h2>
+        {href && (
+          <Link href={href} className="btn btn-outline btn-sm">
+            {t.common.viewAll}
+          </Link>
+        )}
+      </div>
+      <ol className="-mx-2">
+        {games.map((game, i) => {
+          const g = localize(game, lang);
+          return (
+            <li key={g.id}>
+              <Link href={`/games/${g.id}`} className="flex items-center gap-3 rounded-(--radius-screen) p-2 transition-colors hover:bg-surface-2">
+                {ranked && <span className="score w-4 shrink-0 text-center text-sm text-faint">{i + 1}</span>}
+                <span className="aspect-[3/4] w-11 shrink-0 overflow-hidden rounded-[4px] bg-surface-2">
+                  <CoverArt game={g} shape="tall" alt="" />
+                </span>
+                <span className="min-w-0">
+                  <span className="heading block truncate text-sm">{g.title}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted">
+                    {genreLabel(g.genres[0], lang)}, {walletLabel(g).toLowerCase()}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
 }

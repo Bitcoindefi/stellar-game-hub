@@ -1,5 +1,7 @@
 import type { GameManifest } from "./types";
 import { ecosystemGames } from "./ecosystem";
+import type { Locale } from "@/lib/i18n/config";
+import { genreLabel, localize } from "./i18n";
 import { normalize } from "./labels";
 
 /**
@@ -119,21 +121,23 @@ export const newestGames = [...games].sort((a, b) => (b.releasedAt ?? "").locale
 
 /**
  * Búsqueda del catálogo: título, géneros, autor y bajada, sin distinguir
- * tildes ni mayúsculas. Los que coinciden por título van primero.
+ * tildes ni mayúsculas, sobre los textos del idioma que está viendo el
+ * jugador. Los que coinciden por título van primero.
  */
-export function searchGames(query: string, list: GameManifest[] = games) {
+export function searchGames(query: string, list: GameManifest[] = games, lang: Locale = "es") {
   const term = normalize(query);
   if (!term) return list;
   const scored = list
     .map((g) => {
-      const title = normalize(g.title);
-      const score = title.startsWith(term)
-        ? 3
-        : title.includes(term)
-          ? 2
-          : [...g.genres, g.author.name, g.tagline, ...(g.stellar?.features ?? [])].some((t) => normalize(t).includes(term))
-            ? 1
-            : 0;
+      const shown = localize(g, lang);
+      const title = normalize(shown.title);
+      const rest = [
+        ...shown.genres.map((genre) => genreLabel(genre, lang)),
+        shown.author.name,
+        shown.tagline,
+        ...(shown.stellar?.features ?? []),
+      ];
+      const score = title.startsWith(term) ? 3 : title.includes(term) ? 2 : rest.some((text) => normalize(text).includes(term)) ? 1 : 0;
       return { g, score };
     })
     .filter((x) => x.score > 0);

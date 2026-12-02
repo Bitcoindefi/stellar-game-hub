@@ -1,48 +1,63 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { ConnectButton } from "@/components/auth/ConnectButton";
+import { CoverArt } from "@/components/games/CoverArt";
+import { useRecentGames } from "@/components/games/ContinuePlaying";
+import { useT } from "@/components/i18n/I18nProvider";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { Link } from "@/components/i18n/Link";
+import { splitLocale } from "@/lib/i18n/config";
 import { HeaderSearch } from "./HeaderSearch";
 
-const NAV = [
-  { href: "/", label: "Tienda", icon: IconStore },
-  { href: "/explorar", label: "Explorar", icon: IconSearch },
-  { href: "/library", label: "Biblioteca", icon: IconLibrary },
-  { href: "/profile", label: "Perfil", icon: IconProfile },
-];
-
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" || pathname.startsWith("/games") : pathname.startsWith(href);
+function isActive(path: string, href: string) {
+  return href === "/" ? path === "/" || path.startsWith("/games") : path.startsWith(href);
 }
 
+/**
+ * El marco del launcher: barra lateral con las secciones y el acceso rápido a
+ * lo último que se jugó, barra superior con la búsqueda y las pestañas de la
+ * tienda, y en celular una barra de pestañas abajo.
+ */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const t = useT();
+  const [, path] = splitLocale(usePathname());
+
+  const sidebar = [
+    { href: "/", label: t.nav.store, icon: IconStore },
+    { href: "/library", label: t.nav.library, icon: IconLibrary },
+    { href: "/profile", label: t.nav.profile, icon: IconProfile },
+  ];
+  const mobile = [
+    { href: "/", label: t.nav.store, icon: IconStore },
+    { href: "/explorar", label: t.nav.browse, icon: IconSearch },
+    { href: "/library", label: t.nav.library, icon: IconLibrary },
+    { href: "/profile", label: t.nav.profile, icon: IconProfile },
+  ];
+  // En la barra lateral, "Tienda" cubre también Explorar: son sus dos pestañas.
+  const storeActive = isActive(path, "/") || path.startsWith("/explorar");
 
   return (
     <div className="flex min-h-dvh">
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-bold focus:text-accent-ink"
-      >
-        Ir al contenido
+      <a href="#contenido" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
+        {t.nav.skip}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-line px-3 py-5 md:flex">
-        <Link href="/" className="mb-8 px-3">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-surface md:flex">
+        <Link href="/" className="flex h-16 items-center px-5" aria-label={t.nav.home}>
           <Logo />
         </Link>
-        <nav aria-label="Secciones" className="flex flex-col gap-1">
-          {NAV.map(({ href, label, icon: Icon }) => {
-            const active = isActive(pathname, href);
+        <nav aria-label={t.nav.sections} className="flex flex-col gap-0.5 px-3">
+          {sidebar.map(({ href, label, icon: Icon }) => {
+            const active = href === "/" ? storeActive : isActive(path, href);
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] font-semibold transition-colors ${
-                  active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface hover:text-text"
+                className={`flex h-10 items-center gap-3 rounded-(--radius-control) px-3 text-sm font-medium transition-colors ${
+                  active ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
                 }`}
               >
                 <Icon />
@@ -51,40 +66,55 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <p className="mt-auto px-3 text-[0.8125rem] leading-snug text-faint">
-          <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-ok align-middle" aria-hidden="true" />
-          Red de prueba (testnet). Nada de lo que pasa acá usa dinero real.
-        </p>
+
+        <QuickLaunch />
+
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line px-5 py-4">
+          <p className="flex items-center gap-2 text-xs text-muted" title={t.nav.testnetNote}>
+            <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" />
+            {t.nav.testnet}
+            <span className="sr-only">: {t.nav.testnetNote}</span>
+          </p>
+          <LanguageSwitch />
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[3.75rem] items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur md:h-[4.25rem] md:px-8">
-          <Link href="/" className="md:hidden" aria-label="Stellar Game Hub, inicio">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-5 bg-bg/95 px-4 backdrop-blur md:h-16 md:px-8">
+          <Link href="/" className="md:hidden" aria-label={t.nav.home}>
             <Logo />
           </Link>
           <HeaderSearch />
-          <div className="ml-auto">
+          <nav aria-label={t.nav.store} className="hidden h-full items-center gap-6 md:flex">
+            <Link href="/" className="tab" aria-current={isActive(path, "/") ? "page" : undefined}>
+              {t.nav.discover}
+            </Link>
+            <Link href="/explorar" className="tab" aria-current={path.startsWith("/explorar") ? "page" : undefined}>
+              {t.nav.browse}
+            </Link>
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="md:hidden">
+              <LanguageSwitch />
+            </div>
             <ConnectButton />
           </div>
         </header>
-        <main id="contenido" className="flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-16 md:pt-7">
+        <main id="contenido" className="flex-1 px-4 pb-24 pt-3 md:px-8 md:pb-16 md:pt-4">
           {children}
         </main>
       </div>
 
-      <nav
-        aria-label="Secciones"
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-bg/95 backdrop-blur md:hidden"
-      >
-        {NAV.map(({ href, label, icon: Icon }) => {
-          const active = isActive(pathname, href);
+      <nav aria-label={t.nav.sections} className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 backdrop-blur md:hidden">
+        {mobile.map(({ href, label, icon: Icon }) => {
+          const active = isActive(path, href);
           return (
             <Link
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold ${
-                active ? "text-accent" : "text-muted"
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium ${
+                active ? "text-text" : "text-faint"
               }`}
             >
               <Icon />
@@ -97,9 +127,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Lo último que jugó, a un clic del launcher. */
+function QuickLaunch() {
+  const t = useT();
+  const { recent } = useRecentGames(5);
+  if (recent.length === 0) return null;
+
+  return (
+    <div className="mt-6 min-h-0 px-3">
+      <p className="px-3 pb-2 text-xs font-medium text-faint">{t.nav.quickLaunch}</p>
+      <ul className="flex flex-col gap-0.5">
+        {recent.map((g) => (
+          <li key={g.id}>
+            <Link
+              href={`/play/${g.id}`}
+              title={t.common.playGame(g.title)}
+              className="flex h-10 items-center gap-3 rounded-(--radius-control) px-3 text-[0.8125rem] text-muted transition-colors hover:bg-surface-2 hover:text-text"
+            >
+              <span className="h-6 w-6 shrink-0 overflow-hidden rounded-[4px] bg-surface-3">
+                <CoverArt game={g} shape="tall" alt="" />
+              </span>
+              <span className="truncate">{g.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const iconProps = {
-  width: 20,
-  height: 20,
+  width: 18,
+  height: 18,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",

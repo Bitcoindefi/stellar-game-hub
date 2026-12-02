@@ -10,6 +10,8 @@
  * origen. No hace falta instalar nada ni ninguna API key.
  */
 
+import { HubError } from "./errors";
+
 export const COSMOS_WALLET_URL =
   process.env.NEXT_PUBLIC_COSMOS_WALLET_URL ?? "https://cosmospay.lat/wallet";
 
@@ -25,9 +27,9 @@ export async function connectCosmosWallet() {
   const { resolveProvider } = await preloadCosmos();
   const provider = await resolveProvider({ walletUrl: COSMOS_WALLET_URL });
   if (!provider) {
-    throw new Error("No se pudo abrir la Cosmos Pay Wallet. Revisá que el navegador no bloquee la ventana.");
+    throw new HubError("cosmos_blocked");
   }
   const { address } = await provider.getAddress();
-  if (!address?.startsWith("G")) throw new Error("La Cosmos Pay Wallet no devolvió una cuenta de Stellar.");
+  if (!address?.startsWith("G")) throw new HubError("cosmos_no_account");
   return address;
 }
