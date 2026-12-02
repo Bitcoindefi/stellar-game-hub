@@ -6,8 +6,10 @@
  *
  * Abre la URL de cada juego en Chromium, espera a que cargue y guarda:
  *   public/screens/<id>/wide-1.jpg   1280x720, apenas carga
- *   public/screens/<id>/wide-2.jpg   1280x720, más adentro (clic de entrada o scroll)
- *   public/screens/<id>/tall.jpg     720x960, vista de celular (para las cards)
+ *   public/screens/<id>/wide-N.jpg   1280x720, más adentro: los pasos de RECIPES
+ *                                    o, si el juego no tiene receta, un botón
+ *                                    de entrada sin wallet o un scroll
+ *   public/screens/<id>/tall.jpg     720x960, vista de celular
  *
  * También escribe screens-report.json (status HTTP y si el sitio prohíbe
  * iframes), que sirve para detectar juegos caídos o que cambiaron sus headers.
@@ -36,6 +38,41 @@ const ENTER_LABELS = [
   /^(enter|launch|launch app|open app|new game|nueva partida|continue|skip)$/i,
 ];
 
+/**
+ * Pasos para llegar a una pantalla de juego de verdad, por id. Sólo cosas que
+ * haría un visitante sin cuenta: tocar "jugar", apretar una tecla, moverse.
+ * Nada de conectar wallets, firmar, ni elegir un nombre de usuario.
+ */
+type Step =
+  | { click: RegExp }
+  | { clickAt: [number, number] } // fracción del viewport
+  | { press: string }
+  | { hold: [string, number] } // tecla, ms
+  | { wait: number }
+  | { shot: true };
+
+const SHOT: Step = { shot: true };
+
+const RECIPES: Record<string, Step[]> = {
+  runa: [{ click: /explore the 3d world/i }, { wait: 16000 }, SHOT, { hold: ["w", 2500] }, { wait: 1500 }, SHOT],
+  "space-tokens": [{ click: /^despegar$/i }, { wait: 9000 }, SHOT, { hold: ["w", 2000] }, SHOT],
+  kalien: [{ press: "Enter" }, { wait: 2500 }, { hold: ["ArrowUp", 1200] }, { press: "Space" }, SHOT, { wait: 3000 }, SHOT],
+  "kale-grab-rush": [{ press: "Enter" }, { wait: 4000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
+  "stellar-poker": [{ clickAt: [0.5, 0.5] }, { wait: 7000 }, SHOT],
+  "case-closed": [{ click: /solo investigation/i }, { wait: 7000 }, SHOT],
+  "zk-throne": [{ click: /enter the throne/i }, { wait: 7000 }, SHOT],
+  "xray-games": [{ click: /enter arcade/i }, { wait: 7000 }, SHOT],
+  "zk-scotland-yard": [{ click: /enter game/i }, { wait: 7000 }, SHOT],
+  zkombat: [{ click: /^enter$/i }, { wait: 5000 }, SHOT],
+  chickenz: [{ click: /play tutorial/i }, { wait: 12000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
+  cyberbrawl: [{ press: "Escape" }, { clickAt: [0.827, 0.096] }, { wait: 2500 }, SHOT],
+  "cosmic-coder": [{ press: "Escape" }, { wait: 2500 }, SHOT],
+  zkpoker: [{ click: /1 player/i }, { click: /^\s*play\s*$/i }, { wait: 8000 }, SHOT],
+  "veilstar-brawl": [{ click: /play now/i }, { wait: 6000 }, SHOT, { click: /practice/i }, { wait: 9000 }, SHOT],
+  "zk-mastermind": [{ click: /start game/i }, { wait: 5000 }, SHOT],
+  zkarcade: [{ clickAt: [0.246, 0.707] }, { wait: 7000 }, SHOT],
+};
+
 type Report = {
   id: string;
   url: string;
@@ -45,6 +82,8 @@ type Report = {
   pageTitle: string;
   shots: string[];
   entered: string | null;
+  /** Qué pasó con cada paso de la receta, para ajustar la que no anduvo. */
+  steps: string[];
   error: string | null;
 };
 
@@ -88,6 +127,48 @@ async function tryEnter(page: Page): Promise<string | null> {
   return null;
 }
 
+async function clickText(page: Page, label: RegExp) {
+  for (const loc of [page.getByRole("button", { name: label }), page.getByRole("link", { name: label }), page.getByText(label)]) {
+    const el = loc.first();
+    if (!(await el.isVisible().catch(() => false))) continue;
+    if (await el.click({ timeout: 3000 }).then(() => true, () => false)) return true;
+  }
+  return false;
+}
+
+/** Corre la receta de un juego. Devuelve los hashes de las capturas que sacó. */
+async function runRecipe(page: Page, steps: Step[], dir: string, report: Report, seen: Set<string>) {
+  let n = 2;
+  for (const step of steps) {
+    if ("click" in step) {
+      report.steps.push(`click ${step.click}: ${(await clickText(page, step.click)) ? "ok" : "no encontrado"}`);
+    } else if ("clickAt" in step) {
+      const size = page.viewportSize()!;
+      await page.mouse.click(size.width * step.clickAt[0], size.height * step.clickAt[1]);
+      report.steps.push(`clickAt ${step.clickAt.join(",")}`);
+    } else if ("press" in step) {
+      await page.keyboard.press(step.press).catch(() => {});
+      report.steps.push(`press ${step.press}`);
+    } else if ("hold" in step) {
+      await page.keyboard.down(step.hold[0]).catch(() => {});
+      await page.waitForTimeout(step.hold[1]);
+      await page.keyboard.up(step.hold[0]).catch(() => {});
+      report.steps.push(`hold ${step.hold[0]}`);
+    } else if ("wait" in step) {
+      await page.waitForTimeout(step.wait);
+    } else {
+      const name = `wide-${n}.jpg`;
+      const hash = await shoot(page, path.join(dir, name));
+      if (seen.has(hash)) await rm(path.join(dir, name), { force: true });
+      else {
+        seen.add(hash);
+        report.shots.push(name);
+        n++;
+      }
+    }
+  }
+}
+
 async function captureGame(browser: Browser, game: GameManifest): Promise<Report> {
   const dir = path.join(OUT, game.id);
   await rm(dir, { recursive: true, force: true });
@@ -101,6 +182,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     pageTitle: "",
     shots: [],
     entered: null,
+    steps: [],
     error: null,
   };
 
@@ -127,18 +209,23 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     const first = await shoot(page, path.join(dir, "wide-1.jpg"));
     report.shots.push("wide-1.jpg");
 
-    // Segunda captura: un paso más adentro. Primero un botón de entrada sin
-    // wallet; si no hay, un scroll (landings); si no, el mismo cuadro más tarde.
-    report.entered = await tryEnter(page);
-    if (!report.entered) {
-      const scrollable = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight * 1.5);
-      if (scrollable) await page.mouse.wheel(0, 720);
+    const recipe = RECIPES[game.id];
+    if (recipe) {
+      await runRecipe(page, recipe, dir, report, new Set([first]));
+    } else {
+      // Sin receta: un paso más adentro. Primero un botón de entrada sin
+      // wallet; si no hay, un scroll (landings); si no, el mismo cuadro más tarde.
+      report.entered = await tryEnter(page);
+      if (!report.entered) {
+        const scrollable = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight * 1.5);
+        if (scrollable) await page.mouse.wheel(0, 720);
+      }
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(report.entered ? SETTLE_MS : 5000);
+      const second = await shoot(page, path.join(dir, "wide-2.jpg"));
+      if (second === first) await rm(path.join(dir, "wide-2.jpg"), { force: true });
+      else report.shots.push("wide-2.jpg");
     }
-    await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(report.entered ? SETTLE_MS : 5000);
-    const second = await shoot(page, path.join(dir, "wide-2.jpg"));
-    if (second === first) await rm(path.join(dir, "wide-2.jpg"), { force: true });
-    else report.shots.push("wide-2.jpg");
     report.ok = (report.httpStatus ?? 0) < 400;
   } catch (e) {
     report.error = e instanceof Error ? e.message.split("\n")[0] : String(e);
@@ -171,7 +258,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await tall.close();
   }
 
-  console.log(`${report.ok ? "ok " : "ERR"} ${game.id.padEnd(20)} ${report.httpStatus ?? "-"} ${report.shots.join(",")}${report.entered ? ` (entró: ${report.entered})` : ""}${report.error ? ` · ${report.error}` : ""}`);
+  console.log(`${report.ok ? "ok " : "ERR"} ${game.id.padEnd(20)} ${report.httpStatus ?? "-"} ${report.shots.join(",")}${report.entered ? ` (entró: ${report.entered})` : ""}${report.steps.length ? ` [${report.steps.join("; ")}]` : ""}${report.error ? ` · ${report.error}` : ""}`);
   return report;
 }
 
