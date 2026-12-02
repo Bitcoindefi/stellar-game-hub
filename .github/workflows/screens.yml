@@ -29,9 +29,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # pnpm se instala en el paso siguiente; sin esto setup-node lo busca
+          # antes de tiempo para armar el cache y corta.
+          package-manager-cache: false
       - name: Instalar dependencias
         run: |
-          corepack enable
+          npm install --global "$(node -p "require('./package.json').packageManager")"
           pnpm install --frozen-lockfile
       - name: Instalar Chromium
         run: pnpm exec playwright install --with-deps chromium
@@ -46,8 +49,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p public/screens
           git add -A public/screens
-          git add -f screens-report.json screens-capture.log 2>/dev/null || true
+          for f in screens-report.json screens-capture.log; do
+            if [ -f "$f" ]; then git add -f "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "Sin cambios."
           else
