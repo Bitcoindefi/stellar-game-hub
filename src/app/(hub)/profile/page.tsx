@@ -21,16 +21,18 @@ export default function ProfilePage() {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-line bg-surface p-8 text-center">
-        <h1 className="text-2xl font-black tracking-tight">Tu perfil de jugador</h1>
-        <p className="mt-2 text-sm text-muted">
+      <div className="mx-auto max-w-xl rounded-(--radius-panel) border border-line bg-surface p-8 text-center">
+        <h1 className="marquee text-4xl">Tu perfil de jugador</h1>
+        <p className="mx-auto mt-3 max-w-sm text-muted">
           Entrá con una passkey o con tu wallet de Stellar para que tus récords y logros queden atados a tu cuenta.
         </p>
         <div className="mt-6 flex justify-center">
           <ConnectButton />
         </div>
         {totalPlays > 0 && (
-          <p className="mt-6 text-xs text-faint">Como invitado llevás {totalPlays} partidas en este navegador.</p>
+          <p className="mt-6 text-sm text-faint">
+            Como invitado llevás {totalPlays} {totalPlays === 1 ? "partida" : "partidas"} en este navegador.
+          </p>
         )}
       </div>
     );
@@ -38,20 +40,18 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <section className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center">
+      <section className="flex flex-col gap-5 rounded-(--radius-panel) border border-line bg-surface p-5 sm:flex-row sm:items-center sm:p-6">
         <Avatar seed={session.address} size={72} />
         <div className="min-w-0 flex-1">
           {/* key: si el nombre cambia desde afuera, el formulario arranca de nuevo. */}
           <NameForm key={profile.displayName} />
 
-          <p className="mt-1 px-2 text-xs text-muted">
-            {SESSION_LABEL[session.kind]} · testnet
-          </p>
+          <p className="mt-1 px-2 text-sm text-muted">{SESSION_LABEL[session.kind]}, en testnet</p>
           <a
             href={explorerAccountUrl(session.address)}
             target="_blank"
             rel="noreferrer"
-            className="mt-1 block truncate px-2 font-mono text-xs text-faint hover:text-accent"
+            className="mt-1 block truncate px-2 text-[0.8125rem] text-faint underline decoration-line underline-offset-4 hover:text-accent"
           >
             {session.address}
           </a>
@@ -80,17 +80,19 @@ export default function ProfilePage() {
       </div>
 
       <section className="mt-10">
-        <h2 className="mb-3 text-lg font-extrabold tracking-tight">Logros desbloqueados</h2>
+        <h2 className="heading mb-3 text-2xl">Logros desbloqueados</h2>
         {unlocked.length === 0 ? (
-          <p className="text-sm text-muted">Todavía ninguno. Los juegos con SDK del hub los reportan solos.</p>
+          <p className="max-w-[60ch] text-muted">
+            Todavía ninguno. Aparecen solos cuando un juego conectado al hub te da uno.
+          </p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {unlocked.map(({ game, a }) => (
-              <li key={`${game.id}:${a.id}`} className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/5 p-3">
+              <li key={`${game.id}:${a.id}`} className="flex items-center gap-3 rounded-(--radius-panel) border border-accent/30 bg-accent/5 p-3">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-ink">★</span>
                 <span>
-                  <span className="block text-sm font-bold">{a.title}</span>
-                  <span className="block text-xs text-muted">{game.title}</span>
+                  <span className="block font-semibold">{a.title}</span>
+                  <span className="block text-sm text-muted">{game.title}</span>
                 </span>
               </li>
             ))}
@@ -103,9 +105,9 @@ export default function ProfilePage() {
 
 function Stat({ label, value, children }: { label: string; value: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-faint">{label}</p>
-      <p className="mt-1 font-mono text-2xl font-bold">{value}</p>
+    <div className="rounded-(--radius-panel) border border-line bg-surface p-5">
+      <p className="text-sm text-muted">{label}</p>
+      <p className="score mt-1 text-3xl leading-none">{value}</p>
       {children}
     </div>
   );
@@ -128,11 +130,11 @@ function NameForm() {
         onChange={(e) => setName(e.target.value)}
         maxLength={32}
         aria-label="Nombre de jugador"
-        className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-2xl font-black tracking-tight outline-none hover:border-line focus:border-accent"
+        className="heading min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-3xl outline-none hover:border-line focus:border-accent"
       />
       {name !== profile.displayName && (
-        <button type="submit" className="rounded-lg bg-accent px-3 text-sm font-bold text-accent-ink">
-          Guardar
+        <button type="submit" className="rounded-lg bg-accent px-4 text-sm font-bold text-accent-ink">
+          Guardar nombre
         </button>
       )}
     </form>

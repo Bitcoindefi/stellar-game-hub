@@ -4,7 +4,10 @@ Un launcher de juegos que es, él mismo, una web app. Abre juegos web (HTML5,
 canvas, WebGL) adentro de la tienda, sin instalar nada, y ata tu perfil, tus
 récords y tus logros a una cuenta de Stellar.
 
-- **Tienda**: destacados, filas por género y búsqueda.
+- **Tienda**: destacados con capturas reales de cada juego, el podio de ZK
+  Gaming, "Seguir jugando" y filas que no se repiten entre sí.
+- **Explorar**: búsqueda por nombre, género o autor (sin distinguir tildes) y
+  filtros por género y por "se juega sin wallet". El filtro queda en la URL.
 - **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
   reinicio y pantalla completa.
 - **Cuenta**: entrás con una passkey (smart account, sin extensiones), con la
@@ -12,12 +15,17 @@ récords y tus logros a una cuenta de Stellar.
   Albedo, Hana...). Podés vincular tu perfil de Stellar Passport.
 - **Juegos del ecosistema**: Runa, el podio de Stellar Hacks: ZK Gaming y más
   juegos de Stellar, cada uno corriendo desde su propio sitio.
-- **PWA**: se instala como app.
+- **PWA**: se instala como app, con íconos propios y un service worker que
+  deja la tienda y tu biblioteca a mano aunque se corte la red.
 
 Corre en **testnet**. Nada de lo que hace esta versión usa dinero real.
 
 En vivo: **https://stellargame.vercel.app**. Cada push a `main` despliega a
 producción en Vercel.
+
+Stack: Next.js 16 (App Router, Cache Components), React 19, Tailwind 4 y
+TypeScript. Las fuentes (Saira e Instrument Sans) van self-hosteadas en
+`src/app/fonts/`, así el build no depende de ningún servicio externo.
 
 ## Correrlo
 
@@ -30,6 +38,14 @@ pnpm build && pnpm start
 Node 20 o más nuevo. Las variables son opcionales: sin `.env` usa los valores
 de testnet que están en `.env.example`.
 
+```sh
+pnpm test           # tests (Vitest): catálogo, progreso, SDK y protocolo
+pnpm check          # lint + tipos + tests + build, lo mismo que corre el CI
+```
+
+El CI (`.github/workflows/ci.yml`) corre `lint`, `typecheck`, `test` y `build`
+en cada push a `main` y en cada pull request.
+
 ## Cómo sumar un juego
 
 La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
@@ -39,6 +55,32 @@ La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
    URL, título, géneros, portada (imagen, o dos colores y un glifo), autor,
    licencia, repo y qué usa de Stellar.
 2. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
+3. Sacale capturas (ver abajo). Sin capturas usa su `cover.image` o una
+   portada generada con sus dos colores y su glifo.
+
+### Capturas de los juegos
+
+Las imágenes de la tienda son capturas reales de cada juego, guardadas en
+`public/screens/<id>/`: `wide-1.jpg`, `wide-2.jpg`... (1280x720, la primera es
+la portada) y `tall.jpg` (vista de celular).
+
+```sh
+pnpm exec playwright install chromium   # una sola vez
+pnpm capture:screens                    # todos los juegos
+pnpm capture:screens runa kalien        # sólo esos
+pnpm screens:manifest                   # regenera src/lib/games/screens.json
+```
+
+`scripts/capture-screens.ts` abre cada juego con Playwright y, si el juego
+tiene una receta en `RECIPES`, sigue sus pasos (tocar "jugar", apretar una
+tecla) para llegar a una pantalla de juego de verdad. Nunca conecta wallets ni
+firma nada. También deja `screens-report.json` con el status HTTP y si el sitio
+prohíbe iframes, que sirve para detectar juegos caídos.
+
+Sin instalar nada: el workflow **Capturas de los juegos** corre lo mismo en
+GitHub Actions. Se dispara a mano o empujando una rama `screens/<nombre>`, y
+commitea las capturas en esa rama para revisarlas antes de llevarlas a `main`.
+Después de sumar, borrar o reordenar capturas, corré `pnpm screens:manifest`.
 
 ### Juegos de otros sitios
 
@@ -117,7 +159,8 @@ habilitada.
 - Récords y logros **on-chain**: hoy viven en `localStorage` por cuenta, con la
   misma forma de datos que va a tener el contrato de Soroban.
 - Tablas de posiciones entre jugadores.
-- Service worker para jugar offline.
+- Jugar offline: el service worker guarda la tienda, pero los juegos corren
+  desde sus propios sitios y necesitan conexión.
 - Mainnet: requiere un relayer propio para el deploy de las smart accounts.
 
 ## Licencia

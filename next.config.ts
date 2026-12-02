@@ -11,6 +11,19 @@ const nextConfig: NextConfig = {
     return [
       { source: "/games/:path*", headers: cors },
       { source: "/sdk/:path*", headers: cors },
+      // El service worker no se cachea: una versión nueva tiene que llegar ya.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+      // Las capturas cambian poco: un día de cache, y se revalidan por detrás.
+      {
+        source: "/screens/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
   turbopack: {

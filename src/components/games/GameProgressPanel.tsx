@@ -4,17 +4,20 @@ import type { GameManifest } from "@/lib/games/types";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { usePlayerProgress } from "@/lib/progress";
 
+/** Lo que este jugador lleva hecho en un juego: partidas, récord y logros. */
 export function GameProgressPanel({ game, mode }: { game: GameManifest; mode: "stats" | "achievements" }) {
   const { profileId } = useAuth();
   const p = usePlayerProgress(profileId)[game.id];
 
   if (mode === "stats") {
+    // Sin partidas no hay nada que contar: la ficha no muestra ceros.
+    if (!p?.plays) return null;
     return (
-      <dl className="mt-5 space-y-2 text-sm">
-        <Row label="Partidas" value={p?.plays ?? 0} />
-        {game.sdk && <Row label="Tu récord" value={p?.bestScore ?? 0} accent />}
+      <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-line pt-5">
+        <Stat label={p.plays === 1 ? "Partida" : "Partidas"} value={p.plays} />
+        {game.sdk && <Stat label="Tu récord" value={p.bestScore} accent />}
         {game.achievements.length > 0 && (
-          <Row label="Logros" value={`${Object.keys(p?.achievements ?? {}).length} / ${game.achievements.length}`} />
+          <Stat label="Logros" value={`${Object.keys(p.achievements).length}/${game.achievements.length}`} />
         )}
       </dl>
     );
@@ -27,7 +30,7 @@ export function GameProgressPanel({ game, mode }: { game: GameManifest; mode: "s
         return (
           <li
             key={a.id}
-            className={`flex items-start gap-3 rounded-xl border p-3 ${at ? "border-accent/40 bg-accent/5" : "border-line bg-surface"}`}
+            className={`flex items-start gap-3 rounded-(--radius-panel) border p-3 ${at ? "border-accent/40 bg-accent/5" : "border-line bg-surface"}`}
           >
             <span
               aria-hidden="true"
@@ -36,10 +39,10 @@ export function GameProgressPanel({ game, mode }: { game: GameManifest; mode: "s
               {at ? "★" : "☆"}
             </span>
             <span>
-              <span className="block text-sm font-bold">{a.title}</span>
-              <span className="block text-xs text-muted">{a.description}</span>
+              <span className="block font-semibold">{a.title}</span>
+              <span className="block text-sm text-muted">{a.description}</span>
               {at && (
-                <span className="mt-1 block text-[11px] text-accent">
+                <span className="mt-1 block text-xs text-accent">
                   Desbloqueado el {new Date(at).toLocaleDateString("es-AR")}
                 </span>
               )}
@@ -51,11 +54,11 @@ export function GameProgressPanel({ game, mode }: { game: GameManifest; mode: "s
   );
 }
 
-function Row({ label, value, accent }: { label: string; value: React.ReactNode; accent?: boolean }) {
+function Stat({ label, value, accent }: { label: string; value: React.ReactNode; accent?: boolean }) {
   return (
-    <div className="flex justify-between">
-      <dt className="text-muted">{label}</dt>
-      <dd className={`font-mono font-bold ${accent ? "text-accent" : ""}`}>{value}</dd>
+    <div className="flex flex-col-reverse">
+      <dt className="mt-1 text-[0.8125rem] text-muted">{label}</dt>
+      <dd className={`score text-3xl leading-none ${accent ? "text-accent" : ""}`}>{value}</dd>
     </div>
   );
 }

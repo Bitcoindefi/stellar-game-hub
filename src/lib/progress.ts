@@ -38,7 +38,9 @@ function readStore(): Store {
   if (raw === cacheRaw) return cacheStore;
   cacheRaw = raw;
   try {
-    cacheStore = raw ? (JSON.parse(raw) as Store) : {};
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    // Un valor que no sea un objeto (storage tocado a mano) cuenta como vacío.
+    cacheStore = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Store) : {};
   } catch {
     cacheStore = {};
   }
@@ -46,8 +48,9 @@ function readStore(): Store {
 }
 
 function writeStore(store: Store) {
+  const raw = JSON.stringify(store);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(store));
+    window.localStorage.setItem(KEY, raw);
   } catch {
     // Modo privado o storage bloqueado: el progreso queda sólo en memoria.
     cacheStore = store;
@@ -68,9 +71,12 @@ export function recordLaunch(profileId: string, gameId: string) {
 
 /** Devuelve true si el puntaje es un récord nuevo. */
 export function recordScore(profileId: string, gameId: string, score: number) {
+  if (!Number.isFinite(score)) return false;
+  // Se compara ya redondeado: 120.9 contra un récord de 120 no es récord nuevo.
+  const next = Math.floor(score);
   const before = readStore()[profileId]?.[gameId]?.bestScore ?? 0;
-  if (!Number.isFinite(score) || score <= before) return false;
-  update(profileId, gameId, (g) => ({ ...g, bestScore: Math.floor(score) }));
+  if (next <= before) return false;
+  update(profileId, gameId, (g) => ({ ...g, bestScore: next }));
   return true;
 }
 

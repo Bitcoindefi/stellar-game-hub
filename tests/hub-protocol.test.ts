@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { parseHubMessage } from "@/lib/hub-protocol";
+
+describe("mensajes del SDK", () => {
+  it("acepta los cuatro mensajes válidos", () => {
+    expect(parseHubMessage({ type: "sgh:ready" })).toEqual({ type: "sgh:ready" });
+    expect(parseHubMessage({ type: "sgh:score", value: 120 })).toEqual({ type: "sgh:score", value: 120 });
+    expect(parseHubMessage({ type: "sgh:achievement", id: "score-500" })).toEqual({ type: "sgh:achievement", id: "score-500" });
+    expect(parseHubMessage({ type: "sgh:gameover", score: 9 })).toEqual({ type: "sgh:gameover", score: 9 });
+  });
+
+  it("un fin de partida sin puntaje válido se acepta, pero sin puntaje", () => {
+    expect(parseHubMessage({ type: "sgh:gameover" })).toEqual({ type: "sgh:gameover", score: undefined });
+    expect(parseHubMessage({ type: "sgh:gameover", score: "999" })).toEqual({ type: "sgh:gameover", score: undefined });
+  });
+
+  it("descarta puntajes que no son números finitos y no negativos", () => {
+    for (const value of ["120", null, NaN, Infinity, -1, {}, undefined]) {
+      expect(parseHubMessage({ type: "sgh:score", value }), String(value)).toBeNull();
+    }
+  });
+
+  it("descarta logros sin id, con id vacío o desmedido", () => {
+    expect(parseHubMessage({ type: "sgh:achievement" })).toBeNull();
+    expect(parseHubMessage({ type: "sgh:achievement", id: "" })).toBeNull();
+    expect(parseHubMessage({ type: "sgh:achievement", id: 7 })).toBeNull();
+    expect(parseHubMessage({ type: "sgh:achievement", id: "x".repeat(65) })).toBeNull();
+  });
+
+  it("descarta todo lo que no es un mensaje del hub", () => {
+    for (const data of [null, undefined, "sgh:ready", 42, [], {}, { type: "otro" }, { type: "sgh:init" }]) {
+      expect(parseHubMessage(data), JSON.stringify(data)).toBeNull();
+    }
+  });
+});

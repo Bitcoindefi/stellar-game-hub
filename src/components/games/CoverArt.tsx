@@ -1,58 +1,67 @@
 import type { GameManifest } from "@/lib/games/types";
+import { getScreens, primaryImage } from "@/lib/games/screens";
+import { FallbackImage } from "./FallbackImage";
 
 /**
- * Portada generada desde el manifiesto (dos colores y un glifo). Así cada
- * juego nuevo tiene arte de tienda desde el primer minuto, sin assets.
+ * Imagen de un juego. Usa una captura real si hay (`public/screens/<id>/`), si
+ * no el arte propio del juego, y si no una portada generada desde el manifiesto
+ * (dos colores y un glifo), así un juego nuevo tiene arte desde el primer
+ * minuto.
  */
 export function CoverArt({
   game,
   variant = "card",
+  src,
+  alt,
+  priority = false,
+  tallOnPhone = false,
   className = "",
 }: {
   game: GameManifest;
   variant?: "card" | "hero";
+  /** Fuerza una imagen puntual (por ejemplo, una captura de la galería). */
+  src?: string;
+  alt?: string;
+  /** true para la imagen principal de la página: se carga sin esperar. */
+  priority?: boolean;
+  /** En pantallas angostas usa la captura vertical del juego, si hay. */
+  tallOnPhone?: boolean;
   className?: string;
 }) {
-  const generated = <GeneratedCover game={game} variant={variant} className={className} />;
-  if (!game.cover.image) return generated;
+  const image = src ?? primaryImage(game);
+  const tall = tallOnPhone ? getScreens(game.id).tall : null;
+  const generated = <GeneratedCover game={game} variant={variant} />;
+  if (!image) return <span className={`block h-full w-full ${className}`}>{generated}</span>;
 
-  // Con arte propio, la portada generada queda abajo como fondo mientras carga
-  // (o si la imagen externa falla).
+  // La portada generada queda abajo como fondo mientras la imagen carga (o si
+  // una imagen externa falla).
   return (
     <span className={`relative block h-full w-full overflow-hidden ${className}`}>
       {generated}
-      {/* eslint-disable-next-line @next/next/no-img-element -- arte externo de cada juego, sin optimizar */}
-      <img
-        src={game.cover.image}
-        alt={`Portada de ${game.title}`}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: variant === "hero" ? "62% 30%" : "60% 35%" }}
-      />
+      <picture>
+        {tall && <source media="(max-width: 639px)" srcSet={tall} />}
+        <FallbackImage
+          src={image}
+          alt={alt ?? `Captura de ${game.title}`}
+          priority={priority}
+          className="absolute inset-0 h-full w-full object-cover object-top"
+        />
+      </picture>
     </span>
   );
 }
 
-function GeneratedCover({
-  game,
-  variant,
-  className,
-}: {
-  game: GameManifest;
-  variant: "card" | "hero";
-  className: string;
-}) {
+function GeneratedCover({ game, variant }: { game: GameManifest; variant: "card" | "hero" }) {
   const { from, to, glyph } = game.cover;
   const id = `cv-${game.id}-${variant}`;
-  const viewBox = variant === "hero" ? "0 0 1600 900" : "0 0 600 800";
-  const [w, h] = variant === "hero" ? [1600, 900] : [600, 800];
+  const [w, h] = variant === "hero" ? [1600, 900] : [800, 500];
+  const viewBox = `0 0 ${w} ${h}`;
 
   return (
     <svg
       viewBox={viewBox}
       preserveAspectRatio="xMidYMid slice"
-      className={`block h-full w-full ${className}`}
+      className="block h-full w-full"
       role="img"
       aria-label={`Portada de ${game.title}`}
     >

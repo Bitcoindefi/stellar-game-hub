@@ -10,7 +10,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/play/[id]">): Promise<Metadata> {
   const { id } = await params;
   const game = getGame(id);
-  return game ? { title: `Jugando ${game.title}` } : {};
+  // El launcher no se indexa: la página pública de cada juego es su ficha.
+  return game ? { title: `Jugando ${game.title}`, robots: { index: false }, alternates: { canonical: `/games/${game.id}` } } : {};
 }
 
 export default async function PlayPage({ params }: PageProps<"/play/[id]">) {

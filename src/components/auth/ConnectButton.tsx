@@ -29,8 +29,8 @@ export function ConnectButton() {
         className="flex items-center gap-2 rounded-full bg-surface-2 py-1.5 pl-1.5 pr-3 text-sm font-semibold hover:bg-surface-3"
       >
         <Avatar seed={session.address} />
-        <span className="hidden sm:inline">{profile.displayName}</span>
-        <span className="font-mono text-xs text-muted">{shortAddress(session.address)}</span>
+        <span className="hidden max-w-32 truncate sm:inline">{profile.displayName}</span>
+        <span className="text-xs text-muted">{shortAddress(session.address)}</span>
       </Link>
     );
   }
@@ -102,17 +102,17 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
       ref={ref}
       onClose={close}
       onClick={(e) => e.target === ref.current && close()}
-      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-2xl border border-line bg-surface p-0 text-text backdrop:bg-black/70"
+      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-(--radius-panel) border border-line bg-surface p-0 text-text"
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight">Entrá al hub</h2>
+            <h2 className="heading text-2xl">Entrá al hub</h2>
             <p className="mt-1 text-sm text-muted">
               Tu perfil, tus logros y tus récords quedan atados a tu cuenta de Stellar (testnet).
             </p>
           </div>
-          <button type="button" onClick={close} aria-label="Cerrar" className="rounded-md p-1 text-muted hover:bg-surface-2 hover:text-text">
+          <button type="button" onClick={close} aria-label="Cerrar" className="-mr-2 -mt-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-text">
             ✕
           </button>
         </div>
@@ -133,17 +133,18 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Tu nombre de jugador"
                 maxLength={32}
-                className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+                aria-label="Tu nombre de jugador"
+                className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 py-2.5 text-base outline-none focus:border-accent"
               />
-              <button type="submit" disabled={busy || !name.trim()} className="rounded-lg bg-accent px-3 py-2 text-sm font-bold text-accent-ink disabled:opacity-50">
-                Crear
+              <button type="submit" disabled={busy || !name.trim()} className="rounded-lg bg-accent px-4 py-2.5 text-sm font-bold text-accent-ink disabled:opacity-50">
+                Crear cuenta
               </button>
             </form>
           ) : (
             <p className="mt-3 text-xs text-danger">Este navegador no soporta passkeys.</p>
           )}
           {canPasskey && (
-            <button type="button" onClick={() => attempt(loginPasskey)} disabled={busy} className="mt-2 text-xs font-semibold text-accent hover:underline disabled:opacity-50">
+            <button type="button" onClick={() => attempt(loginPasskey)} disabled={busy} className="mt-3 text-sm font-semibold text-accent underline-offset-4 hover:underline disabled:opacity-50">
               Ya tengo una passkey
             </button>
           )}

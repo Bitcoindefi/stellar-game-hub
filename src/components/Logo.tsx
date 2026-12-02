@@ -18,8 +18,8 @@ export function Logo() {
     <span className="flex items-center gap-2.5">
       <LogoMark />
       <span className="leading-none">
-        <span className="block text-[15px] font-extrabold tracking-tight">Stellar</span>
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Game Hub</span>
+        <span className="marquee block text-[1.375rem]">Stellar</span>
+        <span className="heading block text-[0.8125rem] text-muted">Game Hub</span>
       </span>
     </span>
   );

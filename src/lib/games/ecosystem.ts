@@ -35,6 +35,8 @@ type Spec = {
   featured?: boolean;
   embeddable?: boolean;
   releasedAt?: string;
+  /** Si el juego pide girar el celular. Por defecto, cualquier orientación. */
+  orientation?: GameManifest["orientation"];
 };
 
 function ecosystemGame(s: Spec): GameManifest {
@@ -46,7 +48,7 @@ function ecosystemGame(s: Spec): GameManifest {
     genres: s.genres,
     entry: s.url,
     controls: s.controls ?? "Seguí las instrucciones del juego.",
-    orientation: "any",
+    orientation: s.orientation ?? "any",
     author: { name: s.author, url: s.authorUrl ?? (s.repo ? s.repo.split("/").slice(0, 4).join("/") : undefined) },
     license: s.license,
     licenseUrl: s.repo && s.license !== "Sin licencia publicada" ? s.repo : undefined,
@@ -139,6 +141,8 @@ export const ecosystemGames: GameManifest[] = [
     wallet: "optional",
     features: ["Pruebas Groth16", "Ranking on-chain"],
     cover: { from: "#1e1b4b", to: "#a855f7", glyph: "dash", image: "https://klorenn.github.io/Cosmic-Coder-/og-image.png" },
+    // En vertical muestra un cartel de "girá el dispositivo".
+    orientation: "landscape",
     releasedAt: "2026-02-23",
   }),
   ecosystemGame({

@@ -1,5 +1,6 @@
 import type { GameManifest } from "./types";
 import { ecosystemGames } from "./ecosystem";
+import { normalize } from "./labels";
 
 /**
  * Catálogo del hub: sólo juegos reales. Para sumar uno, agregá su manifiesto
@@ -98,17 +99,54 @@ export function gamesByGenre(genre: string) {
   return games.filter((g) => g.genres.includes(genre));
 }
 
-export const allGenres = Array.from(new Set(games.flatMap((g) => g.genres))).sort();
+/** Géneros del catálogo, del que más juegos tiene al que menos. */
+export const allGenres = Array.from(new Set(games.flatMap((g) => g.genres))).sort(
+  (a, b) => gamesByGenre(b).length - gamesByGenre(a).length || a.localeCompare(b, "es"),
+);
 
 /** Juegos que usan Stellar de verdad (wallet, contratos, pruebas on-chain). */
 export const stellarGames = games.filter((g) => g.stellar);
 
 /** Podio de Stellar Hacks: ZK Gaming, en orden de puesto. */
 export const zkGamingWinners = games
-  .map((g) => ({ g, place: Number(g.source?.match(/^Stellar Hacks: ZK Gaming, (\d)/)?.[1]) }))
+  .map((g) => ({ g, place: Number(g.source?.match(/^Stellar Hacks: ZK Gaming, (\d+)/)?.[1]) }))
   .filter((x) => x.place)
   .sort((a, b) => a.place - b.place)
   .map((x) => x.g);
 
 /** Más nuevos primero; los que no tienen fecha conocida van al final. */
 export const newestGames = [...games].sort((a, b) => (b.releasedAt ?? "").localeCompare(a.releasedAt ?? ""));
+
+/**
+ * Búsqueda del catálogo: título, géneros, autor y bajada, sin distinguir
+ * tildes ni mayúsculas. Los que coinciden por título van primero.
+ */
+export function searchGames(query: string, list: GameManifest[] = games) {
+  const term = normalize(query);
+  if (!term) return list;
+  const scored = list
+    .map((g) => {
+      const title = normalize(g.title);
+      const score = title.startsWith(term)
+        ? 3
+        : title.includes(term)
+          ? 2
+          : [...g.genres, g.author.name, g.tagline, ...(g.stellar?.features ?? [])].some((t) => normalize(t).includes(term))
+            ? 1
+            : 0;
+      return { g, score };
+    })
+    .filter((x) => x.score > 0);
+  return scored.sort((a, b) => b.score - a.score).map((x) => x.g);
+}
+
+/** Juegos parecidos: los que comparten más géneros, sin contar el propio. */
+export function relatedGames(game: GameManifest, limit = 4) {
+  return games
+    .filter((g) => g.id !== game.id)
+    .map((g) => ({ g, shared: g.genres.filter((x) => game.genres.includes(x)).length }))
+    .filter((x) => x.shared > 0)
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, limit)
+    .map((x) => x.g);
+}

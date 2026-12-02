@@ -35,6 +35,11 @@ type AuthState = {
   session: Session | null;
   /** Clave del progreso: la dirección o "guest". */
   profileId: string;
+  /**
+   * false hasta que termina de restaurarse la sesión guardada. Lo que se anota
+   * una sola vez (una partida) espera a esto, para no anotarlo como invitado.
+   */
+  ready: boolean;
   profile: Profile;
   busy: boolean;
   error: string | null;
@@ -84,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile>({ displayName: "Invitado" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
 
   const profileId = session?.address ?? "guest";
 
@@ -100,13 +106,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     (async () => {
       const saved = readJson<Session>(SESSION_KEY);
-      if (!saved) return;
-      let restored: Session | null = saved;
-      if (saved.kind === "passkey") {
-        const contractId = await restorePasskeySession().catch(() => null);
-        restored = contractId ? { kind: "passkey", address: contractId } : null;
+      if (saved) {
+        let restored: Session | null = saved;
+        if (saved.kind === "passkey") {
+          const contractId = await restorePasskeySession().catch(() => null);
+          restored = contractId ? { kind: "passkey", address: contractId } : null;
+        }
+        if (!cancelled) adopt(restored);
       }
-      if (!cancelled) adopt(restored);
+      if (!cancelled) setReady(true);
     })();
     return () => {
       cancelled = true;
@@ -132,6 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       session,
       profileId,
+      ready,
       profile,
       busy,
       error,
@@ -159,7 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       clearError: () => setError(null),
     }),
-    [session, profileId, profile, busy, error, run, adopt],
+    [session, profileId, ready, profile, busy, error, run, adopt],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
