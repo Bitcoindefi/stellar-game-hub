@@ -1,0 +1,29 @@
+$ tsx scripts/capture-screens.ts
+ok  human-vs-bots        200 wide-1.jpg,tall.jpg
+ok  space-tokens         200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  runa                 200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  chickenz             200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Skip)
+ok  xray-games           200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: PRACTICE)
+ok  stellar-poker        200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  cosmic-coder         200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  zkarcade             200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  kalien               200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  splicers             200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  kale-grab-rush       200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  cyberbrawl           200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  zk-mastermind        200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: START GAME)
+ok  zk-uno               200 wide-1.jpg,tall.jpg
+ok  zk-seep              200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  lantern-chess        200 wide-1.jpg,tall.jpg
+ok  zk-scotland-yard     200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Start)
+ok  zkombat              200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Play now)
+ok  alpha-duel           200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  veilstar-brawl       200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: PLAY NOW)
+ok  battle-zero          200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  stellar-explorer     200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  case-closed          200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  zk-throne            200 wide-1.jpg,wide-2.jpg,tall.jpg
+ok  zkpoker              200 wide-1.jpg,tall.jpg
+ok  zero-trust           200 wide-1.jpg,tall.jpg
+
+26/26 juegos capturados.
