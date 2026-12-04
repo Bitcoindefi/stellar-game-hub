@@ -1,3 +1,4 @@
+import { BrandEmblem } from "@/components/BrandEmblem";
 import { ContinuePlaying } from "@/components/games/ContinuePlaying";
 import { GameRows, GameShelf, SectionHeader } from "@/components/games/GameCard";
 import { HeroCarousel } from "@/components/games/HeroCarousel";
@@ -71,7 +72,16 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
       <GameShelf title={t.home.rowAction} games={rows.action} href="/explorar?genero=Arcade" />
       <GameShelf title={t.home.rowPuzzle} games={rows.puzzle} href="/explorar?genero=Puzzle" />
 
-      <footer className="mt-14 grid gap-x-10 gap-y-6 border-t border-line pt-8 text-sm md:grid-cols-3">
+      {/*
+        Cierre de la tienda: la firma del hub (el emblema y el nombre) y para
+        qué sirve. El emblema va acá abajo y no arriba para no competir con
+        las capturas, que son las que ponen el color.
+      */}
+      <footer className="mt-14 grid gap-x-10 gap-y-6 border-t border-line pt-8 text-sm md:grid-cols-3 lg:grid-cols-[8rem_repeat(3,minmax(0,1fr))]">
+        <div className="flex items-center gap-4 md:col-span-3 lg:col-span-1 lg:flex-col lg:items-start lg:gap-3">
+          <BrandEmblem className="w-20 lg:w-32" sizes="(min-width: 1024px) 128px, 80px" />
+          <p className="heading text-[0.9375rem]">{t.site.name}</p>
+        </div>
         <Pitch title={t.home.pitchInstallTitle}>{t.home.pitchInstallBody}</Pitch>
         <Pitch title={t.home.pitchAccountTitle}>{t.home.pitchAccountBody}</Pitch>
         <Pitch title={t.home.pitchDevTitle}>

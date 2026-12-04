@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
         source: "/screens/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
+      // El emblema de la marca, igual que las capturas.
+      {
+        source: "/brand/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
   turbopack: {

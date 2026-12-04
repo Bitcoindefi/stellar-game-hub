@@ -216,3 +216,11 @@ habilitada.
 ## Licencia
 
 El código del hub es MIT. Cada juego de terceros conserva la suya.
+
+### Emblema
+
+El emblema 3D del pie de la tienda ([`public/brand/`](public/brand)) se generó
+con [Tripo AI](https://www.tripo3d.ai) (modelo de texto a 3D) en una cuenta de
+API paga; su uso se rige por los términos de servicio de Tripo. Se sirve como
+imagen fija (AVIF y WebP a 128, 256 y 384 px, con un PNG de respaldo), recortada del render de
+Tripo con fondo transparente, así que no suma JS ni una librería 3D.
