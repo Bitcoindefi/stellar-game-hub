@@ -22,6 +22,7 @@ type GameText = {
 /** Los géneros son claves internas en español; esto es cómo se muestran en inglés. */
 const GENRES_EN: Record<string, string> = {
   Arcade: "Arcade",
+  Casual: "Casual",
   Cartas: "Cards",
   Coleccionables: "Collectibles",
   Educativo: "Educational",
@@ -33,6 +34,7 @@ const GENRES_EN: Record<string, string> = {
   Puzzle: "Puzzle",
   RPG: "RPG",
   Shooter: "Shooter",
+  Simulación: "Simulation",
   ZK: "ZK",
 };
 
@@ -40,6 +42,7 @@ const LICENSES_EN: Record<string, string> = {
   "Ver repo": "See repo",
   "Sin licencia publicada": "No published license",
   Propietaria: "Proprietary",
+  "Código privado": "Private code",
   "Licencia propia (ver repo)": "Custom license (see repo)",
 };
 
@@ -74,6 +77,13 @@ export const EN: Record<string, GameText> = {
       "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model. Every match produces ZK proof snapshots designed to be verified on Stellar.",
     controls: "Click to select and move units, scroll to zoom. Match controls are in the side panel.",
     features: ["Human vs LLM", "LLM vs LLM", "ZK proof snapshots"],
+  },
+  katsociety: {
+    tagline: "A neighbourhood of paper kittens.",
+    description:
+      "Look after your kitten, decorate your house, plant, fish and visit your neighbours in a 2.5D neighbourhood made of cut paper. It has a premium shop that charges in USDC or XLM on Stellar, with Cosmos Pay payments.",
+    controls: "Mouse or touch to move and interact. The menu and sound are at the top.",
+    features: ["Premium shop in USDC and XLM", "Cosmos Pay payments"],
   },
   "space-tokens": {
     tagline: "Explore real NASA exoplanets in 3D.",

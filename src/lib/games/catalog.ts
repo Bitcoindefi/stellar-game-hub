@@ -68,6 +68,31 @@ const hubGames: GameManifest[] = [
     featured: true,
   },
   {
+    id: "katsociety",
+    title: "Katsociety",
+    tagline: "Un barrio de gatitos de papel.",
+    description:
+      "Cuidá a tu gatito, decorá tu casa, plantá, pescá y visitá a tus vecinos en un barrio 2.5D hecho de papel recortado. Tiene una tienda premium que cobra en USDC o XLM sobre Stellar, con pagos de Cosmos Pay.",
+    genres: ["Simulación", "Casual"],
+    entry: "https://katsociety.vercel.app",
+    controls: "Mouse o toque para moverte e interactuar. El menú y el sonido están arriba.",
+    orientation: "any",
+    author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
+    // Repo privado: no se enlaza el código.
+    license: "Código privado",
+    websiteUrl: "https://katsociety.vercel.app",
+    origin: "ecosystem",
+    stellar: {
+      network: "sin confirmar",
+      wallet: "optional",
+      features: ["Tienda premium en USDC y XLM", "Pagos con Cosmos Pay"],
+    },
+    sdk: false,
+    achievements: [],
+    cover: { from: "#fde68a", to: "#f472b6", glyph: "memory", image: "https://katsociety.vercel.app/assets/og.png" },
+    featured: true,
+  },
+  {
     id: "space-tokens",
     title: "Space Tokens",
     tagline: "Explorá exoplanetas reales de la NASA en 3D.",
