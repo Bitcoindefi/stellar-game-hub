@@ -71,6 +71,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
+        <nav aria-label={t.nav.creators} className="mt-6 px-3">
+          <p className="px-3 pb-2 text-[0.8125rem] text-faint">{t.nav.creators}</p>
+          <Link
+            href="/modelos"
+            aria-current={path.startsWith("/modelos") ? "page" : undefined}
+            className={`flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
+              path.startsWith("/modelos") ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
+            }`}
+          >
+            <IconCube />
+            {t.nav.models}
+          </Link>
+        </nav>
+
         <QuickLaunch />
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-3 py-3">
@@ -193,6 +207,16 @@ function IconSearch() {
     <svg {...iconProps}>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+function IconCube() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+      <path d="M4 7.5 12 12l8-4.5" />
+      <path d="M12 12v9" />
     </svg>
   );
 }

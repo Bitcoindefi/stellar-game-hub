@@ -89,6 +89,10 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
           <a href="https://github.com/Bitcoindefi/stellar-game-hub#cómo-sumar-un-juego" target="_blank" rel="noreferrer" className="link">
             {t.home.pitchDevLink}
           </a>
+          {" · "}
+          <Link href="/modelos" className="link">
+            {t.home.pitchModelsLink}
+          </Link>
         </Pitch>
       </footer>
     </div>

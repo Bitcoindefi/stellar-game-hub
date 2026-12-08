@@ -31,6 +31,8 @@ export const es = {
     switchLanguage: "Switch to English",
     otherLanguage: "English",
     back: "Volver",
+    creators: "Para creadores",
+    models: "Modelos 3D",
   },
 
   search: {
@@ -90,6 +92,7 @@ export const es = {
     pitchDevTitle: "¿Hiciste un juego?",
     pitchDevBody: "Cualquier juego HTML5 entra con un manifiesto.",
     pitchDevLink: "Cómo sumarlo",
+    pitchModelsLink: "Modelos 3D gratis para tu juego",
   },
 
   explore: {
@@ -263,6 +266,63 @@ export const es = {
       passport_unreachable: "Passport no responde. Probá de nuevo en un rato.",
       passport_error: "Passport devolvió un error. Probá de nuevo en un rato.",
     } as Record<string, string>,
+  },
+
+  models: {
+    title: "Modelos 3D para tu juego",
+    metaTitle: "Modelos 3D gratis para juegos web",
+    metaDescription:
+      "Buscá modelos 3D low poly gratis de Polyfork para tu juego web: árboles, casas, vehículos y personajes en GLB, listos para Three.js.",
+    intro:
+      "Si estás haciendo un juego para el hub, acá encontrás miles de modelos 3D gratis en GLB, listos para Three.js. Vienen del catálogo de Polyfork: los buscás acá y se bajan desde su sitio.",
+    licenseJump: "Qué podés hacer con ellos.",
+    searchLabel: "Buscar modelos 3D",
+    placeholder: "Árbol, casa, castillo, caballero…",
+    hint: "El catálogo de Polyfork está en inglés. Las palabras comunes se traducen solas; si algo no aparece, probá en inglés.",
+    tryLabel: "Probá con",
+    suggestions: ["árbol", "casa", "castillo", "roca", "auto", "caballero", "caballo", "cofre"],
+    kindLabel: "Tipo de modelo",
+    allKinds: "Todos",
+    kinds: {
+      prop: "Objetos",
+      building: "Edificios",
+      vehicle: "Vehículos",
+      character: "Personajes",
+      animal: "Animales",
+      terrain: "Terreno",
+    },
+    kindOther: "Modelo",
+    count: (n: number) => `${n.toLocaleString("es-AR")} ${n === 1 ? "modelo gratis" : "modelos gratis"}`,
+    countFor: (n: number, query: string) =>
+      `${n.toLocaleString("es-AR")} ${n === 1 ? "modelo gratis" : "modelos gratis"} para “${query}”`,
+    loading: "Buscando modelos…",
+    from: "de Polyfork",
+    triangles: (n: number) => `${n.toLocaleString("es-AR")} triángulos`,
+    height: (m: number) => `${m.toLocaleString("es-AR", { maximumFractionDigits: 1 })} m de alto`,
+    rigged: "Animable",
+    viewLabel: (title: string) => `Ver ${title} en Polyfork (se abre en otra pestaña)`,
+    download: "Bajar GLB",
+    downloadLabel: (title: string) => `Bajar ${title} en GLB desde Polyfork`,
+    more: "Ver más modelos",
+    emptyTitle: "No hay modelos gratis con ese nombre",
+    emptyBody: "Probá con una palabra más general, o en inglés.",
+    errorBusy: "Polyfork está recibiendo muchas búsquedas. Probá de nuevo en un minuto.",
+    errorGeneric: "No pudimos buscar en Polyfork.",
+    aboutTitle: "Sobre Polyfork",
+    aboutBody:
+      "Polyfork es una biblioteca de modelos 3D low poly para juegos web. Es un servicio independiente: el hub sólo te ayuda a buscar en su catálogo.",
+    aboutLink: "Ir a polyfork.dev",
+    licenseTitle: "Qué podés hacer con los modelos gratis",
+    licenseItems: [
+      "Son gratis y no piden cuenta: el GLB se baja directo.",
+      "Podés usarlos en juegos gratis o pagos, modificarlos y meterlos adentro del juego.",
+      "Elegís la licencia: CC BY 4.0, que pide dar crédito, o la licencia de Polyfork, que no lo pide.",
+      "Lo que no podés es publicar los archivos sueltos para que otros los bajen: ni un pack, ni un espejo, ni otra biblioteca de modelos.",
+      "Tampoco usar el nombre o el logo de Polyfork como si respaldaran tu juego.",
+    ],
+    creditTitle: "Cómo dar crédito con CC BY 4.0",
+    creditBody: "Una línea así en los créditos del juego, por cada modelo. Si lo cambiaste, aclará que es una versión modificada.",
+    licenseLink: "Leer la licencia completa",
   },
 
   offline: {
