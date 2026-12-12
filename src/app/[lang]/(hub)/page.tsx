@@ -3,7 +3,7 @@ import { ContinuePlaying } from "@/components/games/ContinuePlaying";
 import { GameRows, GameShelf, SectionHeader } from "@/components/games/GameCard";
 import { HeroCarousel } from "@/components/games/HeroCarousel";
 import { Link } from "@/components/i18n/Link";
-import { allGenres, featuredGames, games, gamesByGenre, zkGamingWinners } from "@/lib/games/catalog";
+import { allGenres, featuredGames, gamesByGenre, otherEcosystems, stellarSideGames, zkGamingWinners } from "@/lib/games/catalog";
 import { genreLabel } from "@/lib/games/i18n";
 import { playableWithoutWallet } from "@/lib/games/labels";
 import type { GameManifest } from "@/lib/games/types";
@@ -12,9 +12,11 @@ import { isLocale } from "@/lib/i18n/config";
 
 /**
  * Arma las secciones de la tienda sin repetir: en cada una van primero los
- * juegos que todavía no salieron más arriba.
+ * juegos que todavía no salieron más arriba. Sólo entran los del lado de
+ * Stellar; los de otros ecosistemas tienen su propia sección al final.
  */
 function storeSections() {
+  const ofGenre = (genre: string) => stellarSideGames.filter((g) => g.genres.includes(genre));
   const seen = new Set<string>([...featuredGames, ...zkGamingWinners].map((g) => g.id));
   const fresh = (list: GameManifest[], limit: number) => {
     const sorted = [...list].sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)));
@@ -23,11 +25,11 @@ function storeSections() {
     return row;
   };
   return {
-    noWallet: fresh(games.filter(playableWithoutWallet), 6),
-    cards: fresh(gamesByGenre("Cartas"), 10),
-    strategy: fresh(gamesByGenre("Estrategia"), 10),
-    action: fresh(games.filter((g) => g.genres.some((x) => ["Arcade", "Peleas", "Shooter", "Plataformas"].includes(x))), 10),
-    puzzle: fresh(gamesByGenre("Puzzle"), 10),
+    noWallet: fresh(stellarSideGames.filter(playableWithoutWallet), 6),
+    cards: fresh(ofGenre("Cartas"), 10),
+    strategy: fresh(ofGenre("Estrategia"), 10),
+    action: fresh(stellarSideGames.filter((g) => g.genres.some((x) => ["Arcade", "Peleas", "Shooter", "Plataformas"].includes(x))), 10),
+    puzzle: fresh(ofGenre("Puzzle"), 10),
   };
 }
 
@@ -47,7 +49,12 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
 
       {/* Lo que se puede abrir ya mismo, sin conectar nada. */}
       <section className="mt-9">
-        <SectionHeader title={t.home.noWalletTitle} subtitle={t.home.noWalletSubtitle} href="/explorar?sin-wallet=1" hrefLabel={t.common.viewAll} />
+        <SectionHeader
+          title={t.home.noWalletTitle}
+          subtitle={t.home.noWalletSubtitle}
+          href="/explorar?sin-wallet=1&ecosistema=stellar"
+          hrefLabel={t.common.viewAll}
+        />
         <GameRows games={rows.noWallet} columns />
       </section>
 
@@ -67,10 +74,23 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
         </ul>
       </section>
 
-      <GameShelf title={t.home.rowCards} games={rows.cards} href="/explorar?genero=Cartas" />
-      <GameShelf title={t.home.rowStrategy} games={rows.strategy} href="/explorar?genero=Estrategia" />
-      <GameShelf title={t.home.rowAction} games={rows.action} href="/explorar?genero=Arcade" />
-      <GameShelf title={t.home.rowPuzzle} games={rows.puzzle} href="/explorar?genero=Puzzle" />
+      <GameShelf title={t.home.rowCards} games={rows.cards} href="/explorar?genero=Cartas&ecosistema=stellar" />
+      <GameShelf title={t.home.rowStrategy} games={rows.strategy} href="/explorar?genero=Estrategia&ecosistema=stellar" />
+      <GameShelf title={t.home.rowAction} games={rows.action} href="/explorar?genero=Arcade&ecosistema=stellar" />
+      <GameShelf title={t.home.rowPuzzle} games={rows.puzzle} href="/explorar?genero=Puzzle&ecosistema=stellar" />
+
+      {/*
+        Al final, lo de afuera: juegos web3 de otras cadenas, como ejemplos de
+        lo que se está haciendo. Van separados del resto y cada uno dice en qué
+        cadena corre.
+      */}
+      <GameShelf
+        title={t.home.othersTitle}
+        subtitle={t.home.othersSubtitle}
+        games={otherEcosystems}
+        href="/explorar?ecosistema=otros"
+        showAll
+      />
 
       {/*
         Cierre de la tienda: la firma del hub (el emblema y el nombre) y para

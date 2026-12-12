@@ -54,9 +54,28 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
   const related = relatedGames(base, 5);
   const blocked = game.embeddable === false;
 
-  const wallet = game.stellar && { required: t.game.walletRequired, optional: t.game.walletOptional, none: t.game.walletNone }[game.stellar.wallet];
-  const network =
-    game.stellar && { testnet: t.game.networkTestnet, mainnet: t.game.networkMainnet, "sin confirmar": t.game.networkUnknown }[game.stellar.network];
+  // Lo que hay que saber antes de tocar "jugar". Un juego de Stellar dice qué
+  // pide de wallet y en qué red corre; uno de otra cadena, que no es de
+  // Stellar, que usa activos reales y qué cuesta entrar.
+  const notices: { label: string; text: string }[] = game.web3
+    ? [
+        { label: t.game.ecosystem, text: t.game.chainNote(game.web3.chain) },
+        { label: t.game.network, text: t.game.networkMainnet },
+        { label: t.game.wallet, text: { free: t.game.accessFree, paid: t.game.accessPaid, nft: t.game.accessNft }[game.web3.access] },
+      ]
+    : game.stellar
+      ? [
+          {
+            label: t.game.wallet,
+            text: { required: t.game.walletRequired, optional: t.game.walletOptional, none: t.game.walletNone }[game.stellar.wallet],
+          },
+          {
+            label: t.game.network,
+            text: { testnet: t.game.networkTestnet, mainnet: t.game.networkMainnet, "sin confirmar": t.game.networkUnknown }[game.stellar.network],
+          },
+        ]
+      : [];
+  const chainFeatures = game.web3?.features ?? game.stellar?.features ?? [];
 
   return (
     <div className="mx-auto max-w-[80rem]">
@@ -101,25 +120,21 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
               </div>
             </div>
 
-            <p className="mt-5 text-sm font-semibold">{t.common.free}</p>
+            <p className="mt-5 text-sm font-semibold">
+              {game.web3 ? { free: t.game.priceFree, paid: t.game.pricePaid, nft: t.game.priceNft }[game.web3.access] : t.common.free}
+            </p>
             <Link href={`/play/${game.id}`} className="btn btn-primary btn-lg btn-block mt-2">
               {blocked ? t.play.openGame(game.title) : t.common.playNow}
             </Link>
 
-            {(wallet || network) && (
+            {notices.length > 0 && (
               <dl className="infobox mt-5 text-sm">
-                {wallet && (
-                  <div className="px-4 py-3">
-                    <dt className="sr-only">{t.game.wallet}</dt>
-                    <dd className="text-muted">{wallet}</dd>
+                {notices.map((notice) => (
+                  <div key={notice.label} className="px-4 py-3">
+                    <dt className="sr-only">{notice.label}</dt>
+                    <dd className="text-muted">{notice.text}</dd>
                   </div>
-                )}
-                {network && (
-                  <div className="px-4 py-3">
-                    <dt className="sr-only">{t.game.network}</dt>
-                    <dd className="text-muted">{network}</dd>
-                  </div>
-                )}
+                ))}
               </dl>
             )}
 
@@ -145,11 +160,11 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
             </section>
           )}
 
-          {game.stellar && game.stellar.features.length > 0 && (
+          {chainFeatures.length > 0 && (
             <section className="mt-9">
-              <h2 className="heading text-xl">{t.game.stellarTitle}</h2>
+              <h2 className="heading text-xl">{game.web3 ? t.game.web3Title : t.game.stellarTitle}</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
-                {game.stellar.features.map((feature) => (
+                {chainFeatures.map((feature) => (
                   <li key={feature} className="tag">
                     {feature}
                   </li>
@@ -161,7 +176,9 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
           <section className="mt-9">
             <h2 className="heading text-xl">{t.game.beforeTitle}</h2>
             <dl className="mt-4 divide-y divide-line border-y border-line">
-              <Fact label={t.game.how}>{blocked ? t.game.howBlocked : isExternal(game) ? t.game.howExternal : t.game.howLocal}</Fact>
+              <Fact label={t.game.how}>
+                {game.web3 ? t.game.howExternalSite : blocked ? t.game.howBlocked : isExternal(game) ? t.game.howExternal : t.game.howLocal}
+              </Fact>
               <Fact label={t.game.controls}>{game.controls}</Fact>
               <Fact label={t.game.screen}>
                 {
@@ -170,7 +187,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
                   ]
                 }
               </Fact>
-              {!game.sdk && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
+              {!game.sdk && !game.web3 && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
             </dl>
           </section>
 
@@ -218,6 +235,7 @@ function Credits({ game, t, lang }: { game: GameManifest; t: Dictionary; lang: L
           ))}
         </span>
       </Row>
+      {game.web3 && <Row label={t.game.ecosystem}>{game.web3.chain}</Row>}
       <Row label={t.game.author}>{game.author.url ? <Ext href={game.author.url}>{game.author.name}</Ext> : game.author.name}</Row>
       {game.source && <Row label={t.game.source}>{game.source}</Row>}
       <Row label={t.game.license}>{game.licenseUrl ? <Ext href={game.licenseUrl}>{game.license}</Ext> : game.license}</Row>

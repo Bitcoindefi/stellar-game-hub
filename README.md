@@ -143,6 +143,27 @@ en una pestaña nueva. Antes de sumar uno, chequeá esos headers.
 Casi todos usan contratos de testnet: si la red se reinicia, un juego puede
 cargar pero dejar de andar.
 
+### Juegos de otros ecosistemas
+
+Al final de la home hay una sección con juegos web3 de navegador de otras
+cadenas (Ronin, Polygon, Starknet, Base, Hive, Solana), como ejemplos
+de lo que se hace fuera de Stellar. Viven en
+[`src/lib/games/other-ecosystems.ts`](src/lib/games/other-ecosystems.ts) y se
+distinguen por el campo `web3` del manifiesto:
+
+- `chain`: la cadena donde corre.
+- `access`: `free` (se empieza gratis), `paid` (cuesta cripto desde el
+  principio) o `nft` (hay que tener un NFT).
+- `features`: qué hace on-chain. Los textos en inglés van en `i18n.ts`, en el
+  mismo orden.
+
+Siempre se abren en su sitio (`embeddable: false`), no usan el SDK y no
+aparecen en las secciones de Stellar de la home ni entre los destacados. La
+ficha avisa que corren en otra cadena, que usan activos reales y que el hub no
+está afiliado. En Explorar se filtran con `?ecosistema=otros` (o
+`?ecosistema=stellar` para dejarlos afuera). Antes de sumar uno, confirmá que
+el juego sigue en línea y en qué cadena está: estos proyectos migran seguido.
+
 ## SDK del hub (opcional)
 
 Un juego que quiera reportar puntajes y logros incluye una línea:

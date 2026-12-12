@@ -133,15 +133,24 @@ describe("catálogo en inglés", () => {
 
   it("las características de Stellar están todas traducidas, en el mismo orden", () => {
     for (const g of games) {
-      if (!g.stellar) continue;
-      expect(EN[g.id].features?.length ?? 0, g.id).toBe(g.stellar.features.length);
+      const features = g.stellar?.features ?? g.web3?.features;
+      if (!features) continue;
+      expect(EN[g.id].features?.length ?? 0, g.id).toBe(features.length);
     }
   });
 
   it("nada de lo que se muestra en inglés queda en español", () => {
     for (const g of games) {
       const shown = localize(g, "en");
-      const text = [shown.tagline, shown.description, shown.controls, shown.license, shown.source, ...(shown.stellar?.features ?? [])].join(" ");
+      const text = [
+        shown.tagline,
+        shown.description,
+        shown.controls,
+        shown.license,
+        shown.source,
+        ...(shown.stellar?.features ?? []),
+        ...(shown.web3?.features ?? []),
+      ].join(" ");
       expect(text, g.id).not.toMatch(/[áéíóúñ¿¡]|\bpuesto\b|\bSeguí\b/i);
     }
   });

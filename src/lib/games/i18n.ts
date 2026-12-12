@@ -15,7 +15,7 @@ type GameText = {
   description: string;
   /** Sólo si el juego tiene controles propios; si no, va el texto por defecto. */
   controls?: string;
-  /** En el mismo orden que `stellar.features` del manifiesto. */
+  /** En el mismo orden que `stellar.features` (o `web3.features`) del manifiesto. */
   features?: string[];
 };
 
@@ -44,6 +44,7 @@ const LICENSES_EN: Record<string, string> = {
   Propietaria: "Proprietary",
   "Código privado": "Private code",
   "Licencia propia (ver repo)": "Custom license (see repo)",
+  "Ver el sitio del juego": "See the game's website",
 };
 
 const SOURCES_EN: Record<string, string> = {
@@ -222,6 +223,42 @@ export const EN: Record<string, GameText> = {
     description: "A cybersecurity game of attacking and defending with bots, made for Stellar Hacks: ZK Gaming.",
     features: ["ZK proofs"],
   },
+  pixels: {
+    tagline: "Farming and social life in a pixel world.",
+    description:
+      "A farming MMO that runs in the browser: you plant, gather resources, level up skills and roam a world shared with other players. It lives on Ronin, home to its PIXEL token and its land, which are NFTs. You can start for free; owning land is optional.",
+    features: ["PIXEL token", "Land as NFTs"],
+  },
+  "sunflower-land": {
+    tagline: "Farm, cook and trade on your own island.",
+    description:
+      "A pixel-art farming game that runs in the browser: you plant, fish, cook, raise animals and craft collectibles. Your island and your items are NFTs on Polygon, and the game has its own token, FLOWER. You start for free with a Google or email account, no wallet needed.",
+    features: ["Islands and items as NFTs", "FLOWER token"],
+  },
+  "loot-survivor": {
+    tagline: "A dungeon roguelike that lives fully on-chain.",
+    description:
+      "You create an adventurer with a single life and descend through dungeons that keep getting harder: you find weapons, fight beasts and, almost always, die. Every action is recorded on Starknet, so the leaderboard can be verified. You sign in with a Cartridge account, no wallet to install. There is a free practice dungeon; the others are paid for with tickets.",
+    features: ["Rules and state 100% on-chain", "Cartridge account with social login", "SURVIVOR token"],
+  },
+  "fren-pet": {
+    tagline: "A virtual pet that lives on Base.",
+    description:
+      "You adopt a pet, feed it, train it and every so often send it to fight other players' pets. It's built for short sessions on your phone: it opens as a web app, you sign in with your email and the game creates the wallet for you. The first actions of the day are free; to keep going you need to load some ETH on Base.",
+    features: ["Wallet created from your email", "FP token"],
+  },
+  splinterlands: {
+    tagline: "Collectible cards with automatic battles.",
+    description:
+      "You build a team from the cards in your collection and pit it against another player's; the battle plays out on its own. The cards are yours: they're recorded on the Hive blockchain and can be bought, sold or rented. It has been online since 2018, plays in the browser, and a free account is enough to battle.",
+    features: ["Cards as NFTs", "Card rentals", "SPS token"],
+  },
+  "gable-guardians": {
+    tagline: "A pixel MMORPG that runs in the browser.",
+    description:
+      "You create a character with no fixed classes and head out into a shared world: quests, combat against creatures and against other players, crafting and a market run by the players themselves. It runs on Solana and is free to play from any browser, nothing to download.",
+    features: ["Player-run market", "PUMPVILLE token"],
+  },
 };
 
 /** Cómo se muestra un género en un idioma. La clave interna no cambia. */
@@ -256,6 +293,10 @@ export function localize(game: GameManifest, lang: Locale): GameManifest {
     stellar: game.stellar && {
       ...game.stellar,
       features: game.stellar.features.map((feature, i) => text?.features?.[i] ?? feature),
+    },
+    web3: game.web3 && {
+      ...game.web3,
+      features: game.web3.features.map((feature, i) => text?.features?.[i] ?? feature),
     },
   };
   cache.set(game.id, localized);

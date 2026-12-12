@@ -32,6 +32,18 @@
     ],
     "tall": "/screens/cyberbrawl/tall.jpg"
   },
+  "fren-pet": {
+    "wide": [
+      "/screens/fren-pet/wide-1.jpg"
+    ],
+    "tall": "/screens/fren-pet/tall.jpg"
+  },
+  "gable-guardians": {
+    "wide": [
+      "/screens/gable-guardians/wide-1.jpg"
+    ],
+    "tall": "/screens/gable-guardians/tall.jpg"
+  },
   "human-vs-bots": {
     "wide": [
       "/screens/human-vs-bots/wide-1.jpg"
@@ -58,6 +70,12 @@
     ],
     "tall": "/screens/lantern-chess/tall.jpg"
   },
+  "loot-survivor": {
+    "wide": [
+      "/screens/loot-survivor/wide-1.jpg"
+    ],
+    "tall": "/screens/loot-survivor/tall.jpg"
+  },
   "runa": {
     "wide": [
       "/screens/runa/wide-1.jpg",
@@ -79,6 +97,13 @@
     ],
     "tall": "/screens/splicers/tall.jpg"
   },
+  "splinterlands": {
+    "wide": [
+      "/screens/splinterlands/wide-1.jpg",
+      "/screens/splinterlands/wide-2.jpg"
+    ],
+    "tall": "/screens/splinterlands/tall.jpg"
+  },
   "stellar-explorer": {
     "wide": [
       "/screens/stellar-explorer/wide-1.jpg"
@@ -91,6 +116,12 @@
       "/screens/stellar-poker/wide-2.jpg"
     ],
     "tall": "/screens/stellar-poker/tall.jpg"
+  },
+  "sunflower-land": {
+    "wide": [
+      "/screens/sunflower-land/wide-1.jpg"
+    ],
+    "tall": "/screens/sunflower-land/tall.jpg"
   },
   "veilstar-brawl": {
     "wide": [

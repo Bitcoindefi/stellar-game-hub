@@ -223,7 +223,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
               <div className="max-w-sm rounded-(--radius-panel) bg-surface p-6">
                 <p className="heading text-xl">{t.blockedTitle(game.title)}</p>
-                <p className="mt-2 text-sm text-muted">{t.blockedBody}</p>
+                <p className="mt-2 text-sm text-muted">{game.web3 ? t.otherChainBody(game.web3.chain) : t.blockedBody}</p>
                 <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
                   {t.openGame(game.title)}
                 </a>

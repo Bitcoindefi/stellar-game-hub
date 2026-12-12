@@ -7,10 +7,13 @@ import {
   games,
   gamesByGenre,
   getGame,
+  otherEcosystems,
   relatedGames,
   searchGames,
+  stellarSideGames,
   zkGamingWinners,
 } from "@/lib/games/catalog";
+import { playableWithoutWallet } from "@/lib/games/labels";
 import { getScreens, primaryImage } from "@/lib/games/screens";
 import screensManifest from "@/lib/games/screens.json";
 import { isExternal } from "@/lib/games/types";
@@ -77,6 +80,50 @@ describe("catálogo", () => {
   it("getGame devuelve undefined para un id que no existe", () => {
     expect(getGame("runa")?.title).toBe("Runa");
     expect(getGame("no-existe")).toBeUndefined();
+  });
+});
+
+describe("juegos de otros ecosistemas", () => {
+  it("van al final del catálogo, después de todo lo de Stellar", () => {
+    const firstOther = games.findIndex((g) => g.web3);
+    expect(firstOther).toBeGreaterThan(0);
+    expect(games.slice(firstOther).every((g) => g.web3)).toBe(true);
+    expect([...stellarSideGames, ...otherEcosystems]).toEqual(games);
+  });
+
+  it("ninguno se presenta como de Stellar ni se destaca en la tienda", () => {
+    for (const g of otherEcosystems) {
+      expect(g.stellar, g.id).toBeUndefined();
+      expect(g.origin, g.id).toBe("other-ecosystem");
+      expect(g.featured ?? false, g.id).toBe(false);
+      expect(g.web3!.chain.trim(), g.id).not.toBe("");
+      expect(g.web3!.chain, g.id).not.toMatch(/stellar/i);
+    }
+    expect(featuredGames.some((g) => g.web3)).toBe(false);
+    expect(zkGamingWinners.some((g) => g.web3)).toBe(false);
+  });
+
+  it("se abren siempre en su sitio y no reportan nada al hub", () => {
+    for (const g of otherEcosystems) {
+      expect(g.embeddable, g.id).toBe(false);
+      expect(isExternal(g), g.id).toBe(true);
+      expect(g.sdk, g.id).toBe(false);
+      expect(g.achievements, g.id).toEqual([]);
+    }
+  });
+
+  it("cubren varios ecosistemas distintos", () => {
+    const chains = new Set(otherEcosystems.map((g) => g.web3!.chain));
+    expect(chains.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it("'sin wallet' sólo cuenta a los que se empiezan gratis", () => {
+    for (const g of otherEcosystems) expect(playableWithoutWallet(g), g.id).toBe(g.web3!.access === "free");
+  });
+
+  it("la búsqueda encuentra por el nombre de la cadena", () => {
+    const first = otherEcosystems[0];
+    expect(searchGames(first.web3!.chain).map((g) => g.id)).toContain(first.id);
   });
 });
 

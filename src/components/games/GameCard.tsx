@@ -7,10 +7,16 @@ import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
 import { RowScroller } from "./RowScroller";
 
-/** Lo que el juego pide para empezar, o "Gratis" si no usa wallet. */
+/**
+ * La línea de dato de un juego: qué pide para empezar si es de Stellar, en qué
+ * cadena corre si es de otro ecosistema, o "Gratis" si no usa wallet.
+ */
 export function useWalletLabel() {
   const t = useT();
-  return (game: GameManifest) => (game.stellar ? t.wallet[game.stellar.wallet] : t.common.free);
+  return (game: GameManifest) => {
+    if (game.web3) return game.web3.chain;
+    return game.stellar ? t.wallet[game.stellar.wallet] : t.common.free;
+  };
 }
 
 /** Ícono cuadrado del juego, como el de una app: un recorte de su captura. */
@@ -43,7 +49,7 @@ export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?:
         <GameIcon game={g} />
         <span className="min-w-0">
           <span className="block truncate text-base font-medium">{g.title}</span>
-          <span className="mt-0.5 block truncate text-sm text-muted">{detail ?? g.author.name}</span>
+          <span className="mt-0.5 block truncate text-sm text-muted">{detail ?? g.web3?.chain ?? g.author.name}</span>
         </span>
       </Link>
       <Link href={`/play/${g.id}`} className="btn btn-get shrink-0" aria-label={t.common.playGame(g.title)}>
@@ -127,6 +133,7 @@ export function GameShelf({
   games,
   ranked,
   href,
+  showAll = false,
 }: {
   title: string;
   subtitle?: string;
@@ -134,14 +141,17 @@ export function GameShelf({
   ranked?: boolean;
   /** Link a la lista completa. */
   href?: string;
+  /** true muestra todas las filas en celular en vez de las primeras cinco. */
+  showAll?: boolean;
 }) {
   const t = useT();
   if (games.length === 0) return null;
+  const mobileRows = showAll ? games : games.slice(0, 5);
   return (
     <>
       <section className="mt-9 lg:hidden">
         <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
-        <GameRows games={games.slice(0, 5)} ranked={ranked} />
+        <GameRows games={mobileRows} ranked={ranked} />
       </section>
       <div className="hidden lg:block">
         <RowScroller title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll}>
