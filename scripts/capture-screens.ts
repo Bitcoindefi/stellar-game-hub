@@ -74,6 +74,15 @@ const RECIPES: Record<string, Step[]> = {
   zkarcade: [{ clickAt: [0.246, 0.707] }, { wait: 7000 }, SHOT],
 };
 
+/**
+ * Pasos previos a la primera captura, por id, en las dos vistas. Para sacar de
+ * encima un aviso que tapa el juego y que un visitante cerraría sin pensar.
+ */
+const PREPARE: Record<string, Step[]> = {
+  // Pixels abre con un "Application Update Required" hasta que se recarga.
+  pixels: [{ click: /^reload$/i }, { wait: 20000 }],
+};
+
 type Report = {
   id: string;
   url: string;
@@ -138,12 +147,12 @@ async function clickText(page: Page, label: RegExp) {
   return false;
 }
 
-/** Corre la receta de un juego. Devuelve los hashes de las capturas que sacó. */
-async function runRecipe(page: Page, steps: Step[], dir: string, report: Report, seen: Set<string>) {
+/** Corre los pasos de una receta; cada `shot` saca la captura wide siguiente. */
+async function runRecipe(page: Page, steps: Step[], dir: string, report: Report, seen: Set<string>, tag = "") {
   let n = 2;
   for (const step of steps) {
     if ("click" in step) {
-      report.steps.push(`click ${step.click}: ${(await clickText(page, step.click)) ? "ok" : "no encontrado"}`);
+      report.steps.push(`${tag}click ${step.click}: ${(await clickText(page, step.click)) ? "ok" : "no encontrado"}`);
     } else if ("clickAt" in step) {
       const size = page.viewportSize()!;
       await page.mouse.click(size.width * step.clickAt[0], size.height * step.clickAt[1]);
@@ -206,6 +215,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
+    if (PREPARE[game.id]) await runRecipe(page, PREPARE[game.id], dir, report, new Set(), "antes: ");
     report.pageTitle = (await page.title().catch(() => "")).slice(0, 120);
 
     const first = await shoot(page, path.join(dir, "wide-1.jpg"));
@@ -252,6 +262,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
+    if (PREPARE[game.id]) await runRecipe(page, PREPARE[game.id], dir, report, new Set(), "antes (celular): ");
     await shoot(page, path.join(dir, "tall.jpg"));
     report.shots.push("tall.jpg");
   } catch (e) {
