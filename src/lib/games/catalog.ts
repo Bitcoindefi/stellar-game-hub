@@ -1,5 +1,6 @@
 import type { GameManifest } from "./types";
 import { ecosystemGames } from "./ecosystem";
+import { otherEcosystemGames } from "./other-ecosystems";
 import type { Locale } from "@/lib/i18n/config";
 import { genreLabel, localize } from "./i18n";
 import { normalize } from "./labels";
@@ -114,7 +115,17 @@ const hubGames: GameManifest[] = [
   },
 ];
 
-export const games: GameManifest[] = [...hubGames, ...ecosystemGames];
+/**
+ * Todo el catálogo. Primero lo del hub y del ecosistema Stellar; al final, los
+ * juegos de otras cadenas que se muestran como ejemplos.
+ */
+export const games: GameManifest[] = [...hubGames, ...ecosystemGames, ...otherEcosystemGames];
+
+/** Lo propio: juegos del hub y del ecosistema Stellar. */
+export const stellarSideGames = games.filter((g) => !g.web3);
+
+/** Juegos web3 de otros ecosistemas, mostrados como referencia. */
+export const otherEcosystems = games.filter((g) => g.web3);
 
 export function getGame(id: string) {
   return games.find((g) => g.id === id);

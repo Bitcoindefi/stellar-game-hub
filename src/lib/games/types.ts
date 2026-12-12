@@ -32,13 +32,29 @@ export type GameManifest = {
   licenseUrl?: string;
   repoUrl?: string;
   websiteUrl?: string;
-  origin: "original" | "third-party" | "ecosystem";
+  /** "other-ecosystem": un juego de otra cadena, mostrado como referencia. */
+  origin: "original" | "third-party" | "ecosystem" | "other-ecosystem";
   /** De dónde sale: hackathon, puesto, programa. */
   source?: string;
   /** Qué hace el juego con Stellar. */
   stellar?: {
     network: "testnet" | "mainnet" | "sin confirmar";
     wallet: "required" | "optional" | "none";
+    features: string[];
+  };
+  /**
+   * Para juegos de otras cadenas (no llevan `stellar`): el hub los muestra
+   * como ejemplos de lo que se hace fuera de Stellar, y siempre se abren en su
+   * propio sitio.
+   */
+  web3?: {
+    /** Nombre de la cadena o red: "Ronin", "Starknet". */
+    chain: string;
+    /**
+     * Qué hace falta para empezar: "free" se empieza gratis, "paid" jugar
+     * cuesta cripto desde el principio, "nft" hay que tener un NFT.
+     */
+    access: "free" | "paid" | "nft";
     features: string[];
   };
   /** true si el juego habla con el hub por postMessage (public/sdk/hub-sdk.js). */
