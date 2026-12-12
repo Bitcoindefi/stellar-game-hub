@@ -74,31 +74,36 @@ const FETCHERS: Record<SourceId, () => Promise<DirectoryGame[]>> = {
 };
 
 /**
- * true si el sitio contesta. Un 401, 403 o 429 cuenta como vivo: es un sitio
- * que existe y no quiere robots, no uno caído.
+ * null si el sitio contesta; si no, por qué se lo da por caído. Un 401, 403 o
+ * 429 cuenta como vivo: es un sitio que existe y no quiere robots, no uno caído.
  */
-async function alive(url: string) {
+async function whyDead(url: string): Promise<string | null> {
+  let reason = "sin respuesta";
   for (const method of ["HEAD", "GET"]) {
     try {
-      const res = await fetch(url, { method, redirect: "follow", headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(12_000) });
-      if (res.status < 400 || [401, 403, 405, 429].includes(res.status)) return true;
-      if (res.status === 404 || res.status === 410) return false;
-    } catch {
-      // Se prueba con el otro método antes de darlo por caído.
+      const res = await fetch(url, { method, redirect: "follow", headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(15_000) });
+      if (res.status < 400 || [401, 403, 405, 429].includes(res.status)) return null;
+      reason = `HTTP ${res.status}`;
+      if (res.status === 404 || res.status === 410) return reason;
+    } catch (e) {
+      const cause = e instanceof Error && e.cause instanceof Error ? ` (${(e.cause as NodeJS.ErrnoException).code ?? e.cause.message})` : "";
+      reason = `${e instanceof Error ? e.name : "error"}${cause}`.slice(0, 80);
     }
   }
-  return false;
+  return reason;
 }
 
 async function filterAlive(list: DirectoryGame[]) {
   const ok: DirectoryGame[] = [];
-  const dead: DirectoryGame[] = [];
+  const dead: { game: DirectoryGame; reason: string }[] = [];
   let next = 0;
   await Promise.all(
     Array.from({ length: CHECK_CONCURRENCY }, async () => {
       while (next < list.length) {
         const game = list[next++];
-        ((await alive(game.url)) ? ok : dead).push(game);
+        const reason = await whyDead(game.url);
+        if (reason) dead.push({ game, reason });
+        else ok.push(game);
       }
     }),
   );
@@ -139,7 +144,7 @@ async function main() {
 
   if (CHECK) {
     const { ok, dead } = await filterAlive(merged);
-    for (const g of dead) console.log(`caído  ${g.url}`);
+    for (const { game, reason } of dead) console.log(`caído  ${game.url}  ${reason}`);
     console.log(`${dead.length} sitios no respondieron y quedan afuera.`);
     merged = ok;
   }

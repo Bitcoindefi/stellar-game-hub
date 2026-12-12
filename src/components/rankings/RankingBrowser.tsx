@@ -26,43 +26,24 @@ export function RankingBrowser() {
   const scope = parseScope(new URLSearchParams(useSearchParams().toString()));
   const game = scope.kind === "game" ? scope.game : null;
 
+  const categories = [{ kind: "all" } as RankingScope, ...rankingGenres.map((genre): RankingScope => ({ kind: "genre", genre }))].map((item) => ({
+    key: item.kind === "genre" ? item.genre : "all",
+    href: hrefOf(item),
+    label: item.kind === "genre" ? genreLabel(item.genre, lang) : t.general,
+    active: item.kind === scope.kind && (item.kind !== "genre" || (scope.kind === "genre" && item.genre === scope.genre)),
+  }));
+  const byGame = rankedGames.map((g) => ({ key: g.id, href: hrefOf({ kind: "game", game: g }), label: g.title, active: game?.id === g.id }));
+
   const title = game ? game.title : scope.kind === "genre" ? genreLabel(scope.genre, lang) : t.general;
   const how = game ? (game.sdk ? t.howGame : t.notReporting(game.title)) : t.howPoints;
 
   return (
     <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <nav aria-label={t.choose} className="min-w-0">
-        <p className="field-label">{t.byCategory}</p>
-        <ul className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
-          {[{ kind: "all" } as RankingScope, ...rankingGenres.map((genre): RankingScope => ({ kind: "genre", genre }))].map((item) => {
-            const active = item.kind === scope.kind && (item.kind !== "genre" || (scope.kind === "genre" && item.genre === scope.genre));
-            return (
-              <li key={item.kind === "genre" ? item.genre : "all"} className="shrink-0">
-                <Link href={hrefOf(item)} className="tag lg:w-full lg:justify-start" aria-current={active ? "page" : undefined}>
-                  {item.kind === "genre" ? genreLabel(item.genre, lang) : t.general}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <p className="field-label mt-6">{t.byGame}</p>
-        <ul className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
-          {rankedGames.map((g) => {
-            const active = game?.id === g.id;
-            return (
-              <li key={g.id} className="shrink-0">
-                <Link
-                  href={hrefOf({ kind: "game", game: g })}
-                  className="tag lg:w-full lg:justify-start"
-                  aria-current={active ? "page" : undefined}
-                >
-                  {g.title}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <ScopeList label={t.byCategory} items={categories} />
+        <div className="mt-5">
+          <ScopeList label={t.byGame} items={byGame} />
+        </div>
         <p className="mt-3 text-[0.8125rem] text-faint">{t.onlyReporting}</p>
       </nav>
 
@@ -97,5 +78,32 @@ export function RankingBrowser() {
         <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">{t.disclaimer}</p>
       </section>
     </div>
+  );
+}
+
+/**
+ * Una lista de rankings para elegir. En celular es un carril de etiquetas; en
+ * pantallas anchas, una columna de filas como la barra lateral.
+ */
+function ScopeList({ label, items }: { label: string; items: { key: string; href: string; label: string; active: boolean }[] }) {
+  return (
+    <>
+      <p className="field-label">{label}</p>
+      <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
+        {items.map((item) => (
+          <li key={item.key} className="shrink-0">
+            <Link
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={`tag lg:flex lg:h-9 lg:rounded-(--radius-screen) lg:border-0 lg:px-3 lg:text-[0.9375rem] ${
+                item.active ? "lg:bg-surface-3 lg:text-text" : "lg:hover:bg-surface-2"
+              }`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

@@ -250,6 +250,7 @@ export const en: Dictionary = {
     allChains: "All",
     count: (shown, total) => (shown === total ? `${total} projects` : `${shown} of ${total} projects`),
     empty: "Nothing matches that search.",
+    more: (n) => `Show more (${n})`,
     sourcesTitle: "Where it comes from",
     sourceCount: (n) => `(${n})`,
     updated: (date) => `Updated on ${date}.`,

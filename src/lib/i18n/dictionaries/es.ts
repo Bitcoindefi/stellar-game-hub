@@ -252,6 +252,7 @@ export const es = {
     allChains: "Todas",
     count: (shown: number, total: number) => (shown === total ? `${total} proyectos` : `${shown} de ${total} proyectos`),
     empty: "Nada coincide con esa búsqueda.",
+    more: (n: number) => `Ver más (${n})`,
     sourcesTitle: "De dónde sale",
     sourceCount: (n: number) => `(${n})`,
     updated: (date: string) => `Actualizado el ${date}.`,
