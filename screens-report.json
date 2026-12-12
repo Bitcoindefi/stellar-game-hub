@@ -1,0 +1,114 @@
+[
+  {
+    "id": "fren-pet",
+    "url": "https://frenpet.xyz",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Fren Pet",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  },
+  {
+    "id": "gable-guardians",
+    "url": "https://play.gableguardians.xyz",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "GableGuardians",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  },
+  {
+    "id": "loot-survivor",
+    "url": "https://lootsurvivor.io",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Loot Survivor",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  },
+  {
+    "id": "onchain-heroes",
+    "url": "https://www.onchainheroes.xyz",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Onchain Heroes",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  },
+  {
+    "id": "pixels",
+    "url": "https://play.pixels.xyz",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Pixels: An Infinite World of Endless Adventure",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  },
+  {
+    "id": "splinterlands",
+    "url": "https://splinterlands.com",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Splinterlands - Collect, Trade, Battle!",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": "Play",
+    "steps": [],
+    "error": null
+  },
+  {
+    "id": "sunflower-land",
+    "url": "https://sunflower-land.com/play",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Sunflower Land",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  }
+]
