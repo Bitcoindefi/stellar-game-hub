@@ -17,23 +17,29 @@ async function main() {
     console.log("Ningún juego reporta puntajes todavía: nada que probar.");
     return;
   }
-  // Los minutos desde 2026: cada corrida supera a la anterior y se guarda de verdad.
-  const score = Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 60_000);
+  type Board = { configured?: boolean; entries?: { player: string; score: number }[] };
+  const read = async () => {
+    const res = await fetch(`${SITE}/api/rankings?juego=${game.id}&sonda=1`);
+    const data = (await res.json()) as Board;
+    return { status: res.status, data, row: data.entries?.find((e) => e.player === PROBE_ADDRESS) };
+  };
+
+  // Un punto más que la vez anterior: así cada corrida escribe de verdad sin
+  // salirse nunca del tope del juego.
+  const before = await read();
+  const score = (before.row?.score ?? 0) + 1;
 
   const post = await fetch(`${SITE}/api/rankings`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: SITE },
     body: JSON.stringify({ gameId: game.id, score, address: PROBE_ADDRESS, name: "sonda" }),
   });
-  const posted = await post.text();
-  console.log(`POST ${post.status} ${posted}`);
+  console.log(`POST ${post.status} ${await post.text()}`);
   if (!post.ok) throw new Error("El ranking no aceptó el puntaje de prueba.");
 
-  const get = await fetch(`${SITE}/api/rankings?juego=${game.id}&sonda=1`);
-  const data = (await get.json()) as { configured?: boolean; entries?: { player: string; score: number }[] };
-  const row = data.entries?.find((e) => e.player === PROBE_ADDRESS);
-  console.log(`GET  ${get.status} configurado=${data.configured} filas=${data.entries?.length ?? 0} sonda=${row?.score ?? "no está"}`);
-  if (!row || row.score < score) throw new Error("El puntaje de prueba no quedó guardado.");
+  const { status, data, row } = await read();
+  console.log(`GET  ${status} configurado=${data.configured} filas=${data.entries?.length ?? 0} sonda=${row?.score ?? "no está"}`);
+  if (row?.score !== score) throw new Error("El puntaje de prueba no quedó guardado.");
 
   const hidden = (await (await fetch(`${SITE}/api/rankings?juego=${game.id}&t=${score}`)).json()) as { entries?: { player: string }[] };
   if (hidden.entries?.some((e) => e.player === PROBE_ADDRESS)) throw new Error("La fila de monitoreo se ve en el ranking público.");
