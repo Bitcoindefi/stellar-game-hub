@@ -1,0 +1,36 @@
+$ tsx scripts/scrape-web3-games.ts
+ok   base       49 juegos
+ok   monad      13 juegos
+ok   cartridge  27 juegos
+ok   defillama  33 juegos
+
+114 juegos después de unir y sacar repetidos.
+caído  https://arcade.aviator.ac
+caído  https://f1337.vercel.app
+caído  https://war-base.gangstaverse.co
+caído  https://gungame.tech
+caído  https://lobsterfishingleague.com
+caído  https://www.degen.game/kotd
+caído  https://www.newthrone.gg
+caído  https://www.omnikingdoms.io
+caído  https://snakycat.io
+caído  https://skybreach.app/dungeons
+caído  https://unkjd.com
+caído  https://nextype.finance
+caído  https://basenjibase.com
+caído  https://play.abyssgame.fun
+caído  https://xyz.medievaltech.armoredmma-dev
+caído  https://blobarena.xyz
+caído  https://darkshuffle.io
+caído  https://minigolf.game
+caído  https://predict.olena.xyz
+caído  https://summit.game
+caído  https://play.ponzi.land
+caído  https://tweetle.gg
+caído  https://www.cradles.io
+caído  https://dot.fan
+caído  https://speedtracer.xyz
+caído  https://win.layerakira.xyz
+26 sitios no respondieron y quedan afuera.
+
+88 juegos en src/lib/web3-directory/directory.json.
