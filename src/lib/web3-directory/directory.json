@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:17:44.402Z",
+  "generatedAt": "2026-12-12T23:23:46.666Z",
   "sources": [
     {
       "id": "base",
@@ -16,7 +16,7 @@
     {
       "id": "cartridge",
       "found": 27,
-      "listed": 12,
+      "listed": 13,
       "error": null
     },
     {
@@ -468,6 +468,12 @@
     {
       "name": "Dope Wars",
       "url": "https://dopewars.game",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Dragark",
+      "url": "https://dragark.net",
       "chain": "Starknet",
       "source": "cartridge"
     },
