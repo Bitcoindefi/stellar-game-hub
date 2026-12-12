@@ -1,0 +1,37 @@
+$ tsx scripts/scrape-web3-games.ts
+ok   base       49 juegos
+ok   monad      13 juegos
+ok   cartridge  27 juegos
+ok   defillama  33 juegos
+
+114 juegos después de unir y sacar repetidos.
+caído  https://arcade.aviator.ac  TypeError (ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE)
+caído  https://f1337.vercel.app  HTTP 404
+caído  https://war-base.gangstaverse.co  TypeError (ENOTFOUND)
+caído  https://gungame.tech  TypeError (ERR_TLS_CERT_ALTNAME_INVALID)
+caído  https://www.degen.game/kotd  HTTP 404
+caído  https://lobsterfishingleague.com  TypeError (ENOTFOUND)
+caído  https://www.newthrone.gg  TypeError (ENOTFOUND)
+caído  https://www.omnikingdoms.io  TypeError (ENOTFOUND)
+caído  https://basenjibase.com  HTTP 404
+caído  https://skybreach.app/dungeons  HTTP 404
+caído  https://unkjd.com  TypeError (ENOTFOUND)
+caído  https://nextype.finance  HTTP 521
+caído  https://play.abyssgame.fun  TypeError (ENOTFOUND)
+caído  https://blobarena.xyz  HTTP 404
+caído  https://xyz.medievaltech.armoredmma-dev  TypeError (ENOTFOUND)
+caído  https://darkshuffle.io  TypeError (ENOTFOUND)
+caído  https://minigolf.game  TypeError (ENOTFOUND)
+caído  https://predict.olena.xyz  HTTP 402
+caído  https://play.ponzi.land  TypeError (ECONNRESET)
+caído  https://summit.game  TypeError (ENOTFOUND)
+caído  https://tweetle.gg  TypeError (ENOTFOUND)
+caído  https://snakycat.io  TypeError (EAI_AGAIN)
+caído  https://www.cradles.io  TimeoutError
+caído  https://dot.fan  TimeoutError
+caído  https://win.layerakira.xyz  TypeError (UND_ERR_CONNECT_TIMEOUT)
+caído  https://speedtracer.xyz  TimeoutError
+caído  https://dragark.net  TimeoutError
+27 sitios no respondieron y quedan afuera.
+
+87 juegos en src/lib/web3-directory/directory.json.
