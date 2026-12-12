@@ -3,8 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
-import { allGenres, games, gamesByGenre, searchGames } from "@/lib/games/catalog";
-import { inEcosystem, NO_FILTERS, parseFilters, serializeFilters, type Filters } from "@/lib/games/filters";
+import { allGenres, gamesByGenre, searchGames, stellarSideGames as games } from "@/lib/games/catalog";
+import { NO_FILTERS, parseFilters, serializeFilters, type Filters } from "@/lib/games/filters";
 import { genreLabel } from "@/lib/games/i18n";
 import { playableWithoutWallet } from "@/lib/games/labels";
 import { GameCard, GameGrid, GameRows } from "./GameCard";
@@ -15,7 +15,7 @@ import { GameCard, GameGrid, GameRows } from "./GameCard";
  * etiquetas arriba.
  *
  * Los filtros se manejan en estado local y se copian a la URL (`?q=`,
- * `?genero=`, `?sin-wallet=1`, `?ecosistema=`) con un respiro, para que un filtro se pueda
+ * `?genero=`, `?sin-wallet=1`) con un respiro, para que un filtro se pueda
  * compartir y el botón de atrás funcione sin reescribir el historial en cada
  * tecla. Si la URL cambia desde afuera (la búsqueda de la barra superior,
  * atrás/adelante), manda la URL.
@@ -49,23 +49,18 @@ export function CatalogBrowser() {
     return () => clearTimeout(timer);
   }, [filters, pathname, router]);
 
-  const { query, genre, noWallet, ecosystem } = filters;
+  const { query, genre, noWallet } = filters;
   const update = (changes: Partial<Filters>) => setFilters((f) => ({ ...f, ...changes }));
 
   const results = useMemo(() => {
     let list = searchGames(query, games, lang);
     if (genre) list = list.filter((g) => g.genres.includes(genre));
     if (noWallet) list = list.filter(playableWithoutWallet);
-    if (ecosystem) list = list.filter((g) => inEcosystem(g, ecosystem));
     return list;
-  }, [query, genre, noWallet, ecosystem, lang]);
+  }, [query, genre, noWallet, lang]);
 
-  const filtering = Boolean(query.trim() || genre || noWallet || ecosystem);
+  const filtering = Boolean(query.trim() || genre || noWallet);
   const clear = () => setFilters(NO_FILTERS);
-  const ecosystems = [
-    { value: "stellar", label: t.explore.ecosystemStellar },
-    { value: "otros", label: t.explore.ecosystemOthers },
-  ] as const;
 
   return (
     <div className="grid gap-x-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
@@ -89,17 +84,6 @@ export function CatalogBrowser() {
           <button type="button" className="tag" aria-pressed={noWallet} onClick={() => update({ noWallet: !noWallet })}>
             {t.explore.noWallet}
           </button>
-          {ecosystems.map((e) => (
-            <button
-              key={e.value}
-              type="button"
-              className="tag"
-              aria-pressed={ecosystem === e.value}
-              onClick={() => update({ ecosystem: ecosystem === e.value ? null : e.value })}
-            >
-              {e.label}
-            </button>
-          ))}
           <button type="button" className="tag" aria-pressed={!genre} onClick={() => update({ genre: null })}>
             {t.explore.all}
           </button>
@@ -160,20 +144,6 @@ export function CatalogBrowser() {
                 {t.explore.noWallet}
               </FilterRow>
             </li>
-          </ul>
-          <p className="border-t border-line px-3 pb-1 pt-4 text-[0.8125rem] text-faint">{t.explore.ecosystem}</p>
-          <ul className="pb-2">
-            {ecosystems.map((e) => (
-              <li key={e.value}>
-                <FilterRow
-                  active={ecosystem === e.value}
-                  count={games.filter((g) => inEcosystem(g, e.value)).length}
-                  onClick={() => update({ ecosystem: ecosystem === e.value ? null : e.value })}
-                >
-                  {e.label}
-                </FilterRow>
-              </li>
-            ))}
           </ul>
           <p className="border-t border-line px-3 pb-1 pt-4 text-[0.8125rem] text-faint">{t.explore.genre}</p>
           <ul className="pb-2">

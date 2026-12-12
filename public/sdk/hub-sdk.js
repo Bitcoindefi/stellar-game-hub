@@ -8,6 +8,7 @@
  *   StellarHub.onInit(({ player }) => ...)   // nombre y dirección del jugador
  *   StellarHub.score(120)                    // puntaje en vivo (HUD del hub)
  *   StellarHub.gameOver(120)                 // fin de partida, guarda récord
+ *   StellarHub.submit(120)                   // guarda récord sin terminar la partida
  *   StellarHub.achievement("score-500")      // id declarado en el manifiesto
  */
 (function () {
@@ -47,6 +48,9 @@
     },
     gameOver: function (score) {
       send({ type: "sgh:gameover", score: Number(score) || 0 });
+    },
+    submit: function (score) {
+      send({ type: "sgh:record", score: Number(score) || 0 });
     },
     achievement: function (id) {
       send({ type: "sgh:achievement", id: String(id) });

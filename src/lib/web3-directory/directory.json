@@ -1,0 +1,553 @@
+{
+  "generatedAt": "2026-12-12T23:17:44.402Z",
+  "sources": [
+    {
+      "id": "base",
+      "found": 49,
+      "listed": 33,
+      "error": null
+    },
+    {
+      "id": "monad",
+      "found": 13,
+      "listed": 13,
+      "error": null
+    },
+    {
+      "id": "cartridge",
+      "found": 27,
+      "listed": 12,
+      "error": null
+    },
+    {
+      "id": "defillama",
+      "found": 33,
+      "listed": 29,
+      "error": null
+    }
+  ],
+  "games": [
+    {
+      "name": "Treasure",
+      "url": "https://www.treasure.lol",
+      "chain": "Arbitrum",
+      "source": "defillama"
+    },
+    {
+      "name": "Crabada",
+      "url": "https://www.crabada.com",
+      "chain": "Avalanche",
+      "source": "defillama"
+    },
+    {
+      "name": "AI Agent Arena",
+      "url": "https://play.agent-arena.xyz",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Animoca Brands",
+      "url": "https://www.animocabrands.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "AppliedPrimate",
+      "url": "https://appliedprimate.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Arcadia Games",
+      "url": "https://arcadiagames.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "B3",
+      "url": "https://www.b3.fun",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Bario Entertainment System",
+      "url": "https://baes.so",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "BLOCKLORDS",
+      "url": "https://blocklords.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Cat Town",
+      "url": "https://www.cat.town",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "CBomber",
+      "url": "https://cbomber.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Cornucopias",
+      "url": "https://cornucopias.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Ducky City",
+      "url": "https://duckycity.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "ETHLas",
+      "url": "https://ethlas.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "EthXY",
+      "url": "https://ethxy.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Farworld",
+      "url": "https://farworld.gg",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Fit Club",
+      "url": "https://www.fitclub.tech",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Function Over Form",
+      "url": "https://functionoverform.xyz",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Game7",
+      "url": "https://game7.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Heroes of Mavia",
+      "url": "https://www.mavia.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "INT",
+      "url": "https://theinternettoken.com",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Iskra",
+      "url": "https://iskra.world",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "KOMPETE",
+      "url": "https://kompete.game",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Land, Labor, and Capitol",
+      "url": "https://llcgame.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Metacade",
+      "url": "https://tournaments.metacade.co",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "MiniMatch",
+      "url": "https://www.minimatch.gg/spot-the-ball",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Parallel",
+      "url": "https://parallel.life",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Pixelmon",
+      "url": "https://www.pixelmon.ai",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Pixotchi",
+      "url": "https://app.pixotchi.tech",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Robots.Farm",
+      "url": "https://robots.farm",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Songbirdz",
+      "url": "https://songbirdz.cc",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Tokiemon",
+      "url": "https://tokiemon.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Tribally",
+      "url": "https://tribally.games",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Words3",
+      "url": "https://words3.xyz",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Yield Guild Games",
+      "url": "https://yieldguild.io",
+      "chain": "Base",
+      "source": "base"
+    },
+    {
+      "name": "Jiko",
+      "url": "https://app.jiko.finance",
+      "chain": "Berachain",
+      "source": "defillama"
+    },
+    {
+      "name": "Crypto Valleys",
+      "url": "https://cryptovalleys.io",
+      "chain": "Blast",
+      "source": "defillama"
+    },
+    {
+      "name": "Spacebar",
+      "url": "https://www.spacebar.xyz",
+      "chain": "Blast",
+      "source": "defillama"
+    },
+    {
+      "name": "Creo Engine",
+      "url": "https://creoengine.com",
+      "chain": "BNB Chain",
+      "source": "defillama"
+    },
+    {
+      "name": "MOBOX",
+      "url": "https://www.mobox.io/home",
+      "chain": "BNB Chain",
+      "source": "defillama"
+    },
+    {
+      "name": "The Parallel",
+      "url": "https://theparallel.io",
+      "chain": "BNB Chain",
+      "source": "defillama"
+    },
+    {
+      "name": "Danzo App",
+      "url": "https://danzo.gg",
+      "chain": "Cardano",
+      "source": "defillama"
+    },
+    {
+      "name": "TrueFeedBack",
+      "url": "https://truefeedback.io",
+      "chain": "Celo",
+      "source": "defillama"
+    },
+    {
+      "name": "Civitia Game",
+      "url": "https://app.civitia.org",
+      "chain": "Civitia",
+      "source": "defillama"
+    },
+    {
+      "name": "Ryoshi Royale",
+      "url": "https://ryoshiroyale.com",
+      "chain": "Cronos",
+      "source": "defillama"
+    },
+    {
+      "name": "Illuvium",
+      "url": "https://illuvium.io",
+      "chain": "Ethereum",
+      "source": "defillama"
+    },
+    {
+      "name": "Ispolink",
+      "url": "https://www.ispolink.com",
+      "chain": "Ethereum",
+      "source": "defillama"
+    },
+    {
+      "name": "MON Protocol",
+      "url": "https://monprotocol.ai",
+      "chain": "Ethereum",
+      "source": "defillama"
+    },
+    {
+      "name": "Neo Tokyo",
+      "url": "https://neotokyo.codes",
+      "chain": "Ethereum",
+      "source": "defillama"
+    },
+    {
+      "name": "Vidya",
+      "url": "https://vidya.game",
+      "chain": "Ethereum",
+      "source": "defillama"
+    },
+    {
+      "name": "Sacra",
+      "url": "https://sacra.game",
+      "chain": "Fantom",
+      "source": "defillama"
+    },
+    {
+      "name": "StarCrazy",
+      "url": "https://starcrazy.com",
+      "chain": "IoTeX",
+      "source": "defillama"
+    },
+    {
+      "name": "Bro Fun",
+      "url": "https://bro.fun",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "ESP.Fun",
+      "url": "https://esp.fun",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Fluffle",
+      "url": "https://fluffle.world",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "FoMonad",
+      "url": "https://www.fomonad.wtf",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Grimmy's",
+      "url": "https://grimmy.fun",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Levr Bet",
+      "url": "https://www.levr.bet",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "LootGO",
+      "url": "https://lootgo.app",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "LumiterraGame",
+      "url": "https://lumiterra.net",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "M0narch",
+      "url": "https://m0narch.xyz",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Nar.bet",
+      "url": "https://nar.bet",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "oripa.cards",
+      "url": "https://oripa.cards",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Rug Rumble",
+      "url": "https://rugrumble.xyz",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Valley of Heroes",
+      "url": "https://valleyofheroes.xyz",
+      "chain": "Monad",
+      "source": "monad"
+    },
+    {
+      "name": "Aavegotchi",
+      "url": "https://aavegotchi.com",
+      "chain": "Polygon",
+      "source": "defillama"
+    },
+    {
+      "name": "Arrland",
+      "url": "https://arrland.com",
+      "chain": "Polygon",
+      "source": "defillama"
+    },
+    {
+      "name": "Gensokishi",
+      "url": "https://genso.game",
+      "chain": "Polygon",
+      "source": "defillama"
+    },
+    {
+      "name": "Luchadores",
+      "url": "https://luchadores.io",
+      "chain": "Polygon",
+      "source": "defillama"
+    },
+    {
+      "name": "The Sandbox",
+      "url": "https://www.sandbox.game",
+      "chain": "Polygon",
+      "source": "defillama"
+    },
+    {
+      "name": "PFWA Sherwood",
+      "url": "https://pfwa.fun",
+      "chain": "Robinhood Chain",
+      "source": "defillama"
+    },
+    {
+      "name": "Budokan",
+      "url": "https://budokan.gg",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Coloniz",
+      "url": "https://coloniz.xyz",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Dope Wars",
+      "url": "https://dopewars.game",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Gaffer",
+      "url": "https://gaffer.io",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Glitch Bomb",
+      "url": "https://glitchbomb.game",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "guessmyNFT",
+      "url": "https://guessmynft.com",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Loot Adventurer",
+      "url": "https://lootadventurer.xyz",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Nums",
+      "url": "https://nums.gg",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Ronin's Pact",
+      "url": "https://ronin.cartridge.gg",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Survivor DAO",
+      "url": "https://dao.lootsurvivor.io",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "The Lost Temple",
+      "url": "https://adventure.cartridge.gg",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "zKube",
+      "url": "https://app.zkube.xyz",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Velhalla",
+      "url": "https://scarquest.com",
+      "chain": "Velas",
+      "source": "defillama"
+    },
+    {
+      "name": "Alien Worlds",
+      "url": "https://alienworlds.io",
+      "chain": "Wax",
+      "source": "defillama"
+    },
+    {
+      "name": "Z3Z",
+      "url": "https://world.org/ecosystem/app_414a9e0340275a42a2a252f0f76a7a27",
+      "chain": "World Chain",
+      "source": "defillama"
+    },
+    {
+      "name": "Kamigotchi",
+      "url": "https://app.kamigotchi.io",
+      "chain": "Yominet",
+      "source": "defillama"
+    }
+  ]
+}

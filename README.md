@@ -145,7 +145,7 @@ cargar pero dejar de andar.
 
 ### Juegos de otros ecosistemas
 
-Al final de la home hay una sección con juegos web3 de navegador de otras
+Al final de la home, y en `/otros-ecosistemas`, hay juegos web3 de navegador de otras
 cadenas (Ronin, Polygon, Starknet, Base, Hive, Solana), como ejemplos
 de lo que se hace fuera de Stellar. Viven en
 [`src/lib/games/other-ecosystems.ts`](src/lib/games/other-ecosystems.ts) y se
@@ -160,16 +160,29 @@ distinguen por el campo `web3` del manifiesto:
 Siempre se abren en su sitio (`embeddable: false`), no usan el SDK y no
 aparecen en las secciones de Stellar de la home ni entre los destacados. La
 ficha avisa que corren en otra cadena, que usan activos reales y que el hub no
-está afiliado. En Explorar se filtran con `?ecosistema=otros` (o
-`?ecosistema=stellar` para dejarlos afuera). Antes de sumar uno, confirmá que
+está afiliado. Antes de sumar uno, confirmá que
 el juego sigue en línea y en qué cadena está: estos proyectos migran seguido.
+
+Todo lo de otras cadenas vive en `/otros-ecosistemas`, separado del catálogo:
+Explorar, la búsqueda, los rankings y los "parecidos" de un juego de Stellar no
+los incluyen. Esa página tiene dos partes:
+
+- Los **elegidos a mano** de `other-ecosystems.ts`, con ficha y capturas.
+- Un **directorio** que arma `scripts/scrape-web3-games.ts` a partir de datos
+  que sus dueños publican para reutilizar: el directorio de Base, el registro
+  de protocolos de Monad, los presets de Cartridge (Starknet) y la categoría
+  Gaming de la API abierta de DefiLlama. No se raspa el HTML de ningún sitio.
+  De cada proyecto se guarda sólo nombre, URL y cadena, se sacan los que ya
+  están en el catálogo y los sitios que no responden, y el resultado queda en
+  `src/lib/web3-directory/directory.json`. Para sumar una fuente: un lector en
+  `src/lib/web3-directory/parse.ts` (con su test) y su entrada en `SOURCES`.
 
 ## SDK del hub (opcional)
 
 Un juego que quiera reportar puntajes y logros incluye una línea:
 
 ```html
-<script src="/sdk/hub-sdk.js"></script>
+<script src="https://stellargame.vercel.app/sdk/hub-sdk.js"></script>
 ```
 
 y usa `window.StellarHub`:
@@ -180,12 +193,31 @@ StellarHub.onInit(({ player }) => {
 });
 StellarHub.score(120);               // puntaje en vivo, se ve en el HUD
 StellarHub.gameOver(120);            // fin de partida: guarda el récord
+StellarHub.submit(120);              // guarda el récord sin terminar la partida
 StellarHub.achievement("score-500"); // id declarado en el manifiesto
 ```
 
 Si el juego se abre fuera del hub, todas las llamadas son no-ops: el mismo
 build sirve suelto o embebido. Los logros que no estén en el manifiesto se
-ignoran.
+ignoran. Con `sdk: true` en el manifiesto, el launcher muestra el puntaje y el
+récord, y el juego entra al [ranking](#rankings).
+
+El SDK es un envoltorio fino sobre `postMessage`. Un juego que prefiera no
+cargar un script de otro dominio puede hablar el protocolo directo
+(`src/lib/hub-protocol.ts`), mandándole a `window.parent`:
+
+| Mensaje | Cuándo |
+|---|---|
+| `{ type: "sgh:ready" }` | Al arrancar. El hub contesta `{ type: "sgh:init", player, gameId }`. |
+| `{ type: "sgh:score", value }` | Puntaje en vivo. |
+| `{ type: "sgh:gameover", score }` | Fin de partida: guarda el récord. |
+| `{ type: "sgh:record", score }` | Guarda el récord sin terminar (juegos sin "game over"). |
+| `{ type: "sgh:achievement", id }` | Un logro declarado en el manifiesto. |
+
+Así están conectados los tres juegos propios: Space Tokens (`src/hub.ts`),
+Human vs Bots (`demo/human-vs-bots/hub-bridge.js`) y Katsociety (`js/hub.js`),
+cada uno en su repo. Los tres mandan mensajes sólo si la página que los
+embebe es el hub.
 
 ### Aislamiento
 
@@ -200,6 +232,38 @@ significa su propio origen: conservan su storage, su login y sus wallets, y
 siguen sin acceso al hub. También pueden abrir popups (wallets web) y usar
 passkeys. En los dos casos el launcher acepta mensajes sólo de la ventana de
 ese iframe.
+
+## Rankings
+
+Cada juego con `sdk: true` tiene una tabla con el mejor puntaje de cada
+jugador. `/ranking` muestra esa tabla por juego, una por categoría y una
+general. Las dos últimas no se guardan: se calculan sumando los puntos que da
+el puesto en cada juego (100 al primero, 80 al segundo, 65 al tercero…), que
+es la forma de comparar puntajes de juegos distintos.
+
+- **Quién aparece:** quien juega con una cuenta (wallet o passkey). Como
+  invitado el récord queda sólo en el dispositivo.
+- **Dónde se guarda:** un JSON por juego en un store privado de Vercel Blob
+  (`BLOB_READ_WRITE_TOKEN`). Cada escritura es condicional (ETag), así dos
+  partidas que terminan a la vez no se pisan. Sin la variable (desarrollo
+  local, tests) las tablas viven en memoria.
+- **API:** `GET /api/rankings?juego=<id>`, `?genero=<género>` o sin
+  parámetros (general); `POST /api/rankings` con `{ gameId, score, address, name }`.
+- **Límites:** los puntajes los reporta el navegador del jugador, así que
+  esto es un ranking de testnet, sin premios. Se valida que el juego use el
+  SDK, que el puntaje entre en el `maxScore` del manifiesto y que la dirección
+  sea una cuenta de Stellar. La versión verificable es la de la fase 2.
+
+## Mantenimiento semanal
+
+El workflow [`weekly.yml`](.github/workflows/weekly.yml) corre los lunes (y a
+mano desde Actions):
+
+- `pnpm check:games` pide la página de cada juego y falla si alguno cayó;
+  avisa también si uno que se abre adentro del hub ahora prohíbe iframes.
+- `pnpm check:ranking` prueba el ranking en producción de punta a punta, con
+  una fila de monitoreo que nunca se muestra.
+- `pnpm scrape:web3` regenera el directorio de otros ecosistemas y lo commitea.
 
 ## Cuentas en Stellar
 
@@ -229,7 +293,9 @@ habilitada.
 
 - Récords y logros **on-chain**: hoy viven en `localStorage` por cuenta, con la
   misma forma de datos que va a tener el contrato de Soroban.
-- Tablas de posiciones entre jugadores.
+- Puntajes verificables: hoy el ranking confía en lo que reporta el navegador.
+  Falta que el jugador firme cada marca, o que la escriba el contrato.
+- Conectar Runa al ranking (su sitio se publica a mano, fuera de Git).
 - Jugar offline: el service worker guarda la tienda, pero los juegos corren
   desde sus propios sitios y necesitan conexión.
 - Mainnet: requiere un relayer propio para el deploy de las smart accounts.

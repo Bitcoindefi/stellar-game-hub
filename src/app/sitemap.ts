@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; lastModified?: string; image?: string | null }[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
     { path: "/explorar", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/ranking", priority: 0.6, changeFrequency: "weekly" },
+    { path: "/otros-ecosistemas", priority: 0.5, changeFrequency: "weekly" },
     { path: "/modelos", priority: 0.5, changeFrequency: "weekly" },
     ...games.map((game) => ({
       path: `/games/${game.id}`,

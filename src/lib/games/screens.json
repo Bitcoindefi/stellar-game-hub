@@ -25,6 +25,12 @@
     ],
     "tall": null
   },
+  "cosmic-coder": {
+    "wide": [
+      "/screens/cosmic-coder/wide-1.jpg"
+    ],
+    "tall": null
+  },
   "cyberbrawl": {
     "wide": [
       "/screens/cyberbrawl/wide-1.jpg",
@@ -63,6 +69,12 @@
       "/screens/kalien/wide-2.jpg"
     ],
     "tall": "/screens/kalien/tall.jpg"
+  },
+  "katsociety": {
+    "wide": [
+      "/screens/katsociety/wide-1.jpg"
+    ],
+    "tall": "/screens/katsociety/tall.jpg"
   },
   "lantern-chess": {
     "wide": [

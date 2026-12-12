@@ -28,12 +28,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const sidebar = [
     { href: "/", label: t.nav.store, icon: IconStore },
+    { href: "/ranking", label: t.nav.ranking, icon: IconRanking },
     { href: "/library", label: t.nav.library, icon: IconLibrary },
     { href: "/profile", label: t.nav.profile, icon: IconProfile },
   ];
   const mobile = [
     { href: "/", label: t.nav.store, icon: IconStore },
     { href: "/explorar", label: t.nav.browse, icon: IconSearch },
+    { href: "/ranking", label: t.nav.ranking, icon: IconRanking },
     { href: "/library", label: t.nav.library, icon: IconLibrary },
     { href: "/profile", label: t.nav.profile, icon: IconProfile },
   ];
@@ -69,6 +71,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+        </nav>
+
+        <nav aria-label={t.nav.beyond} className="mt-6 px-3">
+          <p className="px-3 pb-2 text-[0.8125rem] text-faint">{t.nav.beyond}</p>
+          <Link
+            href="/otros-ecosistemas"
+            aria-current={path.startsWith("/otros-ecosistemas") ? "page" : undefined}
+            className={`flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
+              path.startsWith("/otros-ecosistemas") ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
+            }`}
+          >
+            <IconGlobe />
+            {t.nav.otherEcosystems}
+          </Link>
         </nav>
 
         <nav aria-label={t.nav.creators} className="mt-6 px-3">
@@ -198,6 +214,23 @@ function IconStore() {
     <svg {...iconProps}>
       <path d="M4 7h16l-1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5L4 7Z" />
       <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+    </svg>
+  );
+}
+
+function IconRanking() {
+  return (
+    <svg {...iconProps}>
+      <path d="M5 20V11M12 20V4M19 20v-6" />
+    </svg>
+  );
+}
+
+function IconGlobe() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" />
     </svg>
   );
 }

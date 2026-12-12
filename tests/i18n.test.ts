@@ -139,6 +139,17 @@ describe("catálogo en inglés", () => {
     }
   });
 
+  it("los logros están todos traducidos", () => {
+    for (const g of games) {
+      for (const a of g.achievements) {
+        const en = EN[g.id].achievements?.[a.id];
+        expect(en?.title, `${g.id}/${a.id}`).toBeTruthy();
+        expect(en?.description, `${g.id}/${a.id}`).toBeTruthy();
+      }
+      expect(localize(g, "en").achievements.map((a) => a.id)).toEqual(g.achievements.map((a) => a.id));
+    }
+  });
+
   it("nada de lo que se muestra en inglés queda en español", () => {
     for (const g of games) {
       const shown = localize(g, "en");

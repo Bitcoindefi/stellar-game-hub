@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GameIcon, GameShelf } from "@/components/games/GameCard";
 import { GameProgressPanel } from "@/components/games/GameProgressPanel";
+import { Leaderboard } from "@/components/rankings/Leaderboard";
 import { CoverArt } from "@/components/games/CoverArt";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
 import { Link } from "@/components/i18n/Link";
@@ -190,6 +191,18 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
               {!game.sdk && !game.web3 && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
             </dl>
           </section>
+
+          {game.sdk && (
+            <section className="mt-9">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <h2 className="heading text-xl">{t.ranking.title}</h2>
+                <Link href={`/ranking?juego=${game.id}`} className="btn btn-get shrink-0">
+                  {t.common.viewAll}
+                </Link>
+              </div>
+              <Leaderboard query={`juego=${game.id}`} limit={5} emptyHint={t.ranking.emptyGame(game.title)} />
+            </section>
+          )}
 
           {game.achievements.length > 0 && (
             <section className="mt-9">
