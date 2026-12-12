@@ -8,6 +8,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
+import { reportScore } from "@/lib/rankings/client";
 
 /**
  * El launcher en sí. Carga el build web del juego en un iframe con sandbox y,
@@ -16,7 +17,12 @@ import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from 
  * Seguridad: el iframe NO tiene allow-same-origin, así que el juego corre con
  * origen opaco y no puede leer el localStorage ni la sesión del hub, aunque
  * esté servido desde el mismo dominio. Por eso los mensajes se validan por
- * `event.source` (la ventana del iframe) y no por origen.
+ * `event.source` (la ventana del iframe); en los juegos de otro dominio se
+ * comprueba además que vengan del origen del juego.
+ *
+ * Ranking: cada récord nuevo de un jugador con cuenta se manda a la tabla del
+ * juego. Al abrir el juego se manda también el récord que ya tenía guardado,
+ * así los puntajes hechos como invitado cuentan cuando después entra.
  */
 
 type Toast = { id: number; title: string; body: string };
@@ -113,9 +119,34 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     live.current = { profileId, name: profile.displayName, address };
   }, [profileId, profile.displayName, address]);
 
+  // El récord guardado en el dispositivo, al ranking: una vez por cuenta y juego.
+  const synced = useRef<string | null>(null);
+  const best = progress?.bestScore ?? 0;
   useEffect(() => {
+    if (!ready || !game.sdk || !address || best <= 0) return;
+    const key = `${address}:${game.id}`;
+    if (synced.current === key) return;
+    synced.current = key;
+    void reportScore(game.id, best, address, live.current.name);
+  }, [ready, game.sdk, game.id, address, best]);
+
+  useEffect(() => {
+    const gameOrigin = external ? new URL(game.entry).origin : null;
+
+    // Anota un puntaje: el récord local y, si hay cuenta, el ranking.
+    const save = (value: number) => {
+      const { profileId: pid, name, address } = live.current;
+      if (!recordScore(pid, game.id, value)) return;
+      toast(t.toastRecord, t.points(formatScore(Math.floor(value))));
+      if (address) {
+        synced.current = `${address}:${game.id}`;
+        void reportScore(game.id, value, address, name);
+      }
+    };
+
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
+      if (gameOrigin && event.origin !== gameOrigin) return;
       const msg = parseHubMessage(event.data);
       if (!msg) return;
       const { profileId: pid, name, address } = live.current;
@@ -133,8 +164,12 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         case "sgh:gameover":
           if (msg.score !== undefined) {
             setScore(Math.floor(msg.score));
-            if (recordScore(pid, game.id, msg.score)) toast(t.toastRecord, t.points(formatScore(Math.floor(msg.score))));
+            save(msg.score);
           }
+          break;
+        case "sgh:record":
+          setScore(Math.floor(msg.score));
+          save(msg.score);
           break;
         case "sgh:achievement": {
           const a = game.achievements.find((x) => x.id === msg.id);
@@ -145,7 +180,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [game, toast, t, formatScore]);
+  }, [game, external, toast, t, formatScore]);
 
   const fullscreen = () => {
     const el = stageRef.current;

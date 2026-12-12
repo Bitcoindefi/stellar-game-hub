@@ -1,0 +1,74 @@
+name: Mantenimiento semanal
+
+# Una vez por semana:
+#  - revisa que cada juego del catálogo siga en línea (falla si alguno cayó),
+#  - prueba el ranking de punta a punta con la fila de monitoreo,
+#  - regenera el directorio de juegos de otros ecosistemas y lo commitea.
+# También se dispara a mano, o empujando una rama `scrape/<lo-que-sea>` para
+# revisar el directorio antes de llevarlo a main.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches: ["scrape/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  directory:
+    name: Directorio de otros ecosistemas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Instalar dependencias
+        run: |
+          npm install --global "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+      - name: Juntar los juegos
+        run: |
+          set -o pipefail
+          pnpm scrape:web3 2>&1 | tee web3-directory.log
+      - name: Commitear el directorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/web3-directory/directory.json
+          # En una rama de prueba el log viaja con el commit, para poder leerlo.
+          if [ "${GITHUB_REF_NAME#scrape/}" != "$GITHUB_REF_NAME" ]; then git add -f web3-directory.log; fi
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+          else
+            git commit -m "Actualizar el directorio de otros ecosistemas"
+            git push
+          fi
+
+  health:
+    name: Salud del catálogo y del ranking
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Instalar dependencias
+        run: |
+          npm install --global "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+      - name: Juegos en línea
+        run: pnpm check:games
+      - name: Ranking de punta a punta
+        if: always()
+        run: pnpm check:ranking

@@ -17,6 +17,8 @@ type GameText = {
   controls?: string;
   /** En el mismo orden que `stellar.features` (o `web3.features`) del manifiesto. */
   features?: string[];
+  /** Por id de logro, para los juegos que los declaran. */
+  achievements?: Record<string, { title: string; description: string }>;
 };
 
 /** Los géneros son claves internas en español; esto es cómo se muestran en inglés. */
@@ -91,6 +93,14 @@ export const EN: Record<string, GameText> = {
     description:
       "A 3D explorer of real exoplanets built on NASA data. It began as the demo for the talk \"From idea to MVP with AI\" at NASA Space Apps.",
     controls: "Mouse or touch to rotate and zoom in on each planet.",
+    achievements: {
+      firstConfirmed: { title: "First confirmed planet", description: "You scanned your first confirmed planet." },
+      firstRescue: { title: "First rescue", description: "You freed a planet from the corsairs." },
+      fiveTokens: { title: "Collector", description: "You gathered 5 discovery tokens." },
+      allFp: { title: "False-positive hunter", description: "You checked every false positive on the map." },
+      firstCatalog: { title: "Cartographer", description: "You catalogued a whole system." },
+      firstColony: { title: "First colony", description: "You founded a colony." },
+    },
   },
   chickenz: {
     tagline: "Competitive real-time platformer, with results proven in ZK.",
@@ -298,6 +308,7 @@ export function localize(game: GameManifest, lang: Locale): GameManifest {
       ...game.web3,
       features: game.web3.features.map((feature, i) => text?.features?.[i] ?? feature),
     },
+    achievements: game.achievements.map((a) => ({ ...a, ...text?.achievements?.[a.id] })),
   };
   cache.set(game.id, localized);
   return localized;

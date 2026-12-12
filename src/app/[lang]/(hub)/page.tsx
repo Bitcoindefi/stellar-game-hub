@@ -52,7 +52,7 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
         <SectionHeader
           title={t.home.noWalletTitle}
           subtitle={t.home.noWalletSubtitle}
-          href="/explorar?sin-wallet=1&ecosistema=stellar"
+          href="/explorar?sin-wallet=1"
           hrefLabel={t.common.viewAll}
         />
         <GameRows games={rows.noWallet} columns />
@@ -74,10 +74,10 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
         </ul>
       </section>
 
-      <GameShelf title={t.home.rowCards} games={rows.cards} href="/explorar?genero=Cartas&ecosistema=stellar" />
-      <GameShelf title={t.home.rowStrategy} games={rows.strategy} href="/explorar?genero=Estrategia&ecosistema=stellar" />
-      <GameShelf title={t.home.rowAction} games={rows.action} href="/explorar?genero=Arcade&ecosistema=stellar" />
-      <GameShelf title={t.home.rowPuzzle} games={rows.puzzle} href="/explorar?genero=Puzzle&ecosistema=stellar" />
+      <GameShelf title={t.home.rowCards} games={rows.cards} href="/explorar?genero=Cartas" />
+      <GameShelf title={t.home.rowStrategy} games={rows.strategy} href="/explorar?genero=Estrategia" />
+      <GameShelf title={t.home.rowAction} games={rows.action} href="/explorar?genero=Arcade" />
+      <GameShelf title={t.home.rowPuzzle} games={rows.puzzle} href="/explorar?genero=Puzzle" />
 
       {/*
         Al final, lo de afuera: juegos web3 de otras cadenas, como ejemplos de
@@ -88,7 +88,7 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
         title={t.home.othersTitle}
         subtitle={t.home.othersSubtitle}
         games={otherEcosystems}
-        href="/explorar?ecosistema=otros"
+        href="/otros-ecosistemas"
         showAll
       />
 

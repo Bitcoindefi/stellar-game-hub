@@ -123,13 +123,20 @@ describe("juegos de otros ecosistemas", () => {
 
   it("la búsqueda encuentra por el nombre de la cadena", () => {
     const first = otherEcosystems[0];
-    expect(searchGames(first.web3!.chain).map((g) => g.id)).toContain(first.id);
+    expect(searchGames(first.web3!.chain, games).map((g) => g.id)).toContain(first.id);
+    // Sin pedirlo, la búsqueda no sale del catálogo de Stellar.
+    expect(searchGames(first.web3!.chain).some((g) => g.web3)).toBe(false);
   });
 });
 
 describe("búsqueda", () => {
-  it("sin texto devuelve todo el catálogo", () => {
-    expect(searchGames("   ")).toHaveLength(games.length);
+  it("sin texto devuelve todo el catálogo de Stellar", () => {
+    expect(searchGames("   ")).toEqual(stellarSideGames);
+    expect(searchGames("   ", games)).toHaveLength(games.length);
+  });
+
+  it("los parecidos no cruzan de un lado al otro", () => {
+    for (const g of games) for (const r of relatedGames(g, 10)) expect(Boolean(r.web3), `${g.id} -> ${r.id}`).toBe(Boolean(g.web3));
   });
 
   it("no distingue mayúsculas ni tildes", () => {

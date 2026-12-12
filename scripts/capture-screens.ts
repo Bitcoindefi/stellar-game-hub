@@ -24,6 +24,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { games } from "../src/lib/games/catalog";
 import type { GameManifest } from "../src/lib/games/types";
+import { frameBlocked } from "./frame-headers";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "public", "screens");
@@ -87,14 +88,6 @@ type Report = {
   steps: string[];
   error: string | null;
 };
-
-function frameBlocked(headers: Record<string, string>) {
-  const xfo = (headers["x-frame-options"] ?? "").toLowerCase();
-  if (xfo.includes("deny") || xfo.includes("sameorigin")) return true;
-  const fa = /frame-ancestors([^;]*)/i.exec(headers["content-security-policy"] ?? "")?.[1]?.trim();
-  if (!fa) return false;
-  return !fa.split(/\s+/).some((s) => s === "*" || s === "https:" || s.includes("stellargame.vercel.app"));
-}
 
 async function shoot(page: Page, file: string) {
   // Los juegos 3D tardan en soltar un cuadro cuando el runner no tiene GPU.

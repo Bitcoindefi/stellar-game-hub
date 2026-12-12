@@ -57,8 +57,13 @@ export type GameManifest = {
     access: "free" | "paid" | "nft";
     features: string[];
   };
-  /** true si el juego habla con el hub por postMessage (public/sdk/hub-sdk.js). */
+  /**
+   * true si el juego habla con el hub por postMessage (public/sdk/hub-sdk.js).
+   * Los juegos con SDK tienen ranking: sus puntajes se guardan por jugador.
+   */
   sdk: boolean;
+  /** Puntaje más alto que el ranking acepta de este juego. Por defecto, mil millones. */
+  maxScore?: number;
   achievements: Achievement[];
   cover: { from: string; to: string; glyph: CoverGlyph; image?: string };
   featured?: boolean;

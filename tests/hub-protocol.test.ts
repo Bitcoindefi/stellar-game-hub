@@ -9,6 +9,11 @@ describe("mensajes del SDK", () => {
     expect(parseHubMessage({ type: "sgh:gameover", score: 9 })).toEqual({ type: "sgh:gameover", score: 9 });
   });
 
+  it("acepta guardar una marca sin terminar la partida, sólo con un puntaje válido", () => {
+    expect(parseHubMessage({ type: "sgh:record", score: 300 })).toEqual({ type: "sgh:record", score: 300 });
+    for (const score of ["300", -1, NaN, undefined]) expect(parseHubMessage({ type: "sgh:record", score }), String(score)).toBeNull();
+  });
+
   it("un fin de partida sin puntaje válido se acepta, pero sin puntaje", () => {
     expect(parseHubMessage({ type: "sgh:gameover" })).toEqual({ type: "sgh:gameover", score: undefined });
     expect(parseHubMessage({ type: "sgh:gameover", score: "999" })).toEqual({ type: "sgh:gameover", score: undefined });
