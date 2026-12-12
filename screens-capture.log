@@ -1,10 +1,4 @@
-$ tsx scripts/capture-screens.ts pixels sunflower-land loot-survivor fren-pet onchain-heroes splinterlands gable-guardians
-ok  pixels               200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  sunflower-land       200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  fren-pet             200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  loot-survivor        200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  onchain-heroes       200 wide-1.jpg,wide-2.jpg,tall.jpg
-ok  splinterlands        200 wide-1.jpg,wide-2.jpg,tall.jpg (entró: Play)
-ok  gable-guardians      200 wide-1.jpg,wide-2.jpg,tall.jpg
+$ tsx scripts/capture-screens.ts pixels
+ok  pixels               200 wide-1.jpg,wide-2.jpg,tall.jpg [antes: click /^reload$/i: ok; antes (celular): click /^reload$/i: ok]
 
-7/7 juegos capturados.
+1/1 juegos capturados.
