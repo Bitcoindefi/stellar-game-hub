@@ -1,0 +1,38 @@
+[
+  {
+    "id": "cosmic-coder",
+    "url": "https://klorenn.github.io/Cosmic-Coder-/",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Cosmic Coder — Prove Your Skill. On-Chain",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "wide-3.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [
+      "press Enter",
+      "press Enter"
+    ],
+    "error": null
+  },
+  {
+    "id": "katsociety",
+    "url": "https://katsociety.vercel.app",
+    "ok": true,
+    "httpStatus": 200,
+    "frameBlocked": false,
+    "pageTitle": "Katsociety",
+    "shots": [
+      "wide-1.jpg",
+      "wide-2.jpg",
+      "tall.jpg"
+    ],
+    "entered": null,
+    "steps": [],
+    "error": null
+  }
+]
