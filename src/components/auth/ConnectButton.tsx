@@ -28,7 +28,7 @@ function WalletMark() {
   );
 }
 
-export function ConnectButton() {
+export function ConnectButton({ primary = false }: { primary?: boolean } = {}) {
   const { session, profile, busy } = useAuth();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -44,7 +44,7 @@ export function ConnectButton() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} disabled={busy} className="btn btn-secondary">
+      <button type="button" onClick={() => setOpen(true)} disabled={busy} className={primary ? "btn btn-primary btn-lg" : "btn btn-secondary"}>
         {busy ? t.auth.connecting : t.auth.signIn}
       </button>
       <SignInDialog open={open} onOpenChange={setOpen} />

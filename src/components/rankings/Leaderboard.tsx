@@ -12,7 +12,18 @@ type Loaded = { key: string; data: RankingResponse | null };
  * Una tabla de posiciones. `query` es la misma query string de la API:
  * `juego=<id>`, `genero=<género>` o vacía para el ranking general.
  */
-export function Leaderboard({ query, limit, emptyHint }: { query: string; limit?: number; emptyHint?: React.ReactNode }) {
+export function Leaderboard({
+  query,
+  limit,
+  emptyHint,
+  emptyAction,
+}: {
+  query: string;
+  limit?: number;
+  emptyHint?: React.ReactNode;
+  /** Lo que se ofrece debajo de una tabla vacía (por ejemplo, los juegos para sumar el primer puntaje). */
+  emptyAction?: React.ReactNode;
+}) {
   const dict = useT();
   const t = dict.ranking;
   const { session } = useAuth();
@@ -52,6 +63,7 @@ export function Leaderboard({ query, limit, emptyHint }: { query: string; limit?
       <div className="py-6">
         <p className="font-medium">{data.games.length === 0 ? t.noGamesTitle : t.emptyTitle}</p>
         <p className="mt-1 text-sm text-muted">{data.games.length === 0 ? t.noGamesBody : (emptyHint ?? t.emptyBody)}</p>
+        {data.games.length > 0 && emptyAction}
       </div>
     );
   }

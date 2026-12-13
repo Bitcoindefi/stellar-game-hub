@@ -1,10 +1,14 @@
 "use client";
 
-import { GameCard, GameGrid, GameRows } from "@/components/games/GameCard";
+import { GameCard, GameGrid, GameRows, SectionHeader } from "@/components/games/GameCard";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { games } from "@/lib/games/catalog";
+import { playableWithoutWallet } from "@/lib/games/labels";
+
+/** Lo primero para abrir con la biblioteca vacía: juegos que no piden wallet. */
+const starters = games.filter((g) => !g.web3 && playableWithoutWallet(g)).slice(0, 6);
 import { usePlayerProgress } from "@/lib/progress";
 
 /** "hoy", "ayer", "hace 3 días": cuándo fue la última partida. */
@@ -32,13 +36,19 @@ export default function LibraryPage() {
       <p className="mt-2 text-sm text-muted">{session ? t.library.signedIn : t.library.guest}</p>
 
       {played.length === 0 ? (
-        <div className="panel mt-6 px-6 py-14 text-center">
-          <p className="heading text-lg">{t.library.emptyTitle}</p>
-          <p className="mx-auto mt-1.5 max-w-sm text-muted">{t.library.emptyBody}</p>
-          <Link href="/explorar" className="btn btn-primary mt-6">
-            {t.library.emptyCta}
-          </Link>
-        </div>
+        <>
+          <div className="panel mt-6 px-6 py-10 text-center">
+            <p className="heading text-lg">{t.library.emptyTitle}</p>
+            <p className="mx-auto mt-1.5 max-w-sm text-muted">{t.library.emptyBody}</p>
+            <Link href="/explorar" className="btn btn-secondary mt-6">
+              {t.library.emptyCta}
+            </Link>
+          </div>
+          <section className="mt-9">
+            <SectionHeader title={t.home.noWalletTitle} subtitle={t.home.noWalletSubtitle} href="/explorar?sin-wallet=1" hrefLabel={t.common.viewAll} />
+            <GameRows games={starters} columns />
+          </section>
+        </>
       ) : (
         <>
           <div className="mt-3 sm:hidden">
