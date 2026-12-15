@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:27:26.852Z",
+  "generatedAt": "2026-12-15T01:49:30.237Z",
   "sources": [
     {
       "id": "base",
@@ -16,13 +16,13 @@
     {
       "id": "cartridge",
       "found": 27,
-      "listed": 12,
+      "listed": 13,
       "error": null
     },
     {
       "id": "defillama",
       "found": 33,
-      "listed": 29,
+      "listed": 30,
       "error": null
     }
   ],
@@ -262,6 +262,12 @@
       "source": "defillama"
     },
     {
+      "name": "MiningTycoon",
+      "url": "https://nextype.finance",
+      "chain": "BNB Chain",
+      "source": "defillama"
+    },
+    {
       "name": "MOBOX",
       "url": "https://www.mobox.io/home",
       "chain": "BNB Chain",
@@ -468,6 +474,12 @@
     {
       "name": "Dope Wars",
       "url": "https://dopewars.game",
+      "chain": "Starknet",
+      "source": "cartridge"
+    },
+    {
+      "name": "Dragark",
+      "url": "https://dragark.net",
       "chain": "Starknet",
       "source": "cartridge"
     },
