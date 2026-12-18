@@ -16,6 +16,11 @@
  * Después de revisar las capturas, `pnpm screens:manifest` regenera
  * src/lib/games/screens.json, que es lo que lee la tienda.
  *
+ * Los builds alojados (`entry` en `/games/<id>/...`) se piden a un servidor
+ * local que sirva `public/`, con CAPTURE_BASE_URL:
+ *   python3 -m http.server 4441 --bind 127.0.0.1 --directory public &
+ *   CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048
+ *
  * Nunca conecta wallets ni firma nada: sólo mira.
  */
 import { chromium, type Browser, type Page } from "playwright";
@@ -23,7 +28,7 @@ import { createHash } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { games } from "../src/lib/games/catalog";
-import type { GameManifest } from "../src/lib/games/types";
+import { isExternal, type GameManifest } from "../src/lib/games/types";
 import { frameBlocked } from "./frame-headers";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -31,6 +36,15 @@ const OUT = path.join(ROOT, "public", "screens");
 const CONCURRENCY = Number(process.env.CAPTURE_CONCURRENCY ?? 4);
 const SETTLE_MS = Number(process.env.CAPTURE_SETTLE_MS ?? 9000);
 const NAV_TIMEOUT = 60_000;
+/** De dónde se piden los builds alojados (`/games/<id>/...`). */
+const BASE_URL = process.env.CAPTURE_BASE_URL;
+
+/** La URL que abre la captura: la del manifiesto, o la del build alojado en BASE_URL. */
+function captureUrl(game: GameManifest) {
+  if (isExternal(game)) return game.entry;
+  if (!BASE_URL) throw new Error(`${game.id} es un build alojado: pasá CAPTURE_BASE_URL (un servidor local de public/)`);
+  return new URL(game.entry, BASE_URL).href;
+}
 
 /** Botones de "entrar al juego" que no piden wallet. Se prueba en orden. */
 const ENTER_LABELS = [
@@ -73,6 +87,14 @@ const RECIPES: Record<string, Step[]> = {
   "veilstar-brawl": [{ click: /play now/i }, { wait: 6000 }, SHOT, { click: /practice/i }, { wait: 9000 }, SHOT],
   "zk-mastermind": [{ click: /start game/i }, { wait: 5000 }, SHOT],
   zkarcade: [{ clickAt: [0.246, 0.707] }, { wait: 7000 }, SHOT],
+  // Builds alojados.
+  "2048": [{ press: "ArrowUp" }, { press: "ArrowLeft" }, { press: "ArrowDown" }, { press: "ArrowRight" }, { press: "ArrowUp" }, { press: "ArrowLeft" }, { wait: 800 }, SHOT],
+  panal: [{ press: "Enter" }, { wait: 6000 }, { press: "ArrowLeft" }, { wait: 2500 }, SHOT],
+  "a-dark-room": [{ click: /^disable audio$/i }, { wait: 1000 }, { click: /light fire/i }, { wait: 4000 }, { click: /stoke fire/i }, { wait: 6000 }, SHOT],
+  "particle-clicker": [{ clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { wait: 1500 }, SHOT],
+  "cuatro-en-linea": [{ click: /^start game$/i }, { wait: 1500 }, { clickAt: [0.5, 0.5] }, { wait: 2500 }, { clickAt: [0.42, 0.5] }, { wait: 2500 }, SHOT],
+  neverball: [{ click: /^play now$/i }, { wait: 35000 }, SHOT],
+  rompecabezas: [{ click: /^net$/i }, { wait: 5000 }, SHOT],
 };
 
 type Report = {
@@ -170,7 +192,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
   await mkdir(dir, { recursive: true });
   const report: Report = {
     id: game.id,
-    url: game.entry,
+    url: captureUrl(game),
     ok: false,
     httpStatus: null,
     frameBlocked: false,
@@ -193,7 +215,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     // Si el juego abre popups (wallets), se cierran: no se conecta nada.
     wide.on("page", (p) => p !== page && p.close().catch(() => {}));
     page.on("dialog", (d) => d.dismiss().catch(() => {}));
-    const res = await page.goto(game.entry, { waitUntil: "load", timeout: NAV_TIMEOUT });
+    const res = await page.goto(report.url, { waitUntil: "load", timeout: NAV_TIMEOUT });
     report.httpStatus = res?.status() ?? null;
     report.frameBlocked = res ? frameBlocked(res.headers()) : false;
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
@@ -241,7 +263,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     const page = await tall.newPage();
     tall.on("page", (p) => p !== page && p.close().catch(() => {}));
     page.on("dialog", (d) => d.dismiss().catch(() => {}));
-    await page.goto(game.entry, { waitUntil: "load", timeout: NAV_TIMEOUT });
+    await page.goto(report.url, { waitUntil: "load", timeout: NAV_TIMEOUT });
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
@@ -264,6 +286,8 @@ async function main() {
 
   const browser = await chromium.launch({
     channel: process.env.CAPTURE_CHANNEL || undefined,
+    // Un Chromium ya instalado, si el de esta versión de Playwright no está.
+    executablePath: process.env.CAPTURE_EXECUTABLE || undefined,
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"],
   });
 

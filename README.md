@@ -101,7 +101,8 @@ en cada push a `main` y en cada pull request.
 
 ## Cómo sumar un juego
 
-La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
+La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio
+o, si es open source, alojado por el hub (ver "Juegos open source alojados").
 
 1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
    (juegos propios) o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
@@ -136,6 +137,40 @@ Sin instalar nada: el workflow **Capturas de los juegos** corre lo mismo en
 GitHub Actions. Se dispara a mano o empujando una rama `screens/<nombre>`, y
 commitea las capturas en esa rama para revisarlas antes de llevarlas a `main`.
 Después de sumar, borrar o reordenar capturas, corré `pnpm screens:manifest`.
+
+### Juegos open source alojados
+
+Los juegos open source que ya son web (2048, Panal, A Dark Room, Evolve,
+Particle Clicker, Cuatro en línea, los rompecabezas de Simon Tatham y
+Neverball) los sirve el hub desde `public/games/<id>/`. Sus manifiestos están
+en [`src/lib/games/open-source.ts`](src/lib/games/open-source.ts) y los copia
+[`ports/web-imports/import.py`](ports/web-imports/import.py) desde un clon del
+original en un commit exacto, fuera del repo (`/root/hub-src/<carpeta>`):
+
+```sh
+python3 -I ports/web-imports/import.py all      # o un id
+```
+
+El script copia sólo lo que se sirve y las licencias, saca analytics,
+anuncios y links a tiendas, aplica los cambios de nombre que pidió la
+investigación (Hextris va como "Panal", c4 como "Cuatro en línea") y deja en
+cada carpeta `UPSTREAM.txt` (repositorio, commit, licencias, cambios) y
+`hub-changes.patch` (el diff exacto). Cada cambio tiene que coincidir una sola
+vez con el original, o el script corta.
+
+Todos cargan primero [`/sdk/hosted-shim.js`](public/sdk/hosted-shim.js). Sin
+origen de juegos separado el iframe corre con origen opaco, y ahí
+`localStorage`, las cookies, los `Worker` y los pedidos de jQuery fallan: el
+shim pone el storage en memoria y arregla lo demás, así el juego anda aunque
+la partida no quede guardada al recargar (la ficha lo dice en "Partidas"). Con
+origen de juegos no toca nada.
+
+Para capturarlos, un servidor local de `public/`:
+
+```sh
+python3 -m http.server 4441 --bind 127.0.0.1 --directory public &
+CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048 panal
+```
 
 ### Juegos de otros sitios
 
