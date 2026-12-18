@@ -153,19 +153,40 @@ export function parseOriginList(raw: string | undefined): string[] {
  * bundle del cliente. Los NEXT_PUBLIC_VERCEL_* los pone Vercel en cada deploy
  * (la URL del deploy, la de la rama y la de producción), sin esquema.
  */
-export const ORIGINS: OriginConfig = {
-  hubOrigins: parseOriginList(
-    [
-      SITE_URL,
-      process.env.NEXT_PUBLIC_HUB_ORIGINS,
-      process.env.NEXT_PUBLIC_VERCEL_URL,
-      process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL,
-      process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
-    ].join(","),
-  ),
-  gamesOrigins: parseOriginList([process.env.NEXT_PUBLIC_GAMES_ORIGINS, process.env.NEXT_PUBLIC_GAMES_ORIGIN].join(",")),
-  gamesOrigin: parseOriginList(process.env.NEXT_PUBLIC_GAMES_ORIGIN)[0] ?? null,
+export type OriginEnv = {
+  site?: string;
+  hubOrigins?: string;
+  vercelUrl?: string;
+  vercelBranchUrl?: string;
+  vercelProductionUrl?: string;
+  gamesOrigins?: string;
+  gamesOrigin?: string;
 };
+
+/**
+ * Arma la configuración de orígenes. Un origen de juegos nunca cuenta como del
+ * hub: si fuera así, sus builds perderían allow-same-origin y el hub aceptaría
+ * puntajes desde ahí. Pasa en Vercel cuando el alias de juegos es el dominio de
+ * producción más corto del proyecto, porque NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+ * es justamente ese dominio.
+ */
+export function buildOrigins(env: OriginEnv): OriginConfig {
+  const gamesOrigins = parseOriginList([env.gamesOrigins, env.gamesOrigin].join(","));
+  const hubOrigins = parseOriginList(
+    [env.site, env.hubOrigins, env.vercelUrl, env.vercelBranchUrl, env.vercelProductionUrl].join(","),
+  ).filter((o) => !gamesOrigins.includes(o));
+  return { hubOrigins, gamesOrigins, gamesOrigin: parseOriginList(env.gamesOrigin)[0] ?? null };
+}
+
+export const ORIGINS: OriginConfig = buildOrigins({
+  site: SITE_URL,
+  hubOrigins: process.env.NEXT_PUBLIC_HUB_ORIGINS,
+  vercelUrl: process.env.NEXT_PUBLIC_VERCEL_URL,
+  vercelBranchUrl: process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL,
+  vercelProductionUrl: process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
+  gamesOrigins: process.env.NEXT_PUBLIC_GAMES_ORIGINS,
+  gamesOrigin: process.env.NEXT_PUBLIC_GAMES_ORIGIN,
+});
 
 /**
  * La URL que carga el iframe. Un build alojado (`/games/<id>/...`) se pide al

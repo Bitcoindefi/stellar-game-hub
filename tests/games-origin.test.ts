@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { games } from "@/lib/games/catalog";
 import { commitUrl, creditsProblems, hostedGames, isPinnedBuildScripts, shortCommit } from "@/lib/games/credits";
 import { devGames } from "@/lib/games/dev-games";
-import { framePolicy, frameProfile, frameSources, playEntry, type OriginConfig } from "@/lib/games/frame-policy";
+import { framePolicy, frameProfile, frameSources, playEntry, type OriginConfig, buildOrigins } from "@/lib/games/frame-policy";
 import type { GameManifest, OpenSourceInfo } from "@/lib/games/types";
 
 const HUB = "https://stellargame.vercel.app";
@@ -192,5 +192,27 @@ describe("créditos de los builds alojados", () => {
   it("los juegos de prueba no están en el catálogo de producción", () => {
     expect(devGames).toEqual([]);
     expect(games.some((g) => g.id.startsWith("_"))).toBe(false);
+  });
+});
+
+describe("buildOrigins: el origen de juegos nunca es del hub", () => {
+  // En Vercel, NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL es el dominio de producción
+  // más corto del proyecto: con el alias sgh-juegos.vercel.app pasó a ser ese alias.
+  const config = buildOrigins({
+    site: "https://stellargame.vercel.app",
+    vercelUrl: "stellargame-abc123-leocagli.vercel.app",
+    vercelProductionUrl: "sgh-juegos.vercel.app",
+    gamesOrigin: "https://sgh-juegos.vercel.app",
+  });
+
+  it("saca el origen de juegos de la lista del hub", () => {
+    expect(config.gamesOrigins).toEqual(["https://sgh-juegos.vercel.app"]);
+    expect(config.hubOrigins).toContain("https://stellargame.vercel.app");
+    expect(config.hubOrigins).not.toContain("https://sgh-juegos.vercel.app");
+  });
+
+  it("un build alojado servido desde el origen de juegos lleva allow-same-origin", () => {
+    const game = { id: "x", entry: "/games/2048/index.html" } as unknown as Parameters<typeof frameProfile>[0];
+    expect(frameProfile(game, "https://stellargame.vercel.app", config)).toBe("hosted-origin");
   });
 });
