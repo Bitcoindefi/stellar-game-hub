@@ -62,7 +62,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
   const chainFeatures = chain?.features ?? [];
   // Adónde vuelve la ruta de arriba y adónde llevan los géneros: cada juego
   // queda en su sección. Los de otras cadenas no tienen filtro por género.
-  const sectionLink = !chain ? { href: "/", label: t.nav.store } : otherChain ? { href: "/web3/otras-cadenas", label: t.nav.otherChains } : { href: "/web3", label: t.nav.groupWeb3 };
+  const sectionLink = !chain ? { href: "/", label: t.nav.store } : otherChain ? { href: "/web3/otras-cadenas", label: t.nav.otherChains } : { href: "/web3", label: t.nav.stellarWeb3 };
   const genreHref = (genre: string) =>
     !chain ? `/explorar?genero=${encodeURIComponent(genre)}` : isStellarWeb3(game) ? `/web3?genero=${encodeURIComponent(genre)}` : null;
   const firstGenreHref = genreHref(game.genres[0]);
@@ -264,7 +264,18 @@ function Credits({ game, t, lang }: { game: GameManifest; t: Dictionary; lang: L
       {(game.websiteUrl || game.repoUrl) && (
         <Row label={t.game.links}>
           <span className="flex flex-wrap justify-end gap-x-4 gap-y-1">
-            {game.websiteUrl && <Ext href={game.websiteUrl}>{t.game.website}</Ext>}
+            {/*
+              Un juego que pide 18+ no se enlaza directo: el link pasa por el
+              launcher, que muestra el aviso y después abre su sitio.
+            */}
+            {game.websiteUrl &&
+              (needsAgeGate(game) ? (
+                <Link href={`/play/${game.id}`} className="link">
+                  {t.game.website}
+                </Link>
+              ) : (
+                <Ext href={game.websiteUrl}>{t.game.website}</Ext>
+              ))}
             {game.repoUrl && <Ext href={game.repoUrl}>{t.game.code}</Ext>}
           </span>
         </Row>

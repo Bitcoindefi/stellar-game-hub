@@ -15,10 +15,17 @@ function heroOf(list: GameManifest[]) {
   return featured.length >= 2 ? featured : list.slice(0, 5);
 }
 
+/** Con menos juegos que esto, "Todos los juegos" sólo repetiría lo de arriba. */
+const MIN_FOR_ALL = 6;
+
+/** Los géneros de la fila de acción, en el orden en que se elige su link. */
+const ACTION_GENRES = ["Arcade", "Peleas", "Shooter", "Plataformas"];
+
 /**
  * Arma las secciones de la tienda sin repetir: en cada una van primero los
- * juegos que todavía no salieron más arriba. Es la sección "Juegos": lo Web3
- * tiene sus propias páginas y acá sólo asoma en una fila al final.
+ * juegos que todavía no salieron más arriba, y una fila que no suma ningún
+ * juego nuevo no se muestra. Es la sección "Juegos": lo Web3 tiene sus
+ * propias páginas y acá sólo asoma en una fila al final.
  */
 function storeSections() {
   const ofGenre = (genre: string) => gamesByGenre(genre, generalGames);
@@ -26,15 +33,25 @@ function storeSections() {
   const fresh = (list: GameManifest[], limit: number) => {
     const sorted = [...list].sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)));
     const row = sorted.slice(0, limit);
+    if (row.every((g) => seen.has(g.id))) return [];
     row.forEach((g) => seen.add(g.id));
     return row;
   };
+  // En este orden: cada fila sólo cuenta como visto lo de las de arriba.
+  const ranked = fresh(generalGames.filter((g) => g.sdk), 6);
+  const cards = fresh(ofGenre("Cartas"), 10);
+  const strategy = fresh(ofGenre("Estrategia"), 10);
+  const action = fresh(generalGames.filter((g) => g.genres.some((x) => ACTION_GENRES.includes(x))), 10);
+  const puzzle = fresh(ofGenre("Puzzle"), 10);
+  // "Ver todos" filtra por un género que de verdad tiene la fila.
+  const actionGenre = ACTION_GENRES.find((genre) => action.some((g) => g.genres.includes(genre)));
   return {
-    ranked: fresh(generalGames.filter((g) => g.sdk), 6),
-    cards: fresh(ofGenre("Cartas"), 10),
-    strategy: fresh(ofGenre("Estrategia"), 10),
-    action: fresh(generalGames.filter((g) => g.genres.some((x) => ["Arcade", "Peleas", "Shooter", "Plataformas"].includes(x))), 10),
-    puzzle: fresh(ofGenre("Puzzle"), 10),
+    ranked,
+    cards,
+    strategy,
+    action,
+    actionHref: actionGenre ? `/explorar?genero=${encodeURIComponent(actionGenre)}` : "/explorar",
+    puzzle,
   };
 }
 
@@ -81,15 +98,15 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
 
       <GameShelf title={t.home.rowCards} games={rows.cards} href="/explorar?genero=Cartas" />
       <GameShelf title={t.home.rowStrategy} games={rows.strategy} href="/explorar?genero=Estrategia" />
-      <GameShelf title={t.home.rowAction} games={rows.action} href="/explorar?genero=Arcade" />
+      <GameShelf title={t.home.rowAction} games={rows.action} href={rows.actionHref} />
       <GameShelf title={t.home.rowPuzzle} games={rows.puzzle} href="/explorar?genero=Puzzle" />
-      <GameShelf title={t.home.allTitle} games={generalGames} href="/explorar" />
+      {generalGames.length >= MIN_FOR_ALL && <GameShelf title={t.home.allTitle} games={generalGames} href="/explorar" />}
 
       {/*
         Al final, una sola fila de Web3, con su nombre: no se mezcla con las
         de arriba y cada card dice en qué cadena y en qué red corre.
       */}
-      <GameShelf title={t.home.web3Title} subtitle={t.home.web3Subtitle} games={web3Row} href="/web3" />
+      <GameShelf title={t.home.web3Title} subtitle={t.home.web3Subtitle} games={web3Row} href="/web3" compact />
 
       {/*
         Cierre de la tienda: la firma del hub (el emblema y el nombre) y para

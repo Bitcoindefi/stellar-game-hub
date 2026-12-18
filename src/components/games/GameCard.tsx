@@ -11,25 +11,40 @@ import { RowScroller } from "./RowScroller";
 /**
  * Las etiquetas de un juego, en texto. Uno de "Juegos" dice que es gratis y
  * si tiene ranking, sin nada de cadenas. Uno Web3 dice en qué cadena y en qué
- * red corre y qué pide de wallet.
+ * red corre y qué pide de wallet. `compact` saca el "Web3 ·" del principio,
+ * para las listas que ya están bajo un título de Web3.
  */
 export function useGameLabels() {
   const t = useT();
-  return (game: GameManifest): string[] => {
+  return (game: GameManifest, compact = false): string[] => {
     const chain = game.chain;
     if (!chain) return game.sdk ? [t.common.free, t.common.ranked] : [t.common.free];
     const network = { testnet: t.chip.testnet, mainnet: t.chip.mainnet, "sin confirmar": t.chip.unknown }[chain.network];
-    return [t.chip.web3(chain.name), network, t.wallet[chain.wallet]];
+    return [compact ? chain.name : t.chip.web3(chain.name), network, t.wallet[chain.wallet]];
   };
 }
 
-/** La línea de etiquetas, con la marca 18+ cuando el juego la pide. */
-export function GameTagLine({ game, className = "" }: { game: GameManifest; className?: string }) {
+/**
+ * La línea de etiquetas, con la marca 18+ cuando el juego la pide. `wrap` la
+ * deja ocupar dos renglones en vez de cortarla, para que en un celular no se
+ * pierda la red ni lo que pide de wallet.
+ */
+export function GameTagLine({
+  game,
+  className = "",
+  compact = false,
+  wrap = false,
+}: {
+  game: GameManifest;
+  className?: string;
+  compact?: boolean;
+  wrap?: boolean;
+}) {
   const t = useT();
-  const labels = useGameLabels()(game);
+  const labels = useGameLabels()(game, compact);
   return (
-    <span className={`flex min-w-0 items-center gap-1.5 ${className}`}>
-      <span className="truncate">{labels.join(" · ")}</span>
+    <span className={`flex min-w-0 ${wrap ? "items-start" : "items-center"} gap-1.5 ${className}`}>
+      <span className={wrap ? "line-clamp-2" : "truncate"}>{labels.join(" · ")}</span>
       {needsAgeGate(game) && (
         <span
           title={t.chip.adultLabel}
@@ -57,7 +72,17 @@ export function GameIcon({ game, size = "md" }: { game: GameManifest; size?: "sm
  * Fila de lista: ícono, título, autor y el botón de jugar a la derecha. Es la
  * forma en que una tienda de celular lista sus juegos.
  */
-export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?: number; detail?: React.ReactNode }) {
+export function GameListRow({
+  game,
+  rank,
+  detail,
+  compact,
+}: {
+  game: GameManifest;
+  rank?: number;
+  detail?: React.ReactNode;
+  compact?: boolean;
+}) {
   const lang = useLang();
   const t = useT();
   const g = localize(game, lang);
@@ -76,7 +101,7 @@ export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?:
           {detail !== undefined ? (
             <span className="mt-0.5 block truncate text-sm text-muted">{detail}</span>
           ) : g.chain ? (
-            <GameTagLine game={g} className="mt-0.5 text-sm text-muted" />
+            <GameTagLine game={g} compact={compact} wrap className="mt-0.5 text-sm text-muted" />
           ) : (
             <span className="mt-0.5 block truncate text-sm text-muted">{g.author.name}</span>
           )}
@@ -95,18 +120,21 @@ export function GameRows({
   ranked,
   columns = false,
   detail,
+  compact,
 }: {
   games: GameManifest[];
   ranked?: boolean;
   /** true reparte las filas en 2 o 3 columnas en pantallas anchas. */
   columns?: boolean;
   detail?: (game: GameManifest) => React.ReactNode;
+  /** Para listas bajo un título de Web3: las etiquetas no repiten "Web3". */
+  compact?: boolean;
 }) {
   return (
     <ul className={columns ? "grid gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
       {games.map((g, i) => (
         <li key={g.id} className="border-b border-line">
-          <GameListRow game={g} rank={ranked ? i + 1 : undefined} detail={detail?.(g)} />
+          <GameListRow game={g} rank={ranked ? i + 1 : undefined} detail={detail?.(g)} compact={compact} />
         </li>
       ))}
     </ul>
@@ -122,6 +150,7 @@ export function GameCard({
   footer,
   rank,
   priority,
+  compact,
 }: {
   game: GameManifest;
   /** Reemplaza la última línea (la biblioteca muestra partidas y récord). */
@@ -129,6 +158,8 @@ export function GameCard({
   /** Puesto en un podio. Sólo para listas que de verdad tienen orden. */
   rank?: number;
   priority?: boolean;
+  /** Bajo un título de Web3: la etiqueta no repite "Web3". */
+  compact?: boolean;
 }) {
   const lang = useLang();
   const t = useT();
@@ -146,7 +177,7 @@ export function GameCard({
       </div>
       <p className="mt-3 truncate text-[0.9375rem] font-medium">{g.title}</p>
       <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{genreLabel(g.genres[0], lang)}</p>
-      {footer ?? <GameTagLine game={g} className="mt-1.5 text-[0.8125rem] text-text" />}
+      {footer ?? <GameTagLine game={g} compact={compact} className="mt-1.5 text-[0.8125rem] text-text" />}
     </Link>
   );
 }
@@ -163,6 +194,7 @@ export function GameShelf({
   ranked,
   href,
   showAll = false,
+  compact,
 }: {
   title: string;
   subtitle?: string;
@@ -172,6 +204,8 @@ export function GameShelf({
   href?: string;
   /** true muestra todas las filas en celular en vez de las primeras cinco. */
   showAll?: boolean;
+  /** Un estante de Web3: las etiquetas no repiten "Web3". */
+  compact?: boolean;
 }) {
   const t = useT();
   if (games.length === 0) return null;
@@ -180,13 +214,13 @@ export function GameShelf({
     <>
       <section className="mt-9 lg:hidden">
         <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
-        <GameRows games={mobileRows} ranked={ranked} />
+        <GameRows games={mobileRows} ranked={ranked} compact={compact} />
       </section>
       <div className="hidden lg:block">
         <RowScroller title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll}>
           {games.map((g, i) => (
             <li key={g.id} className="w-44 shrink-0 snap-start xl:w-48">
-              <GameCard game={g} rank={ranked ? i + 1 : undefined} />
+              <GameCard game={g} rank={ranked ? i + 1 : undefined} compact={compact} />
             </li>
           ))}
         </RowScroller>

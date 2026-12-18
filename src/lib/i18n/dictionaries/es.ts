@@ -24,7 +24,7 @@ export const es = {
     sections: "Secciones",
     skip: "Ir al contenido",
     home: "Stellar Game Hub, inicio",
-    testnet: "Testnet",
+    testnet: "Cuentas en testnet",
     testnetNote: "Las cuentas del hub corren en la red de prueba de Stellar: no usan dinero real.",
     quickLaunch: "Acceso rápido",
     language: "Idioma",
@@ -37,6 +37,7 @@ export const es = {
     groupGames: "Juegos",
     groupWeb3: "Web3",
     stellar: "Stellar",
+    stellarWeb3: "Web3 en Stellar",
     otherChains: "Otras cadenas",
     account: "Tu cuenta",
   },
@@ -79,7 +80,7 @@ export const es = {
   chip: {
     web3: (chain: string) => `Web3 · ${chain}`,
     testnet: "Testnet",
-    mainnet: "Red real",
+    mainnet: "Mainnet",
     unknown: "Red sin confirmar",
     adult: "18+",
     adultLabel: "Para mayores de 18",
@@ -133,7 +134,7 @@ export const es = {
     clear: "Quitar filtros",
     loading: "Cargando el catálogo…",
     othersHint: "Los juegos que usan una blockchain tienen su propia sección:",
-    othersLink: "mirá Web3",
+    othersLink: "mirá Web3 en Stellar",
   },
 
   web3: {
@@ -176,7 +177,7 @@ export const es = {
     walletOptional: "Podés jugar sin wallet; conectarla suma lo que el juego hace on-chain.",
     walletNone: "No hace falta conectar una wallet.",
     network: "Red",
-    networkTestnet: "Testnet: nada usa dinero real.",
+    networkTestnet: "Lo que hace en la cadena corre en testnet, sin valor real.",
     networkMainnet: "Mainnet: los activos y las transacciones son reales.",
     networkUnknown: "Sin confirmar. Revisá qué te pide firmar antes de aceptar.",
     controls: "Controles",
@@ -201,10 +202,21 @@ export const es = {
     spendRequired: "Jugar cuesta cripto desde el principio.",
     assets: "NFTs y tokens",
     assetsNone: "No usa NFTs ni tokens.",
-    assetsText: (nft: boolean, token: boolean, tradable: boolean) =>
+    assetsText: (nft: boolean, token: boolean, tradable: boolean | null) =>
       `Usa ${nft && token ? "NFTs y tokens" : nft ? "NFTs" : "tokens"}. ${
-        tradable ? "Se pueden vender o intercambiar fuera del juego." : "No se pueden vender fuera del juego."
+        tradable === null
+          ? "No está confirmado si se pueden vender fuera del juego."
+          : tradable
+            ? "Se pueden vender o intercambiar fuera del juego."
+            : "No se pueden vender fuera del juego."
       }`,
+    payments: "Pagos",
+    paymentsText: "Cobra en cripto dentro del juego.",
+    onchain: "En la cadena",
+    onchainText: "Guarda resultados o pruebas en la cadena. Si lo firmás con tu wallet, la red puede cobrarte una comisión.",
+    realMoney: "Dinero real",
+    realMoneyText: (randomRewards: boolean) =>
+      `Tiene compras con dinero real fuera de la cadena.${randomRewards ? " Algunos premios al azar se pagan con lo que comprás." : ""}`,
     reversal: "Transacciones",
     reversalText: "Las transacciones en una blockchain no se pueden revertir: revisá qué firmás antes de aceptar.",
     earnings: "Sin promesas",
@@ -256,7 +268,7 @@ export const es = {
     gateTitle: (title: string) => `Antes de abrir ${title}`,
     gateBody: "Es un juego Web3: usa una blockchain. Esto es lo que conviene saber antes de jugar.",
     gateAge: "Tengo 18 años o más",
-    gateAgeHint: "Este juego usa activos con valor real. Para abrirlo, confirmá que tenés 18 años o más.",
+    gateAgeHint: "Este juego usa dinero o activos con valor real. Para abrirlo, confirmá que tenés 18 años o más.",
     gateContinue: "Entendido, abrir el juego",
     gateBack: "Volver a la ficha",
   },

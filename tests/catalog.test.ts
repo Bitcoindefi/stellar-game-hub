@@ -15,7 +15,7 @@ import {
   web3Games,
   zkGamingWinners,
 } from "@/lib/games/catalog";
-import { isOtherChain, playableWithoutWallet, section } from "@/lib/games/labels";
+import { isOtherChain, needsAgeGate, playableWithoutWallet, requiresSourceOffer, section, sourceOfferMissing } from "@/lib/games/labels";
 import { getScreens, primaryImage } from "@/lib/games/screens";
 import screensManifest from "@/lib/games/screens.json";
 import { isExternal } from "@/lib/games/types";
@@ -108,10 +108,36 @@ describe("secciones: Juegos y Web3", () => {
     }
   });
 
-  it("los ports GPL o AGPL enlazan el código exacto", () => {
-    for (const g of games.filter((x) => x.port)) {
-      if (/\bA?GPL\b/i.test(g.port!.codeLicense)) expect(g.port!.sourceUrl?.trim(), g.id).toBeTruthy();
+  it("cada build alojado en el hub dice su licencia y, si la licencia lo pide, enlaza el código exacto", () => {
+    for (const g of games) {
+      if (g.origin === "port") expect(g.openSource?.port, `${g.id}: un port lleva openSource.port`).toBe(true);
+      if (isExternal(g)) continue;
+      expect(g.openSource, `${g.id}: un build local necesita openSource`).toBeDefined();
+      const info = g.openSource!;
+      if (requiresSourceOffer(info.codeLicense)) expect(info.sourceUrl, g.id).toMatch(/^https:\/\//);
+      expect(sourceOfferMissing(info), g.id).toBe(false);
     }
+  });
+
+  it("fuera de testnet, un juego con NFTs o tokens cuenta como negociable", () => {
+    // Si alguno de verdad no se puede negociar (un NFT intransferible), que
+    // quede anotado acá con la fuente, no apagado en silencio.
+    for (const g of web3Games) {
+      const c = g.chain!;
+      if (c.network !== "testnet" && c.assets.some((a) => a === "nft" || a === "token")) expect(c.tradable, g.id).toBe(true);
+    }
+  });
+
+  it("vender con dinero real sólo se declara en juegos que muestran el aviso", () => {
+    // El aviso antes de jugar existe sólo para Web3. Un juego de "Juegos" con
+    // compras reales necesitaría su propio aviso antes de entrar al catálogo.
+    for (const g of generalGames) expect(g.realMoney, g.id).toBeUndefined();
+  });
+
+  it("Katsociety y Kale Grab Rush piden confirmar 18+", () => {
+    // Katsociety: premio al azar pagado con dinero real. Kale: token de mainnet, red sin confirmar.
+    expect(needsAgeGate(getGame("katsociety")!)).toBe(true);
+    expect(needsAgeGate(getGame("kale-grab-rush")!)).toBe(true);
   });
 });
 

@@ -42,13 +42,13 @@ export default async function OtherChainsPage({ params }: PageProps<"/[lang]/web
         <h2 className="heading text-xl">{t.picksTitle}</h2>
         <p className="mt-1 text-sm text-muted">{t.picksSubtitle}</p>
         <div className="mt-3 lg:hidden">
-          <GameRows games={otherChainGames} />
+          <GameRows games={otherChainGames} compact />
         </div>
         <div className="mt-4 hidden lg:block">
           <GameGrid>
             {otherChainGames.map((g) => (
               <li key={g.id}>
-                <GameCard game={g} />
+                <GameCard game={g} compact />
               </li>
             ))}
           </GameGrid>

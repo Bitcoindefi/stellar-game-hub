@@ -77,15 +77,15 @@ export const EN: Record<string, GameText> = {
   "human-vs-bots": {
     tagline: "Turn-based strategy on a hex map, against LLMs.",
     description:
-      "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model. Every match produces ZK proof snapshots designed to be verified on Stellar.",
+      "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model.",
     controls: "Click to select and move units, scroll to zoom. Match controls are in the side panel.",
   },
   katsociety: {
     tagline: "A neighbourhood of paper kittens.",
     description:
-      "Look after your kitten, decorate your house, plant, fish and visit your neighbours in a 2.5D neighbourhood made of cut paper. It has a premium shop that charges in USDC or XLM on Stellar, with Cosmos Pay payments.",
+      "Look after your kitten, decorate your house, plant, fish and visit your neighbours in a 2.5D neighbourhood made of cut paper. It has a premium shop: on-chain it charges testnet USDC or XLM, with Cosmos Pay payments, and separately it sells in-game coins for real money.",
     controls: "Mouse or touch to move and interact. The menu and sound are at the top.",
-    features: ["Premium shop in USDC and XLM", "Cosmos Pay payments"],
+    features: ["Premium shop in testnet USDC and XLM", "Cosmos Pay payments"],
   },
   "space-tokens": {
     tagline: "Space battles among real NASA exoplanets.",

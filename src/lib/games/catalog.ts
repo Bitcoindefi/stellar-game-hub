@@ -20,7 +20,9 @@ import { isOtherChain, isStellarWeb3, normalize, section } from "./labels";
  *    (StellarGameService en demo/human-vs-bots/game.js devuelve una dirección
  *    y hashes falsos) y sólo le manda puntajes al hub. Juegos.
  *  - Katsociety: tienda premium que cobra XLM con Stellar Wallets Kit; su
- *    /api/config dice testnet. Web3.
+ *    /api/config dice testnet. Web3. Aparte, fuera de la cadena, vende
+ *    goldpaws con dinero real por MercadoPago (pesos, cobro real) y el Farol
+ *    Dorado da un premio al azar que se paga con goldpaws (js/premium.js).
  *  - Space Tokens: el build no trae wallet ni llamadas a una cadena; sólo
  *    puntajes al hub. Juegos.
  */
@@ -64,7 +66,7 @@ const hubGames: GameManifest[] = [
     title: "Human vs Bots",
     tagline: "Estrategia por turnos en un mapa hexagonal, contra LLMs.",
     description:
-      "Batallas por turnos en un mapa de hexágonos: producí unidades desde tus edificios, conquistá territorio y eliminá al rival. Jugás contra un LLM o mirás a dos LLMs enfrentarse, con dificultad visible por modelo. Cada partida genera snapshots de prueba ZK pensados para verificarse en Stellar.",
+      "Batallas por turnos en un mapa de hexágonos: producí unidades desde tus edificios, conquistá territorio y eliminá al rival. Jugás contra un LLM o mirás a dos LLMs enfrentarse, con dificultad visible por modelo.",
     genres: ["Estrategia", "Multijugador"],
     entry: "https://human-vs-bots.vercel.app/demo/human-vs-bots/",
     controls: "Clic para seleccionar y mover unidades, rueda para el zoom. Los controles de la partida están en el panel lateral.",
@@ -89,7 +91,7 @@ const hubGames: GameManifest[] = [
     title: "Katsociety",
     tagline: "Un barrio de gatitos de papel.",
     description:
-      "Cuidá a tu gatito, decorá tu casa, plantá, pescá y visitá a tus vecinos en un barrio 2.5D hecho de papel recortado. Tiene una tienda premium que cobra en USDC o XLM sobre Stellar, con pagos de Cosmos Pay.",
+      "Cuidá a tu gatito, decorá tu casa, plantá, pescá y visitá a tus vecinos en un barrio 2.5D hecho de papel recortado. Tiene una tienda premium: en la cadena cobra USDC o XLM de testnet, con pagos de Cosmos Pay, y aparte vende monedas del juego con dinero real.",
     genres: ["Simulación", "Casual"],
     entry: "https://katsociety.vercel.app",
     controls: "Mouse o toque para moverte e interactuar. El menú y el sonido están arriba.",
@@ -108,8 +110,14 @@ const hubGames: GameManifest[] = [
       spend: "optional",
       assets: ["pagos-cripto"],
       tradable: false,
-      features: ["Tienda premium en USDC y XLM", "Pagos con Cosmos Pay"],
+      features: ["Tienda premium en USDC y XLM de testnet", "Pagos con Cosmos Pay"],
     },
+    // Fuera de la cadena: goldpaws por MercadoPago, en pesos y con cobro real, y
+    // el Farol Dorado, un premio al azar que se paga con goldpaws. PEGI califica
+    // esos premios 16 o, a veces, 18. Queda pendiente que el dueño decida (16+,
+    // 18+ o sacar el premio al azar); mientras tanto `randomRewards` hace que la
+    // ficha pida confirmar 18+ (ver needsAgeGate).
+    realMoney: { purchases: true, randomRewards: true },
     // Reporta el puntaje del gatito: nivel y medallas del Arcade (js/hub.js en su repo).
     sdk: true,
     maxScore: 1_000_000,

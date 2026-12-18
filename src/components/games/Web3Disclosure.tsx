@@ -19,6 +19,12 @@ export function disclosureRow(item: Disclosure, t: Dictionary): { label: string;
       return { label: g.spend, text: { none: g.spendNone, optional: g.spendOptional, required: g.spendRequired }[item.spend] };
     case "assets":
       return { label: g.assets, text: item.nft || item.token ? g.assetsText(item.nft, item.token, item.tradable) : g.assetsNone };
+    case "cryptoPayments":
+      return { label: g.payments, text: g.paymentsText };
+    case "onchainRecords":
+      return { label: g.onchain, text: g.onchainText };
+    case "realMoney":
+      return { label: g.realMoney, text: g.realMoneyText(item.randomRewards) };
     case "irreversible":
       return { label: g.reversal, text: g.reversalText };
     case "noEarnings":
@@ -32,7 +38,8 @@ export function disclosureRow(item: Disclosure, t: Dictionary): { label: string;
 
 /**
  * El recuadro "Antes de jugar" de un juego Web3: cadena, red, wallet, gasto,
- * NFTs o tokens, que las transacciones no se revierten y que no hay promesas
+ * NFTs o tokens, pagos en cripto, lo que escribe en la cadena, compras con
+ * dinero real, que las transacciones no se revierten y que no hay promesas
  * de ganancia. Es fijo: sale de `chain`, no de un texto escrito a mano. Sirve
  * en la ficha (servidor) y en el aviso antes de jugar (cliente).
  */

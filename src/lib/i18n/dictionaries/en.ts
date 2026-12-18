@@ -22,7 +22,7 @@ export const en: Dictionary = {
     sections: "Sections",
     skip: "Skip to content",
     home: "Stellar Game Hub, home",
-    testnet: "Testnet",
+    testnet: "Accounts on testnet",
     testnetNote: "Hub accounts run on Stellar's test network: no real money involved.",
     quickLaunch: "Quick launch",
     language: "Language",
@@ -35,6 +35,7 @@ export const en: Dictionary = {
     groupGames: "Games",
     groupWeb3: "Web3",
     stellar: "Stellar",
+    stellarWeb3: "Web3 on Stellar",
     otherChains: "Other chains",
     account: "Your account",
   },
@@ -76,7 +77,7 @@ export const en: Dictionary = {
   chip: {
     web3: (chain) => `Web3 · ${chain}`,
     testnet: "Testnet",
-    mainnet: "Real network",
+    mainnet: "Mainnet",
     unknown: "Network unconfirmed",
     adult: "18+",
     adultLabel: "Adults only (18+)",
@@ -130,7 +131,7 @@ export const en: Dictionary = {
     clear: "Clear filters",
     loading: "Loading the catalog…",
     othersHint: "Games that use a blockchain have their own section:",
-    othersLink: "see Web3",
+    othersLink: "see Web3 on Stellar",
   },
 
   web3: {
@@ -173,7 +174,7 @@ export const en: Dictionary = {
     walletOptional: "You can play without a wallet; connecting one adds what the game does on-chain.",
     walletNone: "No wallet needed.",
     network: "Network",
-    networkTestnet: "Testnet: nothing uses real money.",
+    networkTestnet: "What it does on-chain runs on testnet, with no real value.",
     networkMainnet: "Mainnet: assets and transactions are real.",
     networkUnknown: "Unconfirmed. Check what it asks you to sign before accepting.",
     controls: "Controls",
@@ -200,8 +201,19 @@ export const en: Dictionary = {
     assetsNone: "It uses no NFTs or tokens.",
     assetsText: (nft, token, tradable) =>
       `It uses ${nft && token ? "NFTs and tokens" : nft ? "NFTs" : "tokens"}. ${
-        tradable ? "They can be sold or traded outside the game." : "They can't be sold outside the game."
+        tradable === null
+          ? "It's not confirmed whether they can be sold outside the game."
+          : tradable
+            ? "They can be sold or traded outside the game."
+            : "They can't be sold outside the game."
       }`,
+    payments: "Payments",
+    paymentsText: "It charges crypto inside the game.",
+    onchain: "On-chain",
+    onchainText: "It stores results or proofs on the chain. If you sign with your wallet, the network may charge you a fee.",
+    realMoney: "Real money",
+    realMoneyText: (randomRewards) =>
+      `It sells things for real money outside the chain.${randomRewards ? " Some random prizes are paid for with what you buy." : ""}`,
     reversal: "Transactions",
     reversalText: "Blockchain transactions can't be reversed: check what you sign before accepting.",
     earnings: "No promises",
@@ -253,7 +265,7 @@ export const en: Dictionary = {
     gateTitle: (title) => `Before you open ${title}`,
     gateBody: "This is a Web3 game: it uses a blockchain. Here's what's worth knowing before you play.",
     gateAge: "I'm 18 or older",
-    gateAgeHint: "This game uses assets with real value. To open it, confirm you're 18 or older.",
+    gateAgeHint: "This game uses money or assets with real value. To open it, confirm you're 18 or older.",
     gateContinue: "Got it, open the game",
     gateBack: "Back to the game page",
   },

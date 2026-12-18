@@ -299,29 +299,36 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         ) : !open ? (
           <div className="absolute inset-0">
             <CoverArt game={game} alt="" className="opacity-15" />
-            <div className="absolute inset-0 grid place-items-center overflow-y-auto p-4 sm:p-6">
+            <div className="absolute inset-0 grid overflow-y-auto p-4 [place-items:safe_center] sm:p-6">
               <section aria-labelledby="aviso-web3" className="w-full max-w-lg rounded-(--radius-panel) bg-surface p-5 sm:p-6">
                 <h1 id="aviso-web3" className="heading text-xl">
                   {t.gateTitle(game.title)}
                 </h1>
                 <p className="mt-2 text-sm text-muted">{t.gateBody}</p>
                 <Web3Disclosure game={game} t={dict} className="infobox mt-4" />
-                {gate === "age" && (
-                  <div className="mt-4">
-                    <p className="text-sm text-muted">{t.gateAgeHint}</p>
-                    <label className="mt-3 flex items-center gap-3 text-[0.9375rem]">
-                      <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="h-5 w-5 accent-current" />
-                      {t.gateAge}
-                    </label>
+                {/*
+                  La confirmación y los botones quedan pegados abajo: en un
+                  celular el recuadro es más alto que la pantalla y la acción
+                  tiene que verse sin scrollear.
+                */}
+                <div className="sticky bottom-0 -mx-5 -mb-5 mt-4 rounded-b-(--radius-panel) border-t border-line bg-surface px-5 pb-5 pt-4 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+                  {gate === "age" && (
+                    <div className="mb-4">
+                      <p className="text-sm text-muted">{t.gateAgeHint}</p>
+                      <label className="mt-3 flex items-center gap-3 text-[0.9375rem]">
+                        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="h-5 w-5 accent-current" />
+                        {t.gateAge}
+                      </label>
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-2 sm:flex-row-reverse">
+                    <button type="button" onClick={acceptNotice} disabled={gate === "age" && !adult} className="btn btn-primary btn-lg sm:flex-1">
+                      {t.gateContinue}
+                    </button>
+                    <Link href={`/games/${game.id}`} className="btn btn-secondary btn-lg sm:flex-1">
+                      {t.gateBack}
+                    </Link>
                   </div>
-                )}
-                <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
-                  <button type="button" onClick={acceptNotice} disabled={gate === "age" && !adult} className="btn btn-primary btn-lg sm:flex-1">
-                    {t.gateContinue}
-                  </button>
-                  <Link href={`/games/${game.id}`} className="btn btn-secondary btn-lg sm:flex-1">
-                    {t.gateBack}
-                  </Link>
                 </div>
               </section>
             </div>

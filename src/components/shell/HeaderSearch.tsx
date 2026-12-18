@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CoverArt } from "@/components/games/CoverArt";
 import { useLang, useLocalePath, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { generalGames, searchGames, stellarWeb3Games } from "@/lib/games/catalog";
+import { generalGames, otherChainGames, searchGames, stellarWeb3Games } from "@/lib/games/catalog";
 import { genreLabel } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
 import { splitLocale } from "@/lib/i18n/config";
@@ -19,7 +19,9 @@ const MAX_RESULTS = 6;
  * desde cualquier parte.
  *
  * Busca en las dos secciones. Primero van los de la sección que se está
- * mirando, y los Web3 llevan su etiqueta para que nadie los confunda.
+ * mirando, y los Web3 llevan su etiqueta para que nadie los confunda. Los de
+ * otras cadenas sólo aparecen desde Otras cadenas; esa página no tiene un
+ * catálogo con búsqueda, así que ahí Enter abre el primer resultado.
  */
 export function HeaderSearch() {
   const router = useRouter();
@@ -28,8 +30,9 @@ export function HeaderSearch() {
   const to = useLocalePath();
   const listId = useId();
   const [, path] = splitLocale(usePathname());
+  const inOther = path.startsWith("/web3/otras-cadenas");
   const inWeb3 = path.startsWith("/web3");
-  const catalogPath = inWeb3 ? "/web3" : "/explorar";
+  const catalogPath = inOther ? null : inWeb3 ? "/web3" : "/explorar";
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState("");
@@ -41,8 +44,10 @@ export function HeaderSearch() {
     if (!term) return [];
     const general = searchGames(term, generalGames, lang);
     const web3 = searchGames(term, stellarWeb3Games, lang);
-    return (inWeb3 ? [...web3, ...general] : [...general, ...web3]).slice(0, MAX_RESULTS);
-  }, [term, lang, inWeb3]);
+    const other = inOther ? searchGames(term, otherChainGames, lang) : [];
+    const ordered = inOther ? [...other, ...web3, ...general] : inWeb3 ? [...web3, ...general] : [...general, ...web3];
+    return ordered.slice(0, MAX_RESULTS);
+  }, [term, lang, inWeb3, inOther]);
   const showList = open && term.length > 0;
 
   useEffect(() => {
@@ -72,7 +77,8 @@ export function HeaderSearch() {
 
   const submit = () => {
     if (!term) return;
-    const picked = results[cursor];
+    const picked = results[cursor] ?? (catalogPath ? undefined : results[0]);
+    if (!picked && !catalogPath) return;
     router.push(to(picked ? `/games/${picked.id}` : `${catalogPath}?q=${encodeURIComponent(term)}`));
     reset();
     inputRef.current?.blur();
@@ -164,13 +170,15 @@ export function HeaderSearch() {
                   </span>
                 </Link>
               ))}
-              <Link
-                href={`${catalogPath}?q=${encodeURIComponent(term)}`}
-                onClick={reset}
-                className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm text-muted hover:bg-surface-2 hover:text-text"
-              >
-                {t.search.all}
-              </Link>
+              {catalogPath && (
+                <Link
+                  href={`${catalogPath}?q=${encodeURIComponent(term)}`}
+                  onClick={reset}
+                  className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm text-muted hover:bg-surface-2 hover:text-text"
+                >
+                  {t.search.all}
+                </Link>
+              )}
             </>
           )}
         </div>

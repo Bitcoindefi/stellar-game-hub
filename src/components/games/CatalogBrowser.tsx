@@ -36,6 +36,8 @@ type Spec<F extends BaseFilters> = {
   apply: (list: GameManifest[], filters: F, lang: Locale) => GameManifest[];
   /** Los filtros de sí o no, con su texto. */
   toggles: (t: Dictionary) => { key: keyof F & string; label: string }[];
+  /** true en Web3: la página ya lo dice, las etiquetas no repiten "Web3". */
+  compact: boolean;
 };
 
 const webChains = chainsOf(stellarWeb3Games);
@@ -49,6 +51,7 @@ const GENERAL: Spec<GeneralFilters> = {
   serialize: serializeGeneralFilters,
   apply: applyGeneralFilters,
   toggles: (t) => [{ key: "ranked", label: t.explore.ranked }],
+  compact: false,
 };
 
 const WEB3: Spec<Web3Filters> = {
@@ -64,6 +67,7 @@ const WEB3: Spec<Web3Filters> = {
     { key: "testnetOnly", label: t.web3.testnetOnly },
     { key: "noSpend", label: t.web3.noSpend },
   ],
+  compact: true,
 };
 
 /**
@@ -184,13 +188,13 @@ function Browser<F extends BaseFilters>({ spec }: { spec: Spec<F> }) {
           <>
             {/* Celular: lista de filas. Pantallas anchas: grilla de cards. */}
             <div className="mt-1 sm:hidden">
-              <GameRows games={results} />
+              <GameRows games={results} compact={spec.compact} />
             </div>
             <div className="mt-4 hidden sm:block">
               <GameGrid dense>
                 {results.map((g, i) => (
                   <li key={g.id}>
-                    <GameCard game={g} priority={i < 5} />
+                    <GameCard game={g} priority={i < 5} compact={spec.compact} />
                   </li>
                 ))}
               </GameGrid>

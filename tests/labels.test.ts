@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { games, getGame } from "@/lib/games/catalog";
 import {
+  defaultTradable,
   disclosure,
-  isCopyleft,
   isOtherChain,
   isStellarWeb3,
   needsAgeGate,
   normalize,
   playableWithoutSpending,
   playableWithoutWallet,
-  portSourceMissing,
+  requiresSourceOffer,
   section,
+  sourceOfferMissing,
 } from "@/lib/games/labels";
 import type { ChainInfo, GameManifest } from "@/lib/games/types";
 
@@ -73,6 +74,18 @@ describe("secciones", () => {
     expect(needsAgeGate(withChain({ network: "mainnet", spend: "optional" }))).toBe(true);
   });
 
+  it("los premios al azar pagados con dinero real piden 18+, aunque la cadena sea testnet", () => {
+    expect(needsAgeGate({ ...withChain({}), realMoney: { purchases: true, randomRewards: true } })).toBe(true);
+    expect(needsAgeGate({ ...withChain({}), realMoney: { purchases: true, randomRewards: false } })).toBe(false);
+  });
+
+  it("fuera de testnet, un NFT o un token cuenta como negociable si la ficha no dice otra cosa", () => {
+    expect(defaultTradable("testnet", ["token", "nft"])).toBe(false);
+    expect(defaultTradable("sin confirmar", ["token"])).toBe(true);
+    expect(defaultTradable("mainnet", ["nft"])).toBe(true);
+    expect(defaultTradable("mainnet", ["prueba-zk", "estado-onchain", "pagos-cripto"])).toBe(false);
+  });
+
   it("los juegos propios quedan donde dice la revisión de su código", () => {
     expect(section(getGame("runa")!)).toBe("web3");
     expect(section(getGame("katsociety")!)).toBe("web3");
@@ -81,22 +94,26 @@ describe("secciones", () => {
   });
 });
 
-describe("ports", () => {
-  it("GPL y AGPL piden el código exacto; LGPL, MIT y MPL no", () => {
-    expect(isCopyleft("GPL-3.0-or-later")).toBe(true);
-    expect(isCopyleft("AGPL-3.0")).toBe(true);
-    expect(isCopyleft("gpl-2.0")).toBe(true);
-    expect(isCopyleft("LGPL-2.1")).toBe(false);
-    expect(isCopyleft("MPL-2.0")).toBe(false);
-    expect(isCopyleft("MIT")).toBe(false);
+describe("builds alojados en el hub", () => {
+  it("GPL, AGPL, LGPL y MPL piden el código exacto, escritas de cualquier forma", () => {
+    for (const license of ["GPL-3.0-or-later", "AGPL-3.0", "gpl-2.0", "GPLv3", "GPL-2.0+", "GPLv2+", "LGPL-2.1", "LGPLv3", "MPL-2.0", "GPL"]) {
+      expect(requiresSourceOffer(license), license).toBe(true);
+    }
   });
 
-  it("marca el port GPL sin link al código", () => {
-    const port = { upstreamUrl: "https://example.com", codeLicense: "GPL-3.0", assetsLicense: "CC-BY-SA-4.0" };
-    expect(portSourceMissing(port)).toBe(true);
-    expect(portSourceMissing({ ...port, sourceUrl: "  " })).toBe(true);
-    expect(portSourceMissing({ ...port, sourceUrl: "https://example.com/src" })).toBe(false);
-    expect(portSourceMissing({ ...port, codeLicense: "MIT" })).toBe(false);
+  it("MIT, Apache, BSD, Zlib y las de arte no lo piden", () => {
+    for (const license of ["MIT", "Apache-2.0", "BSD-3-Clause", "Zlib", "CC-BY-SA-4.0", "EUPL-1.2", "Sin licencia publicada"]) {
+      expect(requiresSourceOffer(license), license).toBe(false);
+    }
+  });
+
+  it("marca el build GPL o MPL sin link al código", () => {
+    const info = { upstreamUrl: "https://example.com", codeLicense: "GPL-3.0", assetsLicense: "CC-BY-SA-4.0" };
+    expect(sourceOfferMissing(info)).toBe(true);
+    expect(sourceOfferMissing({ ...info, codeLicense: "MPL-2.0" })).toBe(true);
+    expect(sourceOfferMissing({ ...info, sourceUrl: "  " })).toBe(true);
+    expect(sourceOfferMissing({ ...info, sourceUrl: "https://example.com/src" })).toBe(false);
+    expect(sourceOfferMissing({ ...info, codeLicense: "MIT" })).toBe(false);
   });
 });
 
@@ -118,5 +135,25 @@ describe("recuadro 'Antes de jugar'", () => {
   it("los activos dicen si hay NFTs, tokens y si se negocian", () => {
     const assets = disclosure(withChain({ assets: ["nft", "prueba-zk"], tradable: true })).find((d) => d.kind === "assets");
     expect(assets).toEqual({ kind: "assets", nft: true, token: false, tradable: true });
+  });
+
+  it("en una red sin confirmar no afirma si los activos se venden", () => {
+    const assets = disclosure(withChain({ network: "sin confirmar", assets: ["token"], tradable: true })).find((d) => d.kind === "assets");
+    expect(assets).toEqual({ kind: "assets", nft: false, token: true, tradable: null });
+  });
+
+  it("dice si cobra en cripto y si escribe en la cadena", () => {
+    const kinds = (g: GameManifest) => disclosure(g).map((d) => d.kind);
+    expect(kinds(withChain({ assets: ["pagos-cripto"] }))).toContain("cryptoPayments");
+    expect(kinds(withChain({ assets: ["prueba-zk"] }))).toContain("onchainRecords");
+    expect(kinds(withChain({ assets: ["estado-onchain"] }))).toContain("onchainRecords");
+    expect(kinds(withChain({ assets: ["nft"] }))).not.toContain("cryptoPayments");
+    expect(kinds(withChain({ assets: ["nft"] }))).not.toContain("onchainRecords");
+  });
+
+  it("dice si vende con dinero real fuera de la cadena, y entonces pide 18+ si hay premios al azar", () => {
+    const rows = disclosure({ ...withChain({}), realMoney: { purchases: true, randomRewards: true } });
+    expect(rows.find((d) => d.kind === "realMoney")).toEqual({ kind: "realMoney", randomRewards: true });
+    expect(rows.at(-1)?.kind).toBe("age");
   });
 });

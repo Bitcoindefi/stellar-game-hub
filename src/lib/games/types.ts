@@ -54,19 +54,36 @@ export type ChainInfo = {
   blockedRegions?: string[];
 };
 
-/** Para los juegos open source que portamos a web. */
-export type PortInfo = {
+/**
+ * Licencia de un build que sirve el propio hub (`public/games/<id>/`): los
+ * juegos open source que ya son web y los que portamos nosotros. Todo build
+ * local lo lleva, sea port o no.
+ */
+export type OpenSourceInfo = {
   /** Repositorio o sitio del proyecto original. */
   upstreamUrl: string;
-  /** Licencia del código, como identificador SPDX: "GPL-3.0-or-later", "MIT". */
+  /** Licencia del código, como identificador SPDX: "GPL-3.0-or-later", "MPL-2.0", "MIT". */
   codeLicense: string;
   /** Licencia de gráficos, sonido y música. */
   assetsLicense: string;
   /**
    * El código fuente exacto del build que sirve el hub. Obligatorio si la
-   * licencia del código es GPL o AGPL (ver `portSourceMissing`).
+   * licencia del código pide ofrecerlo: GPL, AGPL, LGPL o MPL (ver
+   * `requiresSourceOffer` en labels.ts).
    */
   sourceUrl?: string;
+  /** true si el build web lo hicimos nosotros a partir del original (`origin: "port"`). */
+  port?: boolean;
+};
+
+/**
+ * Compras con dinero real fuera de la cadena (tarjeta, MercadoPago): monedas,
+ * objetos o premios al azar que se pagan con plata de verdad.
+ */
+export type RealMoneyInfo = {
+  purchases: true;
+  /** true si algo que se paga da un premio al azar (cajas, ruletas, sobres). */
+  randomRewards: boolean;
 };
 
 export type GameManifest = {
@@ -92,8 +109,10 @@ export type GameManifest = {
   source?: string;
   /** Qué hace el juego con una cadena. Sin este campo, el juego va en "Juegos". */
   chain?: ChainInfo;
-  /** Sólo para `origin: "port"`. */
-  port?: PortInfo;
+  /** Licencia y código de un build alojado en el hub. Obligatorio para todo build local. */
+  openSource?: OpenSourceInfo;
+  /** Si vende algo con dinero real fuera de la cadena. */
+  realMoney?: RealMoneyInfo;
   /**
    * true si el juego habla con el hub por postMessage (public/sdk/hub-sdk.js).
    * Los juegos con SDK tienen ranking: sus puntajes se guardan por jugador.

@@ -1,3 +1,4 @@
+import { defaultTradable } from "./labels";
 import type { ChainAsset, ChainInfo, CoverGlyph, GameManifest } from "./types";
 
 /**
@@ -34,7 +35,10 @@ type Spec = {
   spend?: ChainInfo["spend"];
   /** Por defecto, "prueba-zk" si el juego es del género ZK. */
   assets?: ChainAsset[];
-  /** Por defecto, false: en testnet nada se puede vender. */
+  /**
+   * Por defecto, `defaultTradable`: en testnet nada se puede vender; fuera de
+   * testnet (o sin confirmar), un NFT o un token cuenta como negociable.
+   */
   tradable?: boolean;
   features: string[];
   cover: { from: string; to: string; glyph: CoverGlyph; image?: string };
@@ -46,6 +50,7 @@ type Spec = {
 };
 
 function ecosystemGame(s: Spec): GameManifest {
+  const assets: ChainAsset[] = s.assets ?? (s.genres.includes("ZK") ? ["prueba-zk"] : []);
   return {
     id: s.id,
     title: s.title,
@@ -67,8 +72,8 @@ function ecosystemGame(s: Spec): GameManifest {
       network: s.network,
       wallet: s.wallet,
       spend: s.spend ?? "none",
-      assets: s.assets ?? (s.genres.includes("ZK") ? ["prueba-zk"] : []),
-      tradable: s.tradable ?? false,
+      assets,
+      tradable: s.tradable ?? defaultTradable(s.network, assets),
       features: s.features,
     },
     sdk: false,
@@ -115,6 +120,9 @@ export const ecosystemGames: GameManifest[] = [
     repo: "https://github.com/fredericrezeau/xray-games",
     license: "MIT",
     source: `${ZK_GAMING}, 2do puesto`,
+    // Los puntajes se pueden mandar por el servidor del juego o firmar desde la
+    // wallet del jugador; su README no dice quién paga la comisión de la red.
+    // El recuadro lo avisa con la fila de "En la cadena" (prueba-zk).
     network: "mainnet",
     wallet: "optional",
     features: ["Replays deterministas", "Puntajes probados en ZK"],
@@ -251,10 +259,17 @@ export const ecosystemGames: GameManifest[] = [
     repo: "https://github.com/JDewbey/KaleGrabRush",
     license: "Licencia propia (ver repo)",
     source: "Stellar Hacks: KALE x Reflector, 4to puesto",
+    // chain/game-chain.js en su repo apunta a testnet (Networks.TESTNET y
+    // soroban-testnet) pero los contratos son marcadores sin desplegar, y el
+    // sitio publicado no deja ver a qué red se conecta. KALE es un token de
+    // mainnet que se negocia en el DEX de Stellar: hasta confirmar la red,
+    // cuenta como negociable y la ficha pide 18+. Mandar el puntaje cobra 1 KALE.
     network: "sin confirmar",
     wallet: "required",
+    spend: "optional",
     features: ["Token KALE"],
     assets: ["token"],
+    tradable: true,
     cover: { from: "#365314", to: "#bef264", glyph: "dash" },
   }),
   ecosystemGame({

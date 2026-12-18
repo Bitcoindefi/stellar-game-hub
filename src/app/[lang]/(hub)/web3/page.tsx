@@ -43,7 +43,7 @@ export default async function Web3Page({ params }: PageProps<"/[lang]/web3">) {
 
       <HeroCarousel games={featured} label={t.featuredLabel} />
 
-      <GameShelf title={dict.home.podiumTitle} subtitle={dict.home.podiumSubtitle} games={zkGamingWinners} ranked />
+      <GameShelf title={dict.home.podiumTitle} subtitle={dict.home.podiumSubtitle} games={zkGamingWinners} ranked compact />
 
       <section className="mt-12">
         <h2 className="heading mb-4 text-xl">{t.catalogTitle}</h2>
@@ -72,13 +72,13 @@ function FullCatalog({ label }: { label: string }) {
     <div>
       <p className="text-[0.8125rem] text-muted">{label}</p>
       <div className="mt-1 sm:hidden">
-        <GameRows games={games} />
+        <GameRows games={games} compact />
       </div>
       <div className="mt-4 hidden sm:block">
         <GameGrid dense>
           {games.map((g) => (
             <li key={g.id}>
-              <GameCard game={g} />
+              <GameCard game={g} compact />
             </li>
           ))}
         </GameGrid>

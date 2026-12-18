@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href={active === "/" ? "/" : active}
               className="-ml-2 flex min-w-0 items-center gap-1 py-2 pr-2 md:hidden"
-              aria-label={`${t.nav.back}: ${active === "/" ? t.nav.store : active === "/web3" ? t.nav.stellar : t.nav.otherChains}`}
+              aria-label={`${t.nav.back}: ${active === "/" ? t.nav.store : active === "/web3" ? t.nav.stellarWeb3 : t.nav.otherChains}`}
             >
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                 <path d="M15 5l-7 7 7 7" />
@@ -163,6 +163,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ConnectButton />
           </div>
         </header>
+        {/*
+          Celular: en Web3, las dos pestañas (Stellar y Otras cadenas) van
+          debajo de la barra, porque las de arriba sólo entran en escritorio.
+        */}
+        {inWeb3 && !openGame && (
+          <nav aria-label={t.nav.groupWeb3} className="flex gap-2 px-4 pb-1 pt-1 md:hidden">
+            {tabs.map((tab) => (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                aria-current={active === tab.href ? "page" : undefined}
+                className={`flex h-9 flex-1 items-center justify-center rounded-full border text-sm ${
+                  active === tab.href ? "border-text bg-surface-3 text-text" : "border-line text-muted"
+                }`}
+              >
+                {tab.label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <main id="contenido" className="flex-1 px-4 pb-24 pt-2 md:px-8 md:pb-16 md:pt-4">
           {children}
         </main>
