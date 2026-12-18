@@ -1,4 +1,18 @@
 {
+  "2048": {
+    "wide": [
+      "/screens/2048/wide-1.jpg",
+      "/screens/2048/wide-2.jpg"
+    ],
+    "tall": "/screens/2048/tall.jpg"
+  },
+  "a-dark-room": {
+    "wide": [
+      "/screens/a-dark-room/wide-1.jpg",
+      "/screens/a-dark-room/wide-2.jpg"
+    ],
+    "tall": "/screens/a-dark-room/tall.jpg"
+  },
   "alpha-duel": {
     "wide": [
       "/screens/alpha-duel/wide-1.jpg"
@@ -31,12 +45,25 @@
     ],
     "tall": null
   },
+  "cuatro-en-linea": {
+    "wide": [
+      "/screens/cuatro-en-linea/wide-1.jpg",
+      "/screens/cuatro-en-linea/wide-2.jpg"
+    ],
+    "tall": "/screens/cuatro-en-linea/tall.jpg"
+  },
   "cyberbrawl": {
     "wide": [
       "/screens/cyberbrawl/wide-1.jpg",
       "/screens/cyberbrawl/wide-2.jpg"
     ],
     "tall": "/screens/cyberbrawl/tall.jpg"
+  },
+  "evolve": {
+    "wide": [
+      "/screens/evolve/wide-1.jpg"
+    ],
+    "tall": "/screens/evolve/tall.jpg"
   },
   "fren-pet": {
     "wide": [
@@ -87,6 +114,34 @@
       "/screens/loot-survivor/wide-1.jpg"
     ],
     "tall": "/screens/loot-survivor/tall.jpg"
+  },
+  "neverball": {
+    "wide": [
+      "/screens/neverball/wide-1.jpg",
+      "/screens/neverball/wide-2.jpg"
+    ],
+    "tall": "/screens/neverball/tall.jpg"
+  },
+  "panal": {
+    "wide": [
+      "/screens/panal/wide-1.jpg",
+      "/screens/panal/wide-2.jpg"
+    ],
+    "tall": "/screens/panal/tall.jpg"
+  },
+  "particle-clicker": {
+    "wide": [
+      "/screens/particle-clicker/wide-1.jpg",
+      "/screens/particle-clicker/wide-2.jpg"
+    ],
+    "tall": "/screens/particle-clicker/tall.jpg"
+  },
+  "rompecabezas": {
+    "wide": [
+      "/screens/rompecabezas/wide-1.jpg",
+      "/screens/rompecabezas/wide-2.jpg"
+    ],
+    "tall": "/screens/rompecabezas/tall.jpg"
   },
   "runa": {
     "wide": [
