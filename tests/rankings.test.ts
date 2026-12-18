@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { GET, POST } from "@/app/api/rankings/route";
-import { games, stellarSideGames } from "@/lib/games/catalog";
+import { games } from "@/lib/games/catalog";
+import { isOtherChain } from "@/lib/games/labels";
 import {
   EMPTY_TABLE,
   MAX_PLAYERS,
@@ -15,7 +16,7 @@ import {
   rankPoints,
   type GameTable,
 } from "@/lib/rankings/model";
-import { gamesInScope, parseScope, rankedGames, rankingGenres, scopeQuery } from "@/lib/rankings/scope";
+import { gamesInScope, parseScope, rankableGames, rankedGames, rankingGenres, scopeQuery } from "@/lib/rankings/scope";
 
 const addr = (n: number) => `G${"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[n % 32]}${String.fromCharCode(65 + (Math.floor(n / 32) % 26))}${"A".repeat(53)}`;
 const A = addr(1);
@@ -138,13 +139,18 @@ describe("alcance de un ranking", () => {
   });
 
   it("los juegos de otras cadenas no tienen ranking", () => {
-    const other = games.find((g) => g.web3)!;
+    const other = games.find(isOtherChain)!;
     expect(parse(`juego=${other.id}`).kind).toBe("all");
-    expect(rankedGames.some((g) => g.web3)).toBe(false);
+    expect(rankedGames.some(isOtherChain)).toBe(false);
   });
 
-  it("hay un ranking por cada categoría y cada juego de Stellar", () => {
-    for (const g of stellarSideGames) {
+  it("el ranking es del hub: entran juegos de las dos secciones", () => {
+    expect(rankedGames.some((g) => !g.chain)).toBe(true);
+    expect(rankableGames.some((g) => g.chain?.name === "Stellar")).toBe(true);
+  });
+
+  it("hay un ranking por cada categoría y cada juego que no es de otra cadena", () => {
+    for (const g of rankableGames) {
       expect(parse(`juego=${g.id}`).kind, g.id).toBe("game");
       for (const genre of g.genres) expect(rankingGenres, g.id).toContain(genre);
     }
@@ -152,7 +158,7 @@ describe("alcance de un ranking", () => {
 
   it("sólo suman los juegos que reportan puntajes", () => {
     for (const g of gamesInScope({ kind: "all" })) expect(g.sdk, g.id).toBe(true);
-    const silent = stellarSideGames.find((g) => !g.sdk);
+    const silent = rankableGames.find((g) => !g.sdk);
     if (silent) expect(gamesInScope({ kind: "game", game: silent })).toEqual([]);
   });
 });
@@ -195,14 +201,14 @@ describe("API /api/rankings", () => {
   });
 
   it("rechaza lo que no corresponde", async () => {
-    const silent = stellarSideGames.find((g) => !g.sdk);
+    const silent = rankableGames.find((g) => !g.sdk);
     const cases: [unknown, string][] = [
       ["no es json", "body"],
       [{ gameId: "no-existe", score: 1, address: A }, "game"],
       [{ gameId: game.id, score: -5, address: A }, "score"],
       [{ gameId: game.id, score: "9", address: A }, "score"],
       [{ gameId: game.id, score: 1, address: "guest" }, "address"],
-      [{ gameId: games.find((g) => g.web3)!.id, score: 1, address: A }, "game"],
+      [{ gameId: games.find(isOtherChain)!.id, score: 1, address: A }, "game"],
     ];
     if (silent) cases.push([{ gameId: silent.id, score: 1, address: A }, "game"]);
     for (const [body, error] of cases) {

@@ -7,10 +7,10 @@ export const en: Dictionary = {
 
   site: {
     name: "Stellar Game Hub",
-    title: "Stellar Game Hub: web games from the Stellar ecosystem",
+    title: "Stellar Game Hub: web games to play in your browser",
     description:
-      "Web games from the Stellar ecosystem, ready to play in your browser. Nothing to install, with your profile and high scores tied to your account.",
-    keywords: ["Stellar", "web games", "Soroban", "ZK gaming", "HTML5 games", "testnet", "launcher"],
+      "Free web games, ready to play in your browser with nothing to install. Sign in with a passkey and your profile and high scores stay in your hub account, which lives on Stellar. Web3 games have their own section.",
+    keywords: ["web games", "browser games", "HTML5 games", "free games", "launcher", "Stellar", "Web3"],
   },
 
   nav: {
@@ -23,7 +23,7 @@ export const en: Dictionary = {
     skip: "Skip to content",
     home: "Stellar Game Hub, home",
     testnet: "Testnet",
-    testnetNote: "Test network: nothing here uses real money.",
+    testnetNote: "Hub accounts run on Stellar's test network: no real money involved.",
     quickLaunch: "Quick launch",
     language: "Language",
     switchLanguage: "Cambiar a español",
@@ -32,8 +32,11 @@ export const en: Dictionary = {
     creators: "For creators",
     models: "3D models",
     ranking: "Ranking",
-    beyond: "Beyond Stellar",
-    otherEcosystems: "Other ecosystems",
+    groupGames: "Games",
+    groupWeb3: "Web3",
+    stellar: "Stellar",
+    otherChains: "Other chains",
+    account: "Your account",
   },
 
   search: {
@@ -61,12 +64,22 @@ export const en: Dictionary = {
     shotOf: (title) => `Screenshot of ${title}`,
     coverOf: (title) => `Cover art for ${title}`,
     rank: (n) => `Rank ${n}`,
+    ranked: "Leaderboard",
   },
 
   wallet: {
     required: "Wallet required",
     optional: "Wallet optional",
     none: "No wallet",
+  },
+
+  chip: {
+    web3: (chain) => `Web3 · ${chain}`,
+    testnet: "Testnet",
+    mainnet: "Real network",
+    unknown: "Network unconfirmed",
+    adult: "18+",
+    adultLabel: "Adults only (18+)",
   },
 
   hero: {
@@ -79,20 +92,24 @@ export const en: Dictionary = {
     continueLink: "Your library",
     podiumTitle: "Stellar Hacks: ZK Gaming winners",
     podiumSubtitle: "The five winners of the zero-knowledge gaming hackathon.",
-    noWalletTitle: "Jump right in",
-    noWalletSubtitle: "Playable without connecting a wallet.",
-    othersTitle: "Web3 in other ecosystems",
-    othersSubtitle:
-      "Browser games from other chains, as examples of what's being built outside Stellar. They open on their own sites and use real assets.",
+    intro: "Free web games, ready to play in your browser. Nothing to install, and your records stay in your profile.",
+    startTitle: "Jump right in",
+    startSubtitle: "Free, nothing to install.",
+    rankedTitle: "With leaderboards",
+    rankedSubtitle: "Your best scores count on the hub's boards.",
+    allTitle: "All games",
+    web3Title: "Web3 on Stellar",
+    web3Subtitle:
+      "Games that use the Stellar blockchain: wallets, tokens or on-chain proofs. They live apart, and each page says what they ask for before you play.",
     genresTitle: "Genres",
-    rowCards: "Card games with hidden hands",
+    rowCards: "Cards",
     rowStrategy: "Strategy",
     rowAction: "Arcade and fighting",
     rowPuzzle: "Puzzle",
     pitchInstallTitle: "Nothing to install",
     pitchInstallBody: "Every game is a web build: it opens right here, on desktop or on your phone.",
     pitchAccountTitle: "Your account, your records",
-    pitchAccountBody: "Sign in with a passkey or your Stellar wallet and your progress stays tied to that account.",
+    pitchAccountBody: "Sign in with a passkey, no extensions, and your progress stays tied to that account. The account lives on Stellar: it's the hub's identity layer.",
     pitchDevTitle: "Made a game?",
     pitchDevBody: "Any HTML5 game can join with a manifest.",
     pitchDevLink: "How to add it",
@@ -102,10 +119,9 @@ export const en: Dictionary = {
   explore: {
     title: "Browse",
     metaTitle: "Browse games",
-    metaDescription: (n) =>
-      `Search ${n} web games from the Stellar ecosystem by name, genre, or whether they need a wallet.`,
+    metaDescription: (n) => `Search ${n} free web games by name, genre, or whether they have a leaderboard.`,
     filters: "Filters",
-    noWallet: "Playable without a wallet",
+    ranked: "With leaderboards",
     genre: "Genre",
     all: "All",
     count: (shown, total) => (shown === total ? `${total} games` : `${shown} of ${total} games`),
@@ -113,8 +129,27 @@ export const en: Dictionary = {
     emptyBody: "Try another name or remove a filter.",
     clear: "Clear filters",
     loading: "Loading the catalog…",
-    othersHint: "Games from other chains aren't in this catalog:",
-    othersLink: "see Other ecosystems",
+    othersHint: "Games that use a blockchain have their own section:",
+    othersLink: "see Web3",
+  },
+
+  web3: {
+    title: "Web3 on Stellar",
+    metaTitle: "Web3 games on Stellar",
+    metaDescription: (n) =>
+      `${n} web3 games that use the Stellar blockchain. Each page says which network it runs on, whether it needs a wallet and whether you spend crypto.`,
+    intro:
+      "Games that touch the Stellar blockchain: they connect a wallet, use tokens or NFTs, or prove their results on-chain. They live apart from the rest of the catalog.",
+    warning:
+      "Before you play, each page says which network it runs on, whether it needs a wallet and whether you spend crypto. Blockchain transactions can't be reversed, and nothing here is a promise of profit.",
+    featuredLabel: "Featured Web3",
+    catalogTitle: "All web3 games on Stellar",
+    noWallet: "Playable without a wallet",
+    testnetOnly: "Testnet only",
+    noSpend: "No crypto spending",
+    chain: "Chain",
+    othersHint: "Web3 games from other chains live apart:",
+    othersLink: "see Other chains",
   },
 
   game: {
@@ -128,14 +163,15 @@ export const en: Dictionary = {
     by: (author) => `by ${author}`,
     metaTitle: (title, site) => `${title} on ${site}`,
     beforeTitle: "Before you play",
+    playTitle: "How to play",
     how: "How it opens",
     howBlocked: "In a new tab: its site doesn't allow being opened inside the hub.",
     howExternal: "Right here in the hub, running from its own site.",
     howLocal: "Right here in the hub.",
     wallet: "Wallet",
-    walletRequired: "You need a Stellar wallet to play.",
+    walletRequired: (chain) => `You need a ${chain} wallet to play.`,
     walletOptional: "You can play without a wallet; connecting one adds what the game does on-chain.",
-    walletNone: "Not needed.",
+    walletNone: "No wallet needed.",
     network: "Network",
     networkTestnet: "Testnet: nothing uses real money.",
     networkMainnet: "Mainnet: assets and transactions are real.",
@@ -148,16 +184,32 @@ export const en: Dictionary = {
     scores: "Scores",
     scoresExternal: "They stay in the game: it doesn't report them to the hub yet.",
     scoresLocal: "This game doesn't report scores to the hub.",
+    sdkNote: "Your records are saved to your hub profile.",
     stellarTitle: "What it does with Stellar",
     web3Title: "What it does on-chain",
-    ecosystem: "Ecosystem",
+    chain: "Chain",
+    chainStellar: "Runs on the Stellar blockchain.",
     chainNote: (chain) => `Runs on ${chain}, not on Stellar. The hub lists it as an example and isn't affiliated with the game.`,
     priceFree: "Free to start",
     pricePaid: "Paid",
-    priceNft: "Requires an NFT",
-    accessFree: "You can start for free.",
-    accessPaid: "Playing costs crypto from the start.",
-    accessNft: "You need to buy an NFT to get in.",
+    spend: "Spending",
+    spendNone: "No crypto is spent.",
+    spendOptional: "Free to start; some things are paid in crypto.",
+    spendRequired: "Playing costs crypto from the start.",
+    assets: "NFTs and tokens",
+    assetsNone: "It uses no NFTs or tokens.",
+    assetsText: (nft, token, tradable) =>
+      `It uses ${nft && token ? "NFTs and tokens" : nft ? "NFTs" : "tokens"}. ${
+        tradable ? "They can be sold or traded outside the game." : "They can't be sold outside the game."
+      }`,
+    reversal: "Transactions",
+    reversalText: "Blockchain transactions can't be reversed: check what you sign before accepting.",
+    earnings: "No promises",
+    earningsText: "None of this is an investment or a promise of profit. The hub doesn't process payments or see your keys.",
+    regions: "Regions",
+    regionsText: (list) => `Not offered in: ${list}.`,
+    age: "Age",
+    ageText: "Before opening it, the hub asks you to confirm you're 18 or older.",
     howExternalSite: "In a new tab, on the game's own site.",
     genres: "Genres",
     achievements: "Achievements",
@@ -198,6 +250,12 @@ export const en: Dictionary = {
     toastRecord: "New best score",
     points: (score) => `${score} points`,
     toastAchievement: "Achievement unlocked",
+    gateTitle: (title) => `Before you open ${title}`,
+    gateBody: "This is a Web3 game: it uses a blockchain. Here's what's worth knowing before you play.",
+    gateAge: "I'm 18 or older",
+    gateAgeHint: "This game uses assets with real value. To open it, confirm you're 18 or older.",
+    gateContinue: "Got it, open the game",
+    gateBack: "Back to the game page",
   },
 
   ranking: {
@@ -231,12 +289,12 @@ export const en: Dictionary = {
       "Scores are reported by each game from the browser and the hub runs on testnet: these boards are for fun, with no prizes.",
   },
   others: {
-    title: "Other ecosystems",
-    metaTitle: "Web3 games from other ecosystems",
+    title: "Other chains",
+    metaTitle: "Web3 games from other chains",
     metaDescription: (n, chains) =>
       `${n} web3 games from ${chains} chains outside Stellar, as a reference for what's being built in other ecosystems.`,
     intro:
-      "Web3 games from other chains. They aren't part of the Stellar catalog: they live here, on their own, to show what's being built elsewhere.",
+      "Web3 games from other chains. They aren't on Stellar: they live here, on their own, to show what's being built elsewhere.",
     warning:
       "They all open on their own sites and most run on mainnet, with real assets. The hub isn't affiliated with any of them and hasn't tested them one by one.",
     picksTitle: "Try these now",

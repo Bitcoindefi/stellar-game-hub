@@ -9,11 +9,23 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Link } from "@/components/i18n/Link";
 import { getGame } from "@/lib/games/catalog";
+import { isOtherChain, section } from "@/lib/games/labels";
+import type { GameManifest } from "@/lib/games/types";
 import { splitLocale } from "@/lib/i18n/config";
 import { HeaderSearch } from "./HeaderSearch";
 
-function isActive(path: string, href: string) {
-  return href === "/" ? path === "/" || path.startsWith("/games") : path.startsWith(href);
+/**
+ * Qué entrada de la navegación queda marcada. La ficha y el launcher de un
+ * juego cuentan como su sección: Descubrir para "Juegos", Stellar u Otras
+ * cadenas para Web3.
+ */
+function activeHref(path: string, game: GameManifest | undefined): string {
+  if (game) return section(game) === "juegos" ? "/" : isOtherChain(game) ? "/web3/otras-cadenas" : "/web3";
+  if (path.startsWith("/web3/otras-cadenas")) return "/web3/otras-cadenas";
+  for (const href of ["/web3", "/explorar", "/library", "/ranking", "/profile", "/modelos"]) {
+    if (path.startsWith(href)) return href;
+  }
+  return path === "/" ? "/" : "";
 }
 
 /**
@@ -26,23 +38,51 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useT();
   const [, path] = splitLocale(usePathname());
 
-  const sidebar = [
-    { href: "/", label: t.nav.store, icon: IconStore },
-    { href: "/ranking", label: t.nav.ranking, icon: IconRanking },
-    { href: "/library", label: t.nav.library, icon: IconLibrary },
-    { href: "/profile", label: t.nav.profile, icon: IconProfile },
-  ];
-  const mobile = [
-    { href: "/", label: t.nav.store, icon: IconStore },
-    { href: "/explorar", label: t.nav.browse, icon: IconSearch },
-    { href: "/ranking", label: t.nav.ranking, icon: IconRanking },
-    { href: "/library", label: t.nav.library, icon: IconLibrary },
-    { href: "/profile", label: t.nav.profile, icon: IconProfile },
-  ];
-  // En la barra lateral, "Tienda" cubre también Explorar: son sus dos pestañas.
-  const storeActive = isActive(path, "/") || path.startsWith("/explorar");
   // En la ficha de un juego, la barra del celular es "volver + título".
   const openGame = path.startsWith("/games/") ? getGame(decodeURIComponent(path.split("/")[2] ?? "")) : undefined;
+  const active = activeHref(path, openGame);
+  const inWeb3 = active.startsWith("/web3");
+
+  // Dos grupos, como dos estantes: "Juegos", lo general, y "Web3", lo que
+  // toca una cadena. Cada juego está en uno solo.
+  const groups = [
+    {
+      label: t.nav.groupGames,
+      items: [
+        { href: "/", label: t.nav.discover, icon: IconStore },
+        { href: "/explorar", label: t.nav.browse, icon: IconSearch },
+        { href: "/library", label: t.nav.library, icon: IconLibrary },
+        { href: "/ranking", label: t.nav.ranking, icon: IconRanking },
+      ],
+    },
+    {
+      label: t.nav.groupWeb3,
+      items: [
+        { href: "/web3", label: t.nav.stellar, icon: IconChain },
+        { href: "/web3/otras-cadenas", label: t.nav.otherChains, icon: IconGlobe },
+      ],
+    },
+    { label: t.nav.account, items: [{ href: "/profile", label: t.nav.profile, icon: IconProfile }] },
+    { label: t.nav.creators, items: [{ href: "/modelos", label: t.nav.models, icon: IconCube }] },
+  ];
+  const mobile = [
+    { href: "/", label: t.nav.discover, icon: IconStore, on: active === "/" },
+    { href: "/explorar", label: t.nav.browse, icon: IconSearch, on: active === "/explorar" },
+    { href: "/library", label: t.nav.library, icon: IconLibrary, on: active === "/library" },
+    { href: "/ranking", label: t.nav.ranking, icon: IconRanking, on: active === "/ranking" },
+    { href: "/web3", label: t.nav.groupWeb3, icon: IconChain, on: inWeb3 },
+    { href: "/profile", label: t.nav.profile, icon: IconProfile, on: active === "/profile" },
+  ];
+  // Las pestañas de arriba siguen a la sección que se está mirando.
+  const tabs = inWeb3
+    ? [
+        { href: "/web3", label: t.nav.stellar },
+        { href: "/web3/otras-cadenas", label: t.nav.otherChains },
+      ]
+    : [
+        { href: "/", label: t.nav.discover },
+        { href: "/explorar", label: t.nav.browse },
+      ];
 
   return (
     <div className="flex min-h-dvh">
@@ -54,52 +94,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="flex h-16 items-center px-5" aria-label={t.nav.home}>
           <Logo />
         </Link>
-        <nav aria-label={t.nav.sections} className="flex flex-col gap-0.5 px-3">
-          {sidebar.map(({ href, label, icon: Icon }) => {
-            const active = href === "/" ? storeActive : isActive(path, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
-                  active ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
-                }`}
-              >
-                <Icon />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <nav aria-label={t.nav.beyond} className="mt-6 px-3">
-          <p className="px-3 pb-2 text-[0.8125rem] text-faint">{t.nav.beyond}</p>
-          <Link
-            href="/otros-ecosistemas"
-            aria-current={path.startsWith("/otros-ecosistemas") ? "page" : undefined}
-            className={`flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
-              path.startsWith("/otros-ecosistemas") ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
-            }`}
-          >
-            <IconGlobe />
-            {t.nav.otherEcosystems}
-          </Link>
-        </nav>
-
-        <nav aria-label={t.nav.creators} className="mt-6 px-3">
-          <p className="px-3 pb-2 text-[0.8125rem] text-faint">{t.nav.creators}</p>
-          <Link
-            href="/modelos"
-            aria-current={path.startsWith("/modelos") ? "page" : undefined}
-            className={`flex h-11 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
-              path.startsWith("/modelos") ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
-            }`}
-          >
-            <IconCube />
-            {t.nav.models}
-          </Link>
-        </nav>
+        <div className="no-scrollbar min-h-0 overflow-y-auto">
+          {groups.map((group, i) => (
+            <nav key={group.label} aria-label={group.label} className={`px-3 ${i === 0 ? "mt-1" : "mt-5"}`}>
+              <p className="px-3 pb-1.5 text-[0.8125rem] text-faint">{group.label}</p>
+              <ul className="flex flex-col gap-0.5">
+                {group.items.map(({ href, label, icon: Icon }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={active === href ? "page" : undefined}
+                      className={`flex h-10 items-center gap-3 rounded-(--radius-screen) px-3 text-[0.9375rem] ${
+                        active === href ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-2 hover:text-text"
+                      }`}
+                    >
+                      <Icon />
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
 
         <QuickLaunch />
 
@@ -116,7 +133,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-5 bg-bg px-4 md:h-16 md:px-8">
           {openGame ? (
-            <Link href="/" className="-ml-2 flex min-w-0 items-center gap-1 py-2 pr-2 md:hidden" aria-label={`${t.nav.back}: ${t.nav.store}`}>
+            <Link
+              href={active === "/" ? "/" : active}
+              className="-ml-2 flex min-w-0 items-center gap-1 py-2 pr-2 md:hidden"
+              aria-label={`${t.nav.back}: ${active === "/" ? t.nav.store : active === "/web3" ? t.nav.stellar : t.nav.otherChains}`}
+            >
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                 <path d="M15 5l-7 7 7 7" />
               </svg>
@@ -128,13 +149,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           )}
           <HeaderSearch />
-          <nav aria-label={t.nav.store} className="hidden h-full items-center gap-7 md:flex">
-            <Link href="/" className="tab" aria-current={isActive(path, "/") ? "page" : undefined}>
-              {t.nav.discover}
-            </Link>
-            <Link href="/explorar" className="tab" aria-current={path.startsWith("/explorar") ? "page" : undefined}>
-              {t.nav.browse}
-            </Link>
+          <nav aria-label={inWeb3 ? t.nav.groupWeb3 : t.nav.groupGames} className="hidden h-full items-center gap-7 md:flex">
+            {tabs.map((tab) => (
+              <Link key={tab.href} href={tab.href} className="tab" aria-current={active === tab.href ? "page" : undefined}>
+                {tab.label}
+              </Link>
+            ))}
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <div className="md:hidden">
@@ -149,20 +169,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav aria-label={t.nav.sections} className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-bg md:hidden">
-        {mobile.map(({ href, label, icon: Icon }) => {
-          const active = isActive(path, href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] ${active ? "text-text" : "text-faint"}`}
-            >
-              <Icon />
-              {label}
-            </Link>
-          );
-        })}
+        {mobile.map(({ href, label, icon: Icon, on }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.625rem] ${on ? "text-text" : "text-faint"}`}
+          >
+            <Icon />
+            <span className="max-w-full truncate px-0.5">{label}</span>
+          </Link>
+        ))}
       </nav>
     </div>
   );
@@ -222,6 +239,16 @@ function IconRanking() {
   return (
     <svg {...iconProps}>
       <path d="M5 20V11M12 20V4M19 20v-6" />
+    </svg>
+  );
+}
+
+/** Dos eslabones: lo que usa una cadena. */
+function IconChain() {
+  return (
+    <svg {...iconProps}>
+      <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2" />
+      <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2" />
     </svg>
   );
 }

@@ -2,21 +2,45 @@
 
 import type { GameManifest } from "@/lib/games/types";
 import { genreLabel, localize } from "@/lib/games/i18n";
+import { needsAgeGate } from "@/lib/games/labels";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
 import { RowScroller } from "./RowScroller";
 
 /**
- * La línea de dato de un juego: qué pide para empezar si es de Stellar, en qué
- * cadena corre si es de otro ecosistema, o "Gratis" si no usa wallet.
+ * Las etiquetas de un juego, en texto. Uno de "Juegos" dice que es gratis y
+ * si tiene ranking, sin nada de cadenas. Uno Web3 dice en qué cadena y en qué
+ * red corre y qué pide de wallet.
  */
-export function useWalletLabel() {
+export function useGameLabels() {
   const t = useT();
-  return (game: GameManifest) => {
-    if (game.web3) return game.web3.chain;
-    return game.stellar ? t.wallet[game.stellar.wallet] : t.common.free;
+  return (game: GameManifest): string[] => {
+    const chain = game.chain;
+    if (!chain) return game.sdk ? [t.common.free, t.common.ranked] : [t.common.free];
+    const network = { testnet: t.chip.testnet, mainnet: t.chip.mainnet, "sin confirmar": t.chip.unknown }[chain.network];
+    return [t.chip.web3(chain.name), network, t.wallet[chain.wallet]];
   };
+}
+
+/** La línea de etiquetas, con la marca 18+ cuando el juego la pide. */
+export function GameTagLine({ game, className = "" }: { game: GameManifest; className?: string }) {
+  const t = useT();
+  const labels = useGameLabels()(game);
+  return (
+    <span className={`flex min-w-0 items-center gap-1.5 ${className}`}>
+      <span className="truncate">{labels.join(" · ")}</span>
+      {needsAgeGate(game) && (
+        <span
+          title={t.chip.adultLabel}
+          aria-label={t.chip.adultLabel}
+          className="shrink-0 rounded-[4px] border border-line px-1 text-[0.6875rem] font-semibold leading-4"
+        >
+          {t.chip.adult}
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** Ícono cuadrado del juego, como el de una app: un recorte de su captura. */
@@ -49,7 +73,13 @@ export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?:
         <GameIcon game={g} />
         <span className="min-w-0">
           <span className="block truncate text-base font-medium">{g.title}</span>
-          <span className="mt-0.5 block truncate text-sm text-muted">{detail ?? g.web3?.chain ?? g.author.name}</span>
+          {detail !== undefined ? (
+            <span className="mt-0.5 block truncate text-sm text-muted">{detail}</span>
+          ) : g.chain ? (
+            <GameTagLine game={g} className="mt-0.5 text-sm text-muted" />
+          ) : (
+            <span className="mt-0.5 block truncate text-sm text-muted">{g.author.name}</span>
+          )}
         </span>
       </Link>
       <Link href={`/play/${g.id}`} className="btn btn-get shrink-0" aria-label={t.common.playGame(g.title)}>
@@ -102,7 +132,6 @@ export function GameCard({
 }) {
   const lang = useLang();
   const t = useT();
-  const walletLabel = useWalletLabel();
   const g = localize(game, lang);
 
   return (
@@ -117,7 +146,7 @@ export function GameCard({
       </div>
       <p className="mt-3 truncate text-[0.9375rem] font-medium">{g.title}</p>
       <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{genreLabel(g.genres[0], lang)}</p>
-      {footer ?? <p className="mt-1.5 truncate text-[0.8125rem] text-text">{walletLabel(g)}</p>}
+      {footer ?? <GameTagLine game={g} className="mt-1.5 text-[0.8125rem] text-text" />}
     </Link>
   );
 }

@@ -5,6 +5,14 @@
  * El launcher no sabe nada del juego por dentro. Lo abre en un iframe con
  * sandbox y, si el juego usa el SDK del hub (`sdk: true`), escucha sus
  * mensajes de puntaje y logros.
+ *
+ * Dos secciones, y cada juego va en una sola (ver `section` en labels.ts):
+ *  - "juegos": el juego no toca ninguna cadena. Puede usar el SDK del hub para
+ *    puntajes y logros: el perfil y los rankings son una capa del hub, no del
+ *    juego.
+ *  - "web3": el juego mismo toca una cadena (conecta una wallet, usa tokens o
+ *    NFTs, cobra en cripto, verifica pruebas on-chain o guarda estado
+ *    on-chain). Lo marca el campo `chain`.
  */
 export type CoverGlyph = "dash" | "stack" | "memory" | "grid" | "sword" | "ship" | "cards" | "shield";
 
@@ -12,6 +20,53 @@ export type Achievement = {
   id: string;
   title: string;
   description: string;
+};
+
+/**
+ * Quién hizo el juego, nada más:
+ *  - "original": lo hizo el equipo del hub.
+ *  - "port": un juego open source que portamos a web nosotros.
+ *  - "third-party": de otro estudio o autor, que corre desde su propio sitio.
+ *  - "community": lo mandó su creador al hub.
+ */
+export type GameOrigin = "original" | "port" | "third-party" | "community";
+
+export type ChainNetwork = "testnet" | "mainnet" | "sin confirmar";
+
+/** Qué pone en juego en la cadena. */
+export type ChainAsset = "nft" | "token" | "pagos-cripto" | "prueba-zk" | "estado-onchain";
+
+/** Lo que el juego hace con una blockchain. Si existe, el juego es Web3. */
+export type ChainInfo = {
+  /** "Stellar" o el nombre de otra cadena: "Ronin", "Starknet". */
+  name: string;
+  network: ChainNetwork;
+  /** Si hace falta conectar una wallet para jugar. */
+  wallet: "required" | "optional" | "none";
+  /** Si se gasta cripto: nunca, de forma opcional o para poder jugar. */
+  spend: "none" | "optional" | "required";
+  assets: ChainAsset[];
+  /** true si sus activos se pueden vender o intercambiar fuera del juego. */
+  tradable: boolean;
+  /** Qué hace on-chain, en palabras del catálogo. */
+  features: string[];
+  /** Países (ISO 3166-1 alfa-2) donde no se ofrece. */
+  blockedRegions?: string[];
+};
+
+/** Para los juegos open source que portamos a web. */
+export type PortInfo = {
+  /** Repositorio o sitio del proyecto original. */
+  upstreamUrl: string;
+  /** Licencia del código, como identificador SPDX: "GPL-3.0-or-later", "MIT". */
+  codeLicense: string;
+  /** Licencia de gráficos, sonido y música. */
+  assetsLicense: string;
+  /**
+   * El código fuente exacto del build que sirve el hub. Obligatorio si la
+   * licencia del código es GPL o AGPL (ver `portSourceMissing`).
+   */
+  sourceUrl?: string;
 };
 
 export type GameManifest = {
@@ -32,31 +87,13 @@ export type GameManifest = {
   licenseUrl?: string;
   repoUrl?: string;
   websiteUrl?: string;
-  /** "other-ecosystem": un juego de otra cadena, mostrado como referencia. */
-  origin: "original" | "third-party" | "ecosystem" | "other-ecosystem";
+  origin: GameOrigin;
   /** De dónde sale: hackathon, puesto, programa. */
   source?: string;
-  /** Qué hace el juego con Stellar. */
-  stellar?: {
-    network: "testnet" | "mainnet" | "sin confirmar";
-    wallet: "required" | "optional" | "none";
-    features: string[];
-  };
-  /**
-   * Para juegos de otras cadenas (no llevan `stellar`): el hub los muestra
-   * como ejemplos de lo que se hace fuera de Stellar, y siempre se abren en su
-   * propio sitio.
-   */
-  web3?: {
-    /** Nombre de la cadena o red: "Ronin", "Starknet". */
-    chain: string;
-    /**
-     * Qué hace falta para empezar: "free" se empieza gratis, "paid" jugar
-     * cuesta cripto desde el principio, "nft" hay que tener un NFT.
-     */
-    access: "free" | "paid" | "nft";
-    features: string[];
-  };
+  /** Qué hace el juego con una cadena. Sin este campo, el juego va en "Juegos". */
+  chain?: ChainInfo;
+  /** Sólo para `origin: "port"`. */
+  port?: PortInfo;
   /**
    * true si el juego habla con el hub por postMessage (public/sdk/hub-sdk.js).
    * Los juegos con SDK tienen ranking: sus puntajes se guardan por jugador.

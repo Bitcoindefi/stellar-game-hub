@@ -1,12 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CoverArt } from "@/components/games/CoverArt";
 import { useLang, useLocalePath, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { searchGames } from "@/lib/games/catalog";
+import { generalGames, searchGames, stellarWeb3Games } from "@/lib/games/catalog";
 import { genreLabel } from "@/lib/games/i18n";
+import { isWeb3 } from "@/lib/games/labels";
+import { splitLocale } from "@/lib/i18n/config";
 
 const MAX_RESULTS = 6;
 
@@ -15,6 +17,9 @@ const MAX_RESULTS = 6;
  * celular la búsqueda vive en la pestaña Explorar). Es un combobox: flechas
  * para moverse, Enter para abrir, Escape para cerrar y "/" para enfocarla
  * desde cualquier parte.
+ *
+ * Busca en las dos secciones. Primero van los de la sección que se está
+ * mirando, y los Web3 llevan su etiqueta para que nadie los confunda.
  */
 export function HeaderSearch() {
   const router = useRouter();
@@ -22,6 +27,9 @@ export function HeaderSearch() {
   const t = useT();
   const to = useLocalePath();
   const listId = useId();
+  const [, path] = splitLocale(usePathname());
+  const inWeb3 = path.startsWith("/web3");
+  const catalogPath = inWeb3 ? "/web3" : "/explorar";
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState("");
@@ -29,7 +37,12 @@ export function HeaderSearch() {
   const [cursor, setCursor] = useState(-1);
 
   const term = q.trim();
-  const results = useMemo(() => (term ? searchGames(term, undefined, lang).slice(0, MAX_RESULTS) : []), [term, lang]);
+  const results = useMemo(() => {
+    if (!term) return [];
+    const general = searchGames(term, generalGames, lang);
+    const web3 = searchGames(term, stellarWeb3Games, lang);
+    return (inWeb3 ? [...web3, ...general] : [...general, ...web3]).slice(0, MAX_RESULTS);
+  }, [term, lang, inWeb3]);
   const showList = open && term.length > 0;
 
   useEffect(() => {
@@ -60,7 +73,7 @@ export function HeaderSearch() {
   const submit = () => {
     if (!term) return;
     const picked = results[cursor];
-    router.push(to(picked ? `/games/${picked.id}` : `/explorar?q=${encodeURIComponent(term)}`));
+    router.push(to(picked ? `/games/${picked.id}` : `${catalogPath}?q=${encodeURIComponent(term)}`));
     reset();
     inputRef.current?.blur();
   };
@@ -145,13 +158,14 @@ export function HeaderSearch() {
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{g.title}</span>
                     <span className="block truncate text-[0.8125rem] text-muted">
+                      {isWeb3(g) && g.chain ? `${t.chip.web3(g.chain.name)}, ` : ""}
                       {g.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}
                     </span>
                   </span>
                 </Link>
               ))}
               <Link
-                href={`/explorar?q=${encodeURIComponent(term)}`}
+                href={`${catalogPath}?q=${encodeURIComponent(term)}`}
                 onClick={reset}
                 className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm text-muted hover:bg-surface-2 hover:text-text"
               >

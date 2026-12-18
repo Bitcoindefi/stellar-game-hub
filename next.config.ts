@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Otros ecosistemas pasó a ser "Otras cadenas", dentro de la sección Web3.
+  // La ruta vieja redirige para siempre, con y sin prefijo de idioma.
+  async redirects() {
+    return [
+      { source: "/:lang(es|en)/otros-ecosistemas", destination: "/:lang/web3/otras-cadenas", permanent: true },
+      { source: "/otros-ecosistemas", destination: "/web3/otras-cadenas", permanent: true },
+    ];
+  },
   // Los juegos corren en un iframe sin allow-same-origin (origen "null"), así
   // que sus fuentes y fetch necesitan CORS. Son assets públicos y estáticos.
   async headers() {

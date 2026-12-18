@@ -133,7 +133,7 @@ describe("catálogo en inglés", () => {
 
   it("las características de Stellar están todas traducidas, en el mismo orden", () => {
     for (const g of games) {
-      const features = g.stellar?.features ?? g.web3?.features;
+      const features = g.chain?.features;
       if (!features) continue;
       expect(EN[g.id].features?.length ?? 0, g.id).toBe(features.length);
     }
@@ -159,8 +159,7 @@ describe("catálogo en inglés", () => {
         shown.controls,
         shown.license,
         shown.source,
-        ...(shown.stellar?.features ?? []),
-        ...(shown.web3?.features ?? []),
+        ...(shown.chain?.features ?? []),
       ].join(" ");
       expect(text, g.id).not.toMatch(/[áéíóúñ¿¡]|\bpuesto\b|\bSeguí\b/i);
     }

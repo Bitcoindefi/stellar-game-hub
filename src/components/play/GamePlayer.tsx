@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { CoverArt } from "@/components/games/CoverArt";
+import { Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
+import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
@@ -49,6 +51,28 @@ const SLOW_MS = 10_000;
 
 const noopSubscribe = () => () => {};
 
+/*
+ * Los avisos de Web3 ya vistos, guardados en el navegador. Se leen con
+ * useSyncExternalStore: en el servidor no hay nada guardado (null) y el
+ * launcher espera a hidratar antes de decidir si muestra el aviso.
+ */
+const NOTICE_EVENT = "sgh:web3-avisos";
+function subscribeNotices(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(NOTICE_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(NOTICE_EVENT, cb);
+  };
+}
+function readNotices() {
+  try {
+    return localStorage.getItem(WEB3_NOTICE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 const PORTRAIT_PHONE = "(orientation: portrait) and (max-width: 640px)";
 function subscribePortrait(cb: () => void) {
   const mq = window.matchMedia(PORTRAIT_PHONE);
@@ -81,7 +105,22 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     () => window.matchMedia(PORTRAIT_PHONE).matches,
     () => false,
   );
-  const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked;
+  // Antes del primer juego Web3, un aviso (y 18+ si corresponde). Sin hidratar
+  // todavía, null: no se abre nada hasta saber si el aviso ya se vio.
+  const noticesRaw = useSyncExternalStore(subscribeNotices, readNotices, () => null);
+  const gate = noticesRaw === null ? "pending" : gateStatus(game, parseAcks(noticesRaw));
+  const open = gate === "open";
+  const [adult, setAdult] = useState(false);
+  const acceptNotice = () => {
+    const next = acknowledge(parseAcks(readNotices()), game, adult);
+    try {
+      localStorage.setItem(WEB3_NOTICE_KEY, JSON.stringify(next));
+    } catch {
+      // Sin storage (modo privado estricto): el aviso vuelve la próxima vez.
+    }
+    window.dispatchEvent(new Event(NOTICE_EVENT));
+  };
+  const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked && open;
 
   const toast = useCallback((title: string, body: string) => {
     const id = Date.now() + Math.random();
@@ -94,23 +133,24 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // la cuenta; el ref evita el doble conteo si el efecto vuelve a correr.
   const launched = useRef<string | null>(null);
   useEffect(() => {
-    if (!ready || launched.current === game.id) return;
+    if (!ready || !open || launched.current === game.id) return;
     launched.current = game.id;
     recordLaunch(profileId, game.id);
-  }, [ready, profileId, game.id]);
+  }, [ready, open, profileId, game.id]);
 
   // El src se asigna recién después de hidratar. Si viniera en el HTML del
   // servidor, el iframe podría terminar de cargar antes de que React conecte
   // onLoad y el juego quedaría tapado por la pantalla de carga.
+  // El iframe recién existe cuando el aviso de Web3 (si hay) quedó atrás.
   useEffect(() => {
-    if (frameRef.current) frameRef.current.src = game.entry;
-  }, [game.entry]);
+    if (open && frameRef.current) frameRef.current.src = game.entry;
+  }, [game.entry, open]);
 
   useEffect(() => {
-    if (loaded || blocked) return;
+    if (loaded || blocked || !open) return;
     const t = setTimeout(() => setSlow(true), SLOW_MS);
     return () => clearTimeout(t);
-  }, [loaded, blocked]);
+  }, [loaded, blocked, open]);
 
   // Referencias vivas para el handler, sin re-suscribir en cada render.
   const address = session?.address ?? null;
@@ -219,13 +259,13 @@ export function GamePlayer({ game }: { game: GameManifest }) {
               </div>
             </dl>
           )}
-          {!blocked && (
+          {!blocked && open && (
             <ToolButton onClick={restart} label={t.restart}>
               <path d="M20 12a8 8 0 1 1-2.34-5.66" />
               <path d="M20 4v5h-5" />
             </ToolButton>
           )}
-          {external && !blocked && (
+          {external && !blocked && open && (
             <a href={game.entry} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
               <ToolIcon>
                 <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
@@ -234,7 +274,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             </a>
           )}
           {/* iPhone no permite fullscreen fuera de <video>: ahí el botón no aparece. */}
-          {canFullscreen && !blocked && (
+          {canFullscreen && !blocked && open && (
             <ToolButton onClick={fullscreen} label={t.fullscreen}>
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </ToolButton>
@@ -252,13 +292,49 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       )}
 
       <div ref={stageRef} className="relative flex-1 bg-black">
-        {blocked ? (
+        {gate === "pending" ? (
+          <div className="absolute inset-0">
+            <CoverArt game={game} alt="" className="opacity-20" />
+          </div>
+        ) : !open ? (
+          <div className="absolute inset-0">
+            <CoverArt game={game} alt="" className="opacity-15" />
+            <div className="absolute inset-0 grid place-items-center overflow-y-auto p-4 sm:p-6">
+              <section aria-labelledby="aviso-web3" className="w-full max-w-lg rounded-(--radius-panel) bg-surface p-5 sm:p-6">
+                <h1 id="aviso-web3" className="heading text-xl">
+                  {t.gateTitle(game.title)}
+                </h1>
+                <p className="mt-2 text-sm text-muted">{t.gateBody}</p>
+                <Web3Disclosure game={game} t={dict} className="infobox mt-4" />
+                {gate === "age" && (
+                  <div className="mt-4">
+                    <p className="text-sm text-muted">{t.gateAgeHint}</p>
+                    <label className="mt-3 flex items-center gap-3 text-[0.9375rem]">
+                      <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="h-5 w-5 accent-current" />
+                      {t.gateAge}
+                    </label>
+                  </div>
+                )}
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
+                  <button type="button" onClick={acceptNotice} disabled={gate === "age" && !adult} className="btn btn-primary btn-lg sm:flex-1">
+                    {t.gateContinue}
+                  </button>
+                  <Link href={`/games/${game.id}`} className="btn btn-secondary btn-lg sm:flex-1">
+                    {t.gateBack}
+                  </Link>
+                </div>
+              </section>
+            </div>
+          </div>
+        ) : blocked ? (
           <div className="absolute inset-0">
             <CoverArt game={game} alt="" className="opacity-25" />
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
               <div className="max-w-sm rounded-(--radius-panel) bg-surface p-6">
                 <p className="heading text-xl">{t.blockedTitle(game.title)}</p>
-                <p className="mt-2 text-sm text-muted">{game.web3 ? t.otherChainBody(game.web3.chain) : t.blockedBody}</p>
+                <p className="mt-2 text-sm text-muted">
+                  {game.chain && game.chain.name !== "Stellar" ? t.otherChainBody(game.chain.name) : t.blockedBody}
+                </p>
                 <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
                   {t.openGame(game.title)}
                 </a>

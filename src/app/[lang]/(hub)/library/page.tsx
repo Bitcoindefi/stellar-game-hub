@@ -4,12 +4,11 @@ import { GameCard, GameGrid, GameRows, SectionHeader } from "@/components/games/
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { games } from "@/lib/games/catalog";
-import { playableWithoutWallet } from "@/lib/games/labels";
-
-/** Lo primero para abrir con la biblioteca vacía: juegos que no piden wallet. */
-const starters = games.filter((g) => !g.web3 && playableWithoutWallet(g)).slice(0, 6);
+import { games, generalGames } from "@/lib/games/catalog";
 import { usePlayerProgress } from "@/lib/progress";
+
+/** Lo primero para abrir con la biblioteca vacía: juegos de la sección "Juegos". */
+const starters = generalGames.slice(0, 6);
 
 /** "hoy", "ayer", "hace 3 días": cuándo fue la última partida. */
 function when(format: Intl.RelativeTimeFormat, timestamp: number, now: number) {
@@ -45,7 +44,7 @@ export default function LibraryPage() {
             </Link>
           </div>
           <section className="mt-9">
-            <SectionHeader title={t.home.noWalletTitle} subtitle={t.home.noWalletSubtitle} href="/explorar?sin-wallet=1" hrefLabel={t.common.viewAll} />
+            <SectionHeader title={t.home.startTitle} subtitle={t.home.startSubtitle} href="/explorar" hrefLabel={t.common.viewAll} />
             <GameRows games={starters} columns />
           </section>
         </>

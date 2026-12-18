@@ -1,20 +1,24 @@
 # Stellar Game Hub
 
-Un launcher de juegos que es, él mismo, una web app. Abre juegos web (HTML5,
+Un hub de juegos web que es, él mismo, una web app. Abre juegos web (HTML5,
 canvas, WebGL) adentro de la tienda, sin instalar nada, y ata tu perfil, tus
-récords y tus logros a una cuenta de Stellar.
+récords y tus logros a una cuenta del hub. Stellar es la capa de identidad: la
+cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 
-- **Tienda**: destacados con capturas reales de cada juego, el podio de ZK
-  Gaming, "Seguir jugando" y filas que no se repiten entre sí.
-- **Explorar**: búsqueda por nombre, género o autor (sin distinguir tildes) y
-  filtros por género y por "se juega sin wallet". El filtro queda en la URL.
+- **Juegos**: Descubrir, Explorar, Biblioteca y Ranking. Destacados con
+  capturas reales, "Seguir jugando" y filas que no se repiten entre sí.
+  Explorar busca por nombre, género o autor (sin distinguir tildes) y filtra
+  por género y por "con ranking". El filtro queda en la URL.
+- **Web3**: aparte, los juegos que tocan una cadena: `/web3` (Stellar, con el
+  podio de ZK Gaming y filtros de wallet, red y gasto) y `/web3/otras-cadenas`.
+  Cada ficha dice qué pide antes de jugar (ver "Juegos y Web3").
 - **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
   reinicio y pantalla completa.
 - **Cuenta**: entrás con una passkey (smart account, sin extensiones), con la
   Cosmos Pay Wallet o con cualquier wallet de Stellar (Varial, xBull, LOBSTR,
   Albedo, Hana...). Podés vincular tu perfil de Stellar Passport.
-- **Juegos del ecosistema**: Runa, el podio de Stellar Hacks: ZK Gaming y más
-  juegos de Stellar, cada uno corriendo desde su propio sitio.
+- **Juegos del ecosistema Stellar**: Runa, el podio de Stellar Hacks: ZK
+  Gaming y más, cada uno corriendo desde su propio sitio.
 - **PWA**: se instala como app, con íconos propios y un service worker que
   deja la tienda y tu biblioteca a mano aunque se corte la red.
 - **Español e inglés**: cada página existe en `/es/...` y `/en/...`. Una URL sin
@@ -102,7 +106,8 @@ La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
 1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
    (juegos propios) o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
    URL, título, géneros, portada (imagen, o dos colores y un glifo), autor,
-   licencia, repo y qué usa de Stellar. Sumá sus textos en inglés en
+   licencia, repo y, si el juego toca una cadena, su campo `chain` (ver
+   "Juegos y Web3"). Sumá sus textos en inglés en
    [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts).
 2. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
 3. Sacale capturas (ver abajo). Sin capturas usa su `cover.image` o una
@@ -143,29 +148,53 @@ en una pestaña nueva. Antes de sumar uno, chequeá esos headers.
 Casi todos usan contratos de testnet: si la red se reinicia, un juego puede
 cargar pero dejar de andar.
 
-### Juegos de otros ecosistemas
+### Juegos y Web3: dos secciones
 
-Al final de la home, y en `/otros-ecosistemas`, hay juegos web3 de navegador de otras
-cadenas (Ronin, Polygon, Starknet, Base, Hive, Solana), como ejemplos
-de lo que se hace fuera de Stellar. Viven en
-[`src/lib/games/other-ecosystems.ts`](src/lib/games/other-ecosystems.ts) y se
-distinguen por el campo `web3` del manifiesto:
+Cada juego va en una sola sección, según lo que hace el juego mismo:
 
-- `chain`: la cadena donde corre.
-- `access`: `free` (se empieza gratis), `paid` (cuesta cripto desde el
-  principio) o `nft` (hay que tener un NFT).
+- **Juegos** (Descubrir, Explorar, Biblioteca, Ranking): el juego no toca
+  ninguna cadena. Puede usar el SDK del hub para puntajes y logros: el perfil y
+  los rankings son una capa del hub, no del juego.
+- **Web3** (`/web3` para Stellar, `/web3/otras-cadenas` para el resto): el
+  juego conecta una wallet, usa tokens o NFTs, cobra en cripto, verifica
+  pruebas on-chain o guarda estado on-chain.
+
+Lo decide el campo `chain` del manifiesto (`section(g)` en
+[`src/lib/games/labels.ts`](src/lib/games/labels.ts)): con `chain`, Web3; sin
+`chain`, Juegos. `origin` dice sólo quién hizo el juego (`original`, `port`,
+`third-party` o `community`). Los campos de `chain`:
+
+- `name`: `"Stellar"` o el nombre de otra cadena.
+- `network`: `testnet`, `mainnet` o `sin confirmar`.
+- `wallet`: `required`, `optional` o `none`.
+- `spend`: si se gasta cripto: `none`, `optional` o `required`.
+- `assets`: `nft`, `token`, `pagos-cripto`, `prueba-zk`, `estado-onchain`.
+- `tradable`: si los activos se pueden vender fuera del juego.
 - `features`: qué hace on-chain. Los textos en inglés van en `i18n.ts`, en el
   mismo orden.
+- `blockedRegions`: países (ISO 3166-1) donde no se ofrece, si hace falta.
 
+Cada ficha Web3 muestra un recuadro fijo "Antes de jugar", armado desde
+`chain`: cadena, red, wallet, gasto, NFTs o tokens, que las transacciones no se
+revierten y que no hay promesas de ganancia. Antes de abrir un juego Web3 por
+primera vez, el launcher muestra un aviso que se recuerda en el navegador; si
+el juego no corre en testnet y tiene activos negociables o gasto
+(`needsAgeGate`), pide confirmar 18+. Las cards de Juegos no hablan de cadenas.
+En ningún texto se habla de ganar plata.
+
+Los ports open source llevan además `port` (`upstreamUrl`, `codeLicense`,
+`assetsLicense`, `sourceUrl`). Con licencia GPL o AGPL, `sourceUrl` (el código
+exacto del build) es obligatorio, y un test lo exige.
+
+Los juegos de otras cadenas (Ronin, Polygon, Starknet, Base, Hive, Solana)
+viven en [`src/lib/games/other-ecosystems.ts`](src/lib/games/other-ecosystems.ts).
 Siempre se abren en su sitio (`embeddable: false`), no usan el SDK y no
-aparecen en las secciones de Stellar de la home ni entre los destacados. La
-ficha avisa que corren en otra cadena, que usan activos reales y que el hub no
-está afiliado. Antes de sumar uno, confirmá que
-el juego sigue en línea y en qué cadena está: estos proyectos migran seguido.
+aparecen en Juegos, en la búsqueda general, en los rankings ni entre los
+destacados. Antes de sumar uno, confirmá que el juego sigue en línea y en qué
+cadena está: estos proyectos migran seguido.
 
-Todo lo de otras cadenas vive en `/otros-ecosistemas`, separado del catálogo:
-Explorar, la búsqueda, los rankings y los "parecidos" de un juego de Stellar no
-los incluyen. Esa página tiene dos partes:
+`/web3/otras-cadenas` (antes `/otros-ecosistemas`, que redirige para siempre)
+tiene dos partes:
 
 - Los **elegidos a mano** de `other-ecosystems.ts`, con ficha y capturas.
 - Un **directorio** que arma `scripts/scrape-web3-games.ts` a partir de datos

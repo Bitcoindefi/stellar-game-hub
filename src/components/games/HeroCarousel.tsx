@@ -6,7 +6,7 @@ import { localize } from "@/lib/games/i18n";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
-import { GameIcon, useWalletLabel } from "./GameCard";
+import { GameIcon, GameTagLine } from "./GameCard";
 
 const ROTATE_MS = 8000;
 const SWIPE_PX = 48;
@@ -21,10 +21,9 @@ const SWIPE_PX = 48;
  * encima, con el foco adentro, al tocar, con la pestaña oculta o si el sistema
  * pide menos movimiento.
  */
-export function HeroCarousel({ games }: { games: GameManifest[] }) {
+export function HeroCarousel({ games, label }: { games: GameManifest[]; label?: string }) {
   const lang = useLang();
   const t = useT();
-  const walletLabel = useWalletLabel();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
@@ -54,7 +53,7 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label={t.hero.label}
+      aria-label={label ?? t.hero.label}
       className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_16rem]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -98,7 +97,9 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
             <h2 className="truncate text-lg font-medium sm:text-xl">{active.title}</h2>
             <p className="mt-0.5 truncate text-sm text-muted sm:hidden">{active.author.name}</p>
             <p className="mt-0.5 hidden truncate text-sm text-muted sm:block">{active.tagline}</p>
-            <p className="mt-0.5 hidden truncate text-sm text-muted sm:block">{walletLabel(active)}</p>
+            <div className="mt-0.5 hidden sm:block">
+              <GameTagLine game={active} className="text-sm text-muted" />
+            </div>
           </div>
           {/* Celular: el botón chico de la fila. Pantallas anchas: los dos botones completos. */}
           <Link href={`/play/${active.id}`} className="btn btn-get shrink-0 sm:hidden" aria-label={t.common.playGame(active.title)}>

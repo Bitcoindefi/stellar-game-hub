@@ -3,13 +3,26 @@ import { ecosystemGames } from "./ecosystem";
 import { otherEcosystemGames } from "./other-ecosystems";
 import type { Locale } from "@/lib/i18n/config";
 import { genreLabel, localize } from "./i18n";
-import { normalize } from "./labels";
+import { isOtherChain, isStellarWeb3, normalize, section } from "./labels";
 
 /**
  * Catálogo del hub: sólo juegos reales. Para sumar uno, agregá su manifiesto
  * acá o en `ecosystem.ts` apuntando `entry` a la URL del juego. Si alguna vez
  * se aloja un build en el propio hub, va en `public/games/<id>/` y corre con
  * origen opaco (ver GamePlayer).
+ *
+ * Cada juego propio está en la sección que corresponde a lo que hace el juego
+ * mismo, revisado en su código el 2026-12-18:
+ *  - Runa: el build web trae Freighter y llama a un contrato de duelos en
+ *    testnet que cobra la apuesta en un token (lib/stellar-testnet.json y
+ *    contracts/duel-arena en su repo). Web3.
+ *  - Human vs Bots: el botón "Connect wallet" es una simulación
+ *    (StellarGameService en demo/human-vs-bots/game.js devuelve una dirección
+ *    y hashes falsos) y sólo le manda puntajes al hub. Juegos.
+ *  - Katsociety: tienda premium que cobra XLM con Stellar Wallets Kit; su
+ *    /api/config dice testnet. Web3.
+ *  - Space Tokens: el build no trae wallet ni llamadas a una cadena; sólo
+ *    puntajes al hub. Juegos.
  */
 const hubGames: GameManifest[] = [
   {
@@ -28,11 +41,16 @@ const hubGames: GameManifest[] = [
     licenseUrl: "https://github.com/Bitcoindefi/runa/blob/main/LICENSE",
     repoUrl: "https://github.com/Bitcoindefi/runa",
     websiteUrl: "https://playruna.vercel.app",
-    origin: "ecosystem",
+    origin: "original",
     source: "Aleph Hackathon 2026, track Pears",
-    stellar: {
+    chain: {
+      name: "Stellar",
       network: "testnet",
       wallet: "optional",
+      // El duelo PvP deposita una apuesta en un token de testnet (contracts/duel-arena).
+      spend: "optional",
+      assets: ["token", "estado-onchain"],
+      tradable: false,
       features: ["Wallet de Stellar para PvP", "Mundo peer to peer"],
     },
     sdk: false,
@@ -57,12 +75,8 @@ const hubGames: GameManifest[] = [
     license: "Ver repo",
     repoUrl: "https://github.com/Bitcoindefi/Human-vs-bots",
     websiteUrl: "https://human-vs-bots.vercel.app",
-    origin: "ecosystem",
-    stellar: {
-      network: "testnet",
-      wallet: "optional",
-      features: ["Humano vs LLM", "LLM vs LLM", "Snapshots de prueba ZK"],
-    },
+    origin: "original",
+    // Sin `chain`: la wallet del juego es una simulación (ver arriba).
     // Reporta el puntaje de cada partida terminada (demo/human-vs-bots/hub-bridge.js en su repo).
     sdk: true,
     maxScore: 10_000,
@@ -84,10 +98,16 @@ const hubGames: GameManifest[] = [
     // Repo privado: no se enlaza el código.
     license: "Código privado",
     websiteUrl: "https://katsociety.vercel.app",
-    origin: "ecosystem",
-    stellar: {
-      network: "sin confirmar",
+    origin: "original",
+    chain: {
+      name: "Stellar",
+      // Su /api/config dice testnet (revisado el 2026-12-18). Si pasa a la red
+      // pública, esto va en "mainnet" y la ficha pide confirmar 18+.
+      network: "testnet",
       wallet: "optional",
+      spend: "optional",
+      assets: ["pagos-cripto"],
+      tradable: false,
       features: ["Tienda premium en USDC y XLM", "Pagos con Cosmos Pay"],
     },
     // Reporta el puntaje del gatito: nivel y medallas del Arcade (js/hub.js en su repo).
@@ -110,7 +130,7 @@ const hubGames: GameManifest[] = [
     author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
     license: "Sin licencia publicada",
     websiteUrl: "https://spacetokens.vercel.app",
-    origin: "ecosystem",
+    origin: "original",
     source: "NASA Space Apps",
     // Reporta el puntaje de explorador y los logros (src/hub.ts en su repo).
     sdk: true,
@@ -128,16 +148,22 @@ const hubGames: GameManifest[] = [
 ];
 
 /**
- * Todo el catálogo. Primero lo del hub y del ecosistema Stellar; al final, los
- * juegos de otras cadenas que se muestran como ejemplos.
+ * Todo el catálogo. Primero lo del hub; después el ecosistema Stellar y al
+ * final los juegos de otras cadenas.
  */
 export const games: GameManifest[] = [...hubGames, ...ecosystemGames, ...otherEcosystemGames];
 
-/** Lo propio: juegos del hub y del ecosistema Stellar. */
-export const stellarSideGames = games.filter((g) => !g.web3);
+/** Sección "Juegos": los que no tocan ninguna cadena. */
+export const generalGames = games.filter((g) => section(g) === "juegos");
 
-/** Juegos web3 de otros ecosistemas, mostrados como referencia. */
-export const otherEcosystems = games.filter((g) => g.web3);
+/** Sección "Web3": los que tocan una cadena, de Stellar o de otra. */
+export const web3Games = games.filter((g) => section(g) === "web3");
+
+/** Web3 en Stellar. */
+export const stellarWeb3Games = games.filter(isStellarWeb3);
+
+/** Web3 en otras cadenas, elegidos a mano. */
+export const otherChainGames = games.filter(isOtherChain);
 
 export function getGame(id: string) {
   return games.find((g) => g.id === id);
@@ -145,18 +171,28 @@ export function getGame(id: string) {
 
 export const featuredGames = games.filter((g) => g.featured);
 
-/** Juegos de un género, del lado de Stellar (los de otras cadenas van aparte). */
-export function gamesByGenre(genre: string) {
-  return stellarSideGames.filter((g) => g.genres.includes(genre));
+/** Juegos de un género dentro de una lista (por defecto, la sección "Juegos"). */
+export function gamesByGenre(genre: string, list: GameManifest[] = generalGames) {
+  return list.filter((g) => g.genres.includes(genre));
 }
 
-/** Géneros del catálogo de Stellar, del que más juegos tiene al que menos. */
-export const allGenres = Array.from(new Set(stellarSideGames.flatMap((g) => g.genres))).sort(
-  (a, b) => gamesByGenre(b).length - gamesByGenre(a).length || a.localeCompare(b, "es"),
-);
+/** Géneros de una lista, del que más juegos tiene al que menos. */
+export function genresOf(list: GameManifest[]) {
+  return Array.from(new Set(list.flatMap((g) => g.genres))).sort(
+    (a, b) => gamesByGenre(b, list).length - gamesByGenre(a, list).length || a.localeCompare(b, "es"),
+  );
+}
 
-/** Juegos que usan Stellar de verdad (wallet, contratos, pruebas on-chain). */
-export const stellarGames = games.filter((g) => g.stellar);
+/** Géneros de la sección "Juegos". */
+export const allGenres = genresOf(generalGames);
+
+/** Géneros de Web3 en Stellar. */
+export const web3Genres = genresOf(stellarWeb3Games);
+
+/** Cadenas de una lista, en el orden en que aparecen. */
+export function chainsOf(list: GameManifest[]) {
+  return Array.from(new Set(list.flatMap((g) => (g.chain ? [g.chain.name] : []))));
+}
 
 /** Podio de Stellar Hacks: ZK Gaming, en orden de puesto. */
 export const zkGamingWinners = games
@@ -171,10 +207,10 @@ export const newestGames = [...games].sort((a, b) => (b.releasedAt ?? "").locale
 /**
  * Búsqueda del catálogo: título, géneros, autor y bajada, sin distinguir
  * tildes ni mayúsculas, sobre los textos del idioma que está viendo el
- * jugador. Los que coinciden por título van primero. Sin lista, busca en el
- * catálogo de Stellar.
+ * jugador. Los que coinciden por título van primero. Sin lista, busca en la
+ * sección "Juegos".
  */
-export function searchGames(query: string, list: GameManifest[] = stellarSideGames, lang: Locale = "es") {
+export function searchGames(query: string, list: GameManifest[] = generalGames, lang: Locale = "es") {
   const term = normalize(query);
   if (!term) return list;
   const scored = list
@@ -185,8 +221,7 @@ export function searchGames(query: string, list: GameManifest[] = stellarSideGam
         ...shown.genres.map((genre) => genreLabel(genre, lang)),
         shown.author.name,
         shown.tagline,
-        ...(shown.stellar?.features ?? []),
-        ...(shown.web3 ? [shown.web3.chain, ...shown.web3.features] : []),
+        ...(shown.chain ? [shown.chain.name, ...shown.chain.features] : []),
       ];
       const score = title.startsWith(term) ? 3 : title.includes(term) ? 2 : rest.some((text) => normalize(text).includes(term)) ? 1 : 0;
       return { g, score };
@@ -195,14 +230,21 @@ export function searchGames(query: string, list: GameManifest[] = stellarSideGam
   return scored.sort((a, b) => b.score - a.score).map((x) => x.g);
 }
 
+/** Con quién se compara un juego para recomendar: su sección, y en Web3, su cadena. */
+function shelfOf(game: GameManifest) {
+  if (section(game) === "juegos") return "juegos";
+  return isStellarWeb3(game) ? "stellar" : "otras";
+}
+
 /**
- * Juegos parecidos: los que comparten más géneros, sin contar el propio. Un
- * juego de Stellar sólo recomienda juegos de Stellar, y uno de otra cadena,
- * otros de afuera.
+ * Juegos parecidos: los que comparten más géneros, sin contar el propio. Cada
+ * sección recomienda sólo de la suya: un juego de "Juegos" nunca lleva a uno
+ * Web3, y uno de Stellar no lleva a otra cadena.
  */
 export function relatedGames(game: GameManifest, limit = 4) {
+  const shelf = shelfOf(game);
   return games
-    .filter((g) => g.id !== game.id && Boolean(g.web3) === Boolean(game.web3))
+    .filter((g) => g.id !== game.id && shelfOf(g) === shelf)
     .map((g) => ({ g, shared: g.genres.filter((x) => game.genres.includes(x)).length }))
     .filter((x) => x.shared > 0)
     .sort((a, b) => b.shared - a.shared)

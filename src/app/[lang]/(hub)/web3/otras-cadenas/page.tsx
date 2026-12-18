@@ -1,30 +1,31 @@
 import type { Metadata } from "next";
 import { GameCard, GameGrid, GameRows } from "@/components/games/GameCard";
 import { DirectoryBrowser } from "@/components/web3/DirectoryBrowser";
-import { otherEcosystems } from "@/lib/games/catalog";
+import { otherChainGames } from "@/lib/games/catalog";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { directory, directoryChains } from "@/lib/web3-directory";
 import { SOURCES } from "@/lib/web3-directory/parse";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/otros-ecosistemas">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/web3/otras-cadenas">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang).others;
   return {
     title: t.metaTitle,
-    description: t.metaDescription(directory.games.length + otherEcosystems.length, directoryChains.length),
-    alternates: localeAlternates(lang, "/otros-ecosistemas"),
+    description: t.metaDescription(directory.games.length + otherChainGames.length, directoryChains.length),
+    alternates: localeAlternates(lang, "/web3/otras-cadenas"),
   };
 }
 
 /**
- * Todo lo que no es de Stellar vive acá, separado del catálogo: unos pocos
- * juegos elegidos a mano, con ficha y capturas, y un directorio largo que se
- * arma solo a partir de fuentes públicas.
+ * Web3 en otras cadenas: todo lo que no es de Stellar vive acá, separado del
+ * resto: unos pocos juegos elegidos a mano, con ficha y capturas, y un
+ * directorio largo que se arma solo a partir de fuentes públicas. Antes era
+ * /otros-ecosistemas; esa ruta redirige acá (next.config.ts).
  */
-export default async function OtherEcosystemsPage({ params }: PageProps<"/[lang]/otros-ecosistemas">) {
+export default async function OtherChainsPage({ params }: PageProps<"/[lang]/web3/otras-cadenas">) {
   const { lang } = await params;
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang).others;
@@ -41,11 +42,11 @@ export default async function OtherEcosystemsPage({ params }: PageProps<"/[lang]
         <h2 className="heading text-xl">{t.picksTitle}</h2>
         <p className="mt-1 text-sm text-muted">{t.picksSubtitle}</p>
         <div className="mt-3 lg:hidden">
-          <GameRows games={otherEcosystems} />
+          <GameRows games={otherChainGames} />
         </div>
         <div className="mt-4 hidden lg:block">
           <GameGrid>
-            {otherEcosystems.map((g) => (
+            {otherChainGames.map((g) => (
               <li key={g.id}>
                 <GameCard game={g} />
               </li>

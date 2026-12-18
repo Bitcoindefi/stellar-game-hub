@@ -5,9 +5,11 @@ import { GameProgressPanel } from "@/components/games/GameProgressPanel";
 import { Leaderboard } from "@/components/rankings/Leaderboard";
 import { CoverArt } from "@/components/games/CoverArt";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
+import { Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { Link } from "@/components/i18n/Link";
 import { games, getGame, relatedGames } from "@/lib/games/catalog";
 import { genreLabel, localize } from "@/lib/games/i18n";
+import { isOtherChain, isStellarWeb3, needsAgeGate } from "@/lib/games/labels";
 import { galleryImages, primaryImage } from "@/lib/games/screens";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { getDictionary, type Dictionary } from "@/lib/i18n";
@@ -55,43 +57,34 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
   const related = relatedGames(base, 5);
   const blocked = game.embeddable === false;
 
-  // Lo que hay que saber antes de tocar "jugar". Un juego de Stellar dice qué
-  // pide de wallet y en qué red corre; uno de otra cadena, que no es de
-  // Stellar, que usa activos reales y qué cuesta entrar.
-  const notices: { label: string; text: string }[] = game.web3
-    ? [
-        { label: t.game.ecosystem, text: t.game.chainNote(game.web3.chain) },
-        { label: t.game.network, text: t.game.networkMainnet },
-        { label: t.game.wallet, text: { free: t.game.accessFree, paid: t.game.accessPaid, nft: t.game.accessNft }[game.web3.access] },
-      ]
-    : game.stellar
-      ? [
-          {
-            label: t.game.wallet,
-            text: { required: t.game.walletRequired, optional: t.game.walletOptional, none: t.game.walletNone }[game.stellar.wallet],
-          },
-          {
-            label: t.game.network,
-            text: { testnet: t.game.networkTestnet, mainnet: t.game.networkMainnet, "sin confirmar": t.game.networkUnknown }[game.stellar.network],
-          },
-        ]
-      : [];
-  const chainFeatures = game.web3?.features ?? game.stellar?.features ?? [];
+  const chain = game.chain;
+  const otherChain = isOtherChain(game);
+  const chainFeatures = chain?.features ?? [];
+  // Adónde vuelve la ruta de arriba y adónde llevan los géneros: cada juego
+  // queda en su sección. Los de otras cadenas no tienen filtro por género.
+  const sectionLink = !chain ? { href: "/", label: t.nav.store } : otherChain ? { href: "/web3/otras-cadenas", label: t.nav.otherChains } : { href: "/web3", label: t.nav.groupWeb3 };
+  const genreHref = (genre: string) =>
+    !chain ? `/explorar?genero=${encodeURIComponent(genre)}` : isStellarWeb3(game) ? `/web3?genero=${encodeURIComponent(genre)}` : null;
+  const firstGenreHref = genreHref(game.genres[0]);
 
   return (
     <div className="mx-auto max-w-[80rem]">
       <JsonLd game={game} lang={lang} />
 
       <nav aria-label={t.game.breadcrumb} className="mb-4 hidden items-center gap-2 text-sm text-muted md:flex">
-        <Link href="/" className="hover:text-text">
-          {t.nav.store}
+        <Link href={sectionLink.href} className="hover:text-text">
+          {sectionLink.label}
         </Link>
         <span aria-hidden="true" className="text-faint">
           /
         </span>
-        <Link href={`/explorar?genero=${encodeURIComponent(game.genres[0])}`} className="hover:text-text">
-          {genreLabel(game.genres[0], lang)}
-        </Link>
+        {firstGenreHref ? (
+          <Link href={firstGenreHref} className="hover:text-text">
+            {genreLabel(game.genres[0], lang)}
+          </Link>
+        ) : (
+          <span>{genreLabel(game.genres[0], lang)}</span>
+        )}
       </nav>
 
       <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -122,21 +115,31 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
             </div>
 
             <p className="mt-5 text-sm font-semibold">
-              {game.web3 ? { free: t.game.priceFree, paid: t.game.pricePaid, nft: t.game.priceNft }[game.web3.access] : t.common.free}
+              {chain ? { none: t.common.free, optional: t.game.priceFree, required: t.game.pricePaid }[chain.spend] : t.common.free}
             </p>
             <Link href={`/play/${game.id}`} className="btn btn-primary btn-lg btn-block mt-2">
               {blocked ? t.play.openGame(game.title) : t.common.playNow}
             </Link>
 
-            {notices.length > 0 && (
-              <dl className="infobox mt-5 text-sm">
-                {notices.map((notice) => (
-                  <div key={notice.label} className="px-4 py-3">
-                    <dt className="sr-only">{notice.label}</dt>
-                    <dd className="text-muted">{notice.text}</dd>
-                  </div>
-                ))}
-              </dl>
+            {/*
+              Web3: el recuadro fijo "Antes de jugar", al lado del botón. Un
+              juego de "Juegos" no habla de cadenas; si reporta puntajes, dice
+              que los récords quedan en el perfil del hub.
+            */}
+            {chain ? (
+              <section aria-labelledby="antes-de-jugar" className="infobox mt-5">
+                <h2 id="antes-de-jugar" className="heading flex items-center gap-2 px-4 pb-1 pt-3 text-[0.9375rem]">
+                  {t.game.beforeTitle}
+                  {needsAgeGate(game) && (
+                    <span title={t.chip.adultLabel} className="rounded-[4px] border border-line px-1 text-[0.6875rem] font-semibold leading-4">
+                      {t.chip.adult}
+                    </span>
+                  )}
+                </h2>
+                <Web3Disclosure game={game} t={t} />
+              </section>
+            ) : (
+              game.sdk && <p className="infobox mt-5 px-4 py-3 text-sm text-muted">{t.game.sdkNote}</p>
             )}
 
             <GameProgressPanel game={game} mode="stats" />
@@ -163,7 +166,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
 
           {chainFeatures.length > 0 && (
             <section className="mt-9">
-              <h2 className="heading text-xl">{game.web3 ? t.game.web3Title : t.game.stellarTitle}</h2>
+              <h2 className="heading text-xl">{isStellarWeb3(game) ? t.game.stellarTitle : t.game.web3Title}</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {chainFeatures.map((feature) => (
                   <li key={feature} className="tag">
@@ -175,10 +178,10 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
           )}
 
           <section className="mt-9">
-            <h2 className="heading text-xl">{t.game.beforeTitle}</h2>
+            <h2 className="heading text-xl">{t.game.playTitle}</h2>
             <dl className="mt-4 divide-y divide-line border-y border-line">
               <Fact label={t.game.how}>
-                {game.web3 ? t.game.howExternalSite : blocked ? t.game.howBlocked : isExternal(game) ? t.game.howExternal : t.game.howLocal}
+                {otherChain ? t.game.howExternalSite : blocked ? t.game.howBlocked : isExternal(game) ? t.game.howExternal : t.game.howLocal}
               </Fact>
               <Fact label={t.game.controls}>{game.controls}</Fact>
               <Fact label={t.game.screen}>
@@ -188,7 +191,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
                   ]
                 }
               </Fact>
-              {!game.sdk && !game.web3 && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
+              {!game.sdk && !otherChain && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
             </dl>
           </section>
 
@@ -234,21 +237,27 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 /** La tabla de datos del costado: géneros, autor, origen, licencia y links. */
 function Credits({ game, t, lang }: { game: GameManifest; t: Dictionary; lang: Locale }) {
+  const genreHref = (genre: string) =>
+    !game.chain ? `/explorar?genero=${encodeURIComponent(genre)}` : isStellarWeb3(game) ? `/web3?genero=${encodeURIComponent(genre)}` : null;
   return (
     <dl className="divide-y divide-line border-y border-line text-sm">
       <Row label={t.game.genres}>
         <span className="flex flex-wrap justify-end gap-x-1">
           {game.genres.map((genre, i) => (
             <span key={genre}>
-              <Link href={`/explorar?genero=${encodeURIComponent(genre)}`} className="link">
-                {genreLabel(genre, lang)}
-              </Link>
+              {genreHref(genre) ? (
+                <Link href={genreHref(genre)!} className="link">
+                  {genreLabel(genre, lang)}
+                </Link>
+              ) : (
+                genreLabel(genre, lang)
+              )}
               {i < game.genres.length - 1 && ","}
             </span>
           ))}
         </span>
       </Row>
-      {game.web3 && <Row label={t.game.ecosystem}>{game.web3.chain}</Row>}
+      {game.chain && <Row label={t.game.chain}>{game.chain.name}</Row>}
       <Row label={t.game.author}>{game.author.url ? <Ext href={game.author.url}>{game.author.name}</Ext> : game.author.name}</Row>
       {game.source && <Row label={t.game.source}>{game.source}</Row>}
       <Row label={t.game.license}>{game.licenseUrl ? <Ext href={game.licenseUrl}>{game.license}</Ext> : game.license}</Row>
@@ -299,6 +308,8 @@ function JsonLd({ game, lang }: { game: GameManifest; lang: Locale }) {
     ...(image ? { image: image.startsWith("http") ? image : `${SITE_URL}${image}` } : {}),
     ...(game.releasedAt ? { datePublished: game.releasedAt } : {}),
     offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock" },
+    isAccessibleForFree: game.chain?.spend !== "required",
+    ...(needsAgeGate(game) ? { typicalAgeRange: "18-" } : {}),
   };
   return (
     <script

@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { isOtherChain } from "@/lib/games/labels";
 import { getGame } from "@/lib/games/catalog";
 import {
   PROBE_ADDRESS,
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
   const input = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
 
   const game = typeof input.gameId === "string" ? getGame(input.gameId) : undefined;
-  if (!game || !game.sdk || game.web3) return Response.json({ error: "game" }, { status: 400, headers: NO_STORE });
+  if (!game || !game.sdk || isOtherChain(game)) return Response.json({ error: "game" }, { status: 400, headers: NO_STORE });
   if (!isAddress(input.address)) return Response.json({ error: "address" }, { status: 400, headers: NO_STORE });
   const score = cleanScore(input.score, game.maxScore);
   if (score === null) return Response.json({ error: "score" }, { status: 400, headers: NO_STORE });

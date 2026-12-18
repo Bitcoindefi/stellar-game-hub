@@ -7,13 +7,15 @@ import {
   games,
   gamesByGenre,
   getGame,
-  otherEcosystems,
+  generalGames,
+  otherChainGames,
   relatedGames,
   searchGames,
-  stellarSideGames,
+  stellarWeb3Games,
+  web3Games,
   zkGamingWinners,
 } from "@/lib/games/catalog";
-import { playableWithoutWallet } from "@/lib/games/labels";
+import { isOtherChain, playableWithoutWallet, section } from "@/lib/games/labels";
 import { getScreens, primaryImage } from "@/lib/games/screens";
 import screensManifest from "@/lib/games/screens.json";
 import { isExternal } from "@/lib/games/types";
@@ -83,28 +85,56 @@ describe("catálogo", () => {
   });
 });
 
-describe("juegos de otros ecosistemas", () => {
+describe("secciones: Juegos y Web3", () => {
+  it("cada juego está en una sola sección, y entre las dos están todos", () => {
+    expect(generalGames.length + web3Games.length).toBe(games.length);
+    for (const g of generalGames) expect(web3Games, g.id).not.toContain(g);
+    expect(stellarWeb3Games.length + otherChainGames.length).toBe(web3Games.length);
+  });
+
+  it("'origin' dice sólo quién lo hizo", () => {
+    for (const g of games) expect(["original", "port", "third-party", "community"], g.id).toContain(g.origin);
+  });
+
+  it("un juego Web3 siempre dice qué hace en la cadena", () => {
+    for (const g of web3Games) {
+      const c = g.chain!;
+      expect(c.name.trim(), g.id).not.toBe("");
+      expect(["testnet", "mainnet", "sin confirmar"], g.id).toContain(c.network);
+      expect(["required", "optional", "none"], g.id).toContain(c.wallet);
+      expect(["none", "optional", "required"], g.id).toContain(c.spend);
+      // Si algo se negocia fuera del juego, tiene que haber un NFT o un token.
+      if (c.tradable) expect(c.assets.some((a) => a === "nft" || a === "token"), g.id).toBe(true);
+    }
+  });
+
+  it("los ports GPL o AGPL enlazan el código exacto", () => {
+    for (const g of games.filter((x) => x.port)) {
+      if (/\bA?GPL\b/i.test(g.port!.codeLicense)) expect(g.port!.sourceUrl?.trim(), g.id).toBeTruthy();
+    }
+  });
+});
+
+describe("juegos de otras cadenas", () => {
   it("van al final del catálogo, después de todo lo de Stellar", () => {
-    const firstOther = games.findIndex((g) => g.web3);
+    const firstOther = games.findIndex(isOtherChain);
     expect(firstOther).toBeGreaterThan(0);
-    expect(games.slice(firstOther).every((g) => g.web3)).toBe(true);
-    expect([...stellarSideGames, ...otherEcosystems]).toEqual(games);
+    expect(games.slice(firstOther).every(isOtherChain)).toBe(true);
+    expect(games.slice(0, firstOther).some(isOtherChain)).toBe(false);
   });
 
   it("ninguno se presenta como de Stellar ni se destaca en la tienda", () => {
-    for (const g of otherEcosystems) {
-      expect(g.stellar, g.id).toBeUndefined();
-      expect(g.origin, g.id).toBe("other-ecosystem");
+    for (const g of otherChainGames) {
+      expect(g.origin, g.id).toBe("third-party");
       expect(g.featured ?? false, g.id).toBe(false);
-      expect(g.web3!.chain.trim(), g.id).not.toBe("");
-      expect(g.web3!.chain, g.id).not.toMatch(/stellar/i);
+      expect(g.chain!.name, g.id).not.toMatch(/stellar/i);
     }
-    expect(featuredGames.some((g) => g.web3)).toBe(false);
-    expect(zkGamingWinners.some((g) => g.web3)).toBe(false);
+    expect(featuredGames.some(isOtherChain)).toBe(false);
+    expect(zkGamingWinners.some(isOtherChain)).toBe(false);
   });
 
   it("se abren siempre en su sitio y no reportan nada al hub", () => {
-    for (const g of otherEcosystems) {
+    for (const g of otherChainGames) {
       expect(g.embeddable, g.id).toBe(false);
       expect(isExternal(g), g.id).toBe(true);
       expect(g.sdk, g.id).toBe(false);
@@ -113,44 +143,51 @@ describe("juegos de otros ecosistemas", () => {
   });
 
   it("cubren varios ecosistemas distintos", () => {
-    const chains = new Set(otherEcosystems.map((g) => g.web3!.chain));
+    const chains = new Set(otherChainGames.map((g) => g.chain!.name));
     expect(chains.size).toBeGreaterThanOrEqual(5);
   });
 
-  it("'sin wallet' sólo cuenta a los que se empiezan gratis", () => {
-    for (const g of otherEcosystems) expect(playableWithoutWallet(g), g.id).toBe(g.web3!.access === "free");
+  it("'sin wallet' cuenta a los que no exigen conectar una", () => {
+    for (const g of otherChainGames) expect(playableWithoutWallet(g), g.id).toBe(g.chain!.wallet !== "required");
   });
 
   it("la búsqueda encuentra por el nombre de la cadena", () => {
-    const first = otherEcosystems[0];
-    expect(searchGames(first.web3!.chain, games).map((g) => g.id)).toContain(first.id);
-    // Sin pedirlo, la búsqueda no sale del catálogo de Stellar.
-    expect(searchGames(first.web3!.chain).some((g) => g.web3)).toBe(false);
+    const first = otherChainGames[0];
+    expect(searchGames(first.chain!.name, games).map((g) => g.id)).toContain(first.id);
+    // Sin pedirlo, la búsqueda no sale de la sección "Juegos".
+    expect(searchGames(first.chain!.name).some((g) => g.chain)).toBe(false);
   });
 });
 
 describe("búsqueda", () => {
-  it("sin texto devuelve todo el catálogo de Stellar", () => {
-    expect(searchGames("   ")).toEqual(stellarSideGames);
+  it("sin texto devuelve toda la sección \"Juegos\"", () => {
+    expect(searchGames("   ")).toEqual(generalGames);
     expect(searchGames("   ", games)).toHaveLength(games.length);
   });
 
-  it("los parecidos no cruzan de un lado al otro", () => {
-    for (const g of games) for (const r of relatedGames(g, 10)) expect(Boolean(r.web3), `${g.id} -> ${r.id}`).toBe(Boolean(g.web3));
+  it("los parecidos no cruzan de una sección a otra ni de una cadena a otra", () => {
+    for (const g of games) {
+      for (const r of relatedGames(g, 10)) {
+        expect(section(r), `${g.id} -> ${r.id}`).toBe(section(g));
+        expect(isOtherChain(r), `${g.id} -> ${r.id}`).toBe(isOtherChain(g));
+      }
+    }
   });
 
   it("no distingue mayúsculas ni tildes", () => {
-    expect(searchGames("RUNA").map((g) => g.id)).toContain("runa");
+    expect(searchGames("RUNA", games).map((g) => g.id)).toContain("runa");
     expect(searchGames("exploracion").map((g) => g.id)).toContain("space-tokens");
     expect(searchGames("Exploración").map((g) => g.id)).toEqual(searchGames("exploracion").map((g) => g.id));
   });
 
   it("pone primero a los que coinciden por título", () => {
-    expect(searchGames("poker")[0].title.toLowerCase()).toContain("poker");
+    expect(searchGames("poker", games)[0].title.toLowerCase()).toContain("poker");
   });
 
   it("busca también por autor", () => {
-    expect(searchGames("kalepail").map((g) => g.id)).toEqual(["kalien"]);
+    expect(searchGames("kalepail", games).map((g) => g.id)).toEqual(["kalien"]);
+    // Sin lista, busca sólo en "Juegos": Kalien es Web3.
+    expect(searchGames("kalepail")).toEqual([]);
   });
 
   it("devuelve vacío si nada coincide", () => {

@@ -15,7 +15,7 @@ type GameText = {
   description: string;
   /** Sólo si el juego tiene controles propios; si no, va el texto por defecto. */
   controls?: string;
-  /** En el mismo orden que `stellar.features` (o `web3.features`) del manifiesto. */
+  /** En el mismo orden que `chain.features` del manifiesto. */
   features?: string[];
   /** Por id de logro, para los juegos que los declaran. */
   achievements?: Record<string, { title: string; description: string }>;
@@ -79,7 +79,6 @@ export const EN: Record<string, GameText> = {
     description:
       "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model. Every match produces ZK proof snapshots designed to be verified on Stellar.",
     controls: "Click to select and move units, scroll to zoom. Match controls are in the side panel.",
-    features: ["Human vs LLM", "LLM vs LLM", "ZK proof snapshots"],
   },
   katsociety: {
     tagline: "A neighbourhood of paper kittens.",
@@ -300,13 +299,9 @@ export function localize(game: GameManifest, lang: Locale): GameManifest {
     controls: text?.controls ?? (game.controls === DEFAULT_CONTROLS_ES ? DEFAULT_CONTROLS_EN : game.controls),
     license: LICENSES_EN[game.license] ?? game.license,
     source: game.source ? sourceEn(game.source) : undefined,
-    stellar: game.stellar && {
-      ...game.stellar,
-      features: game.stellar.features.map((feature, i) => text?.features?.[i] ?? feature),
-    },
-    web3: game.web3 && {
-      ...game.web3,
-      features: game.web3.features.map((feature, i) => text?.features?.[i] ?? feature),
+    chain: game.chain && {
+      ...game.chain,
+      features: game.chain.features.map((feature, i) => text?.features?.[i] ?? feature),
     },
     achievements: game.achievements.map((a) => ({ ...a, ...text?.achievements?.[a.id] })),
   };

@@ -36,7 +36,7 @@ import {
 const run = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "src", "lib", "web3-directory", "directory.json");
-const USER_AGENT = "StellarGameHub-directory/1.0 (+https://stellargame.vercel.app/otros-ecosistemas)";
+const USER_AGENT = "StellarGameHub-directory/1.0 (+https://stellargame.vercel.app/web3/otras-cadenas)";
 const CHECK = !process.argv.includes("--no-check");
 const CHECK_CONCURRENCY = 8;
 
