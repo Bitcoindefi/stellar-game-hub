@@ -129,6 +129,12 @@ export type GameManifest = {
   entry: string;
   controls: string;
   orientation: "any" | "landscape" | "portrait";
+  /**
+   * Si se puede jugar con pantalla táctil: "yes" del todo, "partial" si anda
+   * pero algunas partes piden mouse o teclado, "no" si no se puede. Sin el
+   * campo, la ficha no dice nada.
+   */
+  touch?: "yes" | "partial" | "no";
   author: { name: string; url?: string };
   license: string;
   licenseUrl?: string;

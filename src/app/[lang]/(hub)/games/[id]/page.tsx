@@ -11,6 +11,7 @@ import { Link } from "@/components/i18n/Link";
 import { games, getGame, relatedGames } from "@/lib/games/catalog";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { isOtherChain, isStellarWeb3, needsAgeGate } from "@/lib/games/labels";
+import { hostedSaves as hostedSavesOf } from "@/lib/games/frame-policy";
 import { galleryImages, primaryImage } from "@/lib/games/screens";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { getDictionary, type Dictionary } from "@/lib/i18n";
@@ -57,6 +58,8 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
   const images = galleryImages(game);
   const related = relatedGames(base, 5);
   const blocked = game.embeddable === false;
+  // Un build alojado guarda sólo si se carga desde el origen de juegos.
+  const hostedSaves = hostedSavesOf(game);
 
   const chain = game.chain;
   const otherChain = isOtherChain(game);
@@ -192,6 +195,12 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
                   ]
                 }
               </Fact>
+              {game.touch && (
+                <Fact label={t.game.touch}>
+                  {{ yes: t.game.touchYes, partial: t.game.touchPartial, no: t.game.touchNo }[game.touch]}
+                </Fact>
+              )}
+              {hostedSaves !== null && <Fact label={t.game.saves}>{hostedSaves ? t.game.savesKept : t.game.savesLost}</Fact>}
               {!game.sdk && !otherChain && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
             </dl>
           </section>

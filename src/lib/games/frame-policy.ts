@@ -178,6 +178,19 @@ export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): s
 const isAbsolute = (url: string) => /^https?:\/\//.test(url);
 
 /**
+ * Si un build alojado guarda sus partidas: true si se carga desde un origen
+ * de juegos separado (perfil "hosted-origin"), false si corre con origen
+ * opaco (ahí public/sdk/hosted-shim.js le da un storage en memoria y la
+ * partida se pierde al recargar). null para un juego que corre desde su
+ * propio sitio: el hub no sabe cómo guarda.
+ */
+export function hostedSaves(game: GameManifest, config: OriginConfig = ORIGINS): boolean | null {
+  if (!game.entry.startsWith(HOSTED_PREFIX)) return null;
+  const origin = originOf(playEntry(game, config));
+  return origin !== null && config.gamesOrigins.includes(origin);
+}
+
+/**
  * true si `origin` es del hub: el de la página actual, uno conocido o
  * loopback (localhost y 127.0.0.1, con cualquier puerto). Un origen de juegos
  * para probar en local tiene que usar otro nombre, como juegos.localhost.
