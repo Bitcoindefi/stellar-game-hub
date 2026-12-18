@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hex-a-hop</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1436; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3; }
+  #canvas { display: block; width: 100% !important; height: 100% !important; background: #000;
+            touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #d6e4ff; font: 600 16px/1.4 system-ui, sans-serif; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="status">Loading...</div>
+</div>
+<script>
+  var statusEl = document.getElementById('status');
+  var canvasEl = document.getElementById('canvas');
+  // Keyboard input needs focus inside the iframe.
+  canvasEl.addEventListener('pointerdown', function () { canvasEl.focus(); window.focus(); });
+  var Module = {
+    canvas: canvasEl,
+    setStatus: function (text) {
+      if (!statusEl) return;
+      var m = text && text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
+      if (m) text = 'Loading... ' + Math.round(100 * m[1] / m[2]) + '%';
+      statusEl.textContent = text || '';
+      statusEl.style.display = text ? 'flex' : 'none';
+    },
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.warn(t); },
+    onAbort: function (what) { if (statusEl) { statusEl.style.display = 'flex'; statusEl.textContent = 'Error: ' + what; } }
+  };
+  Module.setStatus('Loading...');
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
