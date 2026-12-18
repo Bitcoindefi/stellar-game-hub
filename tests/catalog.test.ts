@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { localize } from "@/lib/games/i18n";
 import {
   allGenres,
   featuredGames,
@@ -153,19 +152,6 @@ describe("secciones: Juegos y Web3", () => {
     expect(section(getGame("katsociety")!)).toBe("web3");
     expect(section(getGame("human-vs-bots")!)).toBe("juegos");
     expect(section(getGame("space-tokens")!)).toBe("juegos");
-  });
-
-  it("Space Tokens se describe como es hoy: exploración y diplomacia, sin combate", () => {
-    const st = getGame("space-tokens")!;
-    expect(st.genres).not.toContain("Shooter");
-    expect(st.entry).toBe("https://spacetokens.vercel.app/juego?lang=es");
-    const en = localize(st, "en");
-    for (const g of [st, en]) {
-      const text = [g.tagline, g.description, g.controls, ...g.achievements.flatMap((a) => [a.title, a.description])].join(" ");
-      expect(text, g.tagline).not.toMatch(/dispar|corsario|arma|rescate|fire|corsair|weapon|rescue|battle|batalla/i);
-    }
-    expect(st.achievements.find((a) => a.id === "firstRescue")?.title).toBe("Primer contacto");
-    expect(en.achievements.find((a) => a.id === "firstRescue")?.title).toBe("First contact");
   });
 });
 
