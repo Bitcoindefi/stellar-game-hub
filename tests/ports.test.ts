@@ -22,6 +22,25 @@ function files(dir: string): string[] {
 const ARCHIVE = /\.(tar|tgz|zip|7z|rar|xz|bz2)$|\.tar\.\w+$/i;
 
 describe("ports web no oficiales", () => {
+  it("Hex-a-hop: el panel, la ficha y /creditos dicen GPL-3.0 y enlazan el texto de la GPL-3.0", () => {
+    const hex = portGames.find((g) => g.id === "hex-a-hop")!;
+    const info = hex.openSource!;
+    const gpl3 = "/games/hex-a-hop/licenses/hex-a-hop/COPYING-GPL-3.0.txt";
+    expect(info.codeLicense).toBe("GPL-3.0 (original: GPL-2.0-or-later)");
+    expect(hex.license).toBe(info.codeLicense);
+    expect(info.licenseTextUrl).toBe(gpl3);
+    expect(hex.licenseUrl).toBe("https://www.gnu.org/licenses/gpl-3.0.html");
+    expect(readFileSync(local(gpl3), "utf8")).toMatch(/GNU GENERAL PUBLIC LICENSE\s+Version 3/);
+    // El texto de la GPL-2.0 del original sigue junto al build y la nota lo nombra.
+    expect(existsSync(local("/games/hex-a-hop/licenses/hex-a-hop/COPYING-GPL-2.0.txt"))).toBe(true);
+    expect(info.codeLicenseNote).toContain("COPYING-GPL-2.0.txt");
+    const en = localize(hex, "en");
+    expect(en.openSource!.codeLicense).toBe("GPL-3.0 (upstream GPL-2.0-or-later)");
+    expect(en.license).toBe("GPL-3.0 (upstream GPL-2.0-or-later)");
+    expect(en.openSource!.codeLicenseNote).toContain("COPYING-GPL-2.0.txt");
+    expect(requiresSourceOffer(info.codeLicense)).toBe(true);
+  });
+
   it("son Hex-a-hop, Passage y Pingus, en el catálogo, en Juegos y como port", () => {
     expect(portGames.map((g) => g.id).sort()).toEqual(["hex-a-hop", "passage", "pingus"]);
     for (const g of portGames) {

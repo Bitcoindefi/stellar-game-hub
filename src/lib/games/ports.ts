@@ -45,6 +45,10 @@ const HEXAHOP = {
   project: "https://sourceforge.net/projects/hexahop/",
   commit: "f3fc6e3f4682d8b3dc811849daf420749a136a4a",
 };
+/** La licencia del build de Hex-a-hop, con la del original entre paréntesis (en inglés, ver LICENSES_EN en i18n.ts). */
+export const HEXAHOP_LICENSE = "GPL-3.0 (original: GPL-2.0-or-later)";
+/** El texto de la GPL-3.0 que va junto al build: la licencia bajo la que lo distribuye el hub. */
+const HEXAHOP_GPL3 = "/games/hex-a-hop/licenses/hex-a-hop/COPYING-GPL-3.0.txt";
 const PASSAGE = { repo: "https://github.com/jasonrohrer/passage", commit: "2f713f261dc907f6feda106ebbee0464eeab791d" };
 const PINGUS = { repo: "https://github.com/Pingus/pingus", commit: "ef3a8ee41b6bd401efec2db95a0cb9e5be80008e" };
 
@@ -63,22 +67,26 @@ export const portGames: GameManifest[] = [
     // Se salta con el dedo, pero deshacer y el menú piden teclado o mouse.
     touch: "partial",
     author: { name: "Tom Beaumont", url: HEXAHOP.site },
-    license: "GPL-2.0-or-later",
-    licenseUrl: `https://sourceforge.net/p/hexahop/code/ci/${HEXAHOP.commit}/tree/COPYING`,
+    // El original es GPL-2.0-or-later; el build que sirve el hub va bajo la
+    // GPL-3.0 (ver codeLicenseNote). La ficha, el panel y /creditos dicen lo
+    // mismo: el panel enlaza el texto de la GPL-3.0 que va junto al build y
+    // la ficha (que sólo acepta links https) el de la FSF.
+    license: HEXAHOP_LICENSE,
+    licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html",
     websiteUrl: HEXAHOP.site,
     origin: "port",
     openSource: {
       holder: "Tom Beaumont y colaboradores de Hex-a-hop",
       upstreamUrl: HEXAHOP.project,
       commit: HEXAHOP.commit,
-      codeLicense: "GPL-2.0-or-later",
+      codeLicense: HEXAHOP_LICENSE,
       // GPLv2 sólo acepta ofrecer el código "desde el mismo lugar" que el
       // binario; la GPLv3 (6.d) permite un servidor de otro. Por eso el build
       // se distribuye bajo la GPLv3, que el "o posterior" permite, y su texto
       // va junto al de la GPLv2.
       codeLicenseNote:
-        "El hub distribuye este build web bajo la GPL-3.0, como permite la cláusula \"versión 2 o posterior\". El código fuente correspondiente es el original en el commit enlazado más los scripts y parches del build.",
-      licenseTextUrl: "/games/hex-a-hop/licenses/hex-a-hop/COPYING-GPL-2.0.txt",
+        "El hub distribuye este build web bajo la GPL-3.0, como permite la cláusula \"versión 2 o posterior\" del original. Junto al build va también el texto de la GPL-2.0 (licenses/hex-a-hop/COPYING-GPL-2.0.txt). El código fuente correspondiente es el original en el commit enlazado más los scripts y parches del build.",
+      licenseTextUrl: HEXAHOP_GPL3,
       assetsLicense:
         "Gráficos y niveles: GPL-2.0-or-later. Música y sonidos: CC BY-SA 3.0, CC BY 3.0 o dominio público, con el autor de cada uno en NOTICE.txt",
       assetsLicenseUrl: "/games/hex-a-hop/NOTICE.txt",
@@ -183,7 +191,7 @@ export const PORTS_EN: Record<
     controls: "Click or tap a neighbouring tile to jump, or use the Q, W, E, A, S and D keys. Undo: U, Backspace or right-click. Menu: Escape or middle-click.",
     holder: "Tom Beaumont and the Hex-a-hop contributors",
     codeLicenseNote:
-      "The hub distributes this web build under GPL-3.0, as the \"version 2 or later\" clause allows. Its Corresponding Source is the upstream code at the linked commit plus the build scripts and patches.",
+      "The hub distributes this web build under GPL-3.0, as the upstream \"version 2 or later\" clause allows. The GPL-2.0 text ships with the build too (licenses/hex-a-hop/COPYING-GPL-2.0.txt). Its Corresponding Source is the upstream code at the linked commit plus the build scripts and patches.",
     assetsLicense:
       "Graphics and levels: GPL-2.0-or-later. Music and sounds: CC BY-SA 3.0, CC BY 3.0 or public domain, each with its author in NOTICE.txt",
   },

@@ -62,6 +62,7 @@ const LICENSES_EN: Record<string, string> = {
   "Licencia propia (ver repo)": "Custom license (see repo)",
   "Ver el sitio del juego": "See the game's website",
   "Dominio público": "Public domain",
+  "GPL-3.0 (original: GPL-2.0-or-later)": "GPL-3.0 (upstream GPL-2.0-or-later)",
 };
 
 const SOURCES_EN: Record<string, string> = {
