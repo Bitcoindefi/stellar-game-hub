@@ -596,7 +596,7 @@ export const en: Dictionary = {
 
   offline: {
     title: "You're offline",
-    body: "There's no internet connection. Games run from their own sites, so they need a connection to open. Your library and progress are still saved on this device.",
+    body: "There's no internet connection. Games load from the network every time you open them, including the ones the hub hosts, so they need a connection. Your library and progress are still saved on this device.",
     library: "See your library",
   },
 

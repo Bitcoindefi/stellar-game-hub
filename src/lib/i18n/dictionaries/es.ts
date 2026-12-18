@@ -600,7 +600,7 @@ export const es = {
 
   offline: {
     title: "Sin conexión",
-    body: "No hay internet. Los juegos corren desde sus propios sitios, así que necesitan conexión para abrir. Tu biblioteca y tu progreso siguen guardados en este dispositivo.",
+    body: "No hay internet. Los juegos se cargan de la red cada vez que los abrís, también los que aloja el hub, así que necesitan conexión. Tu biblioteca y tu progreso siguen guardados en este dispositivo.",
     library: "Ver tu biblioteca",
   },
 

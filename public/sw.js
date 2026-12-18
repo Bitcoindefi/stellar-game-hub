@@ -7,9 +7,10 @@
  *  - Páginas: red primero; si no hay red, la última copia guardada y, si no
  *    hay copia, la página "sin conexión".
  *
- * Qué NO hace: no toca pedidos a otros dominios (los juegos corren desde su
- * propio sitio), ni la API, ni los pedidos internos de navegación de Next
- * (RSC), que tienen su propio manejo.
+ * Qué NO hace: no toca pedidos a otros dominios (los juegos externos y, en
+ * producción, los builds alojados, que vienen del origen de juegos), ni la
+ * API, ni los pedidos internos de navegación de Next (RSC), que tienen su
+ * propio manejo.
  *
  * Al cambiar la lógica, subí VERSION: se descartan los caches viejos.
  */
