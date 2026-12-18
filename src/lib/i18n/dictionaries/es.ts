@@ -265,6 +265,8 @@ export const es = {
     newTabLabel: "Abrir en una pestaña nueva",
     newTabHint: "Si tu wallet no responde adentro del hub, abrilo en una pestaña",
     fullscreen: "Pantalla completa",
+    expand: "Ampliar",
+    collapse: "Salir del modo ampliado",
     rotate: "Este juego se ve mejor con el celular en horizontal.",
     gotIt: "Entendido",
     blockedTitle: (title: string) => `${title} se juega en su sitio`,

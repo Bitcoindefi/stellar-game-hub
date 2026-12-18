@@ -9,6 +9,7 @@ import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
+import { screenButton } from "@/lib/games/screen-mode";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
@@ -101,11 +102,14 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
   const hubOrigin = useSyncExternalStore(noopSubscribe, readOrigin, noOrigin);
   const policy = framePolicy(game, hubOrigin);
-  const canFullscreen = useSyncExternalStore(
+  // null en el servidor: el botón de pantalla aparece recién al hidratar.
+  const canFullscreen = useSyncExternalStore<boolean | null>(
     noopSubscribe,
     () => Boolean(document.fullscreenEnabled),
-    () => false,
+    () => null,
   );
+  // Modo ampliado (iPhone): el reproductor tapa todo, sin la barra de arriba.
+  const [expanded, setExpanded] = useState(false);
   const portraitPhone = useSyncExternalStore(
     subscribePortrait,
     () => window.matchMedia(PORTRAIT_PHONE).matches,
@@ -126,7 +130,19 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     }
     window.dispatchEvent(new Event(NOTICE_EVENT));
   };
-  const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked && open;
+  const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked && open && !expanded;
+  const screen = screenButton({ fullscreenEnabled: canFullscreen, playable: !blocked && open });
+  const isExpanded = expanded && screen === "expand";
+
+  // Escape también sale del modo ampliado (si el foco no está adentro del juego).
+  useEffect(() => {
+    if (!isExpanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isExpanded]);
 
   const toast = useCallback((title: string, body: string) => {
     const id = Date.now() + Math.random();
@@ -273,8 +289,17 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-black">
-      <header className="flex h-12 items-center gap-2 bg-surface px-2 sm:gap-3 sm:px-3">
+    <div
+      data-expanded={isExpanded || undefined}
+      className={
+        isExpanded
+          ? // Todo el viewport y nada más: el escenario queda adentro de las
+            // zonas seguras (viewport-fit=cover en el layout).
+            "fixed inset-0 z-40 flex flex-col bg-black pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]"
+          : "flex h-dvh flex-col bg-black"
+      }
+    >
+      <header hidden={isExpanded} className="flex h-12 items-center gap-2 bg-surface px-2 sm:gap-3 sm:px-3">
         <Link href={`/games/${game.id}`} aria-label={t.exit(game.title)} className="btn btn-ghost btn-sm shrink-0 px-2">
           <ToolIcon>
             <path d="M15 5l-7 7 7 7" />
@@ -323,9 +348,14 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             </ToolIcon>
             <span className="hidden lg:inline">{t.report}</span>
           </Link>
-          {/* iPhone no permite fullscreen fuera de <video>: ahí el botón no aparece. */}
-          {canFullscreen && !blocked && open && (
+          {/* iPhone no permite fullscreen fuera de <video>: ahí va el modo ampliado. */}
+          {screen === "fullscreen" && (
             <ToolButton onClick={fullscreen} label={t.fullscreen}>
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </ToolButton>
+          )}
+          {screen === "expand" && (
+            <ToolButton onClick={() => setExpanded(true)} label={t.expand}>
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </ToolButton>
           )}
@@ -342,6 +372,19 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       )}
 
       <div ref={stageRef} className="relative flex-1 bg-black">
+        {isExpanded && (
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            aria-label={t.collapse}
+            title={t.collapse}
+            className="absolute right-2 top-2 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/60 text-white opacity-70 backdrop-blur-sm transition-opacity hover:opacity-100 focus-visible:opacity-100"
+          >
+            <ToolIcon>
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+            </ToolIcon>
+          </button>
+        )}
         {gate === "pending" ? (
           <div className="absolute inset-0">
             <CoverArt game={game} alt="" className="opacity-20" />

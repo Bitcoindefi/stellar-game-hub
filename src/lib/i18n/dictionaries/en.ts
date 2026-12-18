@@ -262,6 +262,8 @@ export const en: Dictionary = {
     newTabLabel: "Open in a new tab",
     newTabHint: "If your wallet doesn't respond inside the hub, open the game in a tab",
     fullscreen: "Full screen",
+    expand: "Expand",
+    collapse: "Exit expanded view",
     rotate: "This game looks better with your phone in landscape.",
     gotIt: "Got it",
     blockedTitle: (title) => `${title} plays on its own site`,
