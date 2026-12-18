@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaderRules } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -17,6 +18,12 @@ const nextConfig: NextConfig = {
   async headers() {
     const cors = [{ key: "Access-Control-Allow-Origin", value: "*" }];
     return [
+      // nosniff, Referrer-Policy, Permissions-Policy y la CSP en Report-Only
+      // (ver src/lib/security-headers.ts).
+      ...securityHeaderRules({
+        dev: process.env.NODE_ENV === "development",
+        preview: process.env.VERCEL_ENV === "preview",
+      }),
       { source: "/games/:path*", headers: cors },
       { source: "/sdk/:path*", headers: cors },
       // El service worker no se cachea: una versión nueva tiene que llegar ya.

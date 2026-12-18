@@ -80,6 +80,12 @@ export type OpenSourceInfo = {
  * Compras con dinero real fuera de la cadena (tarjeta, MercadoPago): monedas,
  * objetos o premios al azar que se pagan con plata de verdad.
  */
+/**
+ * Permisos del navegador que un juego puede pedir además de los de base
+ * (pantalla completa, autoplay y gamepad). Ver frame-policy.ts.
+ */
+export type FramePermission = "accelerometer" | "gyroscope" | "screen-wake-lock" | "xr-spatial-tracking";
+
 export type RealMoneyInfo = {
   purchases: true;
   /** true si algo que se paga da un premio al azar (cajas, ruletas, sobres). */
@@ -118,6 +124,15 @@ export type GameManifest = {
    * Los juegos con SDK tienen ranking: sus puntajes se guardan por jugador.
    */
   sdk: boolean;
+  /**
+   * Otros orígenes de los que se aceptan mensajes del SDK, si el juego navega
+   * dentro del iframe a otro dominio (por ejemplo, de dominio.com a
+   * www.dominio.com). Sólo orígenes https, sin ruta. También entran en el
+   * frame-src de la CSP.
+   */
+  messageOrigins?: string[];
+  /** Permisos extra del navegador que el juego necesita: sensores, pantalla encendida. */
+  permissions?: FramePermission[];
   /** Puntaje más alto que el ranking acepta de este juego. Por defecto, mil millones. */
   maxScore?: number;
   achievements: Achievement[];

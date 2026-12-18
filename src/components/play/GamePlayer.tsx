@@ -7,6 +7,7 @@ import { Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
+import { framePolicy, initRoute } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
@@ -16,11 +17,12 @@ import { reportScore } from "@/lib/rankings/client";
  * El launcher en sí. Carga el build web del juego en un iframe con sandbox y,
  * si el juego usa el SDK del hub, recibe sus eventos por postMessage.
  *
- * Seguridad: el iframe NO tiene allow-same-origin, así que el juego corre con
- * origen opaco y no puede leer el localStorage ni la sesión del hub, aunque
- * esté servido desde el mismo dominio. Por eso los mensajes se validan por
- * `event.source` (la ventana del iframe); en los juegos de otro dominio se
- * comprueba además que vengan del origen del juego.
+ * Seguridad: el sandbox y los permisos salen de `framePolicy` (perfiles en
+ * games/frame-policy.ts). Los mensajes se validan por `event.source` (la
+ * ventana del iframe) y por origen: el del juego, los `messageOrigins` del
+ * manifiesto, o "null" si el build corre con origen opaco. Los datos del
+ * jugador se mandan sólo al origen validado o por el MessagePort del SDK,
+ * nunca con targetOrigin "*".
  *
  * Ranking: cada récord nuevo de un jugador con cuenta se manda a la tabla del
  * juego. Al abrir el juego se manda también el récord que esa cuenta ya tenía
@@ -29,27 +31,12 @@ import { reportScore } from "@/lib/rankings/client";
 
 type Toast = { id: number; title: string; body: string };
 
-/*
- * Dos perfiles de sandbox:
- *  - Local (servido desde este dominio): SIN allow-same-origin. Con el mismo
- *    origen que el hub, allow-scripts + allow-same-origin le daría acceso a la
- *    sesión del jugador. Corre con origen opaco.
- *  - Externo (otro dominio): CON allow-same-origin, que acá significa "su propio
- *    origen", no el nuestro. Así conserva su storage, su login y sus wallets, y
- *    sigue sin poder leer nada del hub. Puede abrir popups (wallets web) y
- *    usar passkeys.
- */
-const SANDBOX_LOCAL = "allow-scripts allow-pointer-lock";
-const SANDBOX_EXTERNAL =
-  "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
-const ALLOW_LOCAL = "autoplay; gamepad; fullscreen";
-const ALLOW_EXTERNAL =
-  "autoplay; gamepad; fullscreen; clipboard-write; publickey-credentials-get; publickey-credentials-create; xr-spatial-tracking";
-
 /** Pasado este tiempo sin terminar de cargar, se ofrece una salida. */
 const SLOW_MS = 10_000;
 
 const noopSubscribe = () => () => {};
+const readOrigin = () => window.location.origin;
+const noOrigin = () => null;
 
 /*
  * Los avisos de Web3 ya vistos, guardados en el navegador. Se leen con
@@ -95,6 +82,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const external = isExternal(game);
   const blocked = game.embeddable === false;
+  // El origen del hub decide si un build alojado en otro origen puede llevar
+  // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
+  const hubOrigin = useSyncExternalStore(noopSubscribe, readOrigin, noOrigin);
+  const policy = framePolicy(game, hubOrigin);
   const canFullscreen = useSyncExternalStore(
     noopSubscribe,
     () => Boolean(document.fullscreenEnabled),
@@ -142,9 +133,11 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // servidor, el iframe podría terminar de cargar antes de que React conecte
   // onLoad y el juego quedaría tapado por la pantalla de carga.
   // El iframe recién existe cuando el aviso de Web3 (si hay) quedó atrás.
+  // También espera a saber el origen del hub: el sandbox tiene que estar en su
+  // valor final antes de navegar, porque se aplica al cargar el documento.
   useEffect(() => {
-    if (open && frameRef.current) frameRef.current.src = game.entry;
-  }, [game.entry, open]);
+    if (open && hubOrigin && frameRef.current) frameRef.current.src = game.entry;
+  }, [game.entry, open, hubOrigin]);
 
   useEffect(() => {
     if (loaded || blocked || !open) return;
@@ -170,8 +163,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     void reportScore(game.id, best, address, live.current.name);
   }, [ready, game.sdk, game.id, address, best]);
 
+  const { messageOrigins } = policy;
+  const originsKey = messageOrigins.join(" ");
   useEffect(() => {
-    const gameOrigin = external ? new URL(game.entry).origin : null;
+    const accepted = originsKey.split(" ");
 
     // Anota un puntaje: el récord local y, si hay cuenta, el ranking.
     const save = (value: number) => {
@@ -186,18 +181,19 @@ export function GamePlayer({ game }: { game: GameManifest }) {
 
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
-      if (gameOrigin && event.origin !== gameOrigin) return;
+      if (!accepted.includes(event.origin)) return;
       const msg = parseHubMessage(event.data);
       if (!msg) return;
       const { profileId: pid, name, address } = live.current;
 
       switch (msg.type) {
-        case "sgh:ready":
-          frameRef.current?.contentWindow?.postMessage(
-            { type: "sgh:init", player: { name, address }, gameId: game.id },
-            "*",
-          );
+        case "sgh:ready": {
+          const init = { type: "sgh:init", player: { name, address }, gameId: game.id };
+          const route = initRoute(accepted, event.origin, event.ports.length > 0);
+          if (route?.via === "origin") frameRef.current?.contentWindow?.postMessage(init, route.targetOrigin);
+          else if (route?.via === "port") event.ports[0].postMessage(init);
           break;
+        }
         case "sgh:score":
           setScore(Math.floor(msg.value));
           break;
@@ -220,7 +216,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [game, external, toast, t, formatScore]);
+  }, [game, originsKey, toast, t, formatScore]);
 
   const fullscreen = () => {
     const el = stageRef.current;
@@ -389,8 +385,8 @@ export function GamePlayer({ game }: { game: GameManifest }) {
                 // Los juegos de teclado responden sin que haya que hacer clic primero.
                 frameRef.current?.focus();
               }}
-              sandbox={external ? SANDBOX_EXTERNAL : SANDBOX_LOCAL}
-              allow={external ? ALLOW_EXTERNAL : ALLOW_LOCAL}
+              sandbox={policy.sandbox}
+              allow={policy.allow}
               referrerPolicy="strict-origin-when-cross-origin"
               className={`absolute inset-0 h-full w-full border-0 transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
             />
