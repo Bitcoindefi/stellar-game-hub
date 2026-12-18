@@ -544,6 +544,7 @@ add(
                 '<button class="message-body-dismiss" type="submit" value="ok">',
                 '<button class="message-body-dismiss" type="button" value="ok" onclick="this.closest(\'dialog\').close(this.value)">',
             ),
+            Edit("index.html", r"(value=\"offline-ai\"\s+checked)\s+autofocus", r"\1", regex=True),
         ],
         changes=[
             "Se llama \"Cuatro en línea\" (el título original usa una marca registrada). Los textos en inglés de adentro del juego se reescribieron a mano (\"Four in a row\", \"Game board\"), sin el nombre original.",
@@ -551,6 +552,7 @@ add(
             "Rutas relativas en vez de https://kenrick95.github.io/c4/ (el build de gh-pages trae la base absoluta).",
             "Saca el modo online, que se conecta al servidor del autor (wss://c4-server.fly.dev): quedan contra la IA y dos jugadores en el mismo dispositivo.",
             "Los botones de los diálogos (\"Start game\" y \"OK\") cierran el diálogo con un clic en vez de mandar el formulario: el iframe del hub no tiene allow-forms.",
+            "Saca el autofocus del primer modo de juego: en un iframe de otro origen Chrome lo bloquea y lo anota como error en la consola.",
         ],
         notes=[
             "El build es la rama gh-pages en el commit de arriba, que el autor generó desde kenrick95/c4@5341678b93053d21920a9520899f8db983fd618f.",

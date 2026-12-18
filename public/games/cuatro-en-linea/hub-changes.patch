@@ -102,7 +102,15 @@
        </p>
        <h2>Game Settings</h2>
        <form method="dialog" class="game-settings-form">
-@@ -202,17 +192,6 @@
+@@ -175,7 +165,6 @@
+                   name="mode"
+                   value="offline-ai"
+                   checked
+-                  autofocus
+                 />
+                 Offline: Human player vs AI player</label
+               >
+@@ -202,17 +191,6 @@
                  Spectator: AI player vs AI player</label
                >
              </li>
@@ -120,7 +128,7 @@
            </ul>
          </fieldset>
          <label class="game-settings-player-1-name-label" for="player-1-name">
-@@ -237,7 +216,7 @@
+@@ -237,7 +215,7 @@
            name="player-2-name"
            placeholder="Player 2"
          />
@@ -129,7 +137,7 @@
            Start game
          </button>
        </form>
-@@ -273,7 +252,7 @@
+@@ -273,7 +251,7 @@
      <dialog class="message-body" aria-labelledby="message-title">
        <form method="dialog" class="message-form">
          <div class="message-body-content"></div>
