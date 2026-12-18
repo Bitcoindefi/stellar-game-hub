@@ -9,6 +9,7 @@ import { generalGames, otherChainGames, searchGames, stellarWeb3Games } from "@/
 import { genreLabel } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
 import { splitLocale } from "@/lib/i18n/config";
+import { useRemovedGames } from "@/lib/takedowns/client";
 
 const MAX_RESULTS = 6;
 
@@ -40,14 +41,15 @@ export function HeaderSearch() {
   const [cursor, setCursor] = useState(-1);
 
   const term = q.trim();
+  const removed = useRemovedGames();
   const results = useMemo(() => {
     if (!term) return [];
     const general = searchGames(term, generalGames, lang);
     const web3 = searchGames(term, stellarWeb3Games, lang);
     const other = inOther ? searchGames(term, otherChainGames, lang) : [];
     const ordered = inOther ? [...other, ...web3, ...general] : inWeb3 ? [...web3, ...general] : [...general, ...web3];
-    return ordered.slice(0, MAX_RESULTS);
-  }, [term, lang, inWeb3, inOther]);
+    return ordered.filter((g) => !removed.has(g.id)).slice(0, MAX_RESULTS);
+  }, [term, lang, inWeb3, inOther, removed]);
   const showList = open && term.length > 0;
 
   useEffect(() => {

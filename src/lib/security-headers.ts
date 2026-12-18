@@ -1,5 +1,5 @@
 import { games } from "./games/catalog";
-import { frameSources } from "./games/frame-policy";
+import { frameSources, ORIGINS } from "./games/frame-policy";
 import { passkeyConfig, stellar } from "./stellar/config";
 
 /**
@@ -163,6 +163,16 @@ export function securityHeaderRules(opts: CspOptions = {}) {
       source: "/((?!games/|sdk/).*)",
       headers: [{ key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games), opts) }],
     },
-    { source: "/games/:path*", headers: [{ key: "Content-Security-Policy-Report-Only", value: gamesCsp() }] },
+    // Con un origen de juegos, a los builds los embebe el hub desde otro
+    // origen: frame-ancestors lista los del hub en vez de 'self'.
+    {
+      source: "/games/:path*",
+      headers: [
+        {
+          key: "Content-Security-Policy-Report-Only",
+          value: gamesCsp(ORIGINS.gamesOrigin ? [...ORIGINS.hubOrigins] : ["'self'"]),
+        },
+      ],
+    },
   ];
 }

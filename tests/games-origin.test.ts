@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+import { games } from "@/lib/games/catalog";
+import { commitUrl, creditsProblems, hostedGames, shortCommit } from "@/lib/games/credits";
+import { devGames } from "@/lib/games/dev-games";
+import { framePolicy, frameProfile, frameSources, playEntry, type OriginConfig } from "@/lib/games/frame-policy";
+import type { GameManifest, OpenSourceInfo } from "@/lib/games/types";
+
+const HUB = "https://stellargame.vercel.app";
+const GAMES = "https://sgh-juegos.vercel.app";
+const SHA = "0123456789abcdef0123456789abcdef01234567";
+
+/** Con el origen de juegos configurado (NEXT_PUBLIC_GAMES_ORIGIN). */
+const WITH_ORIGIN: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [GAMES], gamesOrigin: GAMES };
+/** Como hoy en producción: sin origen de juegos. */
+const WITHOUT: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [] };
+
+const MIT: OpenSourceInfo = {
+  holder: "Gabriele Cirulli",
+  upstreamUrl: "https://github.com/gabrielecirulli/2048",
+  commit: SHA,
+  codeLicense: "MIT",
+  licenseTextUrl: "/games/2048/LICENSE.txt",
+  assetsLicense: "MIT",
+};
+
+function game(over: Partial<GameManifest> = {}): GameManifest {
+  return {
+    id: "2048",
+    title: "2048",
+    tagline: "",
+    description: "",
+    genres: ["Puzzle"],
+    entry: "/games/2048/index.html",
+    controls: "",
+    orientation: "any",
+    author: { name: "Gabriele Cirulli" },
+    license: "MIT",
+    origin: "third-party",
+    openSource: MIT,
+    sdk: false,
+    achievements: [],
+    cover: { from: "#000", to: "#fff", glyph: "grid" },
+    ...over,
+  };
+}
+
+describe("origen de juegos separado", () => {
+  it("con NEXT_PUBLIC_GAMES_ORIGIN, un build alojado se carga desde ese origen y puede guardar", () => {
+    const g = game();
+    expect(playEntry(g, WITH_ORIGIN)).toBe(`${GAMES}/games/2048/index.html`);
+    const p = framePolicy(g, HUB, WITH_ORIGIN);
+    expect(p.profile).toBe("hosted-origin");
+    expect(p.sandbox.split(" ")).toContain("allow-same-origin");
+    expect(p.messageOrigins).toEqual([GAMES]);
+  });
+
+  it("sin la variable se carga del hub, con origen opaco, como hoy", () => {
+    const g = game();
+    expect(playEntry(g, WITHOUT)).toBe("/games/2048/index.html");
+    const p = framePolicy(g, HUB, WITHOUT);
+    expect(p.profile).toBe("hosted-opaque");
+    expect(p.sandbox.split(" ")).not.toContain("allow-same-origin");
+    expect(p.messageOrigins).toEqual(["null"]);
+  });
+
+  it("antes de saber el origen del hub (render del servidor), opaco", () => {
+    expect(frameProfile(game(), null, WITH_ORIGIN)).toBe("hosted-opaque");
+  });
+
+  it("los juegos de otros sitios no cambian", () => {
+    const external = game({ entry: "https://juego.example.com/", openSource: undefined, origin: "third-party" });
+    expect(playEntry(external, WITH_ORIGIN)).toBe("https://juego.example.com/");
+    expect(frameProfile(external, HUB, WITH_ORIGIN)).toBe("external");
+  });
+
+  it("un origen de juegos mal puesto en el propio hub nunca da allow-same-origin", () => {
+    const wrong: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [HUB], gamesOrigin: HUB };
+    expect(frameProfile(game(), HUB, wrong)).toBe("hosted-opaque");
+  });
+
+  it("en local, el origen de juegos tiene que ser otro nombre que localhost", () => {
+    const local = "http://juegos.localhost:4431";
+    const config: OriginConfig = { hubOrigins: [], gamesOrigins: [local], gamesOrigin: local };
+    expect(frameProfile(game(), "http://127.0.0.1:4430", config)).toBe("hosted-origin");
+    const sameHost: OriginConfig = { hubOrigins: [], gamesOrigins: ["http://127.0.0.1:4431"], gamesOrigin: "http://127.0.0.1:4431" };
+    expect(frameProfile(game(), "http://127.0.0.1:4430", sameHost)).toBe("hosted-opaque");
+  });
+
+  it("todo lo que viene del origen de juegos es un build alojado, aunque le falte openSource", () => {
+    const g = game({ entry: `${GAMES}/games/x/index.html`, openSource: undefined });
+    expect(frameProfile(g, HUB, WITH_ORIGIN)).toBe("hosted-origin");
+    expect(framePolicy(g, HUB, WITH_ORIGIN).sandbox).not.toContain("allow-popups");
+  });
+
+  it("el origen de juegos entra al frame-src de la CSP sólo si hay builds alojados", () => {
+    expect(frameSources([game()], WITH_ORIGIN)).toEqual([GAMES]);
+    expect(frameSources([game()], WITHOUT)).toEqual([]);
+  });
+});
+
+describe("créditos de los builds alojados", () => {
+  it("un build completo no tiene nada pendiente", () => {
+    expect(creditsProblems(game())).toEqual([]);
+  });
+
+  it("un juego de otro sitio no necesita créditos de build", () => {
+    expect(creditsProblems(game({ entry: "https://juego.example.com/", openSource: undefined }))).toEqual([]);
+  });
+
+  it("marca cada dato que falta", () => {
+    expect(creditsProblems(game({ openSource: undefined }))).toEqual(["openSource"]);
+    const empty = { ...MIT, holder: " ", licenseTextUrl: "LICENSE", upstreamUrl: "http://x.com", commit: "abc123", assetsLicense: "" };
+    expect(creditsProblems(game({ openSource: empty }))).toEqual(["holder", "licenseTextUrl", "upstreamUrl", "commit", "assetsLicense"]);
+  });
+
+  it("el commit exacto es obligatorio salvo en los juegos propios", () => {
+    const noCommit = { ...MIT, commit: undefined };
+    expect(creditsProblems(game({ openSource: noCommit }))).toEqual(["commit"]);
+    expect(creditsProblems(game({ openSource: noCommit, origin: "original" }))).toEqual([]);
+  });
+
+  it("GPL y MPL piden el código exacto y los scripts del build", () => {
+    const gpl = { ...MIT, codeLicense: "GPL-3.0-or-later" };
+    expect(creditsProblems(game({ openSource: gpl }))).toEqual(["sourceUrl", "buildScriptsUrl"]);
+    const complete = {
+      ...gpl,
+      sourceUrl: `https://github.com/x/y/tree/${SHA}`,
+      buildScriptsUrl: "https://github.com/Bitcoindefi/stellar-game-hub/tree/main/ports/y",
+    };
+    expect(creditsProblems(game({ openSource: complete, origin: "port" }))).toEqual([]);
+    expect(creditsProblems(game({ openSource: { ...MIT, codeLicense: "MPL-2.0" } }))).toEqual(["sourceUrl", "buildScriptsUrl"]);
+  });
+
+  it("enlaza el commit en GitHub, GitLab y Codeberg; en otro lado, sólo el hash", () => {
+    expect(commitUrl("https://github.com/hextris/hextris", SHA)).toBe(`https://github.com/hextris/hextris/commit/${SHA}`);
+    expect(commitUrl("https://github.com/a/b.git", SHA)).toBe(`https://github.com/a/b/commit/${SHA}`);
+    expect(commitUrl("https://gitlab.com/a/b", SHA)).toBe(`https://gitlab.com/a/b/-/commit/${SHA}`);
+    expect(commitUrl("https://codeberg.org/a/b", SHA)).toBe(`https://codeberg.org/a/b/commit/${SHA}`);
+    expect(commitUrl("https://example.com/a/b", SHA)).toBeNull();
+    expect(commitUrl("https://github.com/a", SHA)).toBeNull();
+    expect(commitUrl("https://github.com/a/b", "abc")).toBeNull();
+    expect(shortCommit(SHA)).toBe("0123456");
+  });
+
+  it("todo build alojado del catálogo tiene sus créditos completos", () => {
+    for (const g of hostedGames(games)) expect(creditsProblems(g), g.id).toEqual([]);
+  });
+
+  it("los juegos de prueba no están en el catálogo de producción", () => {
+    expect(devGames).toEqual([]);
+    expect(games.some((g) => g.id.startsWith("_"))).toBe(false);
+  });
+});

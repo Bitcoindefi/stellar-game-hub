@@ -89,6 +89,8 @@ export const en: Dictionary = {
   },
 
   home: {
+    legalCredits: "Credits and licenses",
+    legalTakedown: "Report or request removal",
     continueTitle: "Keep playing",
     continueLink: "Your library",
     podiumTitle: "Stellar Hacks: ZK Gaming winners",
@@ -240,6 +242,8 @@ export const en: Dictionary = {
   },
 
   play: {
+    report: "Report",
+    reportLabel: "Report this game or request its removal",
     exit: (title) => `Leave ${title}`,
     exitShort: "Leave",
     metaTitle: (title) => `Playing ${title}`,
@@ -472,6 +476,112 @@ export const en: Dictionary = {
     creditTitle: "How to give credit under CC BY 4.0",
     creditBody: "A line like this in the game's credits, for each model. If you changed it, say it's a modified version.",
     licenseLink: "Read the full license",
+  },
+
+  licensePanel: {
+    title: "License and code",
+    hosted: "The hub serves this build from its own servers, under its authors' license.",
+    port: "Unofficial web port: we compiled it from the original source code. Its authors didn't make it and don't endorse it.",
+    external: "It runs from its own site: the hub doesn't copy or host its code.",
+    holder: "Copyright holder",
+    codeLicense: "Code license",
+    fullText: "full text",
+    assets: "Art and sound",
+    upstream: "Original project",
+    version: "Version",
+    commit: (sha: string) => `commit ${sha}`,
+    source: "Exact source code",
+    sourceLink: "See the code of this build",
+    buildScripts: "How we built it",
+    buildScriptsLink: "Build scripts and patches",
+    license: "License",
+    code: "Source code",
+    noCode: "No public code",
+    report: "Report or request removal",
+    allCredits: "All credits",
+  },
+
+  credits: {
+    metaTitle: "Credits and licenses",
+    metaDescription: "Who made each game on Stellar Game Hub, under which license, and where its code lives.",
+    title: "Credits and licenses",
+    intro: "Who made each game on the hub, under which license, and where its code lives.",
+    hostedTitle: "Games hosted by the hub",
+    hostedIntro:
+      "Builds the hub serves itself: open source games that were already on the web and ports we compiled. Each one with its full license and the exact commit it comes from.",
+    hostedEmpty: "The hub doesn't host any games yet: they all run from their own sites.",
+    portBadge: "Unofficial web port",
+    externalTitle: "Games from other sites",
+    externalIntro:
+      "They run from each author's site, inside an iframe. The hub doesn't copy or host their code; the license is the one each game declares.",
+    colGame: "Game",
+    colAuthor: "Author",
+    colLicense: "License",
+    colCode: "Code",
+    repo: "Repository",
+    hubTitle: "The hub",
+    hubBody: "Stellar Game Hub's code is open source, under the MIT license.",
+    hubLink: "Read the license",
+    reportTitle: "Is something here yours?",
+    reportBody: "If a game uses something of yours without permission or breaks its license, let us know: we reply within 72 hours.",
+    reportLink: "How to request a removal",
+  },
+
+  takedown: {
+    metaTitle: "Report a game or request a removal",
+    metaDescription: "How to tell Stellar Game Hub that a game uses something of yours without permission, and what happens in the next 72 hours.",
+    title: "Report a game or request a removal",
+    intro:
+      "If a game on the hub uses something of yours without permission, or breaks its license, let us know. We review every notice and reply within 72 hours.",
+    whatTitle: "What the notice needs to say",
+    whatItems: [
+      "Which game it is: the link to its page on the hub.",
+      "Who you are and what right you hold over the work: author, rights holder or representative.",
+      "Which work it is and where the original is published.",
+      "Which part of the game uses it.",
+      "What you're asking for: removing the game, fixing its credits or something else.",
+      "How we can reach you.",
+      "A good-faith statement that what you say is true and that you have the right to make the claim.",
+    ],
+    sendTitle: "Where to send it",
+    sendEmail: "Send the notice by email",
+    sendIssue: "Open a notice on GitHub",
+    emailNote: (email: string) => `Your email app opens with the notice ready, addressed to ${email}.`,
+    issueWarn:
+      "GitHub issues are public: don't include personal data. If you need to, ask for a private channel there and we'll continue that way.",
+    forGame: (title: string) => `Notice about ${title}.`,
+    subject: (title: string) => `Removal request: ${title}`,
+    subjectGeneric: "Removal request",
+    template: (gameUrl: string) =>
+      [
+        `Game: ${gameUrl}`,
+        "Who I am and what right I hold over the work (author, rights holder or representative):",
+        "Which work it is and where the original is published:",
+        "Which part of the game uses it:",
+        "What I'm asking for (remove the game, fix the credits, something else):",
+        "How to reach me (if this notice is public, don't include personal data: ask for a private channel):",
+        "",
+        "I state in good faith that what I say in this notice is true and that I have the right to make this claim over the work.",
+      ].join("\n"),
+    afterTitle: "What happens next",
+    afterItems: [
+      "Within 72 hours of receiving the notice we reply with what we decided: removing the game, fixing its credits or explaining why it stays.",
+      "If the notice is clear, we can take the game down while we review it. Removals apply within minutes, without waiting for a deploy: the page, the launcher and the build stop being served, and the game leaves the store and search.",
+      "Every notice and every removal is logged with its date.",
+    ],
+    counterTitle: "If we removed your game",
+    counterBody:
+      "If you're the author and believe the removal is a mistake, reply through the same channel with your reasons. If it's warranted, we put it back.",
+    otherTitle: "Other reports",
+    otherBody: "A broken game, inappropriate content or something that doesn't do what it says: use the same channel and tell us what you saw.",
+    creditsLink: "See the credits and licenses of every game",
+  },
+
+  gone: {
+    title: "This game is no longer available",
+    body: "We removed it from the hub after a notice. If you're the author and believe it's a mistake, write to us.",
+    store: "Go to the store",
+    legal: "Removals and notices",
   },
 
   offline: {

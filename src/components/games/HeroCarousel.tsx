@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameManifest } from "@/lib/games/types";
 import { localize } from "@/lib/games/i18n";
+import { useVisibleGames } from "@/lib/takedowns/client";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
@@ -21,7 +22,9 @@ const SWIPE_PX = 48;
  * encima, con el foco adentro, al tocar, con la pestaña oculta o si el sistema
  * pide menos movimiento.
  */
-export function HeroCarousel({ games, label }: { games: GameManifest[]; label?: string }) {
+export function HeroCarousel({ games: all, label }: { games: GameManifest[]; label?: string }) {
+  // Sin los dados de baja (ver src/lib/takedowns/client.ts).
+  const games = useVisibleGames(all);
   const lang = useLang();
   const t = useT();
   const [index, setIndex] = useState(0);
@@ -47,7 +50,8 @@ export function HeroCarousel({ games, label }: { games: GameManifest[]; label?: 
   }, [index, paused, games.length]);
 
   if (games.length === 0) return null;
-  const active = localize(games[index], lang);
+  // Si una baja achicó la lista, el índice puede haber quedado afuera.
+  const active = localize(games[index % games.length], lang);
   const go = (step: number) => setIndex((i) => (i + step + games.length) % games.length);
 
   return (

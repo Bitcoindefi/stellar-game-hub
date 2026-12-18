@@ -14,7 +14,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "scrape:web3": "tsx scripts/scrape-web3-games.ts",
     "check:games": "tsx scripts/check-games.ts",
-    "check:ranking": "tsx scripts/check-ranking.ts"
+    "check:ranking": "tsx scripts/check-ranking.ts",
+    "takedown": "tsx scripts/takedown.ts"
   },
   "dependencies": {
     "@cosmosapp/pay_sdk": "^2.5.0",

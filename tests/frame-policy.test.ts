@@ -58,7 +58,13 @@ const stellarChain = (wallet: ChainInfo["wallet"]): ChainInfo => ({
   features: [],
 });
 
-const openSource = { upstreamUrl: "https://github.com/x/y", codeLicense: "MIT", assetsLicense: "MIT" };
+const openSource = {
+  holder: "X",
+  upstreamUrl: "https://github.com/x/y",
+  codeLicense: "MIT",
+  licenseTextUrl: "/games/y/LICENSE.txt",
+  assetsLicense: "MIT",
+};
 
 describe("perfiles del iframe", () => {
   it("un juego de otro sitio corre con su propio origen y popups", () => {

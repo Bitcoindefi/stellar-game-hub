@@ -92,6 +92,8 @@ export const es = {
   },
 
   home: {
+    legalCredits: "Créditos y licencias",
+    legalTakedown: "Reportar o pedir baja",
     continueTitle: "Seguir jugando",
     continueLink: "Tu biblioteca",
     podiumTitle: "Podio de Stellar Hacks: ZK Gaming",
@@ -243,6 +245,8 @@ export const es = {
   },
 
   play: {
+    report: "Reportar",
+    reportLabel: "Reportar este juego o pedir su baja",
     exit: (title: string) => `Salir de ${title}`,
     exitShort: "Salir",
     metaTitle: (title: string) => `Jugando ${title}`,
@@ -476,6 +480,112 @@ export const es = {
     creditTitle: "Cómo dar crédito con CC BY 4.0",
     creditBody: "Una línea así en los créditos del juego, por cada modelo. Si lo cambiaste, aclará que es una versión modificada.",
     licenseLink: "Leer la licencia completa",
+  },
+
+  licensePanel: {
+    title: "Licencia y código",
+    hosted: "El hub sirve este build desde sus propios servidores, con la licencia de sus autores.",
+    port: "Port web no oficial: lo compilamos nosotros a partir del código original. Sus autores no lo hicieron ni lo respaldan.",
+    external: "Corre desde su propio sitio: el hub no copia ni aloja su código.",
+    holder: "Titular",
+    codeLicense: "Licencia del código",
+    fullText: "texto completo",
+    assets: "Gráficos y sonido",
+    upstream: "Proyecto original",
+    version: "Versión",
+    commit: (sha: string) => `commit ${sha}`,
+    source: "Código fuente exacto",
+    sourceLink: "Ver el código de este build",
+    buildScripts: "Cómo lo armamos",
+    buildScriptsLink: "Scripts y parches del build",
+    license: "Licencia",
+    code: "Código fuente",
+    noCode: "Sin código público",
+    report: "Reportar o pedir baja",
+    allCredits: "Todos los créditos",
+  },
+
+  credits: {
+    metaTitle: "Créditos y licencias",
+    metaDescription: "Quién hizo cada juego del Stellar Game Hub, con qué licencia y dónde está su código.",
+    title: "Créditos y licencias",
+    intro: "Quién hizo cada juego del hub, con qué licencia y dónde está su código.",
+    hostedTitle: "Juegos alojados en el hub",
+    hostedIntro:
+      "Builds que sirve el propio hub: juegos open source que ya eran web y ports que compilamos nosotros. Cada uno con su licencia completa y el commit exacto del que sale.",
+    hostedEmpty: "Todavía no hay juegos alojados en el hub: todos corren desde su propio sitio.",
+    portBadge: "Port web no oficial",
+    externalTitle: "Juegos de otros sitios",
+    externalIntro:
+      "Corren desde el sitio de cada autor, adentro de un iframe. El hub no copia ni aloja su código; la licencia es la que declara cada uno.",
+    colGame: "Juego",
+    colAuthor: "Autor",
+    colLicense: "Licencia",
+    colCode: "Código",
+    repo: "Repositorio",
+    hubTitle: "El hub",
+    hubBody: "El código de Stellar Game Hub es open source, con licencia MIT.",
+    hubLink: "Ver la licencia",
+    reportTitle: "¿Algo de acá es tuyo?",
+    reportBody: "Si un juego usa algo tuyo sin permiso o no cumple su licencia, avisanos: respondemos dentro de las 72 horas.",
+    reportLink: "Cómo pedir una baja",
+  },
+
+  takedown: {
+    metaTitle: "Reportar un juego o pedir una baja",
+    metaDescription: "Cómo avisarle al Stellar Game Hub que un juego usa algo tuyo sin permiso, y qué pasa en las 72 horas siguientes.",
+    title: "Reportar un juego o pedir una baja",
+    intro:
+      "Si un juego del hub usa algo tuyo sin permiso, o no cumple su licencia, avisanos. Revisamos cada aviso y respondemos dentro de las 72 horas.",
+    whatTitle: "Qué tiene que decir el aviso",
+    whatItems: [
+      "Qué juego es: el link a su ficha en el hub.",
+      "Quién sos y qué derecho tenés sobre la obra: autor, titular o representante.",
+      "Qué obra es y dónde está publicado el original.",
+      "Qué parte del juego la usa.",
+      "Qué pedís: sacar el juego, corregir sus créditos u otra cosa.",
+      "Cómo te contactamos.",
+      "Que declarás de buena fe que lo que decís es cierto y que tenés derecho a reclamar.",
+    ],
+    sendTitle: "A dónde mandarlo",
+    sendEmail: "Mandar el aviso por mail",
+    sendIssue: "Abrir un aviso en GitHub",
+    emailNote: (email: string) => `Se abre tu programa de mail con el aviso armado, dirigido a ${email}.`,
+    issueWarn:
+      "Los issues de GitHub son públicos: no pongas datos personales. Si hace falta, pedí ahí un canal privado y seguimos por ese lado.",
+    forGame: (title: string) => `Aviso sobre ${title}.`,
+    subject: (title: string) => `Pedido de baja: ${title}`,
+    subjectGeneric: "Pedido de baja",
+    template: (gameUrl: string) =>
+      [
+        `Juego: ${gameUrl}`,
+        "Quién soy y qué derecho tengo sobre la obra (autor, titular o representante):",
+        "Qué obra es y dónde está publicado el original:",
+        "Qué parte del juego la usa:",
+        "Qué pido (sacar el juego, corregir los créditos, otra cosa):",
+        "Cómo me contactan (si este aviso es público, no pongas datos personales: pedí un canal privado):",
+        "",
+        "Declaro de buena fe que lo que digo en este aviso es cierto y que tengo derecho a reclamar por esta obra.",
+      ].join("\n"),
+    afterTitle: "Qué pasa después",
+    afterItems: [
+      "Dentro de las 72 horas de recibido el aviso te respondemos con lo que decidimos: sacar el juego, corregir sus créditos o explicarte por qué se queda.",
+      "Si el aviso es claro, podemos sacar el juego mientras lo revisamos. La baja se aplica en minutos, sin esperar un deploy: la ficha, el launcher y el build dejan de servirse, y el juego sale de la tienda y de la búsqueda.",
+      "Cada aviso y cada baja quedan anotados con su fecha.",
+    ],
+    counterTitle: "Si sacamos tu juego",
+    counterBody:
+      "Si sos el autor y creés que la baja es un error, respondé por el mismo canal con tus razones. Si corresponde, lo volvemos a publicar.",
+    otherTitle: "Otros reportes",
+    otherBody: "Un juego roto, contenido que no corresponde o algo que no hace lo que dice: usá el mismo canal y contanos qué viste.",
+    creditsLink: "Ver los créditos y las licencias de cada juego",
+  },
+
+  gone: {
+    title: "Este juego ya no está disponible",
+    body: "Lo sacamos del hub después de un aviso. Si sos el autor y creés que es un error, escribinos.",
+    store: "Ir a la tienda",
+    legal: "Bajas y avisos",
   },
 
   offline: {

@@ -24,6 +24,11 @@ import { isExternal, type FramePermission, type GameManifest } from "./types";
  *    seguro y le devuelve localStorage e IndexedDB, que es como guardan casi
  *    todos los ports.
  *
+ * Origen de juegos (`NEXT_PUBLIC_GAMES_ORIGIN`): si está, los builds alojados
+ * (`entry` en `/games/<id>/...`) se cargan desde ese origen y no desde el
+ * hub (ver `playEntry`), y van al perfil "hosted-origin". Sin la variable
+ * (desarrollo local, producción de hoy) se cargan del hub, con origen opaco.
+ *
  * Permisos del navegador (atributo `allow`): pantalla completa, autoplay y
  * gamepad para todos. Portapapeles (sólo escribir, y con un gesto del jugador)
  * para los juegos externos, que lo usan para copiar links. Passkeys sólo para
@@ -51,7 +56,15 @@ export type FramePolicy = {
  *    build alojado puede llevar allow-same-origin. Vacía hasta que exista el
  *    origen de juegos.
  */
-export type OriginConfig = { hubOrigins: readonly string[]; gamesOrigins: readonly string[] };
+export type OriginConfig = {
+  hubOrigins: readonly string[];
+  gamesOrigins: readonly string[];
+  /** El origen desde el que se sirven los builds alojados. Sin él, del hub. */
+  gamesOrigin?: string | null;
+};
+
+/** Dónde viven los builds alojados, dentro del hub y del origen de juegos. */
+export const HOSTED_PREFIX = "/games/";
 
 /** El origen de un documento con sandbox sin allow-same-origin. */
 export const OPAQUE_ORIGIN = "null";
@@ -145,8 +158,20 @@ export const ORIGINS: OriginConfig = {
       process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
     ].join(","),
   ),
-  gamesOrigins: parseOriginList(process.env.NEXT_PUBLIC_GAMES_ORIGINS),
+  gamesOrigins: parseOriginList([process.env.NEXT_PUBLIC_GAMES_ORIGINS, process.env.NEXT_PUBLIC_GAMES_ORIGIN].join(",")),
+  gamesOrigin: parseOriginList(process.env.NEXT_PUBLIC_GAMES_ORIGIN)[0] ?? null,
 };
+
+/**
+ * La URL que carga el iframe. Un build alojado (`/games/<id>/...`) se pide al
+ * origen de juegos si hay uno; todo lo demás, tal cual dice el manifiesto.
+ */
+export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): string {
+  if (config.gamesOrigin && game.entry.startsWith(HOSTED_PREFIX)) return `${config.gamesOrigin}${game.entry}`;
+  return game.entry;
+}
+
+const isAbsolute = (url: string) => /^https?:\/\//.test(url);
 
 /**
  * true si `origin` es del hub: el de la página actual, uno conocido o
@@ -169,12 +194,14 @@ export function isHubOrigin(origin: string, hubOrigin: string | null, config: Or
  * alojado va al perfil opaco: es el más restrictivo.
  */
 export function frameProfile(game: GameManifest, hubOrigin: string | null, config: OriginConfig = ORIGINS): FrameProfile {
-  if (!isExternal(game)) return "hosted-opaque";
-  const origin = originOf(game.entry);
+  const entry = playEntry(game, config);
+  if (!isAbsolute(entry)) return "hosted-opaque";
+  const origin = originOf(entry);
   // Una entrada en un origen del hub corre como el hub: nunca allow-same-origin.
   if (!origin || isHubOrigin(origin, hubOrigin, config)) return "hosted-opaque";
+  // Lo que viene del origen de juegos es un build alojado, declare o no su licencia.
+  if (config.gamesOrigins.includes(origin)) return hubOrigin ? "hosted-origin" : "hosted-opaque";
   if (!isHosted(game)) return "external";
-  if (hubOrigin && config.gamesOrigins.includes(origin)) return "hosted-origin";
   return "hosted-opaque";
 }
 
@@ -192,7 +219,7 @@ export function framePolicy(game: GameManifest, hubOrigin: string | null, config
   if (profile === "hosted-opaque") {
     messageOrigins.push(OPAQUE_ORIGIN);
   } else {
-    const origin = originOf(game.entry);
+    const origin = originOf(playEntry(game, config));
     if (origin) messageOrigins.push(origin);
     for (const extra of game.messageOrigins ?? []) {
       const o = secureOrigin(extra);
@@ -293,11 +320,12 @@ export function deliverInit(route: InitRoute, init: unknown, frameWindow: InitTa
 }
 
 /** Orígenes que el hub embebe en iframes: van al frame-src de la CSP. */
-export function frameSources(list: GameManifest[]): string[] {
+export function frameSources(list: GameManifest[], config: OriginConfig = ORIGINS): string[] {
   const out = new Set<string>();
   for (const g of list) {
-    if (g.embeddable === false || !isExternal(g)) continue;
-    const origin = originOf(g.entry);
+    const entry = playEntry(g, config);
+    if (g.embeddable === false || !isAbsolute(entry)) continue;
+    const origin = originOf(entry);
     if (origin) out.add(origin);
     for (const extra of g.messageOrigins ?? []) {
       const o = secureOrigin(extra);

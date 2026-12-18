@@ -262,6 +262,65 @@ siguen sin acceso al hub. También pueden abrir popups (wallets web) y usar
 passkeys. En los dos casos el launcher acepta mensajes sólo de la ventana de
 ese iframe.
 
+### Origen de juegos (para que los builds alojados guarden)
+
+Con origen opaco, un build alojado no puede usar `localStorage` ni
+`IndexedDB`, que es donde guardan casi todos los ports (Godot, Emscripten,
+love.js, pygbag). La salida es servir `public/games/` desde **otro sitio**, y
+ahí sí darle `allow-same-origin`: ese permiso vale para el origen de los
+juegos, no para el del hub, así que guarda sus partidas y sigue sin ver la
+sesión del jugador.
+
+- `NEXT_PUBLIC_GAMES_ORIGIN=https://<otro-sitio>`: los builds alojados
+  (`entry` en `/games/<id>/...`) se cargan desde ese origen, con el perfil
+  `hosted-origin` (ver [`frame-policy.ts`](src/lib/games/frame-policy.ts)).
+  El origen entra solo en el `frame-src` de la CSP del hub, y el
+  `frame-ancestors` de `/games/` pasa a listar los orígenes del hub (las dos
+  cosas en Report-Only).
+- Sin la variable (desarrollo local, producción de hoy) todo queda como
+  antes: los builds se cargan del hub, con origen opaco, y no guardan.
+
+Tiene que ser otro **sitio**, no sólo otro subdominio del mismo sitio.
+`vercel.app` está en la Public Suffix List, así que cada `*.vercel.app` es un
+sitio distinto: `sgh-juegos.vercel.app` y `stellargame.vercel.app` no
+comparten nada. Dos formas de armarlo (ninguna está creada todavía):
+
+1. **Un alias del mismo proyecto** (lo más simple). En Vercel, Settings ->
+   Domains del proyecto del hub, sumar un dominio `*.vercel.app` libre (por
+   ejemplo `sgh-juegos.vercel.app`) y poner
+   `NEXT_PUBLIC_GAMES_ORIGIN=https://sgh-juegos.vercel.app` en Production. Es
+   el mismo deploy con otro nombre: [`src/proxy.ts`](src/proxy.ts) reconoce
+   ese dominio y ahí sirve sólo `/games/` y `/sdk/`; cualquier otra ruta
+   redirige al hub, para que ninguna página del hub quede en el origen de los
+   juegos. Las bajas (ver abajo) valen en los dos dominios porque es el mismo
+   proxy.
+2. **Un proyecto aparte**, del mismo repo, para separar también los deploys.
+   Tiene que servir `public/games/` con las mismas reglas: la misma lista de
+   bajas (conectando el mismo store de Blob) y las mismas variables. La forma
+   más corta es que sea este mismo código desplegado otra vez, con
+   `NEXT_PUBLIC_GAMES_ORIGIN` apuntando a su propio dominio.
+
+Ojo con los previews: `NEXT_PUBLIC_GAMES_ORIGIN` se fija en el build, así que
+un preview que la tenga carga los builds desde el origen de producción. Para
+probar un build nuevo en un preview, dejá la variable sólo en Production.
+
+**Probarlo en local** (sin crear nada): el origen de juegos tiene que tener
+otro nombre que el del hub, porque `localhost` y `127.0.0.1` cuentan como el
+hub. Chrome resuelve cualquier `*.localhost` a la máquina local:
+
+```sh
+python3 -m http.server 4431 --bind 127.0.0.1 --directory public &
+NEXT_PUBLIC_GAMES_ORIGIN=http://juegos.localhost:4431 NEXT_PUBLIC_SGH_DEV_GAMES=1 pnpm build
+pnpm start -H 127.0.0.1 -p 4430
+# abrir http://127.0.0.1:4430/es/play/_savecheck
+```
+
+`NEXT_PUBLIC_SGH_DEV_GAMES=1` suma al catálogo "Prueba de guardado"
+(`public/games/_savecheck/`), que escribe y lee un contador en
+`localStorage` y en `IndexedDB` adentro del iframe: con el origen de juegos
+dice "guarda"; sin la variable, "no puede guardar", y el resto del hub sigue
+igual. Esa página nunca entra al catálogo de producción.
+
 ## Rankings
 
 Cada juego con `sdk: true` tiene una tabla con el mejor puntaje de cada
@@ -282,6 +341,62 @@ es la forma de comparar puntajes de juegos distintos.
   esto es un ranking de testnet, sin premios. Se valida que el juego use el
   SDK, que el puntaje entre en el `maxScore` del manifiesto y que la dirección
   sea una cuenta de Stellar. La versión verificable es la de la fase 2.
+
+## Créditos, licencias y bajas
+
+### Créditos
+
+[`/creditos`](https://stellargame.vercel.app/es/creditos) lista cada juego
+que sirve el hub y, aparte, los que corren desde su propio sitio. Cada ficha
+tiene además un panel **Licencia y código**. Un build alojado lleva en su
+manifiesto un `openSource` completo
+([`credits.ts`](src/lib/games/credits.ts) dice qué falta, y un test no deja
+entrar uno incompleto):
+
+- `holder` (titular), `codeLicense` y `licenseTextUrl` (el texto completo,
+  copiado junto al build o en el original);
+- `upstreamUrl` y `commit` (los 40 caracteres del commit exacto; no hace
+  falta en los juegos propios);
+- `assetsLicense` (y `assetsLicenseUrl` si es otra licencia);
+- si la licencia pide ofrecer el código (GPL, LGPL, AGPL, MPL): `sourceUrl`
+  (el código exacto de ese commit) y `buildScriptsUrl` (los scripts, parches
+  y UPSTREAM.txt de `ports/<id>/` en este repo).
+
+Un port lleva `origin: "port"` y se muestra como "port web no oficial".
+
+### Bajas sin redeploy
+
+La lista de bajas es un JSON privado en el mismo store de Vercel Blob que los
+rankings (`takedowns/v1/denylist.json`). [`src/proxy.ts`](src/proxy.ts) la lee
+en cada pedido a una ficha, un launcher o un archivo de `/games/<id>/`, con un
+minuto de cache por instancia, y responde **410** si el juego está de baja,
+en el hub y en el origen de juegos. El navegador pide `/api/takedowns` y
+esconde esos juegos de la tienda, el catálogo y la búsqueda, y el sitemap se
+arma en cada pedido sin ellos. Una baja llega a todo el sitio en uno o dos
+minutos.
+
+```sh
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown list
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown add hextris "aviso 2026-12-18 #3"
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown remove hextris
+```
+
+- `TAKEDOWN_BLOB_TOKEN` es el token de lectura y escritura del store de Blob
+  del hub. El script no corre sin esa variable y no lee `.env`: el token se
+  pasa a mano, cada vez.
+- Cada entrada guarda la fecha y el motivo: es el registro fechado de bajas.
+  En el motivo va un número de aviso o una frase, nunca datos personales.
+- Sin `BLOB_READ_WRITE_TOKEN` (local, tests) no hay bajas, salvo las de
+  `SGH_TAKEDOWNS_EXTRA` (ids separados por coma), que sirven para probar el
+  410 en local. Si Blob no responde, el hub sigue con la última lista que pudo
+  leer.
+- La baja definitiva (sacar el manifiesto y el build del repo) va en el
+  próximo deploy; la lista sólo hace que no haya que esperarlo.
+
+Cómo mandar un aviso: [`/legal/takedown`](https://stellargame.vercel.app/es/legal/takedown),
+con el plazo de 72 horas. Los avisos llegan a `NEXT_PUBLIC_TAKEDOWN_EMAIL` si
+está; si no, la página manda a abrir un issue en GitHub, que es público. La
+ficha de cada juego y el launcher tienen el link "Reportar o pedir baja".
 
 ## Mantenimiento semanal
 

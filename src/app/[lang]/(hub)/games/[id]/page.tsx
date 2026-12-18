@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GameIcon, GameShelf } from "@/components/games/GameCard";
 import { GameProgressPanel } from "@/components/games/GameProgressPanel";
+import { LicensePanel } from "@/components/games/LicensePanel";
 import { Leaderboard } from "@/components/rankings/Leaderboard";
 import { CoverArt } from "@/components/games/CoverArt";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
@@ -213,6 +214,13 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
               <GameProgressPanel game={game} mode="achievements" />
             </section>
           )}
+
+          <section aria-labelledby="licencia-y-codigo" className="mt-9">
+            <h2 id="licencia-y-codigo" className="heading mb-4 text-xl">
+              {t.licensePanel.title}
+            </h2>
+            <LicensePanel game={game} t={t} />
+          </section>
 
           <section className="mt-9 lg:hidden">
             <h2 className="heading mb-4 text-xl">{t.game.credits}</h2>

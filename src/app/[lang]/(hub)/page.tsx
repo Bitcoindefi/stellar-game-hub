@@ -130,6 +130,14 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
             {t.home.pitchModelsLink}
           </Link>
         </Pitch>
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-muted md:col-span-3 lg:col-span-4">
+          <Link href="/creditos" className="hover:text-text">
+            {t.home.legalCredits}
+          </Link>
+          <Link href="/legal/takedown" className="hover:text-text">
+            {t.home.legalTakedown}
+          </Link>
+        </p>
       </footer>
     </div>
   );

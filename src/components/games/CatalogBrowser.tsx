@@ -18,6 +18,7 @@ import {
   type Web3Filters,
 } from "@/lib/games/filters";
 import { genreLabel } from "@/lib/games/i18n";
+import { useVisibleGames } from "@/lib/takedowns/client";
 import type { GameManifest } from "@/lib/games/types";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -91,7 +92,9 @@ function Browser<F extends BaseFilters>({ spec }: { spec: Spec<F> }) {
   const params = useSearchParams();
   const lang = useLang();
   const t = useT();
-  const { games, genres, chains } = spec;
+  const { genres, chains } = spec;
+  // Sin los dados de baja (ver src/lib/takedowns/client.ts).
+  const games = useVisibleGames(spec.games);
 
   const fromUrl = useMemo(() => spec.parse(params), [params, spec]);
   const [filters, setFilters] = useState(fromUrl);

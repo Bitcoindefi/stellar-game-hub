@@ -1,4 +1,5 @@
 import type { GameManifest } from "./types";
+import { devGames } from "./dev-games";
 import { ecosystemGames } from "./ecosystem";
 import { otherEcosystemGames } from "./other-ecosystems";
 import type { Locale } from "@/lib/i18n/config";
@@ -7,9 +8,10 @@ import { isOtherChain, isStellarWeb3, normalize, section } from "./labels";
 
 /**
  * Catálogo del hub: sólo juegos reales. Para sumar uno, agregá su manifiesto
- * acá o en `ecosystem.ts` apuntando `entry` a la URL del juego. Si alguna vez
- * se aloja un build en el propio hub, va en `public/games/<id>/` y corre con
- * origen opaco (ver GamePlayer).
+ * acá o en `ecosystem.ts` apuntando `entry` a la URL del juego. Un build
+ * alojado va en `public/games/<id>/`, con `openSource` completo (ver
+ * credits.ts), y se carga del origen de juegos si hay uno (ver playEntry en
+ * frame-policy.ts).
  *
  * Cada juego propio está en la sección que corresponde a lo que hace el juego
  * mismo, revisado en su código el 2026-12-18:
@@ -157,9 +159,10 @@ const hubGames: GameManifest[] = [
 
 /**
  * Todo el catálogo. Primero lo del hub; después el ecosistema Stellar y al
- * final los juegos de otras cadenas.
+ * final los juegos de otras cadenas. Los de prueba (dev-games.ts) sólo
+ * existen en un build local con `NEXT_PUBLIC_SGH_DEV_GAMES=1`.
  */
-export const games: GameManifest[] = [...hubGames, ...ecosystemGames, ...otherEcosystemGames];
+export const games: GameManifest[] = [...hubGames, ...ecosystemGames, ...otherEcosystemGames, ...devGames];
 
 /** Sección "Juegos": los que no tocan ninguna cadena. */
 export const generalGames = games.filter((g) => section(g) === "juegos");

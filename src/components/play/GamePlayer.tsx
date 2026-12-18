@@ -7,7 +7,7 @@ import { Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc } from "@/lib/games/frame-policy";
+import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playEntry } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
@@ -91,6 +91,8 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const frameDoc = useRef(freshFrameDoc());
   const external = isExternal(game);
   const blocked = game.embeddable === false;
+  // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry).
+  const src = playEntry(game);
   // El origen del hub decide si un build alojado en otro origen puede llevar
   // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
   const hubOrigin = useSyncExternalStore(noopSubscribe, readOrigin, noOrigin);
@@ -147,8 +149,8 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   useEffect(() => {
     if (!open || !hubOrigin || !frameRef.current) return;
     frameDoc.current = freshFrameDoc();
-    frameRef.current.src = game.entry;
-  }, [game.entry, open, hubOrigin]);
+    frameRef.current.src = src;
+  }, [src, open, hubOrigin]);
 
   useEffect(() => {
     if (loaded || blocked || !open) return;
@@ -252,7 +254,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     setSlow(false);
     if (!frameRef.current) return;
     frameDoc.current = freshFrameDoc();
-    frameRef.current.src = game.entry;
+    frameRef.current.src = src;
   };
 
   return (
@@ -285,13 +287,24 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             </ToolButton>
           )}
           {external && !blocked && open && (
-            <a href={game.entry} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
+            <a href={src} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
               <ToolIcon>
                 <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
               </ToolIcon>
               <span className="hidden lg:inline">{t.newTab}</span>
             </a>
           )}
+          <Link
+            href={`/legal/takedown?juego=${encodeURIComponent(game.id)}`}
+            aria-label={t.reportLabel}
+            title={t.reportLabel}
+            className="btn btn-ghost btn-sm px-2 lg:px-3"
+          >
+            <ToolIcon>
+              <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+            </ToolIcon>
+            <span className="hidden lg:inline">{t.report}</span>
+          </Link>
           {/* iPhone no permite fullscreen fuera de <video>: ahí el botón no aparece. */}
           {canFullscreen && !blocked && open && (
             <ToolButton onClick={fullscreen} label={t.fullscreen}>
@@ -361,7 +374,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
                 <p className="mt-2 text-sm text-muted">
                   {game.chain && game.chain.name !== "Stellar" ? t.otherChainBody(game.chain.name) : t.blockedBody}
                 </p>
-                <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
+                <a href={src} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
                   {t.openGame(game.title)}
                 </a>
               </div>
@@ -384,7 +397,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
                       <div className="mt-3">
                         <p className="text-sm text-muted">{t.slow}</p>
                         {external ? (
-                          <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm mt-3">
+                          <a href={src} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm mt-3">
                             {t.slowOpen}
                           </a>
                         ) : (

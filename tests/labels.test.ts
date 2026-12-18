@@ -108,7 +108,13 @@ describe("builds alojados en el hub", () => {
   });
 
   it("marca el build GPL o MPL sin link al código", () => {
-    const info = { upstreamUrl: "https://example.com", codeLicense: "GPL-3.0", assetsLicense: "CC-BY-SA-4.0" };
+    const info = {
+      holder: "X",
+      upstreamUrl: "https://example.com",
+      codeLicense: "GPL-3.0",
+      licenseTextUrl: "https://example.com/COPYING",
+      assetsLicense: "CC-BY-SA-4.0",
+    };
     expect(sourceOfferMissing(info)).toBe(true);
     expect(sourceOfferMissing({ ...info, codeLicense: "MPL-2.0" })).toBe(true);
     expect(sourceOfferMissing({ ...info, sourceUrl: "  " })).toBe(true);

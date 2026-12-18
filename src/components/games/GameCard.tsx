@@ -3,6 +3,7 @@
 import type { GameManifest } from "@/lib/games/types";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { needsAgeGate } from "@/lib/games/labels";
+import { useRemovedGames, useVisibleGames } from "@/lib/takedowns/client";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
@@ -85,7 +86,9 @@ export function GameListRow({
 }) {
   const lang = useLang();
   const t = useT();
+  const removed = useRemovedGames();
   const g = localize(game, lang);
+  if (removed.has(game.id)) return null;
 
   return (
     <div className="flex items-center gap-3 py-3">
@@ -130,9 +133,10 @@ export function GameRows({
   /** Para listas bajo un título de Web3: las etiquetas no repiten "Web3". */
   compact?: boolean;
 }) {
+  const visible = useVisibleGames(games);
   return (
     <ul className={columns ? "grid gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
-      {games.map((g, i) => (
+      {visible.map((g, i) => (
         <li key={g.id} className="border-b border-line">
           <GameListRow game={g} rank={ranked ? i + 1 : undefined} detail={detail?.(g)} compact={compact} />
         </li>
@@ -163,7 +167,9 @@ export function GameCard({
 }) {
   const lang = useLang();
   const t = useT();
+  const removed = useRemovedGames();
   const g = localize(game, lang);
+  if (removed.has(game.id)) return null;
 
   return (
     <Link href={`/games/${g.id}`} className="group block w-full rounded-(--radius-screen) outline-offset-4">
@@ -208,8 +214,9 @@ export function GameShelf({
   compact?: boolean;
 }) {
   const t = useT();
-  if (games.length === 0) return null;
-  const mobileRows = showAll ? games : games.slice(0, 5);
+  const visible = useVisibleGames(games);
+  if (visible.length === 0) return null;
+  const mobileRows = showAll ? visible : visible.slice(0, 5);
   return (
     <>
       <section className="mt-9 lg:hidden">
@@ -218,7 +225,7 @@ export function GameShelf({
       </section>
       <div className="hidden lg:block">
         <RowScroller title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll}>
-          {games.map((g, i) => (
+          {visible.map((g, i) => (
             <li key={g.id} className="w-44 shrink-0 snap-start xl:w-48">
               <GameCard game={g} rank={ranked ? i + 1 : undefined} compact={compact} />
             </li>

@@ -4,14 +4,16 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { games } from "@/lib/games/catalog";
 import { usePlayerProgress } from "@/lib/progress";
+import { useRemovedGames } from "@/lib/takedowns/client";
 import { GameRows, SectionHeader } from "./GameCard";
 
 /** Los últimos juegos que abrió este jugador, del más reciente al más viejo. */
 export function useRecentGames(limit: number) {
   const { profileId } = useAuth();
   const progress = usePlayerProgress(profileId);
+  const removed = useRemovedGames();
   const recent = games
-    .filter((g) => progress[g.id]?.plays)
+    .filter((g) => progress[g.id]?.plays && !removed.has(g.id))
     .sort((a, b) => (progress[b.id]?.lastPlayedAt ?? 0) - (progress[a.id]?.lastPlayedAt ?? 0))
     .slice(0, limit);
   return { recent, progress };

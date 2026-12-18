@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n/config";
+import { DEV_GAMES_EN } from "./dev-games";
 import type { GameManifest } from "./types";
 
 /**
@@ -65,7 +66,7 @@ const PLACES_EN: Record<string, string> = {
 const DEFAULT_CONTROLS_ES = "Seguí las instrucciones del juego.";
 const DEFAULT_CONTROLS_EN = "Follow the in-game instructions.";
 
-export const EN: Record<string, GameText> = {
+const CATALOG_EN: Record<string, GameText> = {
   runa: {
     tagline: "The terminal RPG that became a 3D world.",
     description:
@@ -286,6 +287,9 @@ const cache = new Map<string, GameManifest>();
  * El manifiesto con sus textos en el idioma pedido. `genres` sigue con las
  * claves internas (se usan para filtrar); para mostrarlas, `genreLabel`.
  */
+/** Los textos en inglés por id. Los juegos de prueba suman los suyos sólo cuando existen. */
+export const EN: Record<string, GameText> = { ...CATALOG_EN, ...DEV_GAMES_EN };
+
 export function localize(game: GameManifest, lang: Locale): GameManifest {
   if (lang === "es") return game;
   const hit = cache.get(game.id);

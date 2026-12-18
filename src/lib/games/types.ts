@@ -60,12 +60,33 @@ export type ChainInfo = {
  * local lo lleva, sea port o no.
  */
 export type OpenSourceInfo = {
+  /** Titular de los derechos, como lo dice su LICENSE o su COPYING. */
+  holder: string;
   /** Repositorio o sitio del proyecto original. */
   upstreamUrl: string;
+  /**
+   * Commit exacto del original del que sale el build (40 caracteres hex).
+   * Obligatorio salvo para los juegos propios (`origin: "original"`), cuyo
+   * código vive en este repo.
+   */
+  commit?: string;
   /** Licencia del código, como identificador SPDX: "GPL-3.0-or-later", "MPL-2.0", "MIT". */
   codeLicense: string;
+  /**
+   * El texto completo de la licencia: el archivo que se copia junto al build
+   * (`/games/<id>/LICENSE.txt`) o un link https al del original en ese commit.
+   */
+  licenseTextUrl: string;
   /** Licencia de gráficos, sonido y música. */
   assetsLicense: string;
+  /** Texto completo de la licencia de los assets, si es otra que la del código. */
+  assetsLicenseUrl?: string;
+  /**
+   * Scripts, parches y UPSTREAM.txt con los que armamos el build
+   * (`ports/<id>/` en el repo del hub). Obligatorio si la licencia pide
+   * ofrecer el código: junto con `sourceUrl` es lo que permite rehacerlo.
+   */
+  buildScriptsUrl?: string;
   /**
    * El código fuente exacto del build que sirve el hub. Obligatorio si la
    * licencia del código pide ofrecerlo: GPL, AGPL, LGPL o MPL (ver
