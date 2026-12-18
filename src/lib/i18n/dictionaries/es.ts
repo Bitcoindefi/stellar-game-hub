@@ -583,7 +583,7 @@ export const es = {
 
   gone: {
     title: "Este juego ya no está disponible",
-    body: "Lo sacamos del hub después de un aviso. Si sos el autor y creés que es un error, escribinos.",
+    body: "Lo sacamos del hub. Si sos el autor y creés que es un error, escribinos.",
     store: "Ir a la tienda",
     legal: "Bajas y avisos",
   },

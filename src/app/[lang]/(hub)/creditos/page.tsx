@@ -5,7 +5,9 @@ import { Link } from "@/components/i18n/Link";
 import { games } from "@/lib/games/catalog";
 import { hostedGames } from "@/lib/games/credits";
 import { localize } from "@/lib/games/i18n";
-import { getDictionary } from "@/lib/i18n";
+import { isOtherChain, isStellarWeb3, section } from "@/lib/games/labels";
+import type { GameManifest } from "@/lib/games/types";
+import { getDictionary, type Dictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
 import { localeAlternates } from "@/lib/i18n/metadata";
 
@@ -32,6 +34,12 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
   const hosted = hostedGames(games).map((g) => localize(g, lang));
   const hostedIds = new Set(hosted.map((g) => g.id));
   const others = games.filter((g) => !hostedIds.has(g.id)).map((g) => localize(g, lang));
+  // Igual que en el resto del hub, Juegos y Web3 no se mezclan.
+  const groups = [
+    { id: "otros-juegos", title: dict.nav.groupGames, list: others.filter((g) => section(g) === "juegos") },
+    { id: "otros-stellar", title: dict.nav.stellarWeb3, list: others.filter(isStellarWeb3) },
+    { id: "otros-cadenas", title: dict.nav.otherChains, list: others.filter(isOtherChain) },
+  ].filter((group) => group.list.length > 0);
 
   return (
     <div className="mx-auto max-w-[70rem]">
@@ -98,42 +106,15 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
           {t.externalTitle}
         </h2>
         <p className="mt-1.5 max-w-[68ch] text-sm text-muted">{t.externalIntro}</p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead className="text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="py-2 pr-4 font-normal">
-                  {t.colGame}
-                </th>
-                <th scope="col" className="py-2 pr-4 font-normal">
-                  {t.colAuthor}
-                </th>
-                <th scope="col" className="py-2 pr-4 font-normal">
-                  {t.colLicense}
-                </th>
-                <th scope="col" className="py-2 font-normal">
-                  {t.colCode}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {others.map((g) => (
-                <HideIfRemoved key={g.id} id={g.id}>
-                  <tr>
-                    <td className="py-2.5 pr-4">
-                      <Link href={`/games/${g.id}`} className="link">
-                        {g.title}
-                      </Link>
-                    </td>
-                    <td className="py-2.5 pr-4">{g.author.url ? <Ext href={g.author.url}>{g.author.name}</Ext> : g.author.name}</td>
-                    <td className="py-2.5 pr-4">{g.licenseUrl ? <Ext href={g.licenseUrl}>{g.license}</Ext> : g.license}</td>
-                    <td className="py-2.5">{g.repoUrl ? <Ext href={g.repoUrl}>{t.repo}</Ext> : <span className="text-faint">{p.noCode}</span>}</td>
-                  </tr>
-                </HideIfRemoved>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {groups.map((group) => (
+          <section key={group.id} aria-labelledby={group.id} className="mt-6">
+            <h3 id={group.id} className="heading text-base">
+              {group.title}
+            </h3>
+            <ExternalList games={group.list} dict={dict} />
+            <ExternalTable games={group.list} dict={dict} />
+          </section>
+        ))}
       </section>
 
       <section aria-labelledby="el-hub" className="mt-10 grid gap-6 md:grid-cols-2">
@@ -157,6 +138,77 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
         </div>
       </section>
     </div>
+  );
+}
+
+/** Celular: una fila por juego, con el autor, la licencia y el código abajo del nombre. */
+function ExternalList({ games: list, dict }: { games: GameManifest[]; dict: Dictionary }) {
+  const t = dict.credits;
+  return (
+    <ul className="mt-2 divide-y divide-line border-y border-line text-sm sm:hidden">
+      {list.map((g) => (
+        <HideIfRemoved key={g.id} id={g.id}>
+          <li className="py-2.5">
+            <Link href={`/games/${g.id}`} className="link font-medium">
+              {g.title}
+            </Link>
+            <p className="mt-0.5 break-words text-muted">
+              <span className="sr-only">{t.colAuthor}: </span>
+              {g.author.url ? <Ext href={g.author.url}>{g.author.name}</Ext> : g.author.name}
+              {" · "}
+              <span className="sr-only">{t.colLicense}: </span>
+              {g.licenseUrl ? <Ext href={g.licenseUrl}>{g.license}</Ext> : g.license}
+              {" · "}
+              <span className="sr-only">{t.colCode}: </span>
+              {g.repoUrl ? <Ext href={g.repoUrl}>{t.repo}</Ext> : <span className="text-faint">{dict.licensePanel.noCode}</span>}
+            </p>
+          </li>
+        </HideIfRemoved>
+      ))}
+    </ul>
+  );
+}
+
+/** Pantallas más anchas: la tabla, con las celdas que pueden partirse en dos renglones. */
+function ExternalTable({ games: list, dict }: { games: GameManifest[]; dict: Dictionary }) {
+  const t = dict.credits;
+  return (
+    <table className="mt-2 hidden w-full table-fixed text-left text-sm sm:table">
+      <thead className="text-muted">
+        <tr className="border-b border-line">
+          <th scope="col" className="w-[30%] py-2 pr-4 font-normal">
+            {t.colGame}
+          </th>
+          <th scope="col" className="w-[25%] py-2 pr-4 font-normal">
+            {t.colAuthor}
+          </th>
+          <th scope="col" className="w-[25%] py-2 pr-4 font-normal">
+            {t.colLicense}
+          </th>
+          <th scope="col" className="py-2 font-normal">
+            {t.colCode}
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-line">
+        {list.map((g) => (
+          <HideIfRemoved key={g.id} id={g.id}>
+            <tr className="align-top">
+              <td className="break-words py-2.5 pr-4">
+                <Link href={`/games/${g.id}`} className="link">
+                  {g.title}
+                </Link>
+              </td>
+              <td className="break-words py-2.5 pr-4">{g.author.url ? <Ext href={g.author.url}>{g.author.name}</Ext> : g.author.name}</td>
+              <td className="break-words py-2.5 pr-4">{g.licenseUrl ? <Ext href={g.licenseUrl}>{g.license}</Ext> : g.license}</td>
+              <td className="break-words py-2.5">
+                {g.repoUrl ? <Ext href={g.repoUrl}>{t.repo}</Ext> : <span className="text-faint">{dict.licensePanel.noCode}</span>}
+              </td>
+            </tr>
+          </HideIfRemoved>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

@@ -294,8 +294,11 @@ export function GamePlayer({ game }: { game: GameManifest }) {
               <span className="hidden lg:inline">{t.newTab}</span>
             </a>
           )}
+          {/* En otra pestaña: un toque sin querer no saca al jugador de la partida. */}
           <Link
             href={`/legal/takedown?juego=${encodeURIComponent(game.id)}`}
+            target="_blank"
+            rel="noreferrer"
             aria-label={t.reportLabel}
             title={t.reportLabel}
             className="btn btn-ghost btn-sm px-2 lg:px-3"

@@ -1,6 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import type { GameManifest } from "@/lib/games/types";
+import { rankMap } from "@/lib/games/rank";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { needsAgeGate } from "@/lib/games/labels";
 import { useRemovedGames, useVisibleGames } from "@/lib/takedowns/client";
@@ -117,16 +119,23 @@ export function GameListRow({
   );
 }
 
-/** Lista de filas separadas por una línea, en una o más columnas. */
+/**
+ * Lista de filas separadas por una línea, en una o más columnas. Con
+ * `ranked`, el puesto sale del orden de la lista que llega (o de `rankOf`),
+ * no de lo que queda visible: una baja no le cambia el puesto a nadie.
+ */
 export function GameRows({
   games,
   ranked,
+  rankOf,
   columns = false,
   detail,
   compact,
 }: {
   games: GameManifest[];
   ranked?: boolean;
+  /** El puesto de cada juego, si la lista ya viene recortada (ver GameShelf). */
+  rankOf?: (id: string) => number | undefined;
   /** true reparte las filas en 2 o 3 columnas en pantallas anchas. */
   columns?: boolean;
   detail?: (game: GameManifest) => React.ReactNode;
@@ -134,11 +143,13 @@ export function GameRows({
   compact?: boolean;
 }) {
   const visible = useVisibleGames(games);
+  const ranks = useMemo(() => rankMap(games), [games]);
+  const rankFor = (id: string) => (ranked ? (rankOf ? rankOf(id) : ranks.get(id)) : undefined);
   return (
     <ul className={columns ? "grid gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
-      {visible.map((g, i) => (
+      {visible.map((g) => (
         <li key={g.id} className="border-b border-line">
-          <GameListRow game={g} rank={ranked ? i + 1 : undefined} detail={detail?.(g)} compact={compact} />
+          <GameListRow game={g} rank={rankFor(g.id)} detail={detail?.(g)} compact={compact} />
         </li>
       ))}
     </ul>
@@ -215,19 +226,23 @@ export function GameShelf({
 }) {
   const t = useT();
   const visible = useVisibleGames(games);
+  // El puesto es el de la lista original: en el podio de un hackathon, sacar
+  // un juego no sube a los que estaban debajo.
+  const ranks = useMemo(() => rankMap(games), [games]);
   if (visible.length === 0) return null;
   const mobileRows = showAll ? visible : visible.slice(0, 5);
+  const rankOf = (id: string) => ranks.get(id);
   return (
     <>
       <section className="mt-9 lg:hidden">
         <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
-        <GameRows games={mobileRows} ranked={ranked} compact={compact} />
+        <GameRows games={mobileRows} ranked={ranked} rankOf={rankOf} compact={compact} />
       </section>
       <div className="hidden lg:block">
         <RowScroller title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll}>
-          {visible.map((g, i) => (
+          {visible.map((g) => (
             <li key={g.id} className="w-44 shrink-0 snap-start xl:w-48">
-              <GameCard game={g} rank={ranked ? i + 1 : undefined} compact={compact} />
+              <GameCard game={g} rank={ranked ? rankOf(g.id) : undefined} compact={compact} />
             </li>
           ))}
         </RowScroller>

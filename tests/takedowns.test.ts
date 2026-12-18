@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseTakedownArgs, takedownToken } from "@/lib/takedowns/cli";
 import {
+  addNotice,
   addTakedown,
   EMPTY_DENYLIST,
   gameIdFromPath,
@@ -62,13 +63,49 @@ describe("la lista de bajas", () => {
     expect(again.list).toBe(first.list);
   });
 
-  it("levantar una baja saca sólo ese id", () => {
-    let list = addTakedown(EMPTY_DENYLIST, "a").list;
+  it("levantar una baja saca sólo ese id de las activas y no borra nada del registro", () => {
+    const removedAt = new Date("2026-12-18T12:00:00Z");
+    const liftedAt = new Date("2026-12-19T09:00:00Z");
+    let list = addTakedown(EMPTY_DENYLIST, "a", { reason: "aviso #1", now: removedAt }).list;
     list = addTakedown(list, "b").list;
-    const lifted = liftTakedown(list, "a");
+    const lifted = liftTakedown(list, "a", { reason: "contranotificación #2", now: liftedAt });
     expect(lifted.changed).toBe(true);
     expect([...removedIds(lifted.list)]).toEqual(["b"]);
+    expect(lifted.list.entries[0]).toEqual({
+      id: "a",
+      removedAt: removedAt.toISOString(),
+      reason: "aviso #1",
+      liftedAt: liftedAt.toISOString(),
+      liftReason: "contranotificación #2",
+    });
+    expect(lifted.list.entries).toHaveLength(2);
     expect(liftTakedown(lifted.list, "a").changed).toBe(false);
+  });
+
+  it("un juego puede volver a bajarse: la historia queda entera y hay una sola baja activa", () => {
+    let list = addTakedown(EMPTY_DENYLIST, "a", { now: new Date("2026-01-01T00:00:00Z") }).list;
+    list = liftTakedown(list, "a", { now: new Date("2026-01-02T00:00:00Z") }).list;
+    list = addTakedown(list, "a", { reason: "aviso #9", now: new Date("2026-02-01T00:00:00Z") }).list;
+    expect(list.entries.map((e) => [e.id, e.liftedAt ?? null])).toEqual([
+      ["a", "2026-01-02T00:00:00.000Z"],
+      ["a", null],
+    ]);
+    expect([...removedIds(list)]).toEqual(["a"]);
+    // Releída del archivo, sigue igual.
+    expect(parseDenylist(JSON.parse(JSON.stringify(list)))).toEqual(list);
+  });
+
+  it("los avisos sin baja quedan anotados con su fecha", () => {
+    const now = new Date("2026-12-20T10:00:00Z");
+    const { list, changed } = addNotice(EMPTY_DENYLIST, "hextris", "  aviso #4:\n créditos corregidos ", { now });
+    expect(changed).toBe(true);
+    expect(list.notices).toEqual([{ at: now.toISOString(), gameId: "hextris", note: "aviso #4: créditos corregidos" }]);
+    expect(removedIds(list).size).toBe(0);
+    expect(addNotice(list, null, "aviso #5: rechazado").list.notices[1].gameId).toBeNull();
+    expect(() => addNotice(list, "a/b", "x")).toThrow();
+    expect(() => addNotice(list, null, "   ")).toThrow();
+    const parsed = parseDenylist({ notices: [{ at: "2026-12-20T10:00:00Z", gameId: "../x", note: "aviso #6" }, { note: "" }, null] });
+    expect(parsed.notices).toEqual([{ at: "2026-12-20T10:00:00.000Z", gameId: null, note: "aviso #6" }]);
   });
 
   it("no acepta ids con barras, puntos dobles o vacíos", () => {
@@ -210,7 +247,7 @@ describe("el script de bajas", () => {
     expect(takedownToken({ TAKEDOWN_BLOB_TOKEN: " vercel_blob_rw_x " })).toBe("vercel_blob_rw_x");
   });
 
-  it("entiende list, add y remove", () => {
+  it("entiende list, add, remove y note", () => {
     expect(parseTakedownArgs(["list"])).toEqual({ ok: true, command: { kind: "list" } });
     expect(parseTakedownArgs(["add", "hextris", "aviso", "7"])).toEqual({
       ok: true,
@@ -218,10 +255,19 @@ describe("el script de bajas", () => {
     });
     expect(parseTakedownArgs(["add", "viejo", "--force"])).toEqual({ ok: true, command: { kind: "add", id: "viejo", force: true } });
     expect(parseTakedownArgs(["remove", "hextris"])).toEqual({ ok: true, command: { kind: "remove", id: "hextris" } });
+    expect(parseTakedownArgs(["remove", "hextris", "contranotificación", "#2"])).toEqual({
+      ok: true,
+      command: { kind: "remove", id: "hextris", reason: "contranotificación #2" },
+    });
+    expect(parseTakedownArgs(["note", "hextris", "aviso #4: créditos corregidos"])).toEqual({
+      ok: true,
+      command: { kind: "note", id: "hextris", note: "aviso #4: créditos corregidos" },
+    });
+    expect(parseTakedownArgs(["note", "-", "aviso #5"])).toEqual({ ok: true, command: { kind: "note", id: null, note: "aviso #5" } });
   });
 
   it("rechaza lo que no entiende", () => {
-    for (const argv of [[], ["borrar", "x"], ["add"], ["add", "a/b"], ["remove", "x", "y"], ["list", "x"]]) {
+    for (const argv of [[], ["borrar", "x"], ["add"], ["add", "a/b"], ["remove"], ["list", "x"], ["note", "x"], ["note", "a/b", "y"], ["note"]]) {
       expect(parseTakedownArgs(argv).ok, argv.join(" ")).toBe(false);
     }
   });

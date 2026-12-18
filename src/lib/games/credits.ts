@@ -1,4 +1,4 @@
-import { isHosted } from "./frame-policy";
+import { isHosted, ORIGINS, type OriginConfig } from "./frame-policy";
 import { requiresSourceOffer } from "./labels";
 import type { GameManifest, OpenSourceInfo } from "./types";
 
@@ -12,8 +12,24 @@ import type { GameManifest, OpenSourceInfo } from "./types";
 export const COMMIT_RE = /^[0-9a-f]{40}$/;
 
 /** Los juegos cuyo build sirve el hub (local o desde el origen de juegos). */
-export function hostedGames(list: GameManifest[]) {
-  return list.filter(isHosted);
+export function hostedGames(list: GameManifest[], config: OriginConfig = ORIGINS) {
+  return list.filter((g) => isHosted(g, config));
+}
+
+/** El repo del hub: ahí viven los scripts y parches de los ports (`ports/<id>/`). */
+export const HUB_REPO = "https://github.com/Bitcoindefi/stellar-game-hub";
+
+const HUB_AT_COMMIT = new RegExp(`^${HUB_REPO.replace(/[.]/g, "\\.")}/(?:tree|blob)/[0-9a-f]{40}(?:/\\S*)?$`);
+
+/**
+ * Los scripts del build tienen que quedar fijos: un link al repo del hub en
+ * un commit exacto (no a `main`, que se mueve), o un archivo servido junto al
+ * build (`/games/<id>/...`).
+ */
+export function isPinnedBuildScripts(url: string | undefined, gameId: string): boolean {
+  if (!url) return false;
+  if (url.startsWith(`/games/${gameId}/`)) return /^\/games\/[^\s]+$/.test(url) && !url.includes("..");
+  return HUB_AT_COMMIT.test(url);
 }
 
 const FORGES = new Set(["github.com", "gitlab.com", "codeberg.org"]);
@@ -61,10 +77,11 @@ export type CreditsField =
  * Reglas: titular, licencia del código con su texto completo, proyecto
  * original, commit exacto (salvo juegos propios) y licencia de los assets.
  * Si la licencia pide ofrecer el código (GPL, LGPL, AGPL, MPL): el link al
- * código exacto y a los scripts con los que se armó el build.
+ * código exacto (que tiene que nombrar el commit) y a los scripts con los que
+ * se armó el build, fijos en un commit del hub o servidos junto al build.
  */
-export function creditsProblems(game: GameManifest): CreditsField[] {
-  if (!isHosted(game)) return [];
+export function creditsProblems(game: GameManifest, config: OriginConfig = ORIGINS): CreditsField[] {
+  if (!isHosted(game, config)) return [];
   const info: OpenSourceInfo | undefined = game.openSource;
   if (!info) return ["openSource"];
   const out: CreditsField[] = [];
@@ -75,8 +92,9 @@ export function creditsProblems(game: GameManifest): CreditsField[] {
   if (game.origin !== "original" && !COMMIT_RE.test(info.commit ?? "")) out.push("commit");
   if (!info.assetsLicense?.trim()) out.push("assetsLicense");
   if (requiresSourceOffer(info.codeLicense ?? "")) {
-    if (!isHttps(info.sourceUrl)) out.push("sourceUrl");
-    if (!isHttps(info.buildScriptsUrl)) out.push("buildScriptsUrl");
+    const exact = isHttps(info.sourceUrl) && (!info.commit || info.sourceUrl!.includes(info.commit));
+    if (!exact) out.push("sourceUrl");
+    if (!isPinnedBuildScripts(info.buildScriptsUrl, game.id)) out.push("buildScriptsUrl");
   }
   return out;
 }

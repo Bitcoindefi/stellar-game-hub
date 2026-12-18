@@ -1,6 +1,8 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { games } from "@/lib/games/catalog";
-import { commitUrl, creditsProblems, hostedGames, shortCommit } from "@/lib/games/credits";
+import { commitUrl, creditsProblems, hostedGames, isPinnedBuildScripts, shortCommit } from "@/lib/games/credits";
 import { devGames } from "@/lib/games/dev-games";
 import { framePolicy, frameProfile, frameSources, playEntry, type OriginConfig } from "@/lib/games/frame-policy";
 import type { GameManifest, OpenSourceInfo } from "@/lib/games/types";
@@ -8,6 +10,8 @@ import type { GameManifest, OpenSourceInfo } from "@/lib/games/types";
 const HUB = "https://stellargame.vercel.app";
 const GAMES = "https://sgh-juegos.vercel.app";
 const SHA = "0123456789abcdef0123456789abcdef01234567";
+const HUB_SHA = "89abcdef0123456789abcdef0123456789abcdef";
+const PUBLIC = path.resolve(import.meta.dirname, "../public");
 
 /** Con el origen de juegos configurado (NEXT_PUBLIC_GAMES_ORIGIN). */
 const WITH_ORIGIN: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [GAMES], gamesOrigin: GAMES };
@@ -125,10 +129,30 @@ describe("créditos de los builds alojados", () => {
     const complete = {
       ...gpl,
       sourceUrl: `https://github.com/x/y/tree/${SHA}`,
-      buildScriptsUrl: "https://github.com/Bitcoindefi/stellar-game-hub/tree/main/ports/y",
+      buildScriptsUrl: `https://github.com/Bitcoindefi/stellar-game-hub/tree/${HUB_SHA}/ports/y`,
     };
     expect(creditsProblems(game({ openSource: complete, origin: "port" }))).toEqual([]);
     expect(creditsProblems(game({ openSource: { ...MIT, codeLicense: "MPL-2.0" } }))).toEqual(["sourceUrl", "buildScriptsUrl"]);
+  });
+
+  it("el código exacto nombra el commit, y los scripts quedan fijos en un commit del hub o junto al build", () => {
+    const gpl = { ...MIT, codeLicense: "GPL-3.0-or-later", buildScriptsUrl: `https://github.com/Bitcoindefi/stellar-game-hub/tree/${HUB_SHA}/ports/2048` };
+    expect(creditsProblems(game({ openSource: { ...gpl, sourceUrl: "https://github.com/x/y/tree/main" } }))).toEqual(["sourceUrl"]);
+    expect(creditsProblems(game({ openSource: { ...gpl, sourceUrl: `https://github.com/x/y/archive/${SHA}.tar.gz` } }))).toEqual([]);
+    expect(isPinnedBuildScripts("https://github.com/Bitcoindefi/stellar-game-hub/tree/main/ports/2048", "2048")).toBe(false);
+    expect(isPinnedBuildScripts("https://github.com/otro/stellar-game-hub/tree/" + HUB_SHA + "/ports/2048", "2048")).toBe(false);
+    expect(isPinnedBuildScripts(`https://github.com/Bitcoindefi/stellar-game-hub/blob/${HUB_SHA}/ports/2048/build.sh`, "2048")).toBe(true);
+    expect(isPinnedBuildScripts("/games/2048/BUILD.txt", "2048")).toBe(true);
+    expect(isPinnedBuildScripts("/games/otro/BUILD.txt", "2048")).toBe(false);
+    expect(isPinnedBuildScripts("/games/2048/../x/BUILD.txt", "2048")).toBe(false);
+    expect(isPinnedBuildScripts(undefined, "2048")).toBe(false);
+  });
+
+  it("una entrada absoluta en el origen de juegos cuenta como build alojado y pide créditos", () => {
+    const absolute = game({ entry: `${GAMES}/games/x/index.html`, openSource: undefined });
+    expect(creditsProblems(absolute, WITH_ORIGIN)).toEqual(["openSource"]);
+    expect(hostedGames([absolute], WITH_ORIGIN)).toEqual([absolute]);
+    expect(creditsProblems(absolute, WITHOUT)).toEqual([]);
   });
 
   it("enlaza el commit en GitHub, GitLab y Codeberg; en otro lado, sólo el hash", () => {
@@ -144,6 +168,25 @@ describe("créditos de los builds alojados", () => {
 
   it("todo build alojado del catálogo tiene sus créditos completos", () => {
     for (const g of hostedGames(games)) expect(creditsProblems(g), g.id).toEqual([]);
+  });
+
+  it("la entrada de cada build alojado y su licencia local existen en public/", () => {
+    const local = (url: string | undefined) => (url && url.startsWith("/") ? path.join(PUBLIC, url.split(/[?#]/)[0]) : null);
+    for (const g of hostedGames(games)) {
+      const entry = local(g.entry);
+      if (entry) expect(existsSync(entry), `${g.id}: ${g.entry}`).toBe(true);
+      const license = local(g.openSource?.licenseTextUrl);
+      if (license) expect(existsSync(license), `${g.id}: ${g.openSource?.licenseTextUrl}`).toBe(true);
+      const scripts = local(g.openSource?.buildScriptsUrl);
+      if (scripts) expect(existsSync(scripts), `${g.id}: ${g.openSource?.buildScriptsUrl}`).toBe(true);
+    }
+    // La página de prueba de guardado (sólo con NEXT_PUBLIC_SGH_DEV_GAMES=1).
+    expect(existsSync(path.join(PUBLIC, "games/_savecheck/index.html"))).toBe(true);
+  });
+
+  it("ningún juego del catálogo apunta con URL absoluta al origen de juegos: se usa /games/<id>/", () => {
+    // playEntry arma la URL del origen de juegos; una entrada absoluta se saltaría la variable.
+    for (const g of games) expect(/^https?:\/\/[^/]+\/games\//.test(g.entry), g.id).toBe(false);
   });
 
   it("los juegos de prueba no están en el catálogo de producción", () => {

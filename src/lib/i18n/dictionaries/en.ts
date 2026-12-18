@@ -579,7 +579,7 @@ export const en: Dictionary = {
 
   gone: {
     title: "This game is no longer available",
-    body: "We removed it from the hub after a notice. If you're the author and believe it's a mistake, write to us.",
+    body: "We removed it from the hub. If you're the author and believe it's a mistake, write to us.",
     store: "Go to the store",
     legal: "Removals and notices",
   },

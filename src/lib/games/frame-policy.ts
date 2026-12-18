@@ -95,11 +95,15 @@ export function usesStellarWallet(game: GameManifest) {
 }
 
 /**
- * true si el hub sirve el build: una ruta local, o un juego con `openSource`
- * (licencia de un build alojado) aunque esté en otro origen.
+ * true si el hub sirve el build: una ruta local, un juego con `openSource`
+ * (licencia de un build alojado) aunque esté en otro origen, o una entrada
+ * absoluta en un origen de juegos (corre con el perfil "hosted-origin", así
+ * que también le tocan los créditos de un build alojado).
  */
-export function isHosted(game: GameManifest) {
-  return !isExternal(game) || game.openSource !== undefined;
+export function isHosted(game: GameManifest, config: OriginConfig = ORIGINS) {
+  if (!isExternal(game) || game.openSource !== undefined) return true;
+  const origin = originOf(game.entry);
+  return origin !== null && config.gamesOrigins.includes(origin);
 }
 
 function originOf(url: string): string | null {
@@ -201,7 +205,7 @@ export function frameProfile(game: GameManifest, hubOrigin: string | null, confi
   if (!origin || isHubOrigin(origin, hubOrigin, config)) return "hosted-opaque";
   // Lo que viene del origen de juegos es un build alojado, declare o no su licencia.
   if (config.gamesOrigins.includes(origin)) return hubOrigin ? "hosted-origin" : "hosted-opaque";
-  if (!isHosted(game)) return "external";
+  if (!isHosted(game, config)) return "external";
   return "hosted-opaque";
 }
 

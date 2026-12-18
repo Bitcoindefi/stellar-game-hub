@@ -279,6 +279,17 @@ sesión del jugador.
   cosas en Report-Only).
 - Sin la variable (desarrollo local, producción de hoy) todo queda como
   antes: los builds se cargan del hub, con origen opaco, y no guardan.
+- `NEXT_PUBLIC_HUB_ORIGINS`: si el hub tiene un dominio propio además de
+  `stellargame.vercel.app`, tiene que estar acá (separados por coma). Con esa
+  lista se arma el `frame-ancestors` de `/games/` (quién puede embeber los
+  builds) y se aceptan los puntajes. Un dominio del hub que falte queda
+  bloqueado cuando la CSP deje de ser Report-Only.
+- **Partidas compartidas entre juegos (pendiente de decisión del dueño):**
+  todos los builds alojados comparten un solo origen de juegos, así que
+  cualquiera de ellos puede leer y pisar el `localStorage` y el `IndexedDB`
+  de los otros. No pueden ver nada del hub. Si hace falta aislarlos, la
+  salida es un origen por juego (por ejemplo, un subdominio por juego en un
+  dominio aparte del hub), y eso queda para más adelante.
 
 Tiene que ser otro **sitio**, no sólo otro subdominio del mismo sitio.
 `vercel.app` está en la Public Suffix List, así que cada `*.vercel.app` es un
@@ -289,11 +300,21 @@ comparten nada. Dos formas de armarlo (ninguna está creada todavía):
    Domains del proyecto del hub, sumar un dominio `*.vercel.app` libre (por
    ejemplo `sgh-juegos.vercel.app`) y poner
    `NEXT_PUBLIC_GAMES_ORIGIN=https://sgh-juegos.vercel.app` en Production. Es
-   el mismo deploy con otro nombre: [`src/proxy.ts`](src/proxy.ts) reconoce
-   ese dominio y ahí sirve sólo `/games/` y `/sdk/`; cualquier otra ruta
-   redirige al hub, para que ninguna página del hub quede en el origen de los
-   juegos. Las bajas (ver abajo) valen en los dos dominios porque es el mismo
-   proxy.
+   el mismo deploy con otro nombre. En ese dominio se sirven sólo `/games/`
+   y `/sdk/`: cualquier otra ruta, también `/api/*`, `/_next/*`, `sw.js`,
+   `robots.txt` y el sitemap, redirige al hub con un 308. Lo hace
+   `redirects()` de [`next.config.ts`](next.config.ts) con una regla por host
+   (ver [`src/lib/routing.ts`](src/lib/routing.ts)), que corre antes del
+   proxy y de los archivos estáticos; el proxy repite el chequeo para las
+   páginas. Así ningún build alojado, que ahí corre con `allow-same-origin`,
+   puede llamar a la API del hub como si fuera el hub ni registrar un service
+   worker para todo el dominio. Además `POST /api/rankings` rechaza cualquier
+   pedido al host de juegos o con `Origin` de juegos. Lo único del hub que
+   sigue respondiendo en ese dominio son los archivos de `/_next/static/`:
+   Next los sirve antes de cualquier redirección, y el matcher del proxy no
+   puede depender del host. Son JavaScript y CSS públicos e inmutables, sin
+   acceso a nada. Las bajas (ver abajo) valen en los dos dominios porque es
+   el mismo proxy.
 2. **Un proyecto aparte**, del mismo repo, para separar también los deploys.
    Tiene que servir `public/games/` con las mismas reglas: la misma lista de
    bajas (conectando el mismo store de Blob) y las mismas variables. La forma
@@ -306,7 +327,9 @@ probar un build nuevo en un preview, dejá la variable sólo en Production.
 
 **Probarlo en local** (sin crear nada): el origen de juegos tiene que tener
 otro nombre que el del hub, porque `localhost` y `127.0.0.1` cuentan como el
-hub. Chrome resuelve cualquier `*.localhost` a la máquina local:
+hub. Chrome resuelve cualquier `*.localhost` a la máquina local. Con un
+origen de juegos local, el `frame-ancestors` de `/games/` suma
+`http://localhost:*` y `http://127.0.0.1:*`:
 
 ```sh
 python3 -m http.server 4431 --bind 127.0.0.1 --directory public &
@@ -319,7 +342,9 @@ pnpm start -H 127.0.0.1 -p 4430
 (`public/games/_savecheck/`), que escribe y lee un contador en
 `localStorage` y en `IndexedDB` adentro del iframe: con el origen de juegos
 dice "guarda"; sin la variable, "no puede guardar", y el resto del hub sigue
-igual. Esa página nunca entra al catálogo de producción.
+igual. Esa página nunca entra al catálogo de producción, y sin la variable
+el proxy responde 404 a todo `/games/_*`: el archivo está en `public/`, pero
+no se sirve en el origen del hub.
 
 ## Rankings
 
@@ -359,8 +384,13 @@ entrar uno incompleto):
   falta en los juegos propios);
 - `assetsLicense` (y `assetsLicenseUrl` si es otra licencia);
 - si la licencia pide ofrecer el código (GPL, LGPL, AGPL, MPL): `sourceUrl`
-  (el código exacto de ese commit) y `buildScriptsUrl` (los scripts, parches
-  y UPSTREAM.txt de `ports/<id>/` en este repo).
+  (el código exacto de ese commit: la URL tiene que nombrar el commit) y
+  `buildScriptsUrl` (los scripts, parches y UPSTREAM.txt de `ports/<id>/`).
+  `buildScriptsUrl` tiene que quedar fija: un link a este repo en un commit
+  exacto (`.../tree/<commit>/ports/<id>`, nunca `main`, que se mueve) o un
+  archivo servido junto al build (`/games/<id>/...`).
+- Un test revisa que la entrada de cada build alojado, su `licenseTextUrl` y
+  su `buildScriptsUrl` locales existan en `public/`.
 
 Un port lleva `origin: "port"` y se muestra como "port web no oficial".
 
@@ -368,9 +398,13 @@ Un port lleva `origin: "port"` y se muestra como "port web no oficial".
 
 La lista de bajas es un JSON privado en el mismo store de Vercel Blob que los
 rankings (`takedowns/v1/denylist.json`). [`src/proxy.ts`](src/proxy.ts) la lee
-en cada pedido a una ficha, un launcher o un archivo de `/games/<id>/`, con un
-minuto de cache por instancia, y responde **410** si el juego está de baja,
-en el hub y en el origen de juegos. El navegador pide `/api/takedowns` y
+en cada pedido a una ficha, un launcher o la entrada y los binarios grandes de
+`/games/<id>/` (`.html`, `.wasm`, `.pck`, `.data`), con un minuto de cache por
+instancia, y responde **410** si el juego está de baja, en el hub y en el
+origen de juegos. El resto de los archivos de un build (imágenes, audio,
+scripts chicos) no pasa por el proxy, para no gastar una función por archivo
+en el plan Hobby: sin la entrada no hay juego, y la baja definitiva los saca
+en el próximo deploy. El navegador pide `/api/takedowns` y
 esconde esos juegos de la tienda, el catálogo y la búsqueda, y el sitemap se
 arma en cada pedido sin ellos. Una baja llega a todo el sitio en uno o dos
 minutos.
@@ -378,14 +412,24 @@ minutos.
 ```sh
 TAKEDOWN_BLOB_TOKEN=... pnpm takedown list
 TAKEDOWN_BLOB_TOKEN=... pnpm takedown add hextris "aviso 2026-12-18 #3"
-TAKEDOWN_BLOB_TOKEN=... pnpm takedown remove hextris
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown remove hextris "contranotificación #4"
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown note hextris "aviso #5: créditos corregidos"
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown note - "aviso #6: no es del hub, rechazado"
 ```
 
 - `TAKEDOWN_BLOB_TOKEN` es el token de lectura y escritura del store de Blob
   del hub. El script no corre sin esa variable y no lee `.env`: el token se
   pasa a mano, cada vez.
-- Cada entrada guarda la fecha y el motivo: es el registro fechado de bajas.
-  En el motivo va un número de aviso o una frase, nunca datos personales.
+- El archivo es el registro fechado de avisos y bajas, y sólo crece. Cada
+  baja guarda la fecha y el motivo; `remove` no la borra, le anota cuándo y
+  por qué se levantó. Los avisos que no terminan en una baja se anotan con
+  `note` (`-` si no apuntan a un juego del hub). En los motivos y las notas
+  va un número de aviso o una frase, nunca datos personales.
+  `/api/takedowns` publica sólo los ids con una baja activa.
+- El plan pedía la lista en Global Config (antes Edge Config). Está en Blob
+  porque el hub ya usa ese store y no hace falta crear nada; leer Blob es más
+  lento, por eso el corte a 1,5 segundos y la última lista conocida. Queda a
+  confirmar por el dueño.
 - Sin `BLOB_READ_WRITE_TOKEN` (local, tests) no hay bajas, salvo las de
   `SGH_TAKEDOWNS_EXTRA` (ids separados por coma), que sirven para probar el
   410 en local. Si Blob no responde, el hub sigue con la última lista que pudo

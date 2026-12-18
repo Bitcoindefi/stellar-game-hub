@@ -185,6 +185,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         <main id="contenido" className="flex-1 px-4 pb-24 pt-2 md:px-8 md:pb-16 md:pt-4">
           {children}
+          {/* La tienda ya los tiene en su propio pie. */}
+          {path !== "/" && (
+            <footer className="mx-auto mt-16 flex max-w-[90rem] flex-wrap gap-x-5 gap-y-1 border-t border-line pt-5 text-[0.8125rem] text-muted">
+              <Link href="/creditos" className="hover:text-text">
+                {t.home.legalCredits}
+              </Link>
+              <Link href="/legal/takedown" className="hover:text-text">
+                {t.home.legalTakedown}
+              </Link>
+            </footer>
+          )}
         </main>
       </div>
 

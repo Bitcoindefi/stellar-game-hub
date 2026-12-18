@@ -8,8 +8,9 @@ import type { Dictionary } from "@/lib/i18n";
  * "Licencia y código" de una ficha. Un build que sirve el hub muestra todo lo
  * que pide su licencia: titular, licencia con su texto completo, el original
  * y su commit exacto, la licencia de los assets y, si es copyleft, el código
- * exacto y los scripts del build. Un juego de otro sitio dice que el hub no
- * copia su código. Los dos terminan con el link para reportar o pedir baja.
+ * exacto y los scripts del build. Un juego de otro sitio sólo dice que el hub
+ * no copia su código: su licencia y su repo ya están en la Ficha. Los dos
+ * terminan con el link para reportar o pedir baja.
  */
 export function LicensePanel({ game, t }: { game: GameManifest; t: Dictionary }) {
   const p = t.licensePanel;
@@ -46,13 +47,7 @@ export function LicensePanel({ game, t }: { game: GameManifest; t: Dictionary })
           </dl>
         </>
       ) : (
-        <>
-          <p className="px-4 pt-3 text-muted">{p.external}</p>
-          <dl className="divide-y divide-line px-4">
-            <Item label={p.license}>{game.licenseUrl ? <Ext href={game.licenseUrl}>{game.license}</Ext> : game.license}</Item>
-            <Item label={p.code}>{game.repoUrl ? <Ext href={game.repoUrl}>{game.repoUrl.replace(/^https:\/\//, "")}</Ext> : p.noCode}</Item>
-          </dl>
-        </>
+        <p className="px-4 pb-3 pt-3 text-muted">{p.external}</p>
       )}
       <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-3">
         <Link href={`/legal/takedown?juego=${encodeURIComponent(game.id)}`} className="link">

@@ -1,5 +1,5 @@
 import { games } from "./games/catalog";
-import { frameSources, ORIGINS } from "./games/frame-policy";
+import { frameSources, ORIGINS, type OriginConfig } from "./games/frame-policy";
 import { passkeyConfig, stellar } from "./stellar/config";
 
 /**
@@ -147,6 +147,33 @@ export function gamesCsp(frameAncestors: string[] = ["'self'"]): string {
   });
 }
 
+/** Los hosts de loopback que puede usar el hub en local, con cualquier puerto. */
+const LOOPBACK_HUB = ["http://localhost:*", "http://127.0.0.1:*"];
+
+function isLoopbackOrigin(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".localhost");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Quién puede embeber los builds de `/games/`. Sin origen de juegos, 'self'
+ * (el hub los sirve desde su propio origen). Con origen de juegos, los
+ * orígenes conocidos del hub: producción, previews y NEXT_PUBLIC_HUB_ORIGINS
+ * (un dominio propio del hub tiene que estar ahí). Si el origen de juegos es
+ * local (`juegos.localhost`), también el hub en localhost y 127.0.0.1, para
+ * la prueba local del README.
+ */
+export function gamesFrameAncestors(config: OriginConfig = ORIGINS): string[] {
+  if (!config.gamesOrigin) return ["'self'"];
+  const out = [...config.hubOrigins];
+  if (isLoopbackOrigin(config.gamesOrigin)) for (const o of LOOPBACK_HUB) if (!out.includes(o)) out.push(o);
+  return out;
+}
+
 /** Lo que va en todas las respuestas. */
 export const BASE_HEADERS: Header[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -155,13 +182,13 @@ export const BASE_HEADERS: Header[] = [
 ];
 
 /** Reglas para `headers()` de next.config.ts. */
-export function securityHeaderRules(opts: CspOptions = {}) {
+export function securityHeaderRules(opts: CspOptions = {}, config: OriginConfig = ORIGINS) {
   return [
     { source: "/:path*", headers: BASE_HEADERS },
     // Las páginas del hub: todo menos los builds alojados y el SDK.
     {
       source: "/((?!games/|sdk/).*)",
-      headers: [{ key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games), opts) }],
+      headers: [{ key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games, config), opts) }],
     },
     // Con un origen de juegos, a los builds los embebe el hub desde otro
     // origen: frame-ancestors lista los del hub en vez de 'self'.
@@ -170,7 +197,7 @@ export function securityHeaderRules(opts: CspOptions = {}) {
       headers: [
         {
           key: "Content-Security-Policy-Report-Only",
-          value: gamesCsp(ORIGINS.gamesOrigin ? [...ORIGINS.hubOrigins] : ["'self'"]),
+          value: gamesCsp(gamesFrameAncestors(config)),
         },
       ],
     },
