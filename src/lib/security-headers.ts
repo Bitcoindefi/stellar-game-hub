@@ -1,3 +1,4 @@
+import { CSP_REPORT_GROUP, CSP_REPORT_PATH } from "./csp-report";
 import { games } from "./games/catalog";
 import { frameSources, ORIGINS, SANDBOX, type OriginConfig } from "./games/frame-policy";
 import { escapeRegex } from "./routing";
@@ -7,8 +8,9 @@ import { passkeyConfig, stellar } from "./stellar/config";
  * Headers de seguridad del hub (los aplica next.config.ts).
  *
  * La CSP va en modo Report-Only: el navegador avisa en la consola qué
- * bloquearía, pero no bloquea nada. Pasa a ser obligatoria cuando esté un
- * tiempo sin avisos que importen. `frame-ancestors 'self'` también va sólo en
+ * bloquearía, pero no bloquea nada, y manda el aviso a /api/csp-report, que
+ * sólo cuenta directiva y host (ver csp-report.ts). Pasa a ser obligatoria
+ * cuando esté un tiempo sin avisos que importen. `frame-ancestors 'self'` también va sólo en
  * Report-Only hasta decidir si el hub va a poder ser embebido (por ejemplo,
  * como mini app de Farcaster).
  *
@@ -118,6 +120,10 @@ export function hubCsp(frameOrigins: string[], opts: CspOptions = {}): string {
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
     "frame-ancestors": ["'self'"],
+    // Los avisos, al mismo origen: report-uri para Safari y Firefox, report-to
+    // (con Reporting-Endpoints) para Chrome y Edge.
+    "report-uri": [CSP_REPORT_PATH],
+    "report-to": [CSP_REPORT_GROUP],
   });
 }
 
@@ -223,7 +229,10 @@ export function securityHeaderRules(opts: CspOptions = {}, config: OriginConfig 
     // Las páginas del hub: todo menos los builds alojados y el SDK.
     {
       source: "/((?!games/|sdk/).*)",
-      headers: [{ key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games, config), opts) }],
+      headers: [
+        { key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games, config), opts) },
+        { key: "Reporting-Endpoints", value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` },
+      ],
     },
     // Con un origen de juegos, a los builds los embebe el hub desde otro
     // origen: frame-ancestors lista los del hub en vez de 'self'.
