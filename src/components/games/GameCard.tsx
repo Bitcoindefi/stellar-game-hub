@@ -148,8 +148,11 @@ export function GameRows({
   const visible = useVisibleGames(games);
   const ranks = useMemo(() => rankMap(games), [games]);
   const rankFor = (id: string) => (ranked ? (rankOf ? rankOf(id) : ranks.get(id)) : undefined);
+  // grid-cols-1 (minmax(0, 1fr)) y no la columna implícita: con ésa, el texto
+  // truncado de cada fila estiraba la grilla y en celular había scroll
+  // horizontal (la biblioteca vacía medía 590 px en un iPhone de 390).
   return (
-    <ul className={columns ? "grid gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
+    <ul className={columns ? "grid grid-cols-1 gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
       {visible.map((g) => (
         <li key={g.id} className="border-b border-line">
           <GameListRow game={g} rank={rankFor(g.id)} detail={detail?.(g)} compact={compact} />
