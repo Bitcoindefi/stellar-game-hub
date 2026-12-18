@@ -90,11 +90,21 @@ const RECIPES: Record<string, Step[]> = {
   // Builds alojados.
   "2048": [{ press: "ArrowUp" }, { press: "ArrowLeft" }, { press: "ArrowDown" }, { press: "ArrowRight" }, { press: "ArrowUp" }, { press: "ArrowLeft" }, { wait: 800 }, SHOT],
   panal: [{ press: "Enter" }, { wait: 6000 }, { press: "ArrowLeft" }, { wait: 2500 }, SHOT],
-  "a-dark-room": [{ click: /^disable audio$/i }, { wait: 1000 }, { click: /light fire/i }, { wait: 4000 }, { click: /stoke fire/i }, { wait: 6000 }, SHOT],
+  "a-dark-room": [{ click: /light fire/i }, { wait: 4000 }, { click: /stoke fire/i }, { wait: 6000 }, SHOT],
   "particle-clicker": [{ clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { wait: 1500 }, SHOT],
   "cuatro-en-linea": [{ click: /^start game$/i }, { wait: 1500 }, { clickAt: [0.5, 0.5] }, { wait: 2500 }, { clickAt: [0.42, 0.5] }, { wait: 2500 }, SHOT],
-  neverball: [{ click: /^play now$/i }, { wait: 35000 }, SHOT],
+  neverball: [{ wait: 10000 }, SHOT],
   rompecabezas: [{ click: /^net$/i }, { wait: 5000 }, SHOT],
+};
+
+/**
+ * Pasos que van antes de la primera captura, también en la del celular:
+ * para que ninguna muestre una pantalla previa al juego (el lanzador HTML de
+ * Neverball, el diálogo de sonido de A Dark Room).
+ */
+const BEFORE_FIRST: Record<string, Step[]> = {
+  neverball: [{ click: /^play now$/i }, { wait: 35000 }],
+  "a-dark-room": [{ click: /^disable audio$/i }, { wait: 1000 }],
 };
 
 type Report = {
@@ -222,6 +232,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
     report.pageTitle = (await page.title().catch(() => "")).slice(0, 120);
+    if (BEFORE_FIRST[game.id]) await runRecipe(page, BEFORE_FIRST[game.id], dir, report, new Set());
 
     const first = await shoot(page, path.join(dir, "wide-1.jpg"));
     report.shots.push("wide-1.jpg");
@@ -267,6 +278,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
+    if (BEFORE_FIRST[game.id]) await runRecipe(page, BEFORE_FIRST[game.id], dir, report, new Set());
     await shoot(page, path.join(dir, "tall.jpg"));
     report.shots.push("tall.jpg");
   } catch (e) {
