@@ -1,17 +1,22 @@
-import { allGenres, getGame, stellarSideGames } from "@/lib/games/catalog";
+import { games, genresOf, getGame } from "@/lib/games/catalog";
+import { isOtherChain } from "@/lib/games/labels";
 import type { GameManifest } from "@/lib/games/types";
 
 /**
  * Qué ranking se pide: el de un juego, el de una categoría o el general.
- * Sólo cuentan los juegos del lado de Stellar que reportan puntajes (`sdk`).
+ * Los rankings son una capa del hub: cuentan los juegos que reportan puntajes
+ * (`sdk`), de "Juegos" y de Web3 en Stellar. Los de otras cadenas, nunca.
  */
 export type RankingScope = { kind: "game"; game: GameManifest } | { kind: "genre"; genre: string } | { kind: "all" };
 
-/** Juegos que reportan puntajes al hub. */
-export const rankedGames = stellarSideGames.filter((g) => g.sdk);
+/** Los juegos que pueden tener ranking: todos menos los de otras cadenas. */
+export const rankableGames = games.filter((g) => !isOtherChain(g));
 
-/** Géneros de los juegos de Stellar, con o sin juegos que reporten puntajes. */
-export const rankingGenres = allGenres.filter((genre) => stellarSideGames.some((g) => g.genres.includes(genre)));
+/** Juegos que reportan puntajes al hub. */
+export const rankedGames = rankableGames.filter((g) => g.sdk);
+
+/** Géneros de los juegos que pueden tener ranking, con o sin juegos que reporten puntajes. */
+export const rankingGenres = genresOf(rankableGames);
 
 export function gamesInScope(scope: RankingScope): GameManifest[] {
   if (scope.kind === "game") return scope.game.sdk ? [scope.game] : [];
@@ -24,7 +29,7 @@ export function parseScope(params: URLSearchParams): RankingScope {
   const gameId = params.get("juego");
   if (gameId) {
     const game = getGame(gameId);
-    if (game && !game.web3) return { kind: "game", game };
+    if (game && !isOtherChain(game)) return { kind: "game", game };
   }
   const genre = params.get("genero");
   if (genre && rankingGenres.includes(genre)) return { kind: "genre", genre };

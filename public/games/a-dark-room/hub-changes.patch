@@ -1,0 +1,203 @@
+--- a/index.html
++++ b/index.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html itemscope itemtype="https://schema.org/CreativeWork">
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ 	<meta charset="UTF-8"/>
+ 	<!--  
+ 		A Dark Room (v1.4)
+@@ -16,12 +17,7 @@
+ 	<meta itemprop="name" property="og:title" content="A Dark Room" />
+ 	<link rel="shortcut icon" href="favicon.ico" />
+ 	<link rel="image_src" href="img/adr.png" />
+-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.1/jquery.min.js"></script>
+-	<script>
+-		if(!window.jQuery) {
+-			document.write('<script src="lib/jquery.min.js"><\/script>')
+-		}
+-	</script>
++	<script src="lib/jquery.min.js"></script>
+ 	<script src="lib/jquery.color-2.1.2.min.js"></script>
+ 	<script src="lib/jquery.event.move.js"></script>
+ 	<script src="lib/jquery.event.swipe.js"></script>
+@@ -89,15 +85,6 @@
+   <link rel="stylesheet" type="text/css" href="css/fabricator.css" />
+ 	
+ 	<script src="script/localization.js"></script>
+-	<!-- Google tag (gtag.js) -->
+-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-606P6J79WH"></script>
+-	<script>
+-		window.dataLayer = window.dataLayer || [];
+-		function gtag(){dataLayer.push(arguments);}
+-		gtag('js', new Date());
+-
+-		gtag('config', 'G-606P6J79WH');
+-	</script>
+ 	
+ </head>
+ <body>
+--- a/script/engine.js
++++ b/script/engine.js
+@@ -89,11 +89,6 @@
+       // Check for HTML5 support
+       if(!Engine.browserValid()) {
+         window.location = 'browserWarning.html';
+-      }
+-
+-      // Check for mobile
+-      if(Engine.isMobile()) {
+-        window.location = 'mobileWarning.html';
+       }
+ 
+       Engine.disableSelection();
+@@ -149,12 +144,6 @@
+         .appendTo(menu);
+ 
+       $('<span>')
+-        .addClass('appStore menuBtn')
+-        .text(_('get the app.'))
+-        .click(Engine.getApp)
+-        .appendTo(menu);
+-
+-      $('<span>')
+         .addClass('lightsOff menuBtn')
+         .text(_('lights off.'))
+         .click(Engine.turnLightsOff)
+@@ -170,12 +159,6 @@
+         .addClass('menuBtn')
+         .text(_('restart.'))
+         .click(Engine.confirmDelete)
+-        .appendTo(menu);
+-
+-      $('<span>')
+-        .addClass('menuBtn')
+-        .text(_('share.'))
+-        .click(Engine.share)
+         .appendTo(menu);
+ 
+       $('<span>')
+@@ -435,85 +418,6 @@
+       if(!noReload) {
+         location.reload();
+       }
+-    },
+-
+-    getApp: function() {
+-      Events.startEvent({
+-        title: _('Get the App'),
+-        scenes: {
+-          start: {
+-            text: [_('bring the room with you.')],
+-            buttons: {
+-              'ios': {
+-                text: _('ios'),
+-                nextScene: 'end',
+-                onChoose: function () {
+-                  window.open('https://itunes.apple.com/app/apple-store/id736683061?pt=2073437&ct=adrproper&mt=8');
+-                }
+-              },
+-              'android': {
+-                text: _('android'),
+-                nextScene: 'end',
+-                onChoose: function() {
+-                  window.open('https://play.google.com/store/apps/details?id=com.yourcompany.adarkroom');
+-                }
+-              },
+-              'close': {
+-                text: _('close'),
+-                nextScene: 'end'
+-              }
+-            }
+-          }
+-        }
+-      });
+-    },
+-
+-    share: function() {
+-      Events.startEvent({
+-        title: _('Share'),
+-        scenes: {
+-          start: {
+-            text: [_('bring your friends.')],
+-            buttons: {
+-              'facebook': {
+-                text: _('facebook'),
+-                nextScene: 'end',
+-                onChoose: function() {
+-                  window.open('https://www.facebook.com/sharer/sharer.php?u=' + Engine.SITE_URL, 'sharer', 'width=626,height=436,location=no,menubar=no,resizable=no,scrollbars=no,status=no,toolbar=no');
+-                }
+-              },
+-              'google': {
+-                text:_('google+'),
+-                nextScene: 'end',
+-                onChoose: function() {
+-                  window.open('https://plus.google.com/share?url=' + Engine.SITE_URL, 'sharer', 'width=480,height=436,location=no,menubar=no,resizable=no,scrollbars=no,status=no,toolbar=no');
+-                }
+-              },
+-              'twitter': {
+-                text: _('twitter'),
+-                nextScene: 'end',
+-                onChoose: function() {
+-                  window.open('https://twitter.com/intent/tweet?text=A%20Dark%20Room&url=' + Engine.SITE_URL, 'sharer', 'width=660,height=260,location=no,menubar=no,resizable=no,scrollbars=yes,status=no,toolbar=no');
+-                }
+-              },
+-              'reddit': {
+-                text: _('reddit'),
+-                nextScene: 'end',
+-                onChoose: function() {
+-                  window.open('http://www.reddit.com/submit?url=' + Engine.SITE_URL, 'sharer', 'width=960,height=700,location=no,menubar=no,resizable=no,scrollbars=yes,status=no,toolbar=no');
+-                }
+-              },
+-              'close': {
+-                text: _('close'),
+-                nextScene: 'end'
+-              }
+-            }
+-          }
+-        }
+-      },
+-      {
+-        width: '400px'
+-      });
+     },
+ 
+     findStylesheet: function(title) {
+--- a/script/space.js
++++ b/script/space.js
+@@ -537,33 +537,7 @@
+ 			.click(Engine.confirmDelete)
+ 			.appendTo('.centerCont')
+ 			.animate({opacity:1},1500);
+-		$('<br />')
+-			.appendTo('.centerCont');
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<span>')
+-				.addClass('endGame')
+-				.text(_('expanded story. alternate ending. behind the scenes commentary. get the app.'))
+-				.appendTo('.centerCont')
+-				.animate({opacity:1}, 1500);
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<span>')
+-			.addClass('endGame endGameOption')
+-			.text(_('iOS.'))
+-			.click(function() { window.open('https://itunes.apple.com/app/apple-store/id736683061?pt=2073437&ct=gameover&mt=8'); })
+-			.appendTo('.centerCont')
+-			.animate({opacity:1},1500);
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<span>')
+-				.addClass('endGame endGameOption')
+-				.text(_('android.'))
+-				.click(function() { window.open('https://play.google.com/store/apps/details?id=com.yourcompany.adarkroom'); })
+-				.appendTo('.centerCont')
+-				.animate({opacity:1},1500);
++		
+ 	},
+ 	
+ 	keyDown: function(event) {

@@ -72,3 +72,66 @@ describe("SDK del hub", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 });
+
+/** El SDK con MessageChannel, como en un navegador: el init puede llegar por el puerto. */
+function runSdkWithChannel() {
+  const posted: { msg: unknown; target: unknown; transfer: unknown }[] = [];
+  const listeners: ((e: { source: unknown; data: unknown }) => void)[] = [];
+  const ports: { onmessage: ((e: { data: unknown }) => void) | null; name: string }[] = [];
+  class FakeChannel {
+    port1 = { onmessage: null as ((e: { data: unknown }) => void) | null, name: "port1" };
+    port2 = { onmessage: null, name: "port2" };
+    constructor() {
+      ports.push(this.port1);
+    }
+  }
+  const parent = {
+    postMessage: (msg: unknown, target: unknown, transfer?: unknown) => posted.push({ msg, target, transfer }),
+  };
+  const win: Record<string, unknown> = {
+    addEventListener: (_: string, fn: (e: { source: unknown; data: unknown }) => void) => listeners.push(fn),
+    MessageChannel: FakeChannel,
+  };
+  win.parent = parent;
+  new Function("window", "console", SDK)(win, console);
+  const viaPort = (data: unknown) => ports[0].onmessage?.({ data });
+  const viaWindow = (data: unknown) => listeners.forEach((fn) => fn({ source: parent, data }));
+  return { hub: win.StellarHub as Hub, posted, viaPort, viaWindow };
+}
+
+describe("SDK del hub: canal privado para el init", () => {
+  it("manda sgh:ready con un MessagePort transferido", () => {
+    const { posted } = runSdkWithChannel();
+    expect(posted).toHaveLength(1);
+    expect(posted[0].msg).toEqual({ type: "sgh:ready" });
+    expect(posted[0].transfer).toEqual([{ onmessage: null, name: "port2" }]);
+    expect(parseHubMessage(posted[0].msg)).toEqual({ type: "sgh:ready" });
+  });
+
+  it("acepta el init por el puerto (origen opaco) y una sola vez", () => {
+    const { hub, viaPort, viaWindow } = runSdkWithChannel();
+    const handler = vi.fn();
+    hub.onInit(handler);
+    viaPort({ type: "sgh:init", player: { name: "Ana", address: "GABC" }, gameId: "x" });
+    viaWindow({ type: "sgh:init", player: { name: "Otra", address: "GXYZ" }, gameId: "x" });
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith({ player: { name: "Ana", address: "GABC" }, gameId: "x" });
+  });
+
+  it("también lo acepta por postMessage del padre (juego con origen propio)", () => {
+    const { hub, viaWindow } = runSdkWithChannel();
+    const handler = vi.fn();
+    hub.onInit(handler);
+    viaWindow({ type: "sgh:init", player: { name: "Ana", address: null }, gameId: "x" });
+    expect(handler).toHaveBeenCalledWith({ player: { name: "Ana", address: null }, gameId: "x" });
+  });
+
+  it("ignora por el puerto lo que no es un init", () => {
+    const { hub, viaPort } = runSdkWithChannel();
+    const handler = vi.fn();
+    hub.onInit(handler);
+    viaPort({ type: "sgh:score", value: 1 });
+    viaPort(null);
+    expect(handler).not.toHaveBeenCalled();
+  });
+});

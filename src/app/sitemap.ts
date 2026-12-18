@@ -1,24 +1,37 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { games } from "@/lib/games/catalog";
 import { primaryImage } from "@/lib/games/screens";
 import { LOCALES, localePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
+import { removedGameIds } from "@/lib/takedowns/store";
 
-/** Una entrada por página y por idioma, cada una con sus alternativas (hreflang). */
-export default function sitemap(): MetadataRoute.Sitemap {
+/**
+ * Una entrada por página y por idioma, cada una con sus alternativas
+ * (hreflang). Se arma en cada pedido para dejar afuera, sin redeploy, los
+ * juegos dados de baja (ver src/lib/takedowns).
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
+  const removed = await removedGameIds();
   const pages: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; lastModified?: string; image?: string | null }[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
     { path: "/explorar", priority: 0.8, changeFrequency: "weekly" },
     { path: "/ranking", priority: 0.6, changeFrequency: "weekly" },
-    { path: "/otros-ecosistemas", priority: 0.5, changeFrequency: "weekly" },
+    { path: "/web3", priority: 0.6, changeFrequency: "weekly" },
+    { path: "/web3/otras-cadenas", priority: 0.5, changeFrequency: "weekly" },
     { path: "/modelos", priority: 0.5, changeFrequency: "weekly" },
-    ...games.map((game) => ({
-      path: `/games/${game.id}`,
-      priority: 0.7,
-      changeFrequency: "monthly" as const,
-      lastModified: game.releasedAt,
-      image: primaryImage(game),
-    })),
+    { path: "/creditos", priority: 0.3, changeFrequency: "monthly" },
+    { path: "/legal/takedown", priority: 0.2, changeFrequency: "monthly" },
+    ...games
+      .filter((game) => !removed.has(game.id))
+      .map((game) => ({
+        path: `/games/${game.id}`,
+        priority: 0.7,
+        changeFrequency: "monthly" as const,
+        lastModified: game.releasedAt,
+        image: primaryImage(game),
+      })),
   ];
 
   return pages.flatMap(({ path, image, lastModified, ...rest }) =>

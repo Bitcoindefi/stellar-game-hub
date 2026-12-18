@@ -32,6 +32,29 @@ describe("mensajes del SDK", () => {
     expect(parseHubMessage({ type: "sgh:achievement", id: "x".repeat(65) })).toBeNull();
   });
 
+  it("un link para abrir en otra pestaña: sólo http(s), sin credenciales ni largos absurdos", () => {
+    expect(parseHubMessage({ type: "sgh:open", url: "https://github.com/pmotschmann/Evolve" })).toEqual({
+      type: "sgh:open",
+      url: "https://github.com/pmotschmann/Evolve",
+    });
+    expect(parseHubMessage({ type: "sgh:open", url: "http://loganengstrom.com" })).toEqual({ type: "sgh:open", url: "http://loganengstrom.com/" });
+    for (const url of [
+      "javascript:alert(1)",
+      "data:text/html,<b>x</b>",
+      "blob:https://x/1",
+      "file:///etc/passwd",
+      "mailto:a@b.c",
+      "https://user:pass@evil.example/",
+      "/relativa",
+      "",
+      `https://x.example/${"a".repeat(2100)}`,
+      42,
+      undefined,
+    ]) {
+      expect(parseHubMessage({ type: "sgh:open", url }), String(url).slice(0, 40)).toBeNull();
+    }
+  });
+
   it("descarta todo lo que no es un mensaje del hub", () => {
     for (const data of [null, undefined, "sgh:ready", 42, [], {}, { type: "otro" }, { type: "sgh:init" }]) {
       expect(parseHubMessage(data), JSON.stringify(data)).toBeNull();

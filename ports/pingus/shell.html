@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Pingus</title>
+  <!--
+    Unofficial web build of Pingus (GPL-3.0-or-later).
+    Upstream: https://github.com/Pingus/pingus
+    This page is the Emscripten shell used by the hub port. Its source,
+    patches and exact build script are published next to it in source/.
+  -->
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #05060c; color: #d6dcef;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #stage {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #000;
+    }
+    /* SDL reads the CSS size of a resizable canvas and resizes the game
+       to it, so the stylesheet decides the layout: fill the frame. */
+    canvas.emscripten {
+      display: block;
+      width: 100%; height: 100%;
+      background: #000;
+      outline: none;
+      touch-action: none;
+      image-rendering: pixelated;
+    }
+    #overlay {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 14px; padding: 16px; box-sizing: border-box;
+      background: radial-gradient(ellipse at center, rgba(20,28,56,0.96) 0%, rgba(5,6,12,0.98) 70%);
+      text-align: center;
+      z-index: 2;
+    }
+    #overlay.hidden { display: none; }
+    #title { font-size: clamp(28px, 7vmin, 56px); font-weight: 800; letter-spacing: 0.02em; }
+    #subtitle { font-size: clamp(12px, 2.6vmin, 16px); opacity: 0.8; max-width: 36em; }
+    #status { font-size: 14px; opacity: 0.85; min-height: 1.2em; }
+    #progress {
+      width: min(320px, 70vw); height: 6px;
+      background: #1a1f36; border-radius: 3px; overflow: hidden;
+    }
+    #progress > div { height: 100%; width: 0%; background: #5aa9ff; transition: width 0.15s ease-out; }
+    #play {
+      display: none;
+      font: inherit; font-size: 18px; font-weight: 700;
+      padding: 12px 28px; border-radius: 999px; border: 0;
+      background: #5aa9ff; color: #061024; cursor: pointer;
+    }
+    #play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #legal { position: absolute; bottom: 10px; left: 0; right: 0; font-size: 11px; opacity: 0.65; padding: 0 12px; }
+    #legal a { color: #9cc8ff; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+  </div>
+  <div id="overlay">
+    <div id="title">Pingus</div>
+    <div id="subtitle"></div>
+    <div id="status"></div>
+    <div id="progress"><div id="progress-bar"></div></div>
+    <button type="button" id="play"></button>
+    <div id="legal"></div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---- Language: ?lang=es|en, else the browser language. ---------- */
+    var query = new URLSearchParams(window.location.search);
+    var lang = (query.get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (lang !== 'es') lang = 'en';
+    document.documentElement.lang = lang;
+
+    var TEXT = {
+      es: {
+        subtitle: 'Guiá a los pingüinos hasta la salida. Dales tareas: cavar, construir puentes, frenar al resto.',
+        loading: 'Cargando…',
+        preparing: 'Preparando',
+        ready: 'Listo.',
+        play: 'Jugar',
+        error: 'No se pudo iniciar el juego. Recargá la página.',
+        webgl: 'Este navegador no tiene WebGL activado.',
+        legal: 'Port web no oficial de Pingus. Software libre bajo GPL-3.0 o posterior. ' +
+               '<a href="source/index.html" target="_blank" rel="noopener">Código fuente y licencias</a>.'
+      },
+      en: {
+        subtitle: 'Guide the penguins to the exit. Give them jobs: dig, build bridges, hold the others back.',
+        loading: 'Loading…',
+        preparing: 'Preparing',
+        ready: 'Ready.',
+        play: 'Play',
+        error: 'The game could not start. Reload the page.',
+        webgl: 'WebGL is not enabled in this browser.',
+        legal: 'Unofficial web port of Pingus. Free software under GPL-3.0 or later. ' +
+               '<a href="source/index.html" target="_blank" rel="noopener">Source code and licenses</a>.'
+      }
+    };
+    var T = TEXT[lang];
+
+    var overlay = document.getElementById('overlay');
+    var statusEl = document.getElementById('status');
+    var progressWrap = document.getElementById('progress');
+    var progressBar = document.getElementById('progress-bar');
+    var playBtn = document.getElementById('play');
+    document.getElementById('subtitle').textContent = T.subtitle;
+    document.getElementById('legal').innerHTML = T.legal;
+    playBtn.textContent = T.play;
+    statusEl.textContent = T.loading;
+
+    /* ---- Audio: track every AudioContext and resume it on first input.
+       Browsers keep audio suspended until a user gesture; Emscripten's
+       OpenAL creates its context before that. --------------------------- */
+    var audioContexts = [];
+    ['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+      var Orig = window[name];
+      if (!Orig) return;
+      var Wrapped = function (opts) {
+        var ctx = opts === undefined ? new Orig() : new Orig(opts);
+        audioContexts.push(ctx);
+        return ctx;
+      };
+      Wrapped.prototype = Orig.prototype;
+      window[name] = Wrapped;
+    });
+    function resumeAudio() {
+      audioContexts.forEach(function (ctx) {
+        if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+          ctx.resume().catch(function () {});
+        }
+      });
+    }
+    ['pointerdown', 'touchend', 'keydown', 'mousedown'].forEach(function (type) {
+      window.addEventListener(type, resumeAudio, { capture: true, passive: true });
+    });
+
+    /* ---- Persistence: /pingus-user lives in IndexedDB (IDBFS). -------- */
+    var USER_ROOT = '/pingus-user';
+    var persistOk = false;
+    var syncing = false;
+    var syncAgain = false;
+    var syncTimer = 0;
+
+    function getFS() { return Module.FS || (typeof FS !== 'undefined' ? FS : null); }
+
+    function syncNow() {
+      var fs = getFS();
+      if (!persistOk || !fs) return;
+      if (syncing) { syncAgain = true; return; }
+      syncing = true;
+      fs.syncfs(false, function (err) {
+        syncing = false;
+        if (err) console.warn('[pingus-web] saving to IndexedDB failed', err);
+        if (syncAgain) { syncAgain = false; syncNow(); }
+      });
+    }
+
+    function scheduleSync() {
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(function () { syncTimer = 0; syncNow(); }, 400);
+    }
+
+    function mountUserFs() {
+      var fs = getFS();
+      try {
+        var idbfs = typeof Module.pingusIDBFS === 'function' ? Module.pingusIDBFS()
+          : (fs.filesystems && fs.filesystems.IDBFS);
+        if (!idbfs) throw new Error('IDBFS is not linked');
+        try { fs.mkdir(USER_ROOT); } catch (e) { /* exists */ }
+        fs.mount(idbfs, {}, USER_ROOT);
+      } catch (e) {
+        console.warn('[pingus-web] IDBFS mount failed, progress will not be kept', e);
+        return;
+      }
+      var released = false;
+      function release() {
+        if (released) return;
+        released = true;
+        Module.removeRunDependency('pingus-idbfs');
+      }
+      Module.addRunDependency('pingus-idbfs');
+      fs.syncfs(true, function (err) {
+        if (released) return; /* too late: the game already started without saves */
+        if (err) {
+          console.warn('[pingus-web] reading saved progress failed, progress will not be kept', err);
+        } else {
+          persistOk = true;
+        }
+        release();
+      });
+      /* If IndexedDB never answers (blocked storage), start without saves. */
+      setTimeout(function () {
+        if (!released) console.warn('[pingus-web] IndexedDB did not answer, progress will not be kept');
+        release();
+      }, 8000);
+    }
+
+    setInterval(syncNow, 15000);
+    window.addEventListener('pagehide', syncNow);
+
+    /* ---- Pause when the frame is hidden. ----------------------------- */
+    var loopPaused = false;
+    function setLoopPaused(paused) {
+      if (paused === loopPaused || typeof Module._emscripten_pause_main_loop !== 'function') return;
+      try {
+        if (paused) Module._emscripten_pause_main_loop();
+        else Module._emscripten_resume_main_loop();
+        loopPaused = paused;
+      } catch (e) { console.warn('[pingus-web] pause failed', e); }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { syncNow(); setLoopPaused(true); }
+      else setLoopPaused(false);
+    });
+
+    /* ---- Layout. SDL sizes the game to the CSS box of the canvas. Below
+       800x600 the game keeps an 800x600 (4:3) backing store, so the box
+       must stay 4:3 there too or the picture and the pointer stretch.
+       This listener is added before the game's own, so it runs first. -- */
+    var canvas = document.getElementById('canvas');
+    function layoutCanvas() {
+      var W = document.documentElement.clientWidth || window.innerWidth;
+      var H = document.documentElement.clientHeight || window.innerHeight;
+      if (W >= 800 && H >= 600) {
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+      } else {
+        var w = Math.max(1, Math.floor(Math.min(W, H * 4 / 3)));
+        canvas.style.width = w + 'px';
+        canvas.style.height = Math.max(1, Math.floor(w * 3 / 4)) + 'px';
+      }
+    }
+    layoutCanvas();
+    window.addEventListener('resize', layoutCanvas);
+
+    /* ---- Start overlay. ---------------------------------------------- */
+    function start() {
+      resumeAudio();
+      overlay.classList.add('hidden');
+      canvas.focus();
+      window.dispatchEvent(new Event('resize'));
+    }
+    playBtn.addEventListener('click', start);
+
+    function showReady() {
+      statusEl.textContent = T.ready;
+      progressWrap.style.display = 'none';
+      playBtn.style.display = 'inline-block';
+      if (query.get('autostart') === '1') start();
+      else playBtn.focus();
+    }
+
+    function fail(message) {
+      statusEl.textContent = message;
+      progressWrap.style.display = 'none';
+      playBtn.style.display = 'none';
+      overlay.classList.remove('hidden');
+    }
+
+    (function checkWebGL() {
+      try {
+        var c = document.createElement('canvas');
+        if (!(c.getContext('webgl2') || c.getContext('webgl'))) fail(T.webgl);
+      } catch (e) { fail(T.webgl); }
+    })();
+
+    /* Pingus reads its language from the command line. */
+    var args = [];
+    if (lang === 'es') args.push('--language', 'es');
+
+    var Module = {
+      arguments: args,
+      canvas: canvas,
+      preRun: [mountUserFs],
+      postRun: [showReady],
+      pingusPersist: scheduleSync,
+      print: function () { console.log(Array.prototype.slice.call(arguments).join(' ')); },
+      printErr: function () { console.warn(Array.prototype.slice.call(arguments).join(' ')); },
+      setStatus: function (text) {
+        var m = text && /\((\d+)\/(\d+)\)/.exec(text);
+        if (m && Number(m[2]) > 0) {
+          progressBar.style.width = (Number(m[1]) / Number(m[2]) * 100) + '%';
+          statusEl.textContent = T.loading;
+        }
+      },
+      totalDependencies: 0,
+      monitorRunDependencies: function (left) {
+        this.totalDependencies = Math.max(this.totalDependencies, left);
+        if (left) {
+          statusEl.textContent = T.preparing + ' (' + (this.totalDependencies - left) + '/' + this.totalDependencies + ')';
+        }
+      },
+      onAbort: function () { fail(T.error); }
+    };
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fail(T.error); }, false);
+    window.addEventListener('error', function (e) {
+      console.error('[pingus-web] uncaught error', e && e.message);
+    });
+    window.Module = Module;
+    /* Small read-only hook for the hub and for automated checks. */
+    window.pingusWeb = {
+      audioStates: function () { return audioContexts.map(function (c) { return c.state; }); },
+      persistent: function () { return persistOk; },
+      save: syncNow
+    };
+  })();
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

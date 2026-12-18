@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { CoverArt } from "@/components/games/CoverArt";
+import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
+import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl } from "@/lib/games/frame-policy";
+import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
@@ -14,11 +17,17 @@ import { reportScore } from "@/lib/rankings/client";
  * El launcher en sí. Carga el build web del juego en un iframe con sandbox y,
  * si el juego usa el SDK del hub, recibe sus eventos por postMessage.
  *
- * Seguridad: el iframe NO tiene allow-same-origin, así que el juego corre con
- * origen opaco y no puede leer el localStorage ni la sesión del hub, aunque
- * esté servido desde el mismo dominio. Por eso los mensajes se validan por
- * `event.source` (la ventana del iframe); en los juegos de otro dominio se
- * comprueba además que vengan del origen del juego.
+ * Seguridad: el sandbox y los permisos salen de `framePolicy` (perfiles en
+ * games/frame-policy.ts). Los mensajes se validan por `event.source` (la
+ * ventana del iframe) y por origen: el del juego, los `messageOrigins` del
+ * manifiesto, o "null" si el build corre con origen opaco. Los datos del
+ * jugador se mandan sólo al origen validado o por el MessagePort del SDK,
+ * nunca con targetOrigin "*". Con origen opaco se escucha sólo al primer
+ * documento que carga el iframe (ver `frameMessageDecision`).
+ *
+ * El puntaje y el récord aparecen recién cuando el juego da señales del SDK:
+ * un juego marcado con SDK cuyo build todavía no lo carga no muestra un
+ * contador que nunca se mueve.
  *
  * Ranking: cada récord nuevo de un jugador con cuenta se manda a la tabla del
  * juego. Al abrir el juego se manda también el récord que esa cuenta ya tenía
@@ -27,27 +36,34 @@ import { reportScore } from "@/lib/rankings/client";
 
 type Toast = { id: number; title: string; body: string };
 
-/*
- * Dos perfiles de sandbox:
- *  - Local (servido desde este dominio): SIN allow-same-origin. Con el mismo
- *    origen que el hub, allow-scripts + allow-same-origin le daría acceso a la
- *    sesión del jugador. Corre con origen opaco.
- *  - Externo (otro dominio): CON allow-same-origin, que acá significa "su propio
- *    origen", no el nuestro. Así conserva su storage, su login y sus wallets, y
- *    sigue sin poder leer nada del hub. Puede abrir popups (wallets web) y
- *    usar passkeys.
- */
-const SANDBOX_LOCAL = "allow-scripts allow-pointer-lock";
-const SANDBOX_EXTERNAL =
-  "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
-const ALLOW_LOCAL = "autoplay; gamepad; fullscreen";
-const ALLOW_EXTERNAL =
-  "autoplay; gamepad; fullscreen; clipboard-write; publickey-credentials-get; publickey-credentials-create; xr-spatial-tracking";
-
 /** Pasado este tiempo sin terminar de cargar, se ofrece una salida. */
 const SLOW_MS = 10_000;
 
 const noopSubscribe = () => () => {};
+const readOrigin = () => window.location.origin;
+const noOrigin = () => null;
+
+/*
+ * Los avisos de Web3 ya vistos, guardados en el navegador. Se leen con
+ * useSyncExternalStore: en el servidor no hay nada guardado (null) y el
+ * launcher espera a hidratar antes de decidir si muestra el aviso.
+ */
+const NOTICE_EVENT = "sgh:web3-avisos";
+function subscribeNotices(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(NOTICE_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(NOTICE_EVENT, cb);
+  };
+}
+function readNotices() {
+  try {
+    return localStorage.getItem(WEB3_NOTICE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 const PORTRAIT_PHONE = "(orientation: portrait) and (max-width: 640px)";
 function subscribePortrait(cb: () => void) {
@@ -61,6 +77,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const { session, profile, profileId, ready } = useAuth();
   const dict = useT();
+  const lang = useLang();
   const t = dict.play;
   const formatScore = useCallback((n: number) => n.toLocaleString(dict.locale), [dict.locale]);
   const progress = usePlayerProgress(profileId)[game.id];
@@ -69,8 +86,19 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const [slow, setSlow] = useState(false);
   const [hintDismissed, setHintDismissed] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  // El SDK del juego ya habló: recién ahí se muestran puntaje y récord.
+  const [sdkSeen, setSdkSeen] = useState(false);
+  // Cuántos documentos cargó el iframe desde que se asignó el src.
+  const frameDoc = useRef(freshFrameDoc());
   const external = isExternal(game);
   const blocked = game.embeddable === false;
+  // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry),
+  // y un port web recibe el idioma de la página (ver playerUrl).
+  const src = playerUrl(game, lang);
+  // El origen del hub decide si un build alojado en otro origen puede llevar
+  // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
+  const hubOrigin = useSyncExternalStore(noopSubscribe, readOrigin, noOrigin);
+  const policy = framePolicy(game, hubOrigin);
   const canFullscreen = useSyncExternalStore(
     noopSubscribe,
     () => Boolean(document.fullscreenEnabled),
@@ -81,7 +109,22 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     () => window.matchMedia(PORTRAIT_PHONE).matches,
     () => false,
   );
-  const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked;
+  // Antes del primer juego Web3, un aviso (y 18+ si corresponde). Sin hidratar
+  // todavía, null: no se abre nada hasta saber si el aviso ya se vio.
+  const noticesRaw = useSyncExternalStore(subscribeNotices, readNotices, () => null);
+  const gate = noticesRaw === null ? "pending" : gateStatus(game, parseAcks(noticesRaw));
+  const open = gate === "open";
+  const [adult, setAdult] = useState(false);
+  const acceptNotice = () => {
+    const next = acknowledge(parseAcks(readNotices()), game, adult);
+    try {
+      localStorage.setItem(WEB3_NOTICE_KEY, JSON.stringify(next));
+    } catch {
+      // Sin storage (modo privado estricto): el aviso vuelve la próxima vez.
+    }
+    window.dispatchEvent(new Event(NOTICE_EVENT));
+  };
+  const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked && open;
 
   const toast = useCallback((title: string, body: string) => {
     const id = Date.now() + Math.random();
@@ -94,23 +137,28 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // la cuenta; el ref evita el doble conteo si el efecto vuelve a correr.
   const launched = useRef<string | null>(null);
   useEffect(() => {
-    if (!ready || launched.current === game.id) return;
+    if (!ready || !open || launched.current === game.id) return;
     launched.current = game.id;
     recordLaunch(profileId, game.id);
-  }, [ready, profileId, game.id]);
+  }, [ready, open, profileId, game.id]);
 
   // El src se asigna recién después de hidratar. Si viniera en el HTML del
   // servidor, el iframe podría terminar de cargar antes de que React conecte
   // onLoad y el juego quedaría tapado por la pantalla de carga.
+  // El iframe recién existe cuando el aviso de Web3 (si hay) quedó atrás.
+  // También espera a saber el origen del hub: el sandbox tiene que estar en su
+  // valor final antes de navegar, porque se aplica al cargar el documento.
   useEffect(() => {
-    if (frameRef.current) frameRef.current.src = game.entry;
-  }, [game.entry]);
+    if (!open || !hubOrigin || !frameRef.current) return;
+    frameDoc.current = freshFrameDoc();
+    frameRef.current.src = src;
+  }, [src, open, hubOrigin]);
 
   useEffect(() => {
-    if (loaded || blocked) return;
+    if (loaded || blocked || !open) return;
     const t = setTimeout(() => setSlow(true), SLOW_MS);
     return () => clearTimeout(t);
-  }, [loaded, blocked]);
+  }, [loaded, blocked, open]);
 
   // Referencias vivas para el handler, sin re-suscribir en cada render.
   const address = session?.address ?? null;
@@ -130,8 +178,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     void reportScore(game.id, best, address, live.current.name);
   }, [ready, game.sdk, game.id, address, best]);
 
+  const { messageOrigins } = policy;
+  const originsKey = messageOrigins.join(" ");
   useEffect(() => {
-    const gameOrigin = external ? new URL(game.entry).origin : null;
+    const accepted = originsKey.split(" ");
 
     // Anota un puntaje: el récord local y, si hay cuenta, el ranking.
     const save = (value: number) => {
@@ -145,19 +195,39 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     };
 
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return;
-      if (gameOrigin && event.origin !== gameOrigin) return;
+      const frameWindow = frameRef.current?.contentWindow ?? null;
+      if (frameWindow === null || event.source !== frameWindow) return;
       const msg = parseHubMessage(event.data);
       if (!msg) return;
+      const decision = frameMessageDecision({
+        source: event.source,
+        frameWindow,
+        origin: event.origin,
+        ports: event.ports.length,
+        type: msg.type,
+        messageOrigins: accepted,
+        doc: frameDoc.current,
+      });
+      if (!decision.accept) return;
+      // Un link del juego (hosted-shim.js): en otra pestaña, sin opener, y
+      // sólo si viene de un toque o clic del jugador (la activación del iframe
+      // también cuenta para el hub). No es una señal del SDK.
+      if (msg.type === "sgh:open") {
+        const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+        if (activation && !activation.isActive) return;
+        window.open(msg.url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      setSdkSeen(true);
       const { profileId: pid, name, address } = live.current;
 
       switch (msg.type) {
-        case "sgh:ready":
-          frameRef.current?.contentWindow?.postMessage(
-            { type: "sgh:init", player: { name, address }, gameId: game.id },
-            "*",
-          );
+        case "sgh:ready": {
+          frameDoc.current.readyAnswered = true;
+          const init = { type: "sgh:init", player: { name, address }, gameId: game.id };
+          deliverInit(decision.init, init, frameWindow, event.ports);
           break;
+        }
         case "sgh:score":
           setScore(Math.floor(msg.value));
           break;
@@ -180,7 +250,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [game, external, toast, t, formatScore]);
+  }, [game, originsKey, toast, t, formatScore]);
 
   const fullscreen = () => {
     const el = stageRef.current;
@@ -193,7 +263,9 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     setScore(null);
     setLoaded(false);
     setSlow(false);
-    if (frameRef.current) frameRef.current.src = game.entry;
+    if (!frameRef.current) return;
+    frameDoc.current = freshFrameDoc();
+    frameRef.current.src = src;
   };
 
   return (
@@ -207,7 +279,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         </Link>
         <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
-          {game.sdk && (
+          {game.sdk && sdkSeen && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
                 <dt className="text-faint">{t.score}</dt>
@@ -219,22 +291,36 @@ export function GamePlayer({ game }: { game: GameManifest }) {
               </div>
             </dl>
           )}
-          {!blocked && (
+          {!blocked && open && (
             <ToolButton onClick={restart} label={t.restart}>
               <path d="M20 12a8 8 0 1 1-2.34-5.66" />
               <path d="M20 4v5h-5" />
             </ToolButton>
           )}
-          {external && !blocked && (
-            <a href={game.entry} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
+          {external && !blocked && open && (
+            <a href={src} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
               <ToolIcon>
                 <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
               </ToolIcon>
               <span className="hidden lg:inline">{t.newTab}</span>
             </a>
           )}
+          {/* En otra pestaña: un toque sin querer no saca al jugador de la partida. */}
+          <Link
+            href={`/legal/takedown?juego=${encodeURIComponent(game.id)}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t.reportLabel}
+            title={t.reportLabel}
+            className="btn btn-ghost btn-sm px-2 lg:px-3"
+          >
+            <ToolIcon>
+              <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+            </ToolIcon>
+            <span className="hidden lg:inline">{t.report}</span>
+          </Link>
           {/* iPhone no permite fullscreen fuera de <video>: ahí el botón no aparece. */}
-          {canFullscreen && !blocked && (
+          {canFullscreen && !blocked && open && (
             <ToolButton onClick={fullscreen} label={t.fullscreen}>
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </ToolButton>
@@ -252,14 +338,58 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       )}
 
       <div ref={stageRef} className="relative flex-1 bg-black">
-        {blocked ? (
+        {gate === "pending" ? (
+          <div className="absolute inset-0">
+            <CoverArt game={game} alt="" className="opacity-20" />
+          </div>
+        ) : !open ? (
+          <div className="absolute inset-0">
+            <CoverArt game={game} alt="" className="opacity-15" />
+            <div className="absolute inset-0 grid overflow-y-auto p-4 [place-items:safe_center] sm:p-6">
+              <section aria-labelledby="aviso-web3" className="w-full max-w-lg rounded-(--radius-panel) bg-surface p-5 sm:p-6">
+                <h1 id="aviso-web3" className="heading text-xl">
+                  {t.gateTitle(game.title)}
+                </h1>
+                <p className="mt-2 text-sm text-muted">{t.gateBody}</p>
+                <RealMoneyNotice game={game} t={dict} className="mt-4" />
+                <Web3Disclosure game={game} t={dict} className="infobox mt-4" />
+                {/*
+                  La confirmación y los botones quedan pegados abajo: en un
+                  celular el recuadro es más alto que la pantalla y la acción
+                  tiene que verse sin scrollear.
+                */}
+                <div className="sticky bottom-0 -mx-5 -mb-5 mt-4 rounded-b-(--radius-panel) border-t border-line bg-surface px-5 pb-5 pt-4 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+                  {gate === "age" && (
+                    <div className="mb-4">
+                      <p className="text-sm text-muted">{t.gateAgeHint}</p>
+                      <label className="mt-3 flex items-center gap-3 text-[0.9375rem]">
+                        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="h-5 w-5 accent-current" />
+                        {t.gateAge}
+                      </label>
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-2 sm:flex-row-reverse">
+                    <button type="button" onClick={acceptNotice} disabled={gate === "age" && !adult} className="btn btn-primary btn-lg sm:flex-1">
+                      {t.gateContinue}
+                    </button>
+                    <Link href={`/games/${game.id}`} className="btn btn-secondary btn-lg sm:flex-1">
+                      {t.gateBack}
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        ) : blocked ? (
           <div className="absolute inset-0">
             <CoverArt game={game} alt="" className="opacity-25" />
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
               <div className="max-w-sm rounded-(--radius-panel) bg-surface p-6">
                 <p className="heading text-xl">{t.blockedTitle(game.title)}</p>
-                <p className="mt-2 text-sm text-muted">{game.web3 ? t.otherChainBody(game.web3.chain) : t.blockedBody}</p>
-                <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
+                <p className="mt-2 text-sm text-muted">
+                  {game.chain && game.chain.name !== "Stellar" ? t.otherChainBody(game.chain.name) : t.blockedBody}
+                </p>
+                <a href={src} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg btn-block mt-5">
                   {t.openGame(game.title)}
                 </a>
               </div>
@@ -282,7 +412,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
                       <div className="mt-3">
                         <p className="text-sm text-muted">{t.slow}</p>
                         {external ? (
-                          <a href={game.entry} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm mt-3">
+                          <a href={src} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm mt-3">
                             {t.slowOpen}
                           </a>
                         ) : (
@@ -302,12 +432,13 @@ export function GamePlayer({ game }: { game: GameManifest }) {
               onLoad={() => {
                 // El primer load es el del iframe vacío, antes de asignar el src.
                 if (!frameRef.current?.getAttribute("src")) return;
+                frameDoc.current.loads += 1;
                 setLoaded(true);
                 // Los juegos de teclado responden sin que haya que hacer clic primero.
                 frameRef.current?.focus();
               }}
-              sandbox={external ? SANDBOX_EXTERNAL : SANDBOX_LOCAL}
-              allow={external ? ALLOW_EXTERNAL : ALLOW_LOCAL}
+              sandbox={policy.sandbox}
+              allow={policy.allow}
               referrerPolicy="strict-origin-when-cross-origin"
               className={`absolute inset-0 h-full w-full border-0 transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
             />

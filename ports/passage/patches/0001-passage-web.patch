@@ -1,0 +1,142 @@
+--- a/passage/gameSource/game.cpp	2026-12-18 05:14:42.305224063 +0100
++++ b/passage/gameSource/game.cpp	2026-12-18 05:14:42.373224047 +0100
+@@ -116,10 +116,52 @@
+ 
+ 
+ 
++#ifdef __EMSCRIPTEN__
++// Web port (hub web build): key state lives in JavaScript (see the port's
++// shell.html). The Emscripten SDL 1 emulation stores key state in a 64 KiB
++// table, but its SDL 1.3 headers give the arrow keys keycodes above 2^30,
++// so SDL_GetKeyState()[ SDLK_LEFT ] would read outside that table.
++// The same JavaScript state also receives the on-screen touch controls.
++#include <emscripten.h>
++
++EM_JS( int, webKeyIsDown, ( int inId ), {
++    var s = Module[ 'passageKeyState' ];
++    return ( s && s[ inId ] ) ? 1 : 0;
++    } );
++
++// returns the number of presses (keys, taps, clicks) since the last call
++EM_JS( int, webTakePresses, ( void ), {
++    var n = Module[ 'passagePresses' ] | 0;
++    Module[ 'passagePresses' ] = 0;
++    return n;
++    } );
++
++// ids shared with shell.html
++static int webKeyId( int inKeyCode ) {
++    switch( inKeyCode ) {
++        case SDLK_LEFT:  return 1;
++        case SDLK_RIGHT: return 2;
++        case SDLK_UP:    return 3;
++        case SDLK_DOWN:  return 4;
++        case SDLK_s:     return 5;
++        case SDLK_p:     return 6;
++        case SDLK_o:     return 7;
++        case SDLK_i:     return 8;
++        default:         return 0;
++        }
++    }
++#endif
++
++
++
+ char getKeyDown( int inKeyCode ) {
++#ifdef __EMSCRIPTEN__
++    return webKeyIsDown( webKeyId( inKeyCode ) );
++#else
+     SDL_PumpEvents();
+ 	Uint8 *keys = SDL_GetKeyState( NULL );
+ 	return keys[ inKeyCode ] == SDL_PRESSED;
++#endif
+     }
+ 
+ 
+@@ -174,6 +216,24 @@
+ // returns true if hit, returns false if user quits before hitting
+ char waitForKeyOrButton() {
+     SDL_Event event;
++#ifdef __EMSCRIPTEN__
++    // forget presses made before we started waiting
++    webTakePresses();
++    while( SDL_PollEvent( &event ) ) {
++        }
++    while( true ) {
++        while( SDL_PollEvent( &event ) ) {
++            if( event.type == SDL_KEYDOWN ) {
++                return true;
++                }
++            }
++        if( webTakePresses() > 0 ) {
++            return true;
++            }
++        // yield to the browser (needs ASYNCIFY)
++        emscripten_sleep( 20 );
++        }
++#endif
+     
+     while( true ) {
+         while( SDL_WaitEvent( &event ) ) {
+@@ -613,7 +673,9 @@
+         // maybe they closed the window
+         // count as a "quit"
+         done = true;
++#ifndef __EMSCRIPTEN__
+         quit = true;
++#endif
+         }
+     else {
+         // they pressed a key to start the game
+@@ -928,9 +990,14 @@
+         
+         double extraTime = 1.0 / lockedFrameRate - frameTime;
+         
++#ifdef __EMSCRIPTEN__
++        // yield to the browser every frame, even when the frame ran long
++        emscripten_sleep( extraTime > 0 ? (int)( extraTime * 1000 ) : 0 );
++#else
+         if( extraTime > 0 ) {
+             Thread::staticSleep( (int)( extraTime * 1000 ) );
+             }
++#endif
+ 
+         // start timing next frame
+         lastFrameTimeStamp = Time::getCurrentTime();
+@@ -966,6 +1033,7 @@
+             }
+ 
+         
++#ifndef __EMSCRIPTEN__
+         if( getKeyDown( SDLK_b ) ) {
+             // adjust blowup factor
+             blowUpFactor += blowUpStep;
+@@ -1001,6 +1069,8 @@
+         
+             
+ 
++#endif
++
+         if( getKeyDown( SDLK_LEFT ) || getJoyPushed( SDL_HAT_LEFT ) ) {
+             char notBlocked = 
+                 !isBlocked( (int)( playerX - moveDelta ), (int)playerY );
+@@ -1132,7 +1202,9 @@
+                         case SDLK_q:
+                         case SDLK_ESCAPE:
+                             done = true;
++#ifndef __EMSCRIPTEN__
+                             quit = true;
++#endif
+                             break;
+                         default:
+                             break;
+@@ -1140,7 +1212,9 @@
+                     break;
+                 case SDL_QUIT:
+                     done = true;
++#ifndef __EMSCRIPTEN__
+                     quit = true;
++#endif
+                     break;
+                 default:
+                     break;

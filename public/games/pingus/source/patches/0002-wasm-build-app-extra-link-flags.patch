@@ -1,0 +1,20 @@
+Subject: wasm: let build-app.sh take extra link flags
+
+The hub shell needs addRunDependency/removeRunDependency exported and
+a web-only environment. EXTRA_LINK_FLAGS appends words to LINK_FLAGS.
+
+--- a/mk/wasm/scripts/build-app.sh
++++ b/mk/wasm/scripts/build-app.sh
+@@ -66,6 +66,12 @@
+   echo "==> ASYNCIFY enabled"
+ else
+   echo "==> ASYNCIFY disabled (default; set enableAsyncify=true in mkApp if a path freezes)"
++fi
++if [ -n "${EXTRA_LINK_FLAGS:-}" ]; then
++  # Extra emcc link flags from the caller, one word per flag.
++  read -r -a _extra_link_flags <<< "$EXTRA_LINK_FLAGS"
++  LINK_FLAGS+=("${_extra_link_flags[@]}")
++  echo "==> extra link flags: ${EXTRA_LINK_FLAGS}"
+ fi
+ if [ "$ENABLE_SOUND" = 1 ]; then
+   # Mandatory for Emscripten's OpenAL → Web Audio (see emscripten Audio docs).

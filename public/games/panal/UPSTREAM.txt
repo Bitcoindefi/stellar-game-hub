@@ -1,0 +1,29 @@
+panal: build alojado por Stellar Game Hub
+
+Proyecto original:  https://github.com/Hextris/hextris
+Commit:             3f4847dc8fd7dab3d1c87e6324b9159d92fbd396
+Titular:            Logan Engstrom, Garrett Finucane, Noah Moroze y Michael Yang
+Licencia (código):  GPL-3.0-or-later
+Licencia (assets):  GPL-3.0-or-later (fuente Exo 2: SIL OFL 1.1; Font Awesome: SIL OFL 1.1 y MIT)
+Licencias copiadas: LICENSE.md
+Copias en .txt:     LICENSE.txt (el mismo texto, para verlo en el navegador)
+
+Cómo se rehace:
+  git clone https://github.com/Hextris/hextris /root/hub-src/hextris && git -C /root/hub-src/hextris checkout 3f4847dc8fd7dab3d1c87e6324b9159d92fbd396
+  python3 -I ports/web-imports/import.py panal
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
+  - Se llama "Panal" en el hub: título de la página y texto de la pantalla de inicio (js/view.js), para no recordar a otro juego.
+  - Saca la descripción y las etiquetas og:/twitter: con el nombre y la comparación con otro juego.
+  - Saca Google Analytics (index.html y js/initialization.js), el script de anuncios (adsbygoogle), el script remoto http://hextris.io/a.js y el aviso de cada puntaje a un servidor de los autores (js/main.js).
+  - Saca los botones para compartir en redes y los de las tiendas de apps (y sus imágenes y vendor/rrssb.min.js), y los links a la versión paga sin anuncios de la pantalla de pausa (js/view.js).
+  - En "HOW TO PLAY" (js/main.js) cambia los links a las tiendas de apps y al sitio de Hextris por un link al código fuente.
+  - Saca el link al web manifest y la hoja de Google Fonts por http (la fuente Exo 2 ya viene en style/fonts).
+  - Sólo copia las fuentes que usa la hoja de estilos (Exo 2).
+  - Suma style/fonts/OFL.txt (Exo 2) y style/fa/fonts/OFL.txt (Font Awesome): la SIL OFL 1.1 tiene que viajar con la fuente.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - Código fuente original en el commit exacto: https://github.com/Hextris/hextris/tree/3f4847dc8fd7dab3d1c87e6324b9159d92fbd396

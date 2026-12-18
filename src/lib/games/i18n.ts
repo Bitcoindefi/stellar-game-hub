@@ -1,4 +1,7 @@
 import type { Locale } from "@/lib/i18n/config";
+import { DEV_GAMES_EN } from "./dev-games";
+import { OPEN_SOURCE_EN } from "./open-source";
+import { PORTS_EN } from "./ports";
 import type { GameManifest } from "./types";
 
 /**
@@ -11,14 +14,22 @@ import type { GameManifest } from "./types";
  */
 
 type GameText = {
+  /** Sólo si el título en español no sirve en inglés. El id no cambia. */
+  title?: string;
   tagline: string;
   description: string;
   /** Sólo si el juego tiene controles propios; si no, va el texto por defecto. */
   controls?: string;
-  /** En el mismo orden que `stellar.features` (o `web3.features`) del manifiesto. */
+  /** En el mismo orden que `chain.features` del manifiesto. */
   features?: string[];
   /** Por id de logro, para los juegos que los declaran. */
   achievements?: Record<string, { title: string; description: string }>;
+  /** El nombre del autor, si en español lleva palabras ("A, B y C"). */
+  authorName?: string;
+  /** Los campos de `openSource` que en español llevan palabras. */
+  holder?: string;
+  assetsLicense?: string;
+  codeLicenseNote?: string;
 };
 
 /** Los géneros son claves internas en español; esto es cómo se muestran en inglés. */
@@ -40,6 +51,9 @@ const GENRES_EN: Record<string, string> = {
   ZK: "ZK",
 };
 
+/** La lista cerrada de géneros: un juego sólo puede usar estos. */
+export const GENRES = Object.keys(GENRES_EN);
+
 const LICENSES_EN: Record<string, string> = {
   "Ver repo": "See repo",
   "Sin licencia publicada": "No published license",
@@ -47,6 +61,7 @@ const LICENSES_EN: Record<string, string> = {
   "Código privado": "Private code",
   "Licencia propia (ver repo)": "Custom license (see repo)",
   "Ver el sitio del juego": "See the game's website",
+  "Dominio público": "Public domain",
 };
 
 const SOURCES_EN: Record<string, string> = {
@@ -65,7 +80,7 @@ const PLACES_EN: Record<string, string> = {
 const DEFAULT_CONTROLS_ES = "Seguí las instrucciones del juego.";
 const DEFAULT_CONTROLS_EN = "Follow the in-game instructions.";
 
-export const EN: Record<string, GameText> = {
+const CATALOG_EN: Record<string, GameText> = {
   runa: {
     tagline: "The terminal RPG that became a 3D world.",
     description:
@@ -77,16 +92,15 @@ export const EN: Record<string, GameText> = {
   "human-vs-bots": {
     tagline: "Turn-based strategy on a hex map, against LLMs.",
     description:
-      "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model. Every match produces ZK proof snapshots designed to be verified on Stellar.",
+      "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model.",
     controls: "Click to select and move units, scroll to zoom. Match controls are in the side panel.",
-    features: ["Human vs LLM", "LLM vs LLM", "ZK proof snapshots"],
   },
   katsociety: {
     tagline: "A neighbourhood of paper kittens.",
     description:
-      "Look after your kitten, decorate your house, plant, fish and visit your neighbours in a 2.5D neighbourhood made of cut paper. It has a premium shop that charges in USDC or XLM on Stellar, with Cosmos Pay payments.",
+      "Look after your kitten, decorate your house, plant, fish and visit your neighbours in a 2.5D neighbourhood made of cut paper. It has a premium shop: on-chain it charges testnet USDC or XLM, with Cosmos Pay payments, and separately it sells in-game coins for real money.",
     controls: "Mouse or touch to move and interact. The menu and sound are at the top.",
-    features: ["Premium shop in USDC and XLM", "Cosmos Pay payments"],
+    features: ["Premium shop in testnet USDC and XLM", "Cosmos Pay payments"],
   },
   "space-tokens": {
     tagline: "Space battles among real NASA exoplanets.",
@@ -287,6 +301,9 @@ const cache = new Map<string, GameManifest>();
  * El manifiesto con sus textos en el idioma pedido. `genres` sigue con las
  * claves internas (se usan para filtrar); para mostrarlas, `genreLabel`.
  */
+/** Los textos en inglés por id. Los juegos de prueba suman los suyos sólo cuando existen. */
+export const EN: Record<string, GameText> = { ...CATALOG_EN, ...OPEN_SOURCE_EN, ...PORTS_EN, ...DEV_GAMES_EN };
+
 export function localize(game: GameManifest, lang: Locale): GameManifest {
   if (lang === "es") return game;
   const hit = cache.get(game.id);
@@ -295,18 +312,23 @@ export function localize(game: GameManifest, lang: Locale): GameManifest {
   const text = EN[game.id];
   const localized: GameManifest = {
     ...game,
+    title: text?.title ?? game.title,
+    author: game.author && text?.authorName ? { ...game.author, name: text.authorName } : game.author,
+    openSource: game.openSource && {
+      ...game.openSource,
+      holder: text?.holder ?? game.openSource.holder,
+      codeLicense: LICENSES_EN[game.openSource.codeLicense] ?? game.openSource.codeLicense,
+      assetsLicense: text?.assetsLicense ?? game.openSource.assetsLicense,
+      codeLicenseNote: text?.codeLicenseNote ?? game.openSource.codeLicenseNote,
+    },
     tagline: text?.tagline ?? game.tagline,
     description: text?.description ?? game.description,
     controls: text?.controls ?? (game.controls === DEFAULT_CONTROLS_ES ? DEFAULT_CONTROLS_EN : game.controls),
     license: LICENSES_EN[game.license] ?? game.license,
     source: game.source ? sourceEn(game.source) : undefined,
-    stellar: game.stellar && {
-      ...game.stellar,
-      features: game.stellar.features.map((feature, i) => text?.features?.[i] ?? feature),
-    },
-    web3: game.web3 && {
-      ...game.web3,
-      features: game.web3.features.map((feature, i) => text?.features?.[i] ?? feature),
+    chain: game.chain && {
+      ...game.chain,
+      features: game.chain.features.map((feature, i) => text?.features?.[i] ?? feature),
     },
     achievements: game.achievements.map((a) => ({ ...a, ...text?.achievements?.[a.id] })),
   };

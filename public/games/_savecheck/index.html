@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba de guardado / Save check</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b1220; color: #e5e7eb; font: 16px/1.5 system-ui, sans-serif; padding: 24px; box-sizing: border-box; }
+  main { max-width: 34rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .25rem; }
+  p { color: #9ca3af; margin: 0 0 1rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0; }
+  dt { color: #9ca3af; }
+  dd { margin: 0; font-family: ui-monospace, monospace; }
+  .ok { color: #4ade80; }
+  .bad { color: #f87171; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba de guardado / Save check</h1>
+  <p>Escribe y vuelve a leer un contador adentro del iframe del hub. / Writes and reads back a counter inside the hub iframe.</p>
+  <dl id="result" data-done="0">
+    <dt>Origen / Origin</dt><dd id="origin">-</dd>
+    <dt>localStorage</dt><dd id="ls">...</dd>
+    <dt>IndexedDB</dt><dd id="idb">...</dd>
+  </dl>
+</main>
+<script>
+(function () {
+  "use strict";
+  var KEY = "sgh-savecheck";
+  var result = document.getElementById("result");
+  var pending = 2;
+
+  function show(id, state, detail) {
+    var el = document.getElementById(id);
+    var ok = state === "ok";
+    el.className = ok ? "ok" : "bad";
+    el.textContent = ok
+      ? "guarda / saves (" + detail + ")"
+      : "no puede guardar / can't save (" + detail + ")";
+    result.dataset[id] = state;
+    result.dataset[id + "Detail"] = String(detail);
+    pending -= 1;
+    if (pending === 0) result.dataset.done = "1";
+  }
+
+  // window.origin es el del documento: "null" si el sandbox lo deja opaco.
+  // location.origin mostraría la URL aunque el documento no tenga ese origen.
+  var origin = String(window.origin || window.location.origin);
+  document.getElementById("origin").textContent = origin;
+  result.dataset.origin = origin;
+
+  // localStorage: lee el contador anterior, lo suma y lo vuelve a leer.
+  try {
+    var before = window.localStorage.getItem(KEY);
+    var next = String((Number(before) || 0) + 1);
+    window.localStorage.setItem(KEY, next);
+    if (window.localStorage.getItem(KEY) === next) show("ls", "ok", "antes/before " + (before || 0) + ", ahora/now " + next);
+    else show("ls", "error", "mismatch");
+  } catch (e) {
+    show("ls", "error", (e && e.name) || "error");
+  }
+
+  // IndexedDB: lo mismo, en una base "sgh-savecheck" con un store "kv".
+  function idbFail(e) {
+    var err = e && (e.name ? e : e.target && e.target.error);
+    show("idb", "error", (err && err.name) || "error");
+  }
+  try {
+    var open = window.indexedDB.open("sgh-savecheck", 1);
+    open.onupgradeneeded = function () {
+      open.result.createObjectStore("kv");
+    };
+    open.onerror = idbFail;
+    open.onsuccess = function () {
+      var db = open.result;
+      var tx = db.transaction("kv", "readwrite");
+      var store = tx.objectStore("kv");
+      var get = store.get(KEY);
+      var prev = 0;
+      var value = 0;
+      get.onsuccess = function () {
+        prev = Number(get.result) || 0;
+        value = prev + 1;
+        store.put(value, KEY);
+      };
+      tx.onerror = idbFail;
+      tx.oncomplete = function () {
+        var check = db.transaction("kv", "readonly").objectStore("kv").get(KEY);
+        check.onerror = idbFail;
+        check.onsuccess = function () {
+          if (check.result === value) show("idb", "ok", "antes/before " + prev + ", ahora/now " + value);
+          else show("idb", "error", "mismatch");
+          db.close();
+        };
+      };
+    };
+  } catch (e) {
+    idbFail(e);
+  }
+})();
+</script>
+</body>
+</html>

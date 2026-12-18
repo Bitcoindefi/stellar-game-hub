@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Builds de juegos: los de terceros van sin modificar y los propios son
     // scripts sueltos de navegador, fuera del código de la app.
     "public/games/**",
+    // Scripts, parches y shells de los ports web: tienen que quedar iguales a
+    // los que armaron el build que sirve el hub (ver ports/README.md).
+    "ports/**",
   ]),
 ]);
 

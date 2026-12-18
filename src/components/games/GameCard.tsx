@@ -1,22 +1,67 @@
 "use client";
 
+import { useMemo } from "react";
 import type { GameManifest } from "@/lib/games/types";
+import { rankMap } from "@/lib/games/rank";
 import { genreLabel, localize } from "@/lib/games/i18n";
+import { needsAgeGate } from "@/lib/games/labels";
+import { useRemovedGames, useVisibleGames } from "@/lib/takedowns/client";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
 import { RowScroller } from "./RowScroller";
 
 /**
- * La línea de dato de un juego: qué pide para empezar si es de Stellar, en qué
- * cadena corre si es de otro ecosistema, o "Gratis" si no usa wallet.
+ * Las etiquetas de un juego, en texto. Uno de "Juegos" dice que es gratis y
+ * si tiene ranking, sin nada de cadenas. Uno Web3 dice en qué cadena y en qué
+ * red corre y qué pide de wallet. `compact` saca el "Web3 ·" del principio,
+ * para las listas que ya están bajo un título de Web3.
  */
-export function useWalletLabel() {
+export function useGameLabels() {
   const t = useT();
-  return (game: GameManifest) => {
-    if (game.web3) return game.web3.chain;
-    return game.stellar ? t.wallet[game.stellar.wallet] : t.common.free;
+  return (game: GameManifest, compact = false): string[] => {
+    const chain = game.chain;
+    if (!chain) {
+      const port = game.origin === "port" ? [t.chip.port] : [];
+      return game.sdk ? [t.common.free, ...port, t.common.ranked] : [t.common.free, ...port];
+    }
+    const network = { testnet: t.chip.testnet, mainnet: t.chip.mainnet, "sin confirmar": t.chip.unknown }[chain.network];
+    return [compact ? chain.name : t.chip.web3(chain.name), network, t.wallet[chain.wallet]];
   };
+}
+
+/**
+ * La línea de etiquetas, con la marca 18+ cuando el juego la pide. `wrap` la
+ * deja ocupar dos renglones en vez de cortarla, para que en un celular no se
+ * pierda la red ni lo que pide de wallet.
+ */
+export function GameTagLine({
+  game,
+  className = "",
+  compact = false,
+  wrap = false,
+}: {
+  game: GameManifest;
+  className?: string;
+  compact?: boolean;
+  wrap?: boolean;
+}) {
+  const t = useT();
+  const labels = useGameLabels()(game, compact);
+  return (
+    <span className={`flex min-w-0 ${wrap ? "items-start" : "items-center"} gap-1.5 ${className}`}>
+      <span className={wrap ? "line-clamp-2" : "truncate"}>{labels.join(" · ")}</span>
+      {needsAgeGate(game) && (
+        <span
+          title={t.chip.adultLabel}
+          aria-label={t.chip.adultLabel}
+          className="shrink-0 rounded-[4px] border border-line px-1 text-[0.6875rem] font-semibold leading-4"
+        >
+          {t.chip.adult}
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** Ícono cuadrado del juego, como el de una app: un recorte de su captura. */
@@ -33,10 +78,22 @@ export function GameIcon({ game, size = "md" }: { game: GameManifest; size?: "sm
  * Fila de lista: ícono, título, autor y el botón de jugar a la derecha. Es la
  * forma en que una tienda de celular lista sus juegos.
  */
-export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?: number; detail?: React.ReactNode }) {
+export function GameListRow({
+  game,
+  rank,
+  detail,
+  compact,
+}: {
+  game: GameManifest;
+  rank?: number;
+  detail?: React.ReactNode;
+  compact?: boolean;
+}) {
   const lang = useLang();
   const t = useT();
+  const removed = useRemovedGames();
   const g = localize(game, lang);
+  if (removed.has(game.id)) return null;
 
   return (
     <div className="flex items-center gap-3 py-3">
@@ -49,7 +106,13 @@ export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?:
         <GameIcon game={g} />
         <span className="min-w-0">
           <span className="block truncate text-base font-medium">{g.title}</span>
-          <span className="mt-0.5 block truncate text-sm text-muted">{detail ?? g.web3?.chain ?? g.author.name}</span>
+          {detail !== undefined ? (
+            <span className="mt-0.5 block truncate text-sm text-muted">{detail}</span>
+          ) : g.chain ? (
+            <GameTagLine game={g} compact={compact} wrap className="mt-0.5 text-sm text-muted" />
+          ) : (
+            <span className="mt-0.5 block truncate text-sm text-muted">{g.author.name}</span>
+          )}
         </span>
       </Link>
       <Link href={`/play/${g.id}`} className="btn btn-get shrink-0" aria-label={t.common.playGame(g.title)}>
@@ -59,24 +122,37 @@ export function GameListRow({ game, rank, detail }: { game: GameManifest; rank?:
   );
 }
 
-/** Lista de filas separadas por una línea, en una o más columnas. */
+/**
+ * Lista de filas separadas por una línea, en una o más columnas. Con
+ * `ranked`, el puesto sale del orden de la lista que llega (o de `rankOf`),
+ * no de lo que queda visible: una baja no le cambia el puesto a nadie.
+ */
 export function GameRows({
   games,
   ranked,
+  rankOf,
   columns = false,
   detail,
+  compact,
 }: {
   games: GameManifest[];
   ranked?: boolean;
+  /** El puesto de cada juego, si la lista ya viene recortada (ver GameShelf). */
+  rankOf?: (id: string) => number | undefined;
   /** true reparte las filas en 2 o 3 columnas en pantallas anchas. */
   columns?: boolean;
   detail?: (game: GameManifest) => React.ReactNode;
+  /** Para listas bajo un título de Web3: las etiquetas no repiten "Web3". */
+  compact?: boolean;
 }) {
+  const visible = useVisibleGames(games);
+  const ranks = useMemo(() => rankMap(games), [games]);
+  const rankFor = (id: string) => (ranked ? (rankOf ? rankOf(id) : ranks.get(id)) : undefined);
   return (
     <ul className={columns ? "grid gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
-      {games.map((g, i) => (
+      {visible.map((g) => (
         <li key={g.id} className="border-b border-line">
-          <GameListRow game={g} rank={ranked ? i + 1 : undefined} detail={detail?.(g)} />
+          <GameListRow game={g} rank={rankFor(g.id)} detail={detail?.(g)} compact={compact} />
         </li>
       ))}
     </ul>
@@ -92,6 +168,7 @@ export function GameCard({
   footer,
   rank,
   priority,
+  compact,
 }: {
   game: GameManifest;
   /** Reemplaza la última línea (la biblioteca muestra partidas y récord). */
@@ -99,11 +176,14 @@ export function GameCard({
   /** Puesto en un podio. Sólo para listas que de verdad tienen orden. */
   rank?: number;
   priority?: boolean;
+  /** Bajo un título de Web3: la etiqueta no repite "Web3". */
+  compact?: boolean;
 }) {
   const lang = useLang();
   const t = useT();
-  const walletLabel = useWalletLabel();
+  const removed = useRemovedGames();
   const g = localize(game, lang);
+  if (removed.has(game.id)) return null;
 
   return (
     <Link href={`/games/${g.id}`} className="group block w-full rounded-(--radius-screen) outline-offset-4">
@@ -117,7 +197,7 @@ export function GameCard({
       </div>
       <p className="mt-3 truncate text-[0.9375rem] font-medium">{g.title}</p>
       <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{genreLabel(g.genres[0], lang)}</p>
-      {footer ?? <p className="mt-1.5 truncate text-[0.8125rem] text-text">{walletLabel(g)}</p>}
+      {footer ?? <GameTagLine game={g} compact={compact} className="mt-1.5 text-[0.8125rem] text-text" />}
     </Link>
   );
 }
@@ -134,6 +214,7 @@ export function GameShelf({
   ranked,
   href,
   showAll = false,
+  compact,
 }: {
   title: string;
   subtitle?: string;
@@ -143,21 +224,28 @@ export function GameShelf({
   href?: string;
   /** true muestra todas las filas en celular en vez de las primeras cinco. */
   showAll?: boolean;
+  /** Un estante de Web3: las etiquetas no repiten "Web3". */
+  compact?: boolean;
 }) {
   const t = useT();
-  if (games.length === 0) return null;
-  const mobileRows = showAll ? games : games.slice(0, 5);
+  const visible = useVisibleGames(games);
+  // El puesto es el de la lista original: en el podio de un hackathon, sacar
+  // un juego no sube a los que estaban debajo.
+  const ranks = useMemo(() => rankMap(games), [games]);
+  if (visible.length === 0) return null;
+  const mobileRows = showAll ? visible : visible.slice(0, 5);
+  const rankOf = (id: string) => ranks.get(id);
   return (
     <>
       <section className="mt-9 lg:hidden">
         <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
-        <GameRows games={mobileRows} ranked={ranked} />
+        <GameRows games={mobileRows} ranked={ranked} rankOf={rankOf} compact={compact} />
       </section>
       <div className="hidden lg:block">
         <RowScroller title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll}>
-          {games.map((g, i) => (
+          {visible.map((g) => (
             <li key={g.id} className="w-44 shrink-0 snap-start xl:w-48">
-              <GameCard game={g} rank={ranked ? i + 1 : undefined} />
+              <GameCard game={g} rank={ranked ? rankOf(g.id) : undefined} compact={compact} />
             </li>
           ))}
         </RowScroller>

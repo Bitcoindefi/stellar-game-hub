@@ -9,10 +9,10 @@ export const es = {
 
   site: {
     name: "Stellar Game Hub",
-    title: "Stellar Game Hub: juegos web del ecosistema Stellar",
+    title: "Stellar Game Hub: juegos web para jugar en el navegador",
     description:
-      "Juegos web del ecosistema Stellar, listos para jugar en el navegador. Sin instalar nada, con tu perfil y tus récords atados a tu cuenta.",
-    keywords: ["Stellar", "juegos web", "Soroban", "ZK gaming", "juegos HTML5", "testnet", "launcher"],
+      "Juegos web gratis, listos para jugar en el navegador sin instalar nada. Entrás con una passkey y tu perfil y tus récords quedan en tu cuenta del hub, que vive en Stellar. Los juegos Web3 van aparte, en su propia sección.",
+    keywords: ["juegos web", "juegos de navegador", "juegos HTML5", "juegos gratis", "launcher", "Stellar", "Web3"],
   },
 
   nav: {
@@ -24,8 +24,8 @@ export const es = {
     sections: "Secciones",
     skip: "Ir al contenido",
     home: "Stellar Game Hub, inicio",
-    testnet: "Testnet",
-    testnetNote: "Red de prueba: nada usa dinero real.",
+    testnet: "Cuentas en testnet",
+    testnetNote: "Las cuentas del hub corren en la red de prueba de Stellar: no usan dinero real.",
     quickLaunch: "Acceso rápido",
     language: "Idioma",
     switchLanguage: "Switch to English",
@@ -34,8 +34,12 @@ export const es = {
     creators: "Para creadores",
     models: "Modelos 3D",
     ranking: "Ranking",
-    beyond: "Fuera de Stellar",
-    otherEcosystems: "Otros ecosistemas",
+    groupGames: "Juegos",
+    groupWeb3: "Web3",
+    stellar: "Stellar",
+    stellarWeb3: "Web3 en Stellar",
+    otherChains: "Otras cadenas",
+    account: "Tu cuenta",
   },
 
   search: {
@@ -63,6 +67,7 @@ export const es = {
     shotOf: (title: string) => `Captura de ${title}`,
     coverOf: (title: string) => `Portada de ${title}`,
     rank: (n: number) => `Puesto ${n}`,
+    ranked: "Ranking",
   },
 
   wallet: {
@@ -71,30 +76,47 @@ export const es = {
     none: "Sin wallet",
   },
 
+  /** Etiquetas de las cards de Web3. Las de "Juegos" no hablan de cadenas. */
+  chip: {
+    web3: (chain: string) => `Web3 · ${chain}`,
+    testnet: "Testnet",
+    mainnet: "Mainnet",
+    unknown: "Red sin confirmar",
+    adult: "18+",
+    adultLabel: "Para mayores de 18",
+    port: "Port web no oficial",
+  },
+
   hero: {
     label: "Juegos destacados",
     item: (i: number, total: number, title: string) => `Destacado ${i} de ${total}: ${title}`,
   },
 
   home: {
+    legalCredits: "Créditos y licencias",
+    legalTakedown: "Reportar o pedir baja",
     continueTitle: "Seguir jugando",
     continueLink: "Tu biblioteca",
     podiumTitle: "Podio de Stellar Hacks: ZK Gaming",
     podiumSubtitle: "Los cinco ganadores del hackathon de juegos con conocimiento cero.",
-    noWalletTitle: "Para empezar ya",
-    noWalletSubtitle: "Se juegan sin conectar una wallet.",
-    othersTitle: "Web3 en otros ecosistemas",
-    othersSubtitle:
-      "Juegos de navegador de otras cadenas, como ejemplos de lo que se hace fuera de Stellar. Se abren en su sitio y usan activos reales.",
+    intro: "Juegos web gratis, listos para jugar en el navegador. Sin instalar nada y con tus récords en tu perfil.",
+    startTitle: "Para empezar ya",
+    startSubtitle: "Gratis y sin instalar nada.",
+    rankedTitle: "Con ranking",
+    rankedSubtitle: "Tus récords suman en las tablas del hub.",
+    allTitle: "Todos los juegos",
+    web3Title: "Web3 en Stellar",
+    web3Subtitle:
+      "Juegos que usan la blockchain de Stellar: wallets, tokens o pruebas on-chain. Van aparte y cada ficha dice qué piden antes de jugar.",
     genresTitle: "Géneros",
-    rowCards: "Cartas con manos ocultas",
+    rowCards: "Cartas",
     rowStrategy: "Estrategia",
     rowAction: "Arcade y peleas",
     rowPuzzle: "Puzzle",
     pitchInstallTitle: "Sin instalar nada",
     pitchInstallBody: "Cada juego es un build web: se abre acá adentro, en la compu o en el celular.",
     pitchAccountTitle: "Tu cuenta, tus récords",
-    pitchAccountBody: "Entrás con una passkey o con tu wallet de Stellar y tu progreso queda atado a esa cuenta.",
+    pitchAccountBody: "Entrás con una passkey, sin extensiones, y tu progreso queda atado a esa cuenta. La cuenta vive en Stellar: es la capa de identidad del hub.",
     pitchDevTitle: "¿Hiciste un juego?",
     pitchDevBody: "Cualquier juego HTML5 entra con un manifiesto.",
     pitchDevLink: "Cómo sumarlo",
@@ -104,10 +126,9 @@ export const es = {
   explore: {
     title: "Explorar",
     metaTitle: "Explorar juegos",
-    metaDescription: (n: number) =>
-      `Buscá entre ${n} juegos web del ecosistema Stellar por nombre, género o si piden wallet.`,
+    metaDescription: (n: number) => `Buscá entre ${n} juegos web gratis por nombre, género o si tienen ranking.`,
     filters: "Filtros",
-    noWallet: "Se juega sin wallet",
+    ranked: "Con ranking",
     genre: "Género",
     all: "Todos",
     count: (shown: number, total: number) => (shown === total ? `${total} juegos` : `${shown} de ${total} juegos`),
@@ -115,8 +136,27 @@ export const es = {
     emptyBody: "Probá con otro nombre o sacá algún filtro.",
     clear: "Quitar filtros",
     loading: "Cargando el catálogo…",
-    othersHint: "Los juegos de otras cadenas no están en este catálogo:",
-    othersLink: "mirá Otros ecosistemas",
+    othersHint: "Los juegos que usan una blockchain tienen su propia sección:",
+    othersLink: "mirá Web3 en Stellar",
+  },
+
+  web3: {
+    title: "Web3 en Stellar",
+    metaTitle: "Juegos web3 en Stellar",
+    metaDescription: (n: number) =>
+      `${n} juegos web3 que usan la blockchain de Stellar. Cada ficha dice en qué red corre, si pide wallet y si se gasta cripto.`,
+    intro:
+      "Juegos que tocan la blockchain de Stellar: conectan una wallet, usan tokens o NFTs, o prueban sus resultados on-chain. Van aparte del resto del catálogo.",
+    warning:
+      "Antes de jugar, cada ficha dice en qué red corre, si pide wallet y si se gasta cripto. Las transacciones en una blockchain no se pueden revertir, y nada de lo que hay acá es una promesa de ganancia.",
+    featuredLabel: "Web3 destacados",
+    catalogTitle: "Todos los juegos web3 en Stellar",
+    noWallet: "Se juega sin wallet",
+    testnetOnly: "Sólo testnet",
+    noSpend: "Sin gastar cripto",
+    chain: "Cadena",
+    othersHint: "Los juegos web3 de otras cadenas están aparte:",
+    othersLink: "mirá Otras cadenas",
   },
 
   game: {
@@ -130,16 +170,17 @@ export const es = {
     by: (author: string) => `de ${author}`,
     metaTitle: (title: string, site: string) => `${title} en ${site}`,
     beforeTitle: "Antes de jugar",
+    playTitle: "Cómo se juega",
     how: "Cómo se abre",
     howBlocked: "En una pestaña nueva: su sitio no permite abrirse adentro del hub.",
     howExternal: "Acá adentro del hub, corriendo desde su propio sitio.",
     howLocal: "Acá adentro del hub.",
     wallet: "Wallet",
-    walletRequired: "Necesitás una wallet de Stellar para jugar.",
+    walletRequired: (chain: string) => `Necesitás una wallet de ${chain} para jugar.`,
     walletOptional: "Podés jugar sin wallet; conectarla suma lo que el juego hace on-chain.",
-    walletNone: "No hace falta.",
+    walletNone: "No hace falta conectar una wallet.",
     network: "Red",
-    networkTestnet: "Testnet: nada usa dinero real.",
+    networkTestnet: "Lo que hace en la cadena corre en testnet, sin valor real.",
     networkMainnet: "Mainnet: los activos y las transacciones son reales.",
     networkUnknown: "Sin confirmar. Revisá qué te pide firmar antes de aceptar.",
     controls: "Controles",
@@ -147,19 +188,53 @@ export const es = {
     orientationAny: "Cualquier orientación",
     orientationLandscape: "Mejor en horizontal",
     orientationPortrait: "Mejor en vertical",
+    touch: "Pantalla táctil",
+    touchYes: "Se juega con el dedo.",
+    touchPartial: "Anda con el dedo, pero algunas partes son más cómodas con mouse o teclado.",
+    touchNo: "Necesita teclado o mouse.",
+    saves: "Partidas",
+    savesKept: "Se guardan en este navegador.",
+    savesLost: "Todavía no se guardan: si recargás la página, empezás de nuevo.",
     scores: "Puntajes",
     scoresExternal: "Quedan en el juego: todavía no los reporta al hub.",
     scoresLocal: "Este juego no reporta puntajes al hub.",
+    sdkNote: "Tus récords se guardan en tu perfil del hub.",
     stellarTitle: "Qué hace con Stellar",
     web3Title: "Qué hace on-chain",
-    ecosystem: "Ecosistema",
+    chain: "Cadena",
+    chainStellar: "Corre en la blockchain de Stellar.",
     chainNote: (chain: string) => `Corre en ${chain}, no en Stellar. El hub lo muestra como ejemplo y no está afiliado al juego.`,
     priceFree: "Gratis para empezar",
     pricePaid: "De pago",
-    priceNft: "Requiere un NFT",
-    accessFree: "Se puede empezar gratis.",
-    accessPaid: "Jugar cuesta cripto desde el principio.",
-    accessNft: "Para entrar hace falta comprar un NFT.",
+    spend: "Gasto",
+    spendNone: "No se gasta cripto.",
+    spendOptional: "Se empieza gratis; algunas cosas se pagan en cripto.",
+    spendRequired: "Jugar cuesta cripto desde el principio.",
+    assets: "NFTs y tokens",
+    assetsNone: "No usa NFTs ni tokens.",
+    assetsText: (nft: boolean, token: boolean, tradable: boolean | null) =>
+      `Usa ${nft && token ? "NFTs y tokens" : nft ? "NFTs" : "tokens"}. ${
+        tradable === null
+          ? "No está confirmado si se pueden vender fuera del juego."
+          : tradable
+            ? "Se pueden vender o intercambiar fuera del juego."
+            : "No se pueden vender fuera del juego."
+      }`,
+    payments: "Pagos",
+    paymentsText: "Cobra en cripto dentro del juego.",
+    onchain: "En la cadena",
+    onchainText: "Guarda resultados o pruebas en la cadena. Si lo firmás con tu wallet, la red puede cobrarte una comisión.",
+    realMoney: "Dinero real",
+    realMoneyText: (randomRewards: boolean): string =>
+      randomRewards ? "Tiene compras con dinero real y premios al azar." : "Tiene compras con dinero real fuera de la cadena.",
+    reversal: "Transacciones",
+    reversalText: "Las transacciones en una blockchain no se pueden revertir: revisá qué firmás antes de aceptar.",
+    earnings: "Sin promesas",
+    earningsText: "Nada de esto es una inversión ni una promesa de ganancia. El hub no procesa pagos ni ve tus claves.",
+    regions: "Regiones",
+    regionsText: (list: string) => `No se ofrece en: ${list}.`,
+    age: "Edad",
+    ageText: "Antes de abrirlo, el hub te pide confirmar que tenés 18 años o más.",
     howExternalSite: "En una pestaña nueva, en el sitio del juego.",
     genres: "Géneros",
     achievements: "Logros",
@@ -178,6 +253,8 @@ export const es = {
   },
 
   play: {
+    report: "Reportar",
+    reportLabel: "Reportar este juego o pedir su baja",
     exit: (title: string) => `Salir de ${title}`,
     exitShort: "Salir",
     metaTitle: (title: string) => `Jugando ${title}`,
@@ -200,6 +277,12 @@ export const es = {
     toastRecord: "Nuevo récord",
     points: (score: string) => `${score} puntos`,
     toastAchievement: "Logro desbloqueado",
+    gateTitle: (title: string) => `Antes de abrir ${title}`,
+    gateBody: "Es un juego Web3: usa una blockchain. Esto es lo que conviene saber antes de jugar.",
+    gateAge: "Tengo 18 años o más",
+    gateAgeHint: "Este juego usa dinero o activos con valor real. Para abrirlo, confirmá que tenés 18 años o más.",
+    gateContinue: "Entendido, abrir el juego",
+    gateBack: "Volver a la ficha",
   },
 
   ranking: {
@@ -233,12 +316,12 @@ export const es = {
       "Los puntajes los reporta cada juego desde el navegador y el hub corre en testnet: es un ranking para divertirse, sin premios.",
   },
   others: {
-    title: "Otros ecosistemas",
-    metaTitle: "Juegos web3 de otros ecosistemas",
+    title: "Otras cadenas",
+    metaTitle: "Juegos web3 de otras cadenas",
     metaDescription: (n: number, chains: number) =>
       `${n} juegos web3 de ${chains} cadenas fuera de Stellar, como referencia de lo que se está haciendo en otros ecosistemas.`,
     intro:
-      "Juegos web3 de otras cadenas. No forman parte del catálogo de Stellar: están acá, aparte, para ver qué se está haciendo afuera.",
+      "Juegos web3 de otras cadenas. No son de Stellar: están acá, aparte, para ver qué se está haciendo afuera.",
     warning:
       "Todos se abren en su propio sitio y la mayoría usa mainnet, con activos reales. El hub no está afiliado a ninguno ni los probó uno por uno.",
     picksTitle: "Para probar ya",
@@ -405,6 +488,113 @@ export const es = {
     creditTitle: "Cómo dar crédito con CC BY 4.0",
     creditBody: "Una línea así en los créditos del juego, por cada modelo. Si lo cambiaste, aclará que es una versión modificada.",
     licenseLink: "Leer la licencia completa",
+  },
+
+  licensePanel: {
+    title: "Licencia y código",
+    hosted: "El hub sirve este build desde sus propios servidores, con la licencia de sus autores.",
+    port: "Port web no oficial: lo compilamos nosotros a partir del código original. Sus autores no lo hicieron ni lo respaldan.",
+    external: "Corre desde su propio sitio: el hub no copia ni aloja su código.",
+    holder: "Titular",
+    codeLicense: "Licencia del código",
+    fullText: "texto completo",
+    assets: "Gráficos y sonido",
+    upstream: "Proyecto original",
+    version: "Versión",
+    commit: (sha: string) => `commit ${sha}`,
+    source: "Código fuente exacto",
+    sourceLink: "Ver el código de este build",
+    buildScripts: "Cómo lo armamos",
+    buildScriptsLink: "Scripts y parches del build",
+    buildScriptsRepoLink: "Los mismos archivos en GitHub",
+    license: "Licencia",
+    code: "Código fuente",
+    noCode: "Sin código público",
+    report: "Reportar o pedir baja",
+    allCredits: "Todos los créditos",
+  },
+
+  credits: {
+    metaTitle: "Créditos y licencias",
+    metaDescription: "Quién hizo cada juego del Stellar Game Hub, con qué licencia y dónde está su código.",
+    title: "Créditos y licencias",
+    intro: "Quién hizo cada juego del hub, con qué licencia y dónde está su código.",
+    hostedTitle: "Juegos alojados en el hub",
+    hostedIntro:
+      "Builds que sirve el propio hub: juegos open source que ya eran web y ports que compilamos nosotros. Cada uno con su licencia completa y el commit exacto del que sale.",
+    hostedEmpty: "Todavía no hay juegos alojados en el hub: todos corren desde su propio sitio.",
+    portBadge: "Port web no oficial",
+    externalTitle: "Juegos de otros sitios",
+    externalIntro:
+      "Corren desde el sitio de cada autor, adentro de un iframe. El hub no copia ni aloja su código; la licencia es la que declara cada uno.",
+    colGame: "Juego",
+    colAuthor: "Autor",
+    colLicense: "Licencia",
+    colCode: "Código",
+    repo: "Repositorio",
+    hubTitle: "El hub",
+    hubBody: "El código de Stellar Game Hub es open source, con licencia MIT.",
+    hubLink: "Ver la licencia",
+    reportTitle: "¿Algo de acá es tuyo?",
+    reportBody: "Si un juego usa algo tuyo sin permiso o no cumple su licencia, avisanos: respondemos dentro de las 72 horas.",
+    reportLink: "Cómo pedir una baja",
+  },
+
+  takedown: {
+    metaTitle: "Reportar un juego o pedir una baja",
+    metaDescription: "Cómo avisarle al Stellar Game Hub que un juego usa algo tuyo sin permiso, y qué pasa en las 72 horas siguientes.",
+    title: "Reportar un juego o pedir una baja",
+    intro:
+      "Si un juego del hub usa algo tuyo sin permiso, o no cumple su licencia, avisanos. Revisamos cada aviso y respondemos dentro de las 72 horas.",
+    whatTitle: "Qué tiene que decir el aviso",
+    whatItems: [
+      "Qué juego es: el link a su ficha en el hub.",
+      "Quién sos y qué derecho tenés sobre la obra: autor, titular o representante.",
+      "Qué obra es y dónde está publicado el original.",
+      "Qué parte del juego la usa.",
+      "Qué pedís: sacar el juego, corregir sus créditos u otra cosa.",
+      "Cómo te contactamos.",
+      "Que declarás de buena fe que lo que decís es cierto y que tenés derecho a reclamar.",
+    ],
+    sendTitle: "A dónde mandarlo",
+    sendEmail: "Mandar el aviso por mail",
+    sendIssue: "Abrir un aviso en GitHub",
+    emailNote: (email: string) => `Se abre tu programa de mail con el aviso armado, dirigido a ${email}.`,
+    issueWarn:
+      "Los issues de GitHub son públicos: no pongas datos personales. Si hace falta, pedí ahí un canal privado y seguimos por ese lado.",
+    forGame: (title: string) => `Aviso sobre ${title}.`,
+    subject: (title: string) => `Pedido de baja: ${title}`,
+    subjectGeneric: "Pedido de baja",
+    template: (gameUrl: string) =>
+      [
+        `Juego: ${gameUrl}`,
+        "Quién soy y qué derecho tengo sobre la obra (autor, titular o representante):",
+        "Qué obra es y dónde está publicado el original:",
+        "Qué parte del juego la usa:",
+        "Qué pido (sacar el juego, corregir los créditos, otra cosa):",
+        "Cómo me contactan (si este aviso es público, no pongas datos personales: pedí un canal privado):",
+        "",
+        "Declaro de buena fe que lo que digo en este aviso es cierto y que tengo derecho a reclamar por esta obra.",
+      ].join("\n"),
+    afterTitle: "Qué pasa después",
+    afterItems: [
+      "Dentro de las 72 horas de recibido el aviso te respondemos con lo que decidimos: sacar el juego, corregir sus créditos o explicarte por qué se queda.",
+      "Si el aviso es claro, podemos sacar el juego mientras lo revisamos. La baja se aplica en minutos, sin esperar un deploy: la ficha, el launcher y el build dejan de servirse, y el juego sale de la tienda y de la búsqueda.",
+      "Cada aviso y cada baja quedan anotados con su fecha.",
+    ],
+    counterTitle: "Si sacamos tu juego",
+    counterBody:
+      "Si sos el autor y creés que la baja es un error, respondé por el mismo canal con tus razones. Si corresponde, lo volvemos a publicar.",
+    otherTitle: "Otros reportes",
+    otherBody: "Un juego roto, contenido que no corresponde o algo que no hace lo que dice: usá el mismo canal y contanos qué viste.",
+    creditsLink: "Ver los créditos y las licencias de cada juego",
+  },
+
+  gone: {
+    title: "Este juego ya no está disponible",
+    body: "Lo sacamos del hub. Si sos el autor y creés que es un error, escribinos.",
+    store: "Ir a la tienda",
+    legal: "Bajas y avisos",
   },
 
   offline: {

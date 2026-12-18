@@ -1,0 +1,23 @@
+2048: build alojado por Stellar Game Hub
+
+Proyecto original:  https://github.com/gabrielecirulli/2048
+Commit:             478b6ec346e3787f589e4af751378d06ded4cbbc
+Titular:            Gabriele Cirulli
+Licencia (código):  MIT
+Licencia (assets):  MIT (Clear Sans de Intel: Apache-2.0)
+Licencias copiadas: LICENSE.txt
+
+Cómo se rehace:
+  git clone https://github.com/gabrielecirulli/2048 /root/hub-src/2048 && git -C /root/hub-src/2048 checkout 478b6ec346e3787f589e4af751378d06ded4cbbc
+  python3 -I ports/web-imports/import.py 2048
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
+  - Saca el aviso "This site is the official version of 2048": esta copia no es la oficial.
+  - El crédito a "1024 by Veewo Studio" queda como texto, sin el link a la App Store.
+  - Suma style/fonts/LICENSE-Apache-2.0.txt, la licencia de la fuente Clear Sans.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - La fuente Clear Sans (style/fonts) es de Intel, con licencia Apache-2.0 (texto en style/fonts/LICENSE-Apache-2.0.txt).

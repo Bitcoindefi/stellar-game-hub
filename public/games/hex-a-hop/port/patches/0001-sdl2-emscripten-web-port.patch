@@ -1,0 +1,665 @@
+diff --git a/src/gfx.cpp b/src/gfx.cpp
+index 3ae8787..26b3ecf 100644
+--- a/src/gfx.cpp
++++ b/src/gfx.cpp
+@@ -25,6 +25,9 @@
+ #include <cassert>
+ #include <SDL.h>
+ #include <SDL_image.h>
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
+ 
+ #ifdef WIN32
+ /*	#include <SDL_syswm.h>
+@@ -42,7 +45,7 @@
+ StateMakerBase* StateMakerBase::first = 0;
+ State* StateMakerBase::current = 0;
+ 
+-int SDL_focus = SDL_APPACTIVE | SDL_APPINPUTFOCUS;	// Initial focus state
++int SDL_focus = 6;	// Initial focus state (SDL 1.2 APPACTIVE | APPINPUTFOCUS)
+ 
+ #ifdef WIN32
+ 	#include <windows.h>
+@@ -120,31 +123,69 @@ extern State* MakeWorld();
+ 
+ bool fullscreen = false;
+ 
++SDL_Window * sdlWindow = 0;
++
++// SDL2 port: the game still draws into a 640x480 software surface ("screen"),
++// which is copied to the window surface once per frame.
+ void InitScreen()
+ {
+-	realScreen = SDL_SetVideoMode(
+-		SCREEN_W, SCREEN_H, // Width, Height
+-		0, // Current BPP
+-		SDL_SWSURFACE | SDL_DOUBLEBUF | (fullscreen ? SDL_FULLSCREEN : 0) );
+-
+-	if (screen)
+-		SDL_FreeSurface(screen);
++	if (!sdlWindow)
++	{
++		sdlWindow = SDL_CreateWindow(PACKAGE_NAME,
++			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
++			SCREEN_W, SCREEN_H, 0);
++		if (!sdlWindow)
++			FATAL("Cannot create window", SDL_GetError());
++	}
++#ifndef __EMSCRIPTEN__
++	SDL_SetWindowFullscreen(sdlWindow, fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
++#endif
++	realScreen = SDL_GetWindowSurface(sdlWindow);
++	if (!realScreen)
++		FATAL("Cannot get window surface", SDL_GetError());
+ 
+-	SDL_Surface* tempscreen = SDL_CreateRGBSurface(
+-		SDL_SWSURFACE,
+-		SCREEN_W, SCREEN_H,
+-		16, 0xf800, 0x07e0, 0x001f, 0);
++	if (!screen)
++	{
++		screen = SDL_CreateRGBSurfaceWithFormat(0, SCREEN_W, SCREEN_H, 32, SDL_PIXELFORMAT_RGB888);
++		if (!screen)
++			FATAL("Cannot create screen surface", SDL_GetError());
++	}
++}
+ 
+-	screen = SDL_DisplayFormat(tempscreen);
+-	SDL_FreeSurface(tempscreen);
++static void PresentScreen()
++{
++	realScreen = SDL_GetWindowSurface(sdlWindow);
++	if (!realScreen)
++		return;
++	if (realScreen->w == SCREEN_W && realScreen->h == SCREEN_H)
++		SDL_BlitSurface(screen, NULL, realScreen, NULL);
++	else
++		SDL_BlitScaled(screen, NULL, realScreen, NULL);
++	SDL_UpdateWindowSurface(sdlWindow);
+ }
+ 
+ void ToggleFullscreen()
+ {
++#ifndef __EMSCRIPTEN__
+ 	fullscreen = !fullscreen;
+ 	InitScreen();
+ 	StateMakerBase::current->ScreenModeChanged();
++#endif
++}
++
++// Flush the save directory to persistent storage (IndexedDB in the browser).
++void PersistSaves()
++{
++#ifdef __EMSCRIPTEN__
++	EM_ASM({
++		if (typeof FS !== 'undefined' && FS.syncfs)
++			FS.syncfs(false, function (err) {
++				if (err) console.warn('hex-a-hop: could not store saves', err);
++			});
++	});
++#endif
+ }
++
+ String base_path;
+ 
+ int TickTimer()
+@@ -214,246 +255,163 @@ String GetBasePath()
+ #endif
+ }
+ 
+-int main(int /*argc*/, char * /*argv*/[])
++static void HandleEvent(SDL_Event & e)
+ {
+-	base_path = GetBasePath();
+-
+-	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_NOPARACHUTE) < 0)
+-		FATAL("Cannot initialize SDL", SDL_GetError());
+-	if (!TextInit(base_path))
+-		return 1;
+-
+-	InitScreen();
+-
+-	SDL_Surface* icon = IMG_Load(base_path + "/hex-a-hop-16.png");
+-	if (icon)
++	switch (e.type)
+ 	{
+-		SDL_SetColorKey(icon, SDL_SRCCOLORKEY, SDL_MapRGB(icon->format, 0, 255, 255));
+-		SDL_WM_SetIcon(icon, NULL);
+-		SDL_FreeSurface(icon);
+-	}
+-
+-	InitSound(base_path);
+-
+-	SDL_WarpMouse(SCREEN_W/2, SCREEN_H/2);
+-
+-	int videoExposed = 1;
+-
+-#ifdef WIN32
+-	HWND hwnd = 0;
+-#endif
+-#ifdef USE_BBTABLET
+-	bbTabletDevice &td = bbTabletDevice::getInstance( );
+-	SDL_EventState(SDL_SYSWMEVENT, SDL_ENABLE);
+-#endif
+-
+-	StateMakerBase::GetNew();
++		case SDL_WINDOWEVENT:
++			switch (e.window.event)
++			{
++				case SDL_WINDOWEVENT_RESTORED:
++					StateMakerBase::current->ScreenModeChanged();
++					break;
++				case SDL_WINDOWEVENT_LEAVE:
++					noMouse = 1;
++					break;
++				case SDL_WINDOWEVENT_ENTER:
++					noMouse = 0;
++					break;
++			}
++			break;
+ 
+-	while(!quitting)
+-	{
+-		SDL_Event e;
+-		UpdateSound(-1.0);
+-		while(!SDL_PollEvent(&e) && !quitting)
++		case SDL_MOUSEMOTION:
++			noMouse = false;
++			StateMakerBase::current->Mouse(e.motion.x, e.motion.y, e.motion.x-mousex, e.motion.y-mousey, 0, 0, mouse_buttons);
++			mousex = e.motion.x; mousey = e.motion.y;
++			break;
++		case SDL_MOUSEBUTTONUP:
++			noMouse = false;
++			mouse_buttons &= ~(1<<(e.button.button-1));
++			StateMakerBase::current->Mouse(e.button.x, e.button.y, e.button.x-mousex, e.button.y-mousey,
++									0, 1<<(e.button.button-1), mouse_buttons);
++			mousex = e.button.x; mousey = e.button.y ;
++			break;
++		case SDL_MOUSEBUTTONDOWN:
++			noMouse = false;
++			mouse_buttons |= 1<<(e.button.button-1);
++			StateMakerBase::current->Mouse(e.button.x, e.button.y, e.button.x-mousex, e.button.y-mousey,
++									1<<(e.button.button-1), 0, mouse_buttons);
++			mousex = e.button.x; mousey = e.button.y ;
++			break;
++		case SDL_MOUSEWHEEL:
+ 		{
+-			int x = 0;
+-
+-			if ((SDL_focus & 6)==6)
++			// SDL 1.2 reported the wheel as buttons 4 and 5.
++			int y = e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y;
++			int b = y > 0 ? 8 : y < 0 ? 16 : 0;
++			if (b)
+ 			{
+-				videoExposed = 1;
++				StateMakerBase::current->Mouse(mousex, mousey, 0, 0, b, 0, mouse_buttons | b);
++				StateMakerBase::current->Mouse(mousex, mousey, 0, 0, 0, b, mouse_buttons);
++			}
++			break;
++		}
+ 
+-				x = TickTimer();
++		case SDL_KEYUP:
++			StateMakerBase::current->KeyReleased(e.key.keysym.sym);
++			break;
++
++		case SDL_KEYDOWN:
++		{
++			SDL_KeyboardEvent & k = e.key;
+ 
+-				while (x<10)
+-				{
+-					SDL_Delay(10-x);
+-					x += TickTimer();
+-				}
++			// SDL 1.2 had key repeat disabled by default.
++			if (k.repeat)
++				break;
+ 
+-				StateMakerBase::current->Update(x / 1000.0);
++			if (k.keysym.sym==SDLK_F4 && (k.keysym.mod & KMOD_ALT))
++			{
++#ifndef __EMSCRIPTEN__
++				quitting = 1;
++#endif
+ 			}
+-			else
++			else if (k.keysym.sym==SDLK_F12)
+ 			{
+-				// Not focused. Try not to eat too much CPU!
+-				SDL_Delay(150);
+ 			}
+-
+-			// experimental...
+-			if (!noMouse)
+-				StateMakerBase::current->Mouse(mousex, mousey, 0, 0, 0, 0, mouse_buttons);
+-
+-			if (videoExposed)
++			else if (k.keysym.sym==SDLK_RETURN && (k.keysym.mod & KMOD_ALT) && !(k.keysym.mod & KMOD_CTRL))
+ 			{
+-				StateMakerBase::current->Render();
+-
+-				if (screen && realScreen!=screen)
+-				{
+-					SDL_Rect r = {0,0,SCREEN_W,SCREEN_H};
+-					SDL_BlitSurface(screen, &r, realScreen, &r);
+-				}
+-				SDL_Flip(realScreen);
+-				videoExposed = 0;
++				ToggleFullscreen();
+ 			}
+-
+-			SDL_Delay(10);
+-
+-#ifdef USE_BBTABLET
+-			// Tablet ////////////////////////
+-			bbTabletEvent evt;
+-			while(hwnd!=NULL && td.getNextEvent(evt))
++			else if (StateMakerBase::current->KeyPressed(k.keysym.sym, k.keysym.mod))
+ 			{
+-				stylusok = 1;
+-				RECT r;
+-				if (tablet_system)
+-				{
+-					GetWindowRect(hwnd, &r);
+-					stylusx = evt.x * GetSystemMetrics(SM_CXSCREEN);
+-					stylusy = (1.0 - evt.y) * GetSystemMetrics(SM_CYSCREEN);
+-					stylusx -= (r.left + GetSystemMetrics(SM_CXFIXEDFRAME));
+-					stylusy -= (r.top + GetSystemMetrics(SM_CYFIXEDFRAME) + GetSystemMetrics(SM_CYCAPTION));;
+-				}
+-				else
+-				{
+-					GetClientRect(hwnd, &r);
+-					stylusx = evt.x * r.right;
+-					stylusy = (1.0 - evt.y) * r.bottom;
+-				}
+-				styluspressure = (evt.buttons & 1) ? evt.pressure : 0;
+-
+-				/*
+-				printf("id=%d csrtype=%d b=%x (%0.3f, %0.3f, %0.3f) p=%0.3f tp=%0.3f\n",
+-					   evt.id,
+-					   evt.type,
+-					   evt.buttons,
+-					   evt.x,
+-					   evt.y,
+-					   evt.z,
+-					   evt.pressure,
+-					   evt.tpressure
+-					   );
+-				*/
+ 			}
++			else if ((k.keysym.mod & (KMOD_ALT | KMOD_CTRL))==0)
++			{
++				StateMakerBase::GetNew(k.keysym.sym);
++			}
++		}
++		break;
+ 
++		case SDL_QUIT:
++#ifndef __EMSCRIPTEN__
++			quitting = 1;
+ #endif
+-		}
++			break;
++	}
++}
+ 
+-		switch (e.type)
+-		{
+-			case SDL_VIDEOEXPOSE:
+-				videoExposed = 1;
+-				break;
++// One frame: handle pending input, advance the game, draw.
++static void Frame()
++{
++	SDL_Event e;
++	UpdateSound(-1.0);
++	while (!quitting && SDL_PollEvent(&e))
++		HandleEvent(e);
++	if (quitting)
++	{
++#ifdef __EMSCRIPTEN__
++		quitting = 0;	// There is nothing to quit to inside a web page.
++#else
++		return;
++#endif
++	}
+ 
+-#ifdef WIN32
+-/*			case SDL_SYSWMEVENT:
+-			{
+-				SDL_SysWMmsg* m = e.syswm.msg;
+-				hwnd = m->hwnd;
+-				static bool init=false;
+-				if (!init)
+-				{
+-					init = true;
+-					DragAcceptFiles(hwnd, TRUE);
+-					#ifdef USE_BBTABLET
+-						td.initTablet(hwnd, tablet_system ? bbTabletDevice::SYSTEM_POINTER : bbTabletDevice::SEPARATE_POINTER );
+-						if (!td.isValid())
+-							 printf("No tablet/driver found\n");
+-					#endif
+-				}
+-				if (m->msg == WM_DROPFILES)
+-				{
+-					HDROP h = (HDROP)m->wParam;
+-
+-					char name[512];
+-					if (DragQueryFile(h, 0xffffffff, 0, 0) == 1)
+-					{
+-						DragQueryFile(h, 0, name, sizeof(name)/sizeof(name[0]));
+-
+-						StateMakerBase::current->FileDrop(name);
+-					}
+-
+-					DragFinish(h);
+-				}
++	int x = TickTimer();
++	StateMakerBase::current->Update(x / 1000.0);
+ 
+-				break;
+-			}*/
+-#endif
++	if (!noMouse)
++		StateMakerBase::current->Mouse(mousex, mousey, 0, 0, 0, 0, mouse_buttons);
+ 
+-			case SDL_ACTIVEEVENT:
+-			{
+-				int gain = e.active.gain ? e.active.state : 0;
+-				int loss = e.active.gain ? 0 : e.active.state;
+-				SDL_focus = (SDL_focus | gain) & ~loss;
+-				if (gain & SDL_APPACTIVE)
+-					StateMakerBase::current->ScreenModeChanged();
+-				if (loss & SDL_APPMOUSEFOCUS)
+-					noMouse = 1;
+-				else if (gain & SDL_APPMOUSEFOCUS)
+-					noMouse = 0;
++	StateMakerBase::current->Render();
++	PresentScreen();
++}
+ 
+-				break;
+-			}
++int main(int /*argc*/, char * /*argv*/[])
++{
++	base_path = GetBasePath();
+ 
+-			case SDL_MOUSEMOTION:
+-				noMouse = false;
+-				StateMakerBase::current->Mouse(e.motion.x, e.motion.y, e.motion.x-mousex, e.motion.y-mousey, 0, 0, mouse_buttons);
+-				mousex = e.motion.x; mousey = e.motion.y;
+-				break;
+-			case SDL_MOUSEBUTTONUP:
+-				noMouse = false;
+-				mouse_buttons &= ~(1<<(e.button.button-1));
+-				StateMakerBase::current->Mouse(e.button.x, e.button.y, e.button.x-mousex, e.button.y-mousey,
+-										0, 1<<(e.button.button-1), mouse_buttons);
+-				mousex = e.button.x; mousey = e.button.y ;
+-				break;
+-			case SDL_MOUSEBUTTONDOWN:
+-				noMouse = false;
+-				mouse_buttons |= 1<<(e.button.button-1);
+-				StateMakerBase::current->Mouse(e.button.x, e.button.y, e.button.x-mousex, e.button.y-mousey,
+-										1<<(e.button.button-1), 0, mouse_buttons);
+-				mousex = e.button.x; mousey = e.button.y ;
+-				break;
++	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_NOPARACHUTE) < 0)
++		FATAL("Cannot initialize SDL", SDL_GetError());
++	if (!TextInit(base_path))
++		return 1;
+ 
+-			case SDL_KEYUP:
+-				StateMakerBase::current->KeyReleased(e.key.keysym.sym);
+-				break;
++	InitScreen();
+ 
+-			case SDL_KEYDOWN:
+-			{
+-				SDL_KeyboardEvent & k = e.key;
+-
+-				if (k.keysym.sym==SDLK_F4 && (k.keysym.mod & KMOD_ALT))
+-				{
+-					quitting = 1;
+-				}
+-				else if (k.keysym.sym==SDLK_F12)
+-				{
+-					// Toggle system pointer controlled by tablet or not
+-					#ifdef USE_BBTABLET
+-						if (td.isValid())
+-						{
+-							tablet_system = !tablet_system;
+-							td.setPointerMode(tablet_system ? bbTabletDevice::SYSTEM_POINTER : bbTabletDevice::SEPARATE_POINTER);
+-						}
+-					#endif
+-				}
+-				else if (k.keysym.sym==SDLK_RETURN && (k.keysym.mod & KMOD_ALT) && !(k.keysym.mod & KMOD_CTRL))
+-				{
+-					ToggleFullscreen();
+-				}
+-				else if (StateMakerBase::current->KeyPressed(k.keysym.sym, k.keysym.mod))
+-				{
+-				}
+-				else if ((k.keysym.mod & (KMOD_ALT | KMOD_CTRL))==0)
+-				{
+-					StateMakerBase::GetNew(k.keysym.sym);
+-				}
+-			}
+-			break;
++#ifndef __EMSCRIPTEN__
++	SDL_Surface* icon = IMG_Load(base_path + "/hex-a-hop-16.png");
++	if (icon)
++	{
++		SDL_SetColorKey(icon, SDL_TRUE, SDL_MapRGB(icon->format, 0, 255, 255));
++		SDL_SetWindowIcon(sdlWindow, icon);
++		SDL_FreeSurface(icon);
++	}
++#endif
+ 
+-			case SDL_QUIT:
+-				quitting = 1;
+-				break;
+-		}
++	InitSound(base_path);
++
++	mousex = SCREEN_W/2;
++	mousey = SCREEN_H/2;
++
++	StateMakerBase::GetNew();
++
++#ifdef __EMSCRIPTEN__
++	emscripten_set_main_loop(Frame, 0, 1);
++#else
++	while (!quitting)
++	{
++		Frame();
++		SDL_Delay(10);
+ 	}
++#endif
+ 
+ 	TextFree();
+ 	FreeSound();
+diff --git a/src/hex_puzzzle.cpp b/src/hex_puzzzle.cpp
+index d2dd302..8dbf9a5 100644
+--- a/src/hex_puzzzle.cpp
++++ b/src/hex_puzzzle.cpp
+@@ -2307,6 +2307,8 @@ struct HexPuzzle : public State
+ 		{
+ 			progress.LoadSave(f, save);
+ 			fclose(f);
++			if (save)
++				PersistSaves();
+ 		}
+ 		else
+ 		{
+@@ -2388,10 +2390,11 @@ struct HexPuzzle : public State
+ 
+ 		if (!g) FATAL("Unable to load file", bmp);
+ 		if (colourKey)
+-			SDL_SetColorKey(g, SDL_SRCCOLORKEY, SDL_MapRGB(g->format, WATER_COLOUR));
+-		SDL_Surface * out = SDL_DisplayFormat(g);
++			SDL_SetColorKey(g, SDL_TRUE, SDL_MapRGB(g->format, WATER_COLOUR));
++		SDL_Surface * out = SDL_ConvertSurface(g, screen->format, 0);
+ 		SDL_FreeSurface(g);
+-		if (!out) FATAL("Unable to create SDL surface (SDL_DisplayFormat)");
++		if (!out) FATAL("Unable to create SDL surface (SDL_ConvertSurface)");
++		SDL_SetSurfaceBlendMode(out, SDL_BLENDMODE_NONE);
+ 		return out;
+ 	}
+ 
+diff --git a/src/menus.h b/src/menus.h
+index 83ed31f..b50e406 100644
+--- a/src/menus.h
++++ b/src/menus.h
+@@ -1009,14 +1009,20 @@ struct TitleMenu : public OptMenuTitle
+ 		opt[num_opt++] = OPT_END;
+ 		opt[num_opt++] = OPT_END2;
+ #endif
++#ifndef __EMSCRIPTEN__
+ 		opt[num_opt++] = OPT_QUIT;
++#endif
+ 
+ 		Init();
+ #ifdef EDIT
+ 		r.y-=FONT_SPACING*2;
+ 		r2.y-=FONT_SPACING*2;
++#else
++#ifdef __EMSCRIPTEN__
++		if (num_opt==2)	// No "Quit" entry in the browser build.
+ #else
+ 		if (num_opt==3)
++#endif
+ 			r.y+=FONT_SPACING+FONT_SPACING/2, r2.y+=FONT_SPACING+FONT_SPACING/2;
+ #endif
+ 	}
+@@ -1047,7 +1053,8 @@ struct DeleteConfirmMenu : public OptMenuTitle
+ 		if (opt[select] == OPT_DELETE_CONFIRM)
+ 		{
+ 			GetSlotName(num, tmp);
+-			remove(tmp);
++			remove(GetFilePath(tmp, "wb"));	// Saves live in the save directory, not the cwd.
++			PersistSaves();
+ 		}
+ 		Pop();
+ 		Pop();
+@@ -1088,7 +1095,9 @@ struct OptionMenu : public OptMenuTitle
+ 	bool title;
+ 	OptionMenu(bool _title) : OptMenuTitle(_("Options")), title(_title)
+ 	{
++#ifndef __EMSCRIPTEN__
+ 		opt[num_opt++] = OPT_FULLSCREEN;
++#endif
+ 
+ #ifndef DISABLE_SOUND
+ 		opt[num_opt++] = OPT_MUSIC;
+@@ -1186,7 +1195,9 @@ bool TitleMenu::KeyPressed(int key, int mod)
+ 
+ void TitleMenu::Cancel ()
+ {
++#ifndef __EMSCRIPTEN__
+ 	new Fader (-1, -2);
++#endif
+ }
+ 
+ void Ending::Cancel()
+diff --git a/src/sfx.cpp b/src/sfx.cpp
+index 4e9c631..6ba7012 100644
+--- a/src/sfx.cpp
++++ b/src/sfx.cpp
+@@ -250,7 +250,11 @@ void InitSound(const char* path)
+ #ifndef DISABLE_SOUND
+ 	SDL_InitSubSystem(SDL_INIT_AUDIO);
+ 	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024) == -1)
+-		FATAL("Initializing audio failed", Mix_GetError());
++	{
++		// Keep playing without sound instead of exiting.
++		fprintf(stderr, "Initializing audio failed: %s\n", Mix_GetError());
++		return;
++	}
+ 	Mix_AllocateChannels(HHOP_EFFECT_CHANNELS);
+ 	Mix_VolumeMusic((int)(MIX_MAX_VOLUME*MUSIC_VOLUME));
+ 
+@@ -269,48 +273,55 @@ void FreeSound()
+ void PlayMusic(int type)
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->QueueMusic(type);
++	if (sound_engine)
++		sound_engine->QueueMusic(type);
+ #endif
+ }
+ 
+ void PlaySound(int type)
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->PlaySound(type);
++	if (sound_engine)
++		sound_engine->PlaySound(type);
+ #endif
+ }
+ 
+ void QueueSound(int type, double time)
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->QueueSound(type, time + SOUND_START_DELAY);
++	if (sound_engine)
++		sound_engine->QueueSound(type, time + SOUND_START_DELAY);
+ #endif
+ }
+ 
+ void ToggleMusic()
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->ToggleMusic();
++	if (sound_engine)
++		sound_engine->ToggleMusic();
+ #endif
+ }
+ 
+ void ToggleEffects()
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->ToggleEffects();
++	if (sound_engine)
++		sound_engine->ToggleEffects();
+ #endif
+ }
+ 
+ void UndoSound()
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->UndoQueue();
++	if (sound_engine)
++		sound_engine->UndoQueue();
+ #endif
+ }
+ 
+ void UpdateSound(double time)
+ {
+ #ifndef DISABLE_SOUND
+-	sound_engine->Update(time);
++	if (sound_engine)
++		sound_engine->Update(time);
+ #endif
+ }
+diff --git a/src/state.h b/src/state.h
+index 42cf405..49e6900 100644
+--- a/src/state.h
++++ b/src/state.h
+@@ -36,8 +36,14 @@
+ #define SDLK_KP_7 SDLK_KP7
+ #define SDLK_KP_8 SDLK_KP8
+ #define SDLK_KP_9 SDLK_KP9
++#else
++extern SDL_Window * sdlWindow;
++#define SDL_WM_SetCaption(title, icon) SDL_SetWindowTitle(sdlWindow, (title))
+ #endif
+ 
++// Flush saved games to persistent storage (no-op outside the browser).
++void PersistSaves();
++
+ #ifdef WIN32
+ 	// Trigger debugger
+ //	#define FATAL(string, string2) do{__asm{int 3};}while(0)

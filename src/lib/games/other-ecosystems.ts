@@ -1,4 +1,4 @@
-import type { CoverGlyph, GameManifest } from "./types";
+import type { ChainAsset, ChainInfo, CoverGlyph, GameManifest } from "./types";
 
 /**
  * Juegos web3 de otros ecosistemas. No son de Stellar: están acá como
@@ -24,7 +24,11 @@ type Entry = {
   url: string;
   author: string;
   chain: string;
-  access: NonNullable<GameManifest["web3"]>["access"];
+  /** Si hace falta una wallet. Todos se pueden empezar sin conectar una propia. */
+  wallet: ChainInfo["wallet"];
+  /** Todos se empiezan gratis; gastar es opcional (tierras, tickets, cartas). */
+  spend: ChainInfo["spend"];
+  assets: ChainAsset[];
   features: string[];
   cover: { from: string; to: string; glyph: CoverGlyph };
   orientation?: GameManifest["orientation"];
@@ -41,7 +45,9 @@ const entries: Entry[] = [
     url: "https://play.pixels.xyz",
     author: "Pixels",
     chain: "Ronin",
-    access: "free",
+    wallet: "optional",
+    spend: "optional",
+    assets: ["token", "nft"],
     features: ["Token PIXEL", "Tierras como NFT"],
     cover: { from: "#14532d", to: "#facc15", glyph: "grid" },
   },
@@ -55,7 +61,9 @@ const entries: Entry[] = [
     url: "https://sunflower-land.com/play",
     author: "Thought Farm",
     chain: "Polygon",
-    access: "free",
+    wallet: "none",
+    spend: "optional",
+    assets: ["nft", "token"],
     features: ["Islas y objetos como NFT", "Token FLOWER"],
     cover: { from: "#166534", to: "#fde047", glyph: "memory" },
   },
@@ -69,7 +77,9 @@ const entries: Entry[] = [
     url: "https://lootsurvivor.io",
     author: "Provable Games",
     chain: "Starknet",
-    access: "free",
+    wallet: "none",
+    spend: "optional",
+    assets: ["estado-onchain", "token"],
     features: ["Reglas y estado 100% on-chain", "Cuenta de Cartridge con login social", "Token SURVIVOR"],
     cover: { from: "#052e16", to: "#22c55e", glyph: "sword" },
   },
@@ -83,7 +93,9 @@ const entries: Entry[] = [
     url: "https://frenpet.xyz",
     author: "Fren Pet",
     chain: "Base",
-    access: "free",
+    wallet: "optional",
+    spend: "optional",
+    assets: ["token"],
     features: ["Wallet creada con tu correo", "Token FP"],
     cover: { from: "#1e3a8a", to: "#60a5fa", glyph: "shield" },
     orientation: "portrait",
@@ -98,7 +110,9 @@ const entries: Entry[] = [
     url: "https://splinterlands.com",
     author: "Splinterlands",
     chain: "Hive",
-    access: "free",
+    wallet: "optional",
+    spend: "optional",
+    assets: ["nft", "token"],
     features: ["Cartas como NFT", "Alquiler de cartas", "Token SPS"],
     cover: { from: "#7c2d12", to: "#fb923c", glyph: "cards" },
   },
@@ -112,7 +126,9 @@ const entries: Entry[] = [
     url: "https://play.gableguardians.xyz",
     author: "Gable Guardians",
     chain: "Solana",
-    access: "free",
+    wallet: "optional",
+    spend: "optional",
+    assets: ["token"],
     features: ["Mercado entre jugadores", "Token PUMPVILLE"],
     cover: { from: "#1e1b4b", to: "#c084fc", glyph: "shield" },
   },
@@ -130,8 +146,18 @@ export const otherEcosystemGames: GameManifest[] = entries.map((e) => ({
   author: { name: e.author },
   license: "Ver el sitio del juego",
   websiteUrl: new URL(e.url).origin,
-  origin: "other-ecosystem",
-  web3: { chain: e.chain, access: e.access, features: e.features },
+  origin: "third-party",
+  // Todos están en mainnet y sus tokens y NFTs se pueden negociar fuera del
+  // juego: la ficha pide confirmar 18+ antes de abrirlos.
+  chain: {
+    name: e.chain,
+    network: "mainnet",
+    wallet: e.wallet,
+    spend: e.spend,
+    assets: e.assets,
+    tradable: true,
+    features: e.features,
+  },
   sdk: false,
   achievements: [],
   cover: e.cover,

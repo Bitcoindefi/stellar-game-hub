@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameManifest } from "@/lib/games/types";
 import { localize } from "@/lib/games/i18n";
+import { useVisibleGames } from "@/lib/takedowns/client";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "./CoverArt";
-import { GameIcon, useWalletLabel } from "./GameCard";
+import { GameIcon, GameTagLine } from "./GameCard";
 
 const ROTATE_MS = 8000;
 const SWIPE_PX = 48;
@@ -21,10 +22,11 @@ const SWIPE_PX = 48;
  * encima, con el foco adentro, al tocar, con la pestaña oculta o si el sistema
  * pide menos movimiento.
  */
-export function HeroCarousel({ games }: { games: GameManifest[] }) {
+export function HeroCarousel({ games: all, label }: { games: GameManifest[]; label?: string }) {
+  // Sin los dados de baja (ver src/lib/takedowns/client.ts).
+  const games = useVisibleGames(all);
   const lang = useLang();
   const t = useT();
-  const walletLabel = useWalletLabel();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
@@ -48,13 +50,14 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
   }, [index, paused, games.length]);
 
   if (games.length === 0) return null;
-  const active = localize(games[index], lang);
+  // Si una baja achicó la lista, el índice puede haber quedado afuera.
+  const active = localize(games[index % games.length], lang);
   const go = (step: number) => setIndex((i) => (i + step + games.length) % games.length);
 
   return (
     <section
       aria-roledescription="carousel"
-      aria-label={t.hero.label}
+      aria-label={label ?? t.hero.label}
       className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_16rem]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -84,7 +87,7 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
               href={`/games/${g.id}`}
               aria-hidden={i !== index}
               tabIndex={i === index ? 0 : -1}
-              aria-label={g.title}
+              aria-label={localize(g, lang).title}
               className={`absolute inset-0 ${i === index ? "" : "invisible"}`}
             >
               <CoverArt game={g} priority={i === 0} alt="" />
@@ -98,7 +101,9 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
             <h2 className="truncate text-lg font-medium sm:text-xl">{active.title}</h2>
             <p className="mt-0.5 truncate text-sm text-muted sm:hidden">{active.author.name}</p>
             <p className="mt-0.5 hidden truncate text-sm text-muted sm:block">{active.tagline}</p>
-            <p className="mt-0.5 hidden truncate text-sm text-muted sm:block">{walletLabel(active)}</p>
+            <div className="mt-0.5 hidden sm:block">
+              <GameTagLine game={active} className="text-sm text-muted" />
+            </div>
           </div>
           {/* Celular: el botón chico de la fila. Pantallas anchas: los dos botones completos. */}
           <Link href={`/play/${active.id}`} className="btn btn-get shrink-0 sm:hidden" aria-label={t.common.playGame(active.title)}>
@@ -122,7 +127,7 @@ export function HeroCarousel({ games }: { games: GameManifest[] }) {
             key={g.id}
             type="button"
             onClick={() => setIndex(i)}
-            aria-label={t.hero.item(i + 1, games.length, g.title)}
+            aria-label={t.hero.item(i + 1, games.length, localize(g, lang).title)}
             aria-current={i === index}
             className="grid h-6 w-6 place-items-center"
           >

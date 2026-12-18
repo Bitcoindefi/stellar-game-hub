@@ -1,0 +1,59 @@
+Hex-a-hop, unofficial web port
+==============================
+
+Game: Hex-a-hop. Copyright (C) 2005-2007 Tom Beaumont and the Hex-a-hop
+contributors. Free software under the GNU General Public License, version 2
+or (at your option) any later version. See licenses/hex-a-hop/.
+
+License of this build: as that "any later version" clause allows,
+Stellar Game Hub distributes this web build under the GNU General Public
+License, version 3 (licenses/hex-a-hop/COPYING-GPL-3.0.txt). Its
+Corresponding Source is the upstream source at the commit below plus the
+build script and patches in the "port" folder.
+
+Upstream project: https://sourceforge.net/projects/hexahop
+Upstream git:     https://git.code.sf.net/p/hexahop/code
+Upstream commit:  f3fc6e3f4682d8b3dc811849daf420749a136a4a
+
+This is an unofficial browser build. It is not made or endorsed by the
+upstream authors. The changes are an SDL2 + Emscripten port; the exact
+patches and build script (the GPL corresponding source) are published
+together with this build in the "port" folder: build.sh, patches/,
+pre.js, shell.html and UPSTREAM.txt. The same files are in the
+ports/hex-a-hop folder of https://github.com/Bitcoindefi/stellar-game-hub.
+The upstream source at the exact commit above is at
+https://sourceforge.net/p/hexahop/code/ci/f3fc6e3f4682d8b3dc811849daf420749a136a4a/tree/
+(or: git clone https://git.code.sf.net/p/hexahop/code, then check out that
+commit). Applying the patches to that tree and running build.sh rebuilds
+this build. The non-free sounds are never used.
+
+Graphics and levels: Tom Beaumont, GPL-2.0-or-later (see
+licenses/hex-a-hop/copyright-debian.txt).
+
+Music and sound (license data from upstream's data/*.xml files, copied to
+licenses/hex-a-hop/assets/):
+- music-game.ogg, music-game-1.ogg, music-ending.ogg: remaxim, CC BY-SA 3.0
+- sound-death.ogg: Michel Baradari, CC BY 3.0
+  (https://opengameart.org/content/water-splashes)
+- sound-laser.ogg: Michel Baradari and remaxim, CC BY 3.0
+  (https://opengameart.org/content/9-sci-fi-computer-sounds-and-beeps)
+- sound-used-antiice.ogg: Sander M and remaxim, CC BY 3.0
+  (https://opengameart.org/content/3-heal-spells)
+- sound-used-jump.ogg: Tomasz Mazurek, CC BY-SA 3.0
+- sound-crack.ogg, sound-floater-enter.ogg, sound-trampoline.ogg,
+  sound-win.ogg: remaxim, public domain dedication
+- sound-explode-big.ogg, sound-explode-small.ogg: Stephen Cameron,
+  public domain dedication
+- sound-ice.ogg: Ari Mustonen, public domain dedication
+
+Not included: the seven "*-nonfree.ogg" sound effects (Creative Commons
+Sampling Plus 1.0), which upstream also leaves out of its own install.
+The game plays without them.
+
+Font: DejaVu Sans Bold (DejaVu fonts license, derived from Bitstream Vera),
+from the Ubuntu package fonts-dejavu-core. See licenses/third-party/.
+
+Libraries linked into index.wasm: SDL2, SDL2_image, SDL2_ttf, SDL2_mixer
+(zlib license), libpng (libpng license), zlib (zlib license), FreeType
+(FreeType License), HarfBuzz (MIT), libogg and libvorbis (BSD-3-Clause).
+License texts are in licenses/third-party/.

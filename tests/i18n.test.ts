@@ -133,7 +133,7 @@ describe("catálogo en inglés", () => {
 
   it("las características de Stellar están todas traducidas, en el mismo orden", () => {
     for (const g of games) {
-      const features = g.stellar?.features ?? g.web3?.features;
+      const features = g.chain?.features;
       if (!features) continue;
       expect(EN[g.id].features?.length ?? 0, g.id).toBe(features.length);
     }
@@ -159,8 +159,7 @@ describe("catálogo en inglés", () => {
         shown.controls,
         shown.license,
         shown.source,
-        ...(shown.stellar?.features ?? []),
-        ...(shown.web3?.features ?? []),
+        ...(shown.chain?.features ?? []),
       ].join(" ");
       expect(text, g.id).not.toMatch(/[áéíóúñ¿¡]|\bpuesto\b|\bSeguí\b/i);
     }
@@ -190,5 +189,16 @@ describe("catálogo en inglés", () => {
     expect(searchGames("fog of war", games, "en").map((g) => g.id)).toContain("lantern-chess");
     expect(searchGames("niebla", games, "en")).toEqual([]);
     expect(searchGames("niebla", games, "es").map((g) => g.id)).toContain("lantern-chess");
+  });
+});
+
+describe("el aviso de compras con dinero real", () => {
+  it("dice lo que pidió el dueño, en español y en inglés", () => {
+    const es = getDictionary("es");
+    const en = getDictionary("en");
+    expect(es.game.realMoneyText(true)).toBe("Tiene compras con dinero real y premios al azar.");
+    expect(en.game.realMoneyText(true)).toBe("It has real-money purchases and random prizes.");
+    expect(es.game.realMoneyText(false)).not.toMatch(/azar/);
+    expect(en.game.realMoneyText(false)).not.toMatch(/random/);
   });
 });

@@ -1,20 +1,24 @@
 # Stellar Game Hub
 
-Un launcher de juegos que es, él mismo, una web app. Abre juegos web (HTML5,
+Un hub de juegos web que es, él mismo, una web app. Abre juegos web (HTML5,
 canvas, WebGL) adentro de la tienda, sin instalar nada, y ata tu perfil, tus
-récords y tus logros a una cuenta de Stellar.
+récords y tus logros a una cuenta del hub. Stellar es la capa de identidad: la
+cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 
-- **Tienda**: destacados con capturas reales de cada juego, el podio de ZK
-  Gaming, "Seguir jugando" y filas que no se repiten entre sí.
-- **Explorar**: búsqueda por nombre, género o autor (sin distinguir tildes) y
-  filtros por género y por "se juega sin wallet". El filtro queda en la URL.
+- **Juegos**: Descubrir, Explorar, Biblioteca y Ranking. Destacados con
+  capturas reales, "Seguir jugando" y filas que no se repiten entre sí.
+  Explorar busca por nombre, género o autor (sin distinguir tildes) y filtra
+  por género y por "con ranking". El filtro queda en la URL.
+- **Web3**: aparte, los juegos que tocan una cadena: `/web3` (Stellar, con el
+  podio de ZK Gaming y filtros de wallet, red y gasto) y `/web3/otras-cadenas`.
+  Cada ficha dice qué pide antes de jugar (ver "Juegos y Web3").
 - **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
   reinicio y pantalla completa.
 - **Cuenta**: entrás con una passkey (smart account, sin extensiones), con la
   Cosmos Pay Wallet o con cualquier wallet de Stellar (Varial, xBull, LOBSTR,
   Albedo, Hana...). Podés vincular tu perfil de Stellar Passport.
-- **Juegos del ecosistema**: Runa, el podio de Stellar Hacks: ZK Gaming y más
-  juegos de Stellar, cada uno corriendo desde su propio sitio.
+- **Juegos del ecosistema Stellar**: Runa, el podio de Stellar Hacks: ZK
+  Gaming y más, cada uno corriendo desde su propio sitio.
 - **PWA**: se instala como app, con íconos propios y un service worker que
   deja la tienda y tu biblioteca a mano aunque se corte la red.
 - **Español e inglés**: cada página existe en `/es/...` y `/en/...`. Una URL sin
@@ -97,12 +101,14 @@ en cada push a `main` y en cada pull request.
 
 ## Cómo sumar un juego
 
-La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio.
+La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio
+o, si es open source, alojado por el hub (ver "Juegos open source alojados").
 
 1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
    (juegos propios) o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
    URL, título, géneros, portada (imagen, o dos colores y un glifo), autor,
-   licencia, repo y qué usa de Stellar. Sumá sus textos en inglés en
+   licencia, repo y, si el juego toca una cadena, su campo `chain` (ver
+   "Juegos y Web3"). Sumá sus textos en inglés en
    [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts).
 2. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
 3. Sacale capturas (ver abajo). Sin capturas usa su `cover.image` o una
@@ -132,6 +138,60 @@ GitHub Actions. Se dispara a mano o empujando una rama `screens/<nombre>`, y
 commitea las capturas en esa rama para revisarlas antes de llevarlas a `main`.
 Después de sumar, borrar o reordenar capturas, corré `pnpm screens:manifest`.
 
+### Juegos open source alojados
+
+Los juegos open source que ya son web (2048, Panal, A Dark Room, Evolve,
+Particle Clicker, Cuatro en línea, los rompecabezas de Simon Tatham y
+Neverball) los sirve el hub desde `public/games/<id>/`. Sus manifiestos están
+en [`src/lib/games/open-source.ts`](src/lib/games/open-source.ts) y los copia
+[`ports/web-imports/import.py`](ports/web-imports/import.py) desde un clon del
+original en un commit exacto, fuera del repo (`/root/hub-src/<carpeta>`):
+
+```sh
+python3 -I ports/web-imports/import.py all      # o un id
+```
+
+El script copia sólo lo que se sirve y las licencias, saca analytics,
+anuncios y links a tiendas, aplica los cambios de nombre que pidió la
+investigación (Hextris va como "Panal", c4 como "Cuatro en línea") y deja en
+cada carpeta `UPSTREAM.txt` (repositorio, commit, licencias, cambios) y
+`hub-changes.patch` (el diff exacto). Cada cambio tiene que coincidir una sola
+vez con el original, o el script corta.
+
+Todos cargan primero [`/sdk/hosted-shim.js`](public/sdk/hosted-shim.js). Sin
+origen de juegos separado el iframe corre con origen opaco, y ahí
+`localStorage`, las cookies, los `Worker` y los pedidos de jQuery fallan: el
+shim pone el storage en memoria y arregla lo demás, así el juego anda aunque
+la partida no quede guardada al recargar (la ficha lo dice en "Partidas"). Con
+origen de juegos no toca nada.
+
+Para capturarlos, un servidor local de `public/`:
+
+```sh
+python3 -m http.server 4441 --bind 127.0.0.1 --directory public &
+CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048 panal
+```
+
+### Ports web no oficiales
+
+Hex-a-hop, Passage y Pingus sólo salían para escritorio: los compilamos a web
+con Emscripten, en un solo hilo (sin SharedArrayBuffer ni COOP/COEP). Los
+builds están en `public/games/<id>/` y sus manifiestos, con
+`origin: "port"`, en [`src/lib/games/ports.ts`](src/lib/games/ports.ts). La
+ficha y /creditos dicen "Port web no oficial".
+
+En [`ports/<id>/`](ports/README.md) va sólo lo que hace falta para rehacer
+cada build: el script, los parches, el shell, el pre.js y `UPSTREAM.txt` con
+el commit exacto del original. El código del original no se sube: la ficha
+enlaza su commit exacto y la carpeta `ports/<id>/` fija en un commit del hub
+(decisión del dueño, 2026-12-18). `ports/install-port.sh <id> <dist>` copia
+un build nuevo al hub.
+
+Guardan en IndexedDB, así que las partidas quedan entre visitas sólo con el
+origen de juegos. Sin él se juegan igual, con origen opaco y sin guardar.
+Los borradores de aviso a cada proyecto original están en
+[`docs/ports-avisos.md`](docs/ports-avisos.md).
+
 ### Juegos de otros sitios
 
 Los juegos del ecosistema viven en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
@@ -143,29 +203,53 @@ en una pestaña nueva. Antes de sumar uno, chequeá esos headers.
 Casi todos usan contratos de testnet: si la red se reinicia, un juego puede
 cargar pero dejar de andar.
 
-### Juegos de otros ecosistemas
+### Juegos y Web3: dos secciones
 
-Al final de la home, y en `/otros-ecosistemas`, hay juegos web3 de navegador de otras
-cadenas (Ronin, Polygon, Starknet, Base, Hive, Solana), como ejemplos
-de lo que se hace fuera de Stellar. Viven en
-[`src/lib/games/other-ecosystems.ts`](src/lib/games/other-ecosystems.ts) y se
-distinguen por el campo `web3` del manifiesto:
+Cada juego va en una sola sección, según lo que hace el juego mismo:
 
-- `chain`: la cadena donde corre.
-- `access`: `free` (se empieza gratis), `paid` (cuesta cripto desde el
-  principio) o `nft` (hay que tener un NFT).
+- **Juegos** (Descubrir, Explorar, Biblioteca, Ranking): el juego no toca
+  ninguna cadena. Puede usar el SDK del hub para puntajes y logros: el perfil y
+  los rankings son una capa del hub, no del juego.
+- **Web3** (`/web3` para Stellar, `/web3/otras-cadenas` para el resto): el
+  juego conecta una wallet, usa tokens o NFTs, cobra en cripto, verifica
+  pruebas on-chain o guarda estado on-chain.
+
+Lo decide el campo `chain` del manifiesto (`section(g)` en
+[`src/lib/games/labels.ts`](src/lib/games/labels.ts)): con `chain`, Web3; sin
+`chain`, Juegos. `origin` dice sólo quién hizo el juego (`original`, `port`,
+`third-party` o `community`). Los campos de `chain`:
+
+- `name`: `"Stellar"` o el nombre de otra cadena.
+- `network`: `testnet`, `mainnet` o `sin confirmar`.
+- `wallet`: `required`, `optional` o `none`.
+- `spend`: si se gasta cripto: `none`, `optional` o `required`.
+- `assets`: `nft`, `token`, `pagos-cripto`, `prueba-zk`, `estado-onchain`.
+- `tradable`: si los activos se pueden vender fuera del juego.
 - `features`: qué hace on-chain. Los textos en inglés van en `i18n.ts`, en el
   mismo orden.
+- `blockedRegions`: países (ISO 3166-1) donde no se ofrece, si hace falta.
 
+Cada ficha Web3 muestra un recuadro fijo "Antes de jugar", armado desde
+`chain`: cadena, red, wallet, gasto, NFTs o tokens, que las transacciones no se
+revierten y que no hay promesas de ganancia. Antes de abrir un juego Web3 por
+primera vez, el launcher muestra un aviso que se recuerda en el navegador; si
+el juego no corre en testnet y tiene activos negociables o gasto
+(`needsAgeGate`), pide confirmar 18+. Las cards de Juegos no hablan de cadenas.
+En ningún texto se habla de ganar plata.
+
+Los ports open source llevan además `port` (`upstreamUrl`, `codeLicense`,
+`assetsLicense`, `sourceUrl`). Con licencia GPL o AGPL, `sourceUrl` (el código
+exacto del build) es obligatorio, y un test lo exige.
+
+Los juegos de otras cadenas (Ronin, Polygon, Starknet, Base, Hive, Solana)
+viven en [`src/lib/games/other-ecosystems.ts`](src/lib/games/other-ecosystems.ts).
 Siempre se abren en su sitio (`embeddable: false`), no usan el SDK y no
-aparecen en las secciones de Stellar de la home ni entre los destacados. La
-ficha avisa que corren en otra cadena, que usan activos reales y que el hub no
-está afiliado. Antes de sumar uno, confirmá que
-el juego sigue en línea y en qué cadena está: estos proyectos migran seguido.
+aparecen en Juegos, en la búsqueda general, en los rankings ni entre los
+destacados. Antes de sumar uno, confirmá que el juego sigue en línea y en qué
+cadena está: estos proyectos migran seguido.
 
-Todo lo de otras cadenas vive en `/otros-ecosistemas`, separado del catálogo:
-Explorar, la búsqueda, los rankings y los "parecidos" de un juego de Stellar no
-los incluyen. Esa página tiene dos partes:
+`/web3/otras-cadenas` (antes `/otros-ecosistemas`, que redirige para siempre)
+tiene dos partes:
 
 - Los **elegidos a mano** de `other-ecosystems.ts`, con ficha y capturas.
 - Un **directorio** que arma `scripts/scrape-web3-games.ts` a partir de datos
@@ -233,6 +317,90 @@ siguen sin acceso al hub. También pueden abrir popups (wallets web) y usar
 passkeys. En los dos casos el launcher acepta mensajes sólo de la ventana de
 ese iframe.
 
+### Origen de juegos (para que los builds alojados guarden)
+
+Con origen opaco, un build alojado no puede usar `localStorage` ni
+`IndexedDB`, que es donde guardan casi todos los ports (Godot, Emscripten,
+love.js, pygbag). La salida es servir `public/games/` desde **otro sitio**, y
+ahí sí darle `allow-same-origin`: ese permiso vale para el origen de los
+juegos, no para el del hub, así que guarda sus partidas y sigue sin ver la
+sesión del jugador.
+
+- `NEXT_PUBLIC_GAMES_ORIGIN=https://<otro-sitio>`: los builds alojados
+  (`entry` en `/games/<id>/...`) se cargan desde ese origen, con el perfil
+  `hosted-origin` (ver [`frame-policy.ts`](src/lib/games/frame-policy.ts)).
+  El origen entra solo en el `frame-src` de la CSP del hub, y el
+  `frame-ancestors` de `/games/` pasa a listar los orígenes del hub (las dos
+  cosas en Report-Only).
+- Sin la variable (desarrollo local, producción de hoy) todo queda como
+  antes: los builds se cargan del hub, con origen opaco, y no guardan.
+- `NEXT_PUBLIC_HUB_ORIGINS`: si el hub tiene un dominio propio además de
+  `stellargame.vercel.app`, tiene que estar acá (separados por coma). Con esa
+  lista se arma el `frame-ancestors` de `/games/` (quién puede embeber los
+  builds) y se aceptan los puntajes. Un dominio del hub que falte queda
+  bloqueado cuando la CSP deje de ser Report-Only.
+- **Partidas compartidas entre juegos (pendiente de decisión del dueño):**
+  todos los builds alojados comparten un solo origen de juegos, así que
+  cualquiera de ellos puede leer y pisar el `localStorage` y el `IndexedDB`
+  de los otros. No pueden ver nada del hub. Si hace falta aislarlos, la
+  salida es un origen por juego (por ejemplo, un subdominio por juego en un
+  dominio aparte del hub), y eso queda para más adelante.
+
+Tiene que ser otro **sitio**, no sólo otro subdominio del mismo sitio.
+`vercel.app` está en la Public Suffix List, así que cada `*.vercel.app` es un
+sitio distinto: `sgh-juegos.vercel.app` y `stellargame.vercel.app` no
+comparten nada. Dos formas de armarlo (ninguna está creada todavía):
+
+1. **Un alias del mismo proyecto** (lo más simple). En Vercel, Settings ->
+   Domains del proyecto del hub, sumar un dominio `*.vercel.app` libre (por
+   ejemplo `sgh-juegos.vercel.app`) y poner
+   `NEXT_PUBLIC_GAMES_ORIGIN=https://sgh-juegos.vercel.app` en Production. Es
+   el mismo deploy con otro nombre. En ese dominio se sirven sólo `/games/`
+   y `/sdk/`: cualquier otra ruta, también `/api/*`, `/_next/*`, `sw.js`,
+   `robots.txt` y el sitemap, redirige al hub con un 308. Lo hace
+   `redirects()` de [`next.config.ts`](next.config.ts) con una regla por host
+   (ver [`src/lib/routing.ts`](src/lib/routing.ts)), que corre antes del
+   proxy y de los archivos estáticos; el proxy repite el chequeo para las
+   páginas. Así ningún build alojado, que ahí corre con `allow-same-origin`,
+   puede llamar a la API del hub como si fuera el hub ni registrar un service
+   worker para todo el dominio. Además `POST /api/rankings` rechaza cualquier
+   pedido al host de juegos o con `Origin` de juegos. Lo único del hub que
+   sigue respondiendo en ese dominio son los archivos de `/_next/static/`:
+   Next los sirve antes de cualquier redirección, y el matcher del proxy no
+   puede depender del host. Son JavaScript y CSS públicos e inmutables, sin
+   acceso a nada. Las bajas (ver abajo) valen en los dos dominios porque es
+   el mismo proxy.
+2. **Un proyecto aparte**, del mismo repo, para separar también los deploys.
+   Tiene que servir `public/games/` con las mismas reglas: la misma lista de
+   bajas (conectando el mismo store de Blob) y las mismas variables. La forma
+   más corta es que sea este mismo código desplegado otra vez, con
+   `NEXT_PUBLIC_GAMES_ORIGIN` apuntando a su propio dominio.
+
+Ojo con los previews: `NEXT_PUBLIC_GAMES_ORIGIN` se fija en el build, así que
+un preview que la tenga carga los builds desde el origen de producción. Para
+probar un build nuevo en un preview, dejá la variable sólo en Production.
+
+**Probarlo en local** (sin crear nada): el origen de juegos tiene que tener
+otro nombre que el del hub, porque `localhost` y `127.0.0.1` cuentan como el
+hub. Chrome resuelve cualquier `*.localhost` a la máquina local. Con un
+origen de juegos local, el `frame-ancestors` de `/games/` suma
+`http://localhost:*` y `http://127.0.0.1:*`:
+
+```sh
+python3 -m http.server 4431 --bind 127.0.0.1 --directory public &
+NEXT_PUBLIC_GAMES_ORIGIN=http://juegos.localhost:4431 NEXT_PUBLIC_SGH_DEV_GAMES=1 pnpm build
+pnpm start -H 127.0.0.1 -p 4430
+# abrir http://127.0.0.1:4430/es/play/_savecheck
+```
+
+`NEXT_PUBLIC_SGH_DEV_GAMES=1` suma al catálogo "Prueba de guardado"
+(`public/games/_savecheck/`), que escribe y lee un contador en
+`localStorage` y en `IndexedDB` adentro del iframe: con el origen de juegos
+dice "guarda"; sin la variable, "no puede guardar", y el resto del hub sigue
+igual. Esa página nunca entra al catálogo de producción, y sin la variable
+el proxy responde 404 a todo `/games/_*`: el archivo está en `public/`, pero
+no se sirve en el origen del hub.
+
 ## Rankings
 
 Cada juego con `sdk: true` tiene una tabla con el mejor puntaje de cada
@@ -253,6 +421,81 @@ es la forma de comparar puntajes de juegos distintos.
   esto es un ranking de testnet, sin premios. Se valida que el juego use el
   SDK, que el puntaje entre en el `maxScore` del manifiesto y que la dirección
   sea una cuenta de Stellar. La versión verificable es la de la fase 2.
+
+## Créditos, licencias y bajas
+
+### Créditos
+
+[`/creditos`](https://stellargame.vercel.app/es/creditos) lista cada juego
+que sirve el hub y, aparte, los que corren desde su propio sitio. Cada ficha
+tiene además un panel **Licencia y código**. Un build alojado lleva en su
+manifiesto un `openSource` completo
+([`credits.ts`](src/lib/games/credits.ts) dice qué falta, y un test no deja
+entrar uno incompleto):
+
+- `holder` (titular), `codeLicense` y `licenseTextUrl` (el texto completo,
+  copiado junto al build o en el original);
+- `upstreamUrl` y `commit` (los 40 caracteres del commit exacto; no hace
+  falta en los juegos propios);
+- `assetsLicense` (y `assetsLicenseUrl` si es otra licencia);
+- si la licencia pide ofrecer el código (GPL, LGPL, AGPL, MPL): `sourceUrl`
+  (el código exacto de ese commit: la URL tiene que nombrar el commit) y
+  `buildScriptsUrl` (los scripts, parches y UPSTREAM.txt de `ports/<id>/`).
+  `buildScriptsUrl` tiene que quedar fija: un link a este repo en un commit
+  exacto (`.../tree/<commit>/ports/<id>`, nunca `main`, que se mueve) o un
+  archivo servido junto al build (`/games/<id>/...`).
+- Un test revisa que la entrada de cada build alojado, su `licenseTextUrl` y
+  su `buildScriptsUrl` locales existan en `public/`.
+
+Un port lleva `origin: "port"` y se muestra como "port web no oficial".
+
+### Bajas sin redeploy
+
+La lista de bajas es un JSON privado en el mismo store de Vercel Blob que los
+rankings (`takedowns/v1/denylist.json`). [`src/proxy.ts`](src/proxy.ts) la lee
+en cada pedido a una ficha, un launcher o la entrada y los binarios grandes de
+`/games/<id>/` (`.html`, `.wasm`, `.pck`, `.data`), con un minuto de cache por
+instancia, y responde **410** si el juego está de baja, en el hub y en el
+origen de juegos. El resto de los archivos de un build (imágenes, audio,
+scripts chicos) no pasa por el proxy, para no gastar una función por archivo
+en el plan Hobby: sin la entrada no hay juego, y la baja definitiva los saca
+en el próximo deploy. El navegador pide `/api/takedowns` y
+esconde esos juegos de la tienda, el catálogo y la búsqueda, y el sitemap se
+arma en cada pedido sin ellos. Una baja llega a todo el sitio en uno o dos
+minutos.
+
+```sh
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown list
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown add hextris "aviso 2026-12-18 #3"
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown remove hextris "contranotificación #4"
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown note hextris "aviso #5: créditos corregidos"
+TAKEDOWN_BLOB_TOKEN=... pnpm takedown note - "aviso #6: no es del hub, rechazado"
+```
+
+- `TAKEDOWN_BLOB_TOKEN` es el token de lectura y escritura del store de Blob
+  del hub. El script no corre sin esa variable y no lee `.env`: el token se
+  pasa a mano, cada vez.
+- El archivo es el registro fechado de avisos y bajas, y sólo crece. Cada
+  baja guarda la fecha y el motivo; `remove` no la borra, le anota cuándo y
+  por qué se levantó. Los avisos que no terminan en una baja se anotan con
+  `note` (`-` si no apuntan a un juego del hub). En los motivos y las notas
+  va un número de aviso o una frase, nunca datos personales.
+  `/api/takedowns` publica sólo los ids con una baja activa.
+- El plan pedía la lista en Global Config (antes Edge Config). Está en Blob
+  porque el hub ya usa ese store y no hace falta crear nada; leer Blob es más
+  lento, por eso el corte a 1,5 segundos y la última lista conocida. Queda a
+  confirmar por el dueño.
+- Sin `BLOB_READ_WRITE_TOKEN` (local, tests) no hay bajas, salvo las de
+  `SGH_TAKEDOWNS_EXTRA` (ids separados por coma), que sirven para probar el
+  410 en local. Si Blob no responde, el hub sigue con la última lista que pudo
+  leer.
+- La baja definitiva (sacar el manifiesto y el build del repo) va en el
+  próximo deploy; la lista sólo hace que no haya que esperarlo.
+
+Cómo mandar un aviso: [`/legal/takedown`](https://stellargame.vercel.app/es/legal/takedown),
+con el plazo de 72 horas. Los avisos llegan a `NEXT_PUBLIC_TAKEDOWN_EMAIL` si
+está; si no, la página manda a abrir un issue en GitHub, que es público. La
+ficha de cada juego y el launcher tienen el link "Reportar o pedir baja".
 
 ## Mantenimiento semanal
 

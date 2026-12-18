@@ -16,6 +16,11 @@
  * Después de revisar las capturas, `pnpm screens:manifest` regenera
  * src/lib/games/screens.json, que es lo que lee la tienda.
  *
+ * Los builds alojados (`entry` en `/games/<id>/...`) se piden a un servidor
+ * local que sirva `public/`, con CAPTURE_BASE_URL:
+ *   python3 -m http.server 4441 --bind 127.0.0.1 --directory public &
+ *   CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048
+ *
  * Nunca conecta wallets ni firma nada: sólo mira.
  */
 import { chromium, type Browser, type Page } from "playwright";
@@ -23,7 +28,7 @@ import { createHash } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { games } from "../src/lib/games/catalog";
-import type { GameManifest } from "../src/lib/games/types";
+import { isExternal, type GameManifest } from "../src/lib/games/types";
 import { frameBlocked } from "./frame-headers";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -31,6 +36,15 @@ const OUT = path.join(ROOT, "public", "screens");
 const CONCURRENCY = Number(process.env.CAPTURE_CONCURRENCY ?? 4);
 const SETTLE_MS = Number(process.env.CAPTURE_SETTLE_MS ?? 9000);
 const NAV_TIMEOUT = 60_000;
+/** De dónde se piden los builds alojados (`/games/<id>/...`). */
+const BASE_URL = process.env.CAPTURE_BASE_URL;
+
+/** La URL que abre la captura: la del manifiesto, o la del build alojado en BASE_URL. */
+function captureUrl(game: GameManifest) {
+  if (isExternal(game)) return game.entry;
+  if (!BASE_URL) throw new Error(`${game.id} es un build alojado: pasá CAPTURE_BASE_URL (un servidor local de public/)`);
+  return new URL(game.entry, BASE_URL).href;
+}
 
 /** Botones de "entrar al juego" que no piden wallet. Se prueba en orden. */
 const ENTER_LABELS = [
@@ -73,6 +87,52 @@ const RECIPES: Record<string, Step[]> = {
   "veilstar-brawl": [{ click: /play now/i }, { wait: 6000 }, SHOT, { click: /practice/i }, { wait: 9000 }, SHOT],
   "zk-mastermind": [{ click: /start game/i }, { wait: 5000 }, SHOT],
   zkarcade: [{ clickAt: [0.246, 0.707] }, { wait: 7000 }, SHOT],
+  // Builds alojados.
+  "2048": [{ press: "ArrowUp" }, { press: "ArrowLeft" }, { press: "ArrowDown" }, { press: "ArrowRight" }, { press: "ArrowUp" }, { press: "ArrowLeft" }, { wait: 800 }, SHOT],
+  panal: [{ press: "Enter" }, { wait: 6000 }, { press: "ArrowLeft" }, { wait: 2500 }, SHOT],
+  "a-dark-room": [{ click: /light fire/i }, { wait: 4000 }, { click: /stoke fire/i }, { wait: 6000 }, SHOT],
+  "particle-clicker": [{ clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { wait: 1500 }, SHOT],
+  "cuatro-en-linea": [{ click: /^start game$/i }, { wait: 1500 }, { clickAt: [0.5, 0.5] }, { wait: 2500 }, { clickAt: [0.42, 0.5] }, { wait: 2500 }, SHOT],
+  neverball: [{ wait: 10000 }, SHOT],
+  rompecabezas: [{ click: /^net$/i }, { wait: 5000 }, SHOT],
+  // Ports web.
+  // "Start New Game", el mapa con el cartel del objetivo y, con una tecla, el primer nivel.
+  "hex-a-hop": [{ press: "Enter" }, { wait: 6000 }, SHOT, { clickAt: [0.5, 0.5] }, { wait: 4000 }, { press: "Space" }, { wait: 3000 }, SHOT],
+  passage: [{ hold: ["ArrowRight", 4000] }, { wait: 500 }, SHOT, { hold: ["ArrowDown", 2500] }, SHOT],
+  // El menú de Pingus se dibuja en el canvas: "Niveles", el primer grupo, su primer nivel (dos
+  // toques: el primero puede llegar antes que la lista) y "Jugar". La lista de niveles no va en
+  // las capturas (un nivel se llama como un juego comercial).
+  pingus: [
+    { clickAt: [0.4, 0.57] },
+    { wait: 5000 },
+    { clickAt: [0.5, 0.35] },
+    { wait: 6000 },
+    { clickAt: [0.4, 0.33] },
+    { wait: 4000 },
+    { clickAt: [0.4, 0.33] },
+    { wait: 6000 },
+    { clickAt: [0.716, 0.754] },
+    { wait: 12000 },
+    SHOT,
+  ],
+};
+
+/**
+ * Pasos que van antes de la primera captura, también en la del celular:
+ * para que ninguna muestre una pantalla previa al juego (el lanzador HTML de
+ * Neverball, el diálogo de sonido de A Dark Room).
+ *
+ * Ojo con Neverball: el menú muestra abajo una frase al azar, y alguna nombra
+ * otro juego ("Not compatible with Minecraft"). Una captura de la tienda no
+ * puede nombrar una marca ajena: si sale una así, repetir la captura o tapar
+ * esa franja (las de 2026-12-18 se taparon con la franja de arriba, espejada).
+ */
+const BEFORE_FIRST: Record<string, Step[]> = {
+  neverball: [{ click: /^play now$/i }, { wait: 35000 }],
+  "a-dark-room": [{ click: /^disable audio$/i }, { wait: 1000 }],
+  // Pingus y Passage arrancan con una pantalla de inicio: un botón o una tecla.
+  pingus: [{ click: /^(jugar|play)$/i }, { wait: 12000 }],
+  passage: [{ press: "Space" }, { wait: 2500 }],
 };
 
 type Report = {
@@ -170,7 +230,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
   await mkdir(dir, { recursive: true });
   const report: Report = {
     id: game.id,
-    url: game.entry,
+    url: captureUrl(game),
     ok: false,
     httpStatus: null,
     frameBlocked: false,
@@ -193,13 +253,14 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     // Si el juego abre popups (wallets), se cierran: no se conecta nada.
     wide.on("page", (p) => p !== page && p.close().catch(() => {}));
     page.on("dialog", (d) => d.dismiss().catch(() => {}));
-    const res = await page.goto(game.entry, { waitUntil: "load", timeout: NAV_TIMEOUT });
+    const res = await page.goto(report.url, { waitUntil: "load", timeout: NAV_TIMEOUT });
     report.httpStatus = res?.status() ?? null;
     report.frameBlocked = res ? frameBlocked(res.headers()) : false;
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
     report.pageTitle = (await page.title().catch(() => "")).slice(0, 120);
+    if (BEFORE_FIRST[game.id]) await runRecipe(page, BEFORE_FIRST[game.id], dir, report, new Set());
 
     const first = await shoot(page, path.join(dir, "wide-1.jpg"));
     report.shots.push("wide-1.jpg");
@@ -241,10 +302,11 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     const page = await tall.newPage();
     tall.on("page", (p) => p !== page && p.close().catch(() => {}));
     page.on("dialog", (d) => d.dismiss().catch(() => {}));
-    await page.goto(game.entry, { waitUntil: "load", timeout: NAV_TIMEOUT });
+    await page.goto(report.url, { waitUntil: "load", timeout: NAV_TIMEOUT });
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
+    if (BEFORE_FIRST[game.id]) await runRecipe(page, BEFORE_FIRST[game.id], dir, report, new Set());
     await shoot(page, path.join(dir, "tall.jpg"));
     report.shots.push("tall.jpg");
   } catch (e) {
@@ -264,6 +326,8 @@ async function main() {
 
   const browser = await chromium.launch({
     channel: process.env.CAPTURE_CHANNEL || undefined,
+    // Un Chromium ya instalado, si el de esta versión de Playwright no está.
+    executablePath: process.env.CAPTURE_EXECUTABLE || undefined,
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"],
   });
 

@@ -1,0 +1,29 @@
+cuatro-en-linea: build alojado por Stellar Game Hub
+
+Proyecto original:  https://github.com/kenrick95/c4
+Commit:             3f7eca436eec1bdb67b163ba7aa193739600135b
+Titular:            Kenrick
+Licencia (código):  MIT
+Licencia (assets):  MIT
+Licencias copiadas: LICENSE
+Copias en .txt:     LICENSE.txt (el mismo texto, para verlo en el navegador)
+
+Cómo se rehace:
+  git clone https://github.com/kenrick95/c4 /root/hub-src/c4-ghp && git -C /root/hub-src/c4-ghp checkout 3f7eca436eec1bdb67b163ba7aa193739600135b
+  python3 -I ports/web-imports/import.py cuatro-en-linea
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
+  - Se llama "Cuatro en línea" (el título original usa una marca registrada). Los textos en inglés de adentro del juego se reescribieron a mano ("Four in a row", "Game board"), sin el nombre original.
+  - La descripción de la página ya no promete el modo online y no hay link al artículo de Wikipedia con el nombre original.
+  - Rutas relativas en vez de https://kenrick95.github.io/c4/ (el build de gh-pages trae la base absoluta).
+  - Saca el modo online, que se conecta al servidor del autor (wss://c4-server.fly.dev): quedan contra la IA y dos jugadores en el mismo dispositivo.
+  - Los botones de los diálogos ("Start game" y "OK") cierran el diálogo con un clic en vez de mandar el formulario: el iframe del hub no tiene allow-forms.
+  - Saca el autofocus del primer modo de juego: en un iframe de otro origen Chrome lo bloquea y lo anota como error en la consola.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - El build es la rama gh-pages en el commit de arriba, que el autor generó desde kenrick95/c4@5341678b93053d21920a9520899f8db983fd618f.
+  - LICENSE sale de la rama master en a572b2af70bd8e0ef4568a6fc688dde2a2d8d131.
+  - El código del cliente online (wss://c4-server.fly.dev) sigue dentro de assets/index-*.js, que no se toca, pero no se puede llegar a él: el modo online no aparece en el menú.

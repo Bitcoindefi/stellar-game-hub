@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pingus web port: source</title>
+<style>body{font-family:system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{white-space:pre-wrap;background:#f3f3f3;padding:1rem}</style>
+</head><body>
+<h1>Pingus web port: corresponding source</h1>
+<p>Fuente correspondiente del port web no oficial de Pingus (GPL-3.0 o posterior). Corresponding source of the unofficial Pingus web port (GPL-3.0 or later).</p>
+<pre>Pingus, unofficial single-threaded web port
+
+Game
+  Repository: https://github.com/Pingus/pingus
+  Commit:     ef3a8ee41b6bd401efec2db95a0cb9e5be80008e (2026-12-17, &quot;Update flake.lock&quot;)
+  Browse:     https://github.com/Pingus/pingus/tree/ef3a8ee41b6bd401efec2db95a0cb9e5be80008e
+  License:    GPL-3.0-or-later (LICENSE.txt). Levels declare (license &quot;GPLv3+&quot;)
+              or &quot;GPLv2 or later&quot;. Fonts: SIL OFL 1.1 (data/fonts/OFL.txt,
+              data/fonts/SourceSans3-LICENSE.md). Images, sounds and module music
+              carry no separate license file and are distributed in the same
+              GPL-3.0-or-later repository; authors are listed in AUTHORS,
+              data/credits/pingus.credits and data/images/textures/README.
+
+Build inputs (all from their official upstreams, verified by commit or sha256)
+  SDL3        https://github.com/libsdl-org/SDL        release-3.4.22  4efb4a0d95e8187a77f2574d197e6843e483c5bf  Zlib
+  SDL3_image  https://github.com/libsdl-org/SDL_image  release-3.4.10  9c8724d8d375b5576571ab1da7dd4ae384406308  Zlib
+  glm         https://github.com/g-truc/glm            1.0.3           8d1fd52e5ab5590e2c81768ace50c72bae28f2ed  MIT
+  zlib        https://github.com/madler/zlib           v1.3.2          da607da739fa6047df13e66a2af6b8bec7c2a498  Zlib
+  stb         https://github.com/nothings/stb          (commit)        21866938dc8288aec83f31bb02e655a0d3847cd7  MIT or Public Domain
+  libmodplug  https://downloads.sourceforge.net/project/modplug-xmms/libmodplug/0.8.9.0/libmodplug-0.8.9.0.tar.gz
+              sha256 457ca5a6c179656d66c01505c0d95fafaead4329b9dbaa0f997d00a3508ad9de (same as upstream nix/wasm.nix)  Public Domain
+  Toolchain   Emscripten SDK 7.0.5 (https://github.com/emscripten-core/emsdk, commit 5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd)
+
+What the port changes
+  patches/0001-wasm-sync-user-files-to-indexeddb.patch
+      After each successful System::write_file, ask the web shell to copy
+      the user directory to IndexedDB (IDBFS), so progress survives reloads.
+  patches/0002-wasm-build-app-extra-link-flags.patch
+      Lets upstream mk/wasm/scripts/build-app.sh take EXTRA_LINK_FLAGS.
+  patches/0003-wstsound-include-istream.patch
+      Adds a missing #include &lt;istream&gt; that the libc++ of Emscripten 7.0.5
+      needs (upstream builds with the older Emscripten of nixpkgs).
+  pre.js
+      Hands the IDBFS backend to the shell (Emscripten 7 no longer lists
+      it in FS.filesystems).
+  shell.html
+      Replaces upstream mk/wasm/shell.html: fills the frame (responsive
+      iframe; 4:3 letterbox below 800x600, the game&#x27;s minimum), Spanish or English start screen (?lang=es|en), resumes audio
+      on the first input, mounts /pingus-user on IDBFS, pauses when hidden.
+  build.sh
+      The exact build script. It builds the dependencies with the upstream
+      mk/wasm/scripts/*.sh helpers and the flags of upstream nix/wasm.nix,
+      without Nix. Single-threaded: no pthreads, no SharedArrayBuffer, no
+      COOP/COEP headers needed.
+
+Rebuild
+  EMSDK=/path/to/emsdk ./build.sh
+  Output: ../dist (index.html, pingus.js, pingus.wasm, pingus.data,
+  licenses/, source/). An interrupted build resumes; CLEAN=1 starts over.
+  make-patches.py regenerates patches/ from a pristine upstream tree.
+</pre>
+<h2>Port files</h2><ul><li><a href="UPSTREAM.txt">UPSTREAM.txt</a></li>
+<li><a href="build.sh">build.sh</a></li>
+<li><a href="make-patches.py">make-patches.py</a></li>
+<li><a href="patches/0001-wasm-sync-user-files-to-indexeddb.patch">patches/0001-wasm-sync-user-files-to-indexeddb.patch</a></li>
+<li><a href="patches/0002-wasm-build-app-extra-link-flags.patch">patches/0002-wasm-build-app-extra-link-flags.patch</a></li>
+<li><a href="patches/0003-wstsound-include-istream.patch">patches/0003-wstsound-include-istream.patch</a></li>
+<li><a href="pre.js">pre.js</a></li>
+<li><a href="shell.html">shell.html</a></li></ul>
+<h2>Licenses</h2><ul><li><a href="../licenses/Emscripten-runtime-MIT-NCSA.txt">Emscripten-runtime-MIT-NCSA.txt</a></li>
+<li><a href="../licenses/Pingus-AUTHORS.txt">Pingus-AUTHORS.txt</a></li>
+<li><a href="../licenses/Pingus-GPL-3.0.txt">Pingus-GPL-3.0.txt</a></li>
+<li><a href="../licenses/Pingus-credits.txt">Pingus-credits.txt</a></li>
+<li><a href="../licenses/Pingus-textures-README.txt">Pingus-textures-README.txt</a></li>
+<li><a href="../licenses/PingusFlipper-OFL-1.1.txt">PingusFlipper-OFL-1.1.txt</a></li>
+<li><a href="../licenses/SDL3-Zlib.txt">SDL3-Zlib.txt</a></li>
+<li><a href="../licenses/SDL3_image-Zlib.txt">SDL3_image-Zlib.txt</a></li>
+<li><a href="../licenses/SourceSans3-OFL-1.1.md">SourceSans3-OFL-1.1.md</a></li>
+<li><a href="../licenses/glm-MIT.txt">glm-MIT.txt</a></li>
+<li><a href="../licenses/libmodplug-PublicDomain.txt">libmodplug-PublicDomain.txt</a></li>
+<li><a href="../licenses/stb-MIT-or-PublicDomain.txt">stb-MIT-or-PublicDomain.txt</a></li>
+<li><a href="../licenses/zlib-Zlib.txt">zlib-Zlib.txt</a></li></ul>
+</body></html>

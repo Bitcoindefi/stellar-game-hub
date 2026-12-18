@@ -1,4 +1,5 @@
-import type { CoverGlyph, GameManifest } from "./types";
+import { defaultTradable } from "./labels";
+import type { ChainAsset, ChainInfo, CoverGlyph, GameManifest } from "./types";
 
 /**
  * Juegos del ecosistema Stellar que se pueden jugar en el navegador hoy.
@@ -28,8 +29,17 @@ type Spec = {
   repo?: string;
   license: string;
   source: string;
-  network: "testnet" | "mainnet" | "sin confirmar";
-  wallet: "required" | "optional" | "none";
+  network: ChainInfo["network"];
+  wallet: ChainInfo["wallet"];
+  /** Por defecto, no se gasta nada. */
+  spend?: ChainInfo["spend"];
+  /** Por defecto, "prueba-zk" si el juego es del género ZK. */
+  assets?: ChainAsset[];
+  /**
+   * Por defecto, `defaultTradable`: en testnet nada se puede vender; fuera de
+   * testnet (o sin confirmar), un NFT o un token cuenta como negociable.
+   */
+  tradable?: boolean;
   features: string[];
   cover: { from: string; to: string; glyph: CoverGlyph; image?: string };
   featured?: boolean;
@@ -40,6 +50,7 @@ type Spec = {
 };
 
 function ecosystemGame(s: Spec): GameManifest {
+  const assets: ChainAsset[] = s.assets ?? (s.genres.includes("ZK") ? ["prueba-zk"] : []);
   return {
     id: s.id,
     title: s.title,
@@ -54,9 +65,17 @@ function ecosystemGame(s: Spec): GameManifest {
     licenseUrl: s.repo && s.license !== "Sin licencia publicada" ? s.repo : undefined,
     repoUrl: s.repo,
     websiteUrl: s.url,
-    origin: "ecosystem",
+    origin: "third-party",
     source: s.source,
-    stellar: { network: s.network, wallet: s.wallet, features: s.features },
+    chain: {
+      name: "Stellar",
+      network: s.network,
+      wallet: s.wallet,
+      spend: s.spend ?? "none",
+      assets,
+      tradable: s.tradable ?? defaultTradable(s.network, assets),
+      features: s.features,
+    },
     sdk: false,
     achievements: [],
     cover: s.cover,
@@ -83,6 +102,7 @@ export const ecosystemGames: GameManifest[] = [
     network: "testnet",
     wallet: "required",
     features: ["Pruebas RISC Zero", "Resultados en Soroban"],
+    assets: ["prueba-zk", "estado-onchain"],
     cover: { from: "#ff6b00", to: "#ffd166", glyph: "dash" },
     featured: true,
     embeddable: false,
@@ -100,9 +120,13 @@ export const ecosystemGames: GameManifest[] = [
     repo: "https://github.com/fredericrezeau/xray-games",
     license: "MIT",
     source: `${ZK_GAMING}, 2do puesto`,
+    // Los puntajes se pueden mandar por el servidor del juego o firmar desde la
+    // wallet del jugador; su README no dice quién paga la comisión de la red.
+    // El recuadro lo avisa con la fila de "En la cadena" (prueba-zk).
     network: "mainnet",
     wallet: "optional",
     features: ["Replays deterministas", "Puntajes probados en ZK"],
+    assets: ["prueba-zk", "estado-onchain"],
     cover: { from: "#0f172a", to: "#38bdf8", glyph: "grid", image: "https://xray.games/banner.png" },
     featured: true,
     releasedAt: "2026-02-23",
@@ -140,6 +164,7 @@ export const ecosystemGames: GameManifest[] = [
     network: "testnet",
     wallet: "optional",
     features: ["Pruebas Groth16", "Ranking on-chain"],
+    assets: ["prueba-zk", "estado-onchain"],
     cover: { from: "#1e1b4b", to: "#a855f7", glyph: "dash", image: "https://klorenn.github.io/Cosmic-Coder-/og-image.png" },
     // En vertical muestra un cartel de "girá el dispositivo".
     orientation: "landscape",
@@ -178,6 +203,7 @@ export const ecosystemGames: GameManifest[] = [
     network: "testnet",
     wallet: "required",
     features: ["Passkey smart account", "Pruebas RISC Zero", "Token KALIEN"],
+    assets: ["prueba-zk", "token"],
     cover: { from: "#14532d", to: "#84cc16", glyph: "ship" },
   }),
   ecosystemGame({
@@ -195,6 +221,10 @@ export const ecosystemGames: GameManifest[] = [
     network: "mainnet",
     wallet: "required",
     features: ["Cartas como activos de Stellar", "Torneos"],
+    // Las cartas son activos de mainnet: se compran y se intercambian.
+    spend: "optional",
+    assets: ["nft"],
+    tradable: true,
     cover: { from: "#0b1026", to: "#e11d48", glyph: "cards", image: "https://static.cyberbrawl.io/banner-01.png" },
     featured: true,
   }),
@@ -213,6 +243,7 @@ export const ecosystemGames: GameManifest[] = [
     network: "testnet",
     wallet: "required",
     features: ["NFT en Soroban", "Aleatoriedad verificable"],
+    assets: ["nft", "estado-onchain"],
     cover: { from: "#3b0764", to: "#22d3ee", glyph: "shield" },
     embeddable: false,
   }),
@@ -228,9 +259,17 @@ export const ecosystemGames: GameManifest[] = [
     repo: "https://github.com/JDewbey/KaleGrabRush",
     license: "Licencia propia (ver repo)",
     source: "Stellar Hacks: KALE x Reflector, 4to puesto",
+    // chain/game-chain.js en su repo apunta a testnet (Networks.TESTNET y
+    // soroban-testnet) pero los contratos son marcadores sin desplegar, y el
+    // sitio publicado no deja ver a qué red se conecta. KALE es un token de
+    // mainnet que se negocia en el DEX de Stellar: hasta confirmar la red,
+    // cuenta como negociable y la ficha pide 18+. Mandar el puntaje cobra 1 KALE.
     network: "sin confirmar",
     wallet: "required",
+    spend: "optional",
     features: ["Token KALE"],
+    assets: ["token"],
+    tradable: true,
     cover: { from: "#365314", to: "#bef264", glyph: "dash" },
   }),
   ecosystemGame({

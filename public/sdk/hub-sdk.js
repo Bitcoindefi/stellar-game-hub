@@ -10,23 +10,28 @@
  *   StellarHub.gameOver(120)                 // fin de partida, guarda récord
  *   StellarHub.submit(120)                   // guarda récord sin terminar la partida
  *   StellarHub.achievement("score-500")      // id declarado en el manifiesto
+ *
+ * Los datos del jugador llegan de dos formas, según cómo corre el juego:
+ *  - Con origen propio, el hub los manda por postMessage sólo a ese origen.
+ *  - Con origen opaco (build alojado sin allow-same-origin) no hay origen que
+ *    fijar: llegan por un MessagePort que este SDK le pasa al hub con
+ *    "sgh:ready", y que sólo tiene este documento.
  */
 (function () {
   var embedded = window.parent && window.parent !== window;
   var initHandlers = [];
   var initData = null;
 
-  function send(msg) {
+  function send(msg, transfer) {
     if (!embedded) return;
-    // El iframe corre con origen opaco, así que no hay un origen que fijar.
-    // Sólo se mandan eventos del juego; nada sensible sale por acá.
-    window.parent.postMessage(msg, "*");
+    // El SDK no sabe desde qué origen lo abre el hub (producción, preview o
+    // local). Sólo salen eventos del juego: nada sensible va por acá.
+    if (transfer) window.parent.postMessage(msg, "*", transfer);
+    else window.parent.postMessage(msg, "*");
   }
 
-  window.addEventListener("message", function (event) {
-    if (event.source !== window.parent) return;
-    var data = event.data;
-    if (!data || data.type !== "sgh:init") return;
+  function receiveInit(data) {
+    if (!data || data.type !== "sgh:init" || initData) return;
     initData = { player: data.player || { name: "Invitado", address: null }, gameId: data.gameId };
     initHandlers.forEach(function (fn) {
       try {
@@ -35,6 +40,11 @@
         console.error(e);
       }
     });
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) return;
+    receiveInit(event.data);
   });
 
   window.StellarHub = {
@@ -57,5 +67,14 @@
     },
   };
 
-  send({ type: "sgh:ready" });
+  if (!embedded) return;
+  if (typeof window.MessageChannel === "function") {
+    var channel = new window.MessageChannel();
+    channel.port1.onmessage = function (event) {
+      receiveInit(event.data);
+    };
+    send({ type: "sgh:ready" }, [channel.port2]);
+  } else {
+    send({ type: "sgh:ready" });
+  }
 })();

@@ -1,0 +1,760 @@
+--- a/js/blackbox.html
++++ b/js/blackbox.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Black Box, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="blackbox.js"></script>
+@@ -380,7 +381,7 @@
+ <p align="center">
+ <a href="../doc/blackbox.html#blackbox">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/bridges.html
++++ b/js/bridges.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Bridges, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="bridges.js"></script>
+@@ -377,7 +378,7 @@
+ <p align="center">
+ <a href="../doc/bridges.html#bridges">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/cube.html
++++ b/js/cube.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Cube, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="cube.js"></script>
+@@ -378,7 +379,7 @@
+ <p align="center">
+ <a href="../doc/cube.html#cube">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/dominosa.html
++++ b/js/dominosa.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Dominosa, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="dominosa.js"></script>
+@@ -374,7 +375,7 @@
+ <p align="center">
+ <a href="../doc/dominosa.html#dominosa">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/fifteen.html
++++ b/js/fifteen.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Fifteen, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="fifteen.js"></script>
+@@ -370,7 +371,7 @@
+ <p align="center">
+ <a href="../doc/fifteen.html#fifteen">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/filling.html
++++ b/js/filling.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Filling, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="filling.js"></script>
+@@ -376,7 +377,7 @@
+ <p align="center">
+ <a href="../doc/filling.html#filling">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/flip.html
++++ b/js/flip.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Flip, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="flip.js"></script>
+@@ -374,7 +375,7 @@
+ <p align="center">
+ <a href="../doc/flip.html#flip">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/flood.html
++++ b/js/flood.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Flood, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="flood.js"></script>
+@@ -372,7 +373,7 @@
+ <p align="center">
+ <a href="../doc/flood.html#flood">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/galaxies.html
++++ b/js/galaxies.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Galaxies, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="galaxies.js"></script>
+@@ -379,7 +380,7 @@
+ <p align="center">
+ <a href="../doc/galaxies.html#galaxies">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/guess.html
++++ b/js/guess.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Guess, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="guess.js"></script>
+@@ -376,7 +377,7 @@
+ <p align="center">
+ <a href="../doc/guess.html#guess">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/inertia.html
++++ b/js/inertia.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Inertia, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="inertia.js"></script>
+@@ -378,7 +379,7 @@
+ <p align="center">
+ <a href="../doc/inertia.html#inertia">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/keen.html
++++ b/js/keen.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Keen, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="keen.js"></script>
+@@ -379,7 +380,7 @@
+ <p align="center">
+ <a href="../doc/keen.html#keen">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/lightup.html
++++ b/js/lightup.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Light Up, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="lightup.js"></script>
+@@ -374,7 +375,7 @@
+ <p align="center">
+ <a href="../doc/lightup.html#lightup">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/loopy.html
++++ b/js/loopy.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Loopy, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="loopy.js"></script>
+@@ -377,7 +378,7 @@
+ <p align="center">
+ <a href="../doc/loopy.html#loopy">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/magnets.html
++++ b/js/magnets.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Magnets, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="magnets.js"></script>
+@@ -381,7 +382,7 @@
+ <p align="center">
+ <a href="../doc/magnets.html#magnets">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/map.html
++++ b/js/map.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Map, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="map.js"></script>
+@@ -379,7 +380,7 @@
+ <p align="center">
+ <a href="../doc/map.html#map">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/mines.html
++++ b/js/mines.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Mines, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="mines.js"></script>
+@@ -396,7 +397,7 @@
+ <p align="center">
+ <a href="../doc/mines.html#mines">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/mosaic.html
++++ b/js/mosaic.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Mosaic, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="mosaic.js"></script>
+@@ -375,7 +376,7 @@
+ <p align="center">
+ <a href="../doc/mosaic.html#mosaic">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/net.html
++++ b/js/net.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Net, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="net.js"></script>
+@@ -381,7 +382,7 @@
+ <p align="center">
+ <a href="../doc/net.html#net">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/netslide.html
++++ b/js/netslide.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Netslide, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="netslide.js"></script>
+@@ -378,7 +379,7 @@
+ <p align="center">
+ <a href="../doc/netslide.html#netslide">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/palisade.html
++++ b/js/palisade.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Palisade, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="palisade.js"></script>
+@@ -375,7 +376,7 @@
+ <p align="center">
+ <a href="../doc/palisade.html#palisade">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/pattern.html
++++ b/js/pattern.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Pattern, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="pattern.js"></script>
+@@ -376,7 +377,7 @@
+ <p align="center">
+ <a href="../doc/pattern.html#pattern">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/pearl.html
++++ b/js/pearl.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Pearl, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="pearl.js"></script>
+@@ -377,7 +378,7 @@
+ <p align="center">
+ <a href="../doc/pearl.html#pearl">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/pegs.html
++++ b/js/pegs.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Pegs, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="pegs.js"></script>
+@@ -372,7 +373,7 @@
+ <p align="center">
+ <a href="../doc/pegs.html#pegs">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/range.html
++++ b/js/range.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Range, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="range.js"></script>
+@@ -385,7 +386,7 @@
+ <p align="center">
+ <a href="../doc/range.html#range">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/rect.html
++++ b/js/rect.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Rectangles, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="rect.js"></script>
+@@ -374,7 +375,7 @@
+ <p align="center">
+ <a href="../doc/rect.html#rect">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/samegame.html
++++ b/js/samegame.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Same Game, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="samegame.js"></script>
+@@ -378,7 +379,7 @@
+ <p align="center">
+ <a href="../doc/samegame.html#samegame">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/signpost.html
++++ b/js/signpost.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Signpost, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="signpost.js"></script>
+@@ -378,7 +379,7 @@
+ <p align="center">
+ <a href="../doc/signpost.html#signpost">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/singles.html
++++ b/js/singles.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Singles, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="singles.js"></script>
+@@ -375,7 +376,7 @@
+ <p align="center">
+ <a href="../doc/singles.html#singles">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/sixteen.html
++++ b/js/sixteen.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Sixteen, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="sixteen.js"></script>
+@@ -372,7 +373,7 @@
+ <p align="center">
+ <a href="../doc/sixteen.html#sixteen">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/slant.html
++++ b/js/slant.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Slant, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="slant.js"></script>
+@@ -373,7 +374,7 @@
+ <p align="center">
+ <a href="../doc/slant.html#slant">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/solo.html
++++ b/js/solo.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Solo, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="solo.js"></script>
+@@ -384,7 +385,7 @@
+ <p align="center">
+ <a href="../doc/solo.html#solo">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/tents.html
++++ b/js/tents.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Tents, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="tents.js"></script>
+@@ -384,7 +385,7 @@
+ <p align="center">
+ <a href="../doc/tents.html#tents">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/towers.html
++++ b/js/towers.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Towers, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="towers.js"></script>
+@@ -385,7 +386,7 @@
+ <p align="center">
+ <a href="../doc/towers.html#towers">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/tracks.html
++++ b/js/tracks.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Tracks, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="tracks.js"></script>
+@@ -383,7 +384,7 @@
+ <p align="center">
+ <a href="../doc/tracks.html#tracks">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/twiddle.html
++++ b/js/twiddle.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Twiddle, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="twiddle.js"></script>
+@@ -379,7 +380,7 @@
+ <p align="center">
+ <a href="../doc/twiddle.html#twiddle">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/undead.html
++++ b/js/undead.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Undead, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="undead.js"></script>
+@@ -387,7 +388,7 @@
+ <p align="center">
+ <a href="../doc/undead.html#undead">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/unequal.html
++++ b/js/unequal.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Unequal, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="unequal.js"></script>
+@@ -378,7 +379,7 @@
+ <p align="center">
+ <a href="../doc/unequal.html#unequal">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/unruly.html
++++ b/js/unruly.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Unruly, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="unruly.js"></script>
+@@ -375,7 +376,7 @@
+ <p align="center">
+ <a href="../doc/unruly.html#unruly">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>
+--- a/js/untangle.html
++++ b/js/untangle.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ <meta http-equiv="Content-Type" content="text/html; charset=ASCII" />
+ <title>Untangle, from Simon Tatham's Portable Puzzle Collection</title>
+ <script defer type="text/javascript" src="untangle.js"></script>
+@@ -369,7 +370,7 @@
+ <p align="center">
+ <a href="../doc/untangle.html#untangle">Full instructions</a>
+ |
+-<a href="../">Back to main puzzles page</a>
++<a href="../index.html">Back to the puzzle list</a>
+ 
+ 
+ <hr>

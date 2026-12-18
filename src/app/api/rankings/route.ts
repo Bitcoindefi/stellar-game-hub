@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { isOtherChain } from "@/lib/games/labels";
 import { getGame } from "@/lib/games/catalog";
 import {
   PROBE_ADDRESS,
@@ -9,6 +10,7 @@ import {
   rankGame,
   type GameTable,
 } from "@/lib/rankings/model";
+import { scorePostAllowed } from "@/lib/rankings/origin";
 import { gamesInScope, parseScope } from "@/lib/rankings/scope";
 import { rankingsConfigured, readTable, submitScore } from "@/lib/rankings/store";
 
@@ -57,10 +59,14 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  // Sólo desde las páginas del propio hub: otro sitio no puede anotar puntajes
-  // con el navegador de un visitante.
-  const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin) return Response.json({ error: "origin" }, { status: 403, headers: NO_STORE });
+  // Sólo desde las páginas del propio hub, nunca desde el origen de juegos
+  // (ver src/lib/rankings/origin.ts).
+  const allowed = scorePostAllowed({
+    origin: req.headers.get("origin"),
+    host: req.headers.get("host"),
+    requestOrigin: new URL(req.url).origin,
+  });
+  if (!allowed) return Response.json({ error: "origin" }, { status: 403, headers: NO_STORE });
 
   let body: unknown;
   try {
@@ -73,7 +79,7 @@ export async function POST(req: NextRequest) {
   const input = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
 
   const game = typeof input.gameId === "string" ? getGame(input.gameId) : undefined;
-  if (!game || !game.sdk || game.web3) return Response.json({ error: "game" }, { status: 400, headers: NO_STORE });
+  if (!game || !game.sdk || isOtherChain(game)) return Response.json({ error: "game" }, { status: 400, headers: NO_STORE });
   if (!isAddress(input.address)) return Response.json({ error: "address" }, { status: 400, headers: NO_STORE });
   const score = cleanScore(input.score, game.maxScore);
   if (score === null) return Response.json({ error: "score" }, { status: 400, headers: NO_STORE });

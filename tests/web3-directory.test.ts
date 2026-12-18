@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { games, otherEcosystems } from "@/lib/games/catalog";
+import { games, otherChainGames } from "@/lib/games/catalog";
 import { directory, directoryChains } from "@/lib/web3-directory";
 import {
   SOURCES,
@@ -132,7 +132,7 @@ describe("directorio generado", () => {
   });
 
   it("los elegidos a mano siguen siendo de otras cadenas", () => {
-    expect(otherEcosystems.length).toBeGreaterThan(0);
-    for (const x of otherEcosystems) expect(x.stellar, x.id).toBeUndefined();
+    expect(otherChainGames.length).toBeGreaterThan(0);
+    for (const x of otherChainGames) expect(x.chain!.name, x.id).not.toBe("Stellar");
   });
 });
