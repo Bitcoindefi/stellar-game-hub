@@ -6,10 +6,33 @@ Game
   Browse:     https://github.com/Pingus/pingus/tree/ef3a8ee41b6bd401efec2db95a0cb9e5be80008e
   License:    GPL-3.0-or-later (LICENSE.txt). Levels declare (license "GPLv3+")
               or "GPLv2 or later". Fonts: SIL OFL 1.1 (data/fonts/OFL.txt,
-              data/fonts/SourceSans3-LICENSE.md). Images, sounds and module music
-              carry no separate license file and are distributed in the same
+              data/fonts/SourceSans3-LICENSE.md). Images and sounds carry no
+              separate license file and are distributed in the same
               GPL-3.0-or-later repository; authors are listed in AUTHORS,
               data/credits/pingus.credits and data/images/textures/README.
+  Music:      The build ships the 20 tracker modules of data/music (.it and
+              .s3m), byte for byte the files of this commit (checked one by
+              one against pingus.data). None carries a license of its own;
+              they are distributed in the GPL-3.0-or-later repository.
+              Authors, from AUTHORS and the text inside each module:
+                pingus-1.it ... pingus-9.it
+                    Joseph Toscano ("(c)2000 Joseph Toscano")
+                gd-cancn.it, gd-giirm.s3m, gd-ite.it, gd-matth.it, gd-myla.it
+                    H. Matthew Smith per AUTHORS (gd-giirm.s3m: "Copyright
+                    1999 H. Matthew Smith"). gd-matth.it says inside "samples
+                    ripped from orange juice theme / dunno who tracked it".
+                success_1.it, success_2.it, rough_journey.it, goin_march.it,
+                the_big_march_in_space.it
+                    Yuri R. Sucupira
+                sorcerer.it
+                    "The Sorcerer's Apprentice", arranged by Matt Simmonds,
+                    "altered for the Pingus project" by Craig Timpany (added
+                    in 0499e2e63, 2007). Matt Simmonds is not in AUTHORS.
+              data/music/README (shipped inside pingus.data) lists eight .ogg
+              tracks by Kev Bailey (album Alien Shores, CC BY-SA 3.0). Those
+              files are not in this repository and never were in its git
+              history (the README arrived with the lp:pingus merge,
+              a73766612, 2011), so they are not in the build.
 
 Build inputs (all from their official upstreams, verified by commit or sha256)
   SDL3        https://github.com/libsdl-org/SDL        release-3.4.22  4efb4a0d95e8187a77f2574d197e6843e483c5bf  Zlib

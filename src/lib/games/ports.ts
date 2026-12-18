@@ -157,8 +157,9 @@ export const portGames: GameManifest[] = [
       commit: PINGUS.commit,
       codeLicense: "GPL-3.0-or-later",
       licenseTextUrl: "/games/pingus/licenses/Pingus-GPL-3.0.txt",
+      // Revisado contra el commit, archivo por archivo (ports/pingus/UPSTREAM.txt).
       assetsLicense:
-        "GPL-3.0-or-later como el repositorio (cada nivel lo declara; imágenes, sonido y música no traen otra licencia). Fuentes: SIL OFL 1.1",
+        "Niveles: GPL-3.0-or-later o GPL-2.0-or-later, como declara cada uno. Imágenes, sonidos y las 20 piezas de música (módulos .it y .s3m) no traen licencia propia y vienen en el repositorio GPL-3.0-or-later; los autores de la música son Joseph Toscano, H. Matthew Smith y Yuri Sucupira. Dos excepciones: sorcerer.it es un arreglo de Matt Simmonds adaptado para Pingus por Craig Timpany, y gd-matth.it dice adentro que no se sabe quién la hizo. Las pistas CC BY-SA 3.0 de Kev Bailey que nombra data/music/README no están en el repositorio ni en el build. Fuentes: SIL OFL 1.1",
       assetsLicenseUrl: "/games/pingus/licenses/Pingus-AUTHORS.txt",
       sourceUrl: `${PINGUS.repo}/tree/${PINGUS.commit}`,
       buildScriptsUrl: portServedScripts["pingus"],
@@ -212,6 +213,6 @@ export const PORTS_EN: Record<
     authorName: "Ingo Ruhnke and the Pingus contributors",
     holder: "Ingo Ruhnke and the Pingus contributors",
     assetsLicense:
-      "GPL-3.0-or-later like the repository (every level declares it; images, sound and music carry no other license). Fonts: SIL OFL 1.1",
+      "Levels: GPL-3.0-or-later or GPL-2.0-or-later, as each one declares. Images, sounds and the 20 music pieces (.it and .s3m modules) carry no license of their own and come in the GPL-3.0-or-later repository; the music is by Joseph Toscano, H. Matthew Smith and Yuri Sucupira. Two exceptions: sorcerer.it is an arrangement by Matt Simmonds adapted for Pingus by Craig Timpany, and gd-matth.it says inside that nobody knows who made it. The CC BY-SA 3.0 tracks by Kev Bailey named in data/music/README are not in the repository or the build. Fonts: SIL OFL 1.1",
   },
 };

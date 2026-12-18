@@ -22,6 +22,24 @@ function files(dir: string): string[] {
 const ARCHIVE = /\.(tar|tgz|zip|7z|rar|xz|bz2)$|\.tar\.\w+$/i;
 
 describe("ports web no oficiales", () => {
+  it("Pingus: la música del build son los 20 módulos que describe el texto de licencia, sin las .ogg CC BY-SA", () => {
+    const js = readFileSync(local("/games/pingus/pingus.js"), "utf8");
+    const music = [...js.matchAll(/filename:"[^"]*\/music\/([^"]+)"/g)].map((m) => m[1]).sort();
+    const modules = music.filter((f) => /\.(it|s3m)$/.test(f));
+    expect(modules).toHaveLength(20);
+    // Sólo módulos y el README: ninguna pista grabada (las de Kev Bailey no están).
+    expect(music.filter((f) => !modules.includes(f))).toEqual(["README"]);
+    const info = portGames.find((g) => g.id === "pingus")!.openSource!;
+    for (const text of [info.assetsLicense, EN.pingus.assetsLicense!]) {
+      expect(text).toMatch(/\b20\b/);
+      expect(text).toContain("sorcerer.it");
+      expect(text).toContain("gd-matth.it");
+      expect(text).toContain("Kev Bailey");
+    }
+    const upstream = readFileSync(path.join(ROOT, "ports/pingus/UPSTREAM.txt"), "utf8");
+    for (const f of modules) expect(upstream, f).toContain(f.replace(/^pingus-\d\.it$/, "pingus-1.it"));
+  });
+
   it("Hex-a-hop: el panel, la ficha y /creditos dicen GPL-3.0 y enlazan el texto de la GPL-3.0", () => {
     const hex = portGames.find((g) => g.id === "hex-a-hop")!;
     const info = hex.openSource!;
