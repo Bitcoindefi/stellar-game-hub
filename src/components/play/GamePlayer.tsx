@@ -207,6 +207,15 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         doc: frameDoc.current,
       });
       if (!decision.accept) return;
+      // Un link del juego (hosted-shim.js): en otra pestaña, sin opener, y
+      // sólo si viene de un toque o clic del jugador (la activación del iframe
+      // también cuenta para el hub). No es una señal del SDK.
+      if (msg.type === "sgh:open") {
+        const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+        if (activation && !activation.isActive) return;
+        window.open(msg.url, "_blank", "noopener,noreferrer");
+        return;
+      }
       setSdkSeen(true);
       const { profileId: pid, name, address } = live.current;
 

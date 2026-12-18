@@ -1,95 +1,174 @@
 /*
- * Stellar Game Hub: compatibilidad de los builds alojados con origen opaco.
+ * Stellar Game Hub: compatibilidad de los builds alojados.
  *
- * Un build servido desde un origen del hub corre en un iframe con sandbox y
- * sin allow-same-origin, o sea con origen opaco. Ahí tocar localStorage,
- * sessionStorage o document.cookie tira SecurityError, y muchos juegos web se
- * cortan apenas cargan. Este script va primero en el <head> de cada build
- * alojado: si el storage de verdad anda (origen de juegos separado), no hace
- * nada. Si no anda, pone uno en memoria. El juego se puede jugar, pero la
- * partida se pierde al recargar.
+ * Va primero en el <head> de cada build alojado (public/games/<id>/).
  *
- * Con origen opaco, además, todo pedido a los archivos del propio juego es de
- * otro origen. jQuery no se da cuenta (compara con location) y le suma el
- * header X-Requested-With, que obliga a un preflight CORS que los archivos
- * estáticos no contestan. Así que, sólo con origen opaco, ese header no sale.
+ * 1. Storage. Un build servido desde un origen del hub corre con sandbox y
+ *    sin allow-same-origin, o sea con origen opaco. Ahí tocar localStorage,
+ *    sessionStorage o document.cookie tira SecurityError, y muchos juegos web
+ *    se cortan apenas cargan. Si pasa eso, este script pone un storage en
+ *    memoria: el juego se puede jugar, pero la partida se pierde al recargar.
+ *    Si el storage anda (origen de juegos separado), lo deja, pero le da a
+ *    cada juego su propio espacio: todas las claves van con el prefijo
+ *    "game:<id>:", donde <id> sale de la ruta /games/<id>/. Así un juego que
+ *    hace localStorage.clear() (A Dark Room, al reiniciar) sólo borra lo
+ *    suyo, y key(), length y las claves que ve son sólo las suyas.
+ *    Un error de cuota al guardar no apaga el storage de verdad: sólo un
+ *    SecurityError al leer manda al storage en memoria.
+ *
+ * 2. Pedidos. Con origen opaco, todo pedido a los archivos del propio juego
+ *    es de otro origen. jQuery no se da cuenta (compara con location) y le
+ *    suma el header X-Requested-With, que obliga a un preflight CORS que los
+ *    archivos estáticos no contestan. Así que, sólo con origen opaco, ese
+ *    header no sale. Y un Worker se arma desde un blob que importa el script.
+ *
+ * 3. Links. El iframe no puede abrir pestañas (no tiene allow-popups) y un
+ *    link a otro sitio que se abre en el mismo marco saca al jugador del
+ *    juego. Dentro del reproductor, un link a otro sitio o con
+ *    target="_blank", o un window.open, se le pide al hub con
+ *    { type: "sgh:open", url }: el hub lo abre en una pestaña nueva, sin
+ *    darle acceso a nada (noopener). Abierto directo, sin el hub, los links
+ *    andan como siempre.
  *
  * Licencia: MIT, como el resto del hub.
  */
 (function (win, doc) {
   "use strict";
 
-  function memoryStorage() {
-    var data = Object.create(null);
+  /*
+   * Un objeto con la forma de Storage sobre cuatro operaciones. Muchos juegos
+   * usan localStorage.algo = "..." en vez de setItem, así que va en un Proxy.
+   */
+  function storageFacade(ops) {
     var api = {
       key: function (i) {
-        var keys = Object.keys(data);
+        var keys = ops.keys();
+        i = Number(i);
         return i >= 0 && i < keys.length ? keys[i] : null;
       },
       getItem: function (k) {
-        k = String(k);
-        return k in data ? data[k] : null;
+        return ops.get(String(k));
       },
       setItem: function (k, v) {
-        data[String(k)] = String(v);
+        ops.set(String(k), String(v));
       },
       removeItem: function (k) {
-        delete data[String(k)];
+        ops.remove(String(k));
       },
       clear: function () {
-        data = Object.create(null);
+        ops.keys().forEach(function (k) {
+          ops.remove(k);
+        });
       },
     };
-    // Muchos juegos usan localStorage.algo = "..." en vez de setItem.
     return new Proxy(api, {
       get: function (target, prop) {
-        if (prop === "length") return Object.keys(data).length;
+        if (prop === "length") return ops.keys().length;
         if (typeof prop === "symbol" || prop in target) return target[prop];
-        return prop in data ? data[prop] : undefined;
+        var v = ops.get(prop);
+        return v === null ? undefined : v;
       },
       set: function (target, prop, value) {
         if (typeof prop === "symbol" || prop in target) return false;
-        data[prop] = String(value);
+        ops.set(prop, String(value));
         return true;
       },
       has: function (target, prop) {
-        return prop in target || prop in data;
+        return prop in target || (typeof prop === "string" && ops.get(prop) !== null);
       },
       deleteProperty: function (target, prop) {
-        delete data[prop];
+        if (typeof prop === "string") ops.remove(prop);
         return true;
       },
       ownKeys: function () {
-        return Object.keys(data);
+        return ops.keys();
       },
       getOwnPropertyDescriptor: function (target, prop) {
-        if (!(prop in data)) return undefined;
-        return { value: data[prop], writable: true, enumerable: true, configurable: true };
+        if (typeof prop !== "string") return undefined;
+        var v = ops.get(prop);
+        if (v === null) return undefined;
+        return { value: v, writable: true, enumerable: true, configurable: true };
       },
     });
   }
 
-  function works(name) {
+  function memoryOps() {
+    var data = Object.create(null);
+    return {
+      keys: function () {
+        return Object.keys(data);
+      },
+      get: function (k) {
+        return k in data ? data[k] : null;
+      },
+      set: function (k, v) {
+        data[k] = v;
+      },
+      remove: function (k) {
+        delete data[k];
+      },
+    };
+  }
+
+  /** Las claves de `real` que empiezan con `prefix`, vistas sin el prefijo. */
+  function scopedOps(real, prefix) {
+    return {
+      keys: function () {
+        var out = [];
+        for (var i = 0; i < real.length; i++) {
+          var k = real.key(i);
+          if (k !== null && k.indexOf(prefix) === 0) out.push(k.slice(prefix.length));
+        }
+        return out;
+      },
+      get: function (k) {
+        return real.getItem(prefix + k);
+      },
+      set: function (k, v) {
+        real.setItem(prefix + k, v);
+      },
+      remove: function (k) {
+        real.removeItem(prefix + k);
+      },
+    };
+  }
+
+  /** El id del juego, de /games/<id>/...; "" fuera de /games/. */
+  function gameId() {
+    try {
+      var m = /^\/games\/([^/]+)\//.exec(win.location.pathname);
+      return m ? m[1] : "";
+    } catch {
+      return "";
+    }
+  }
+
+  /**
+   * El storage de verdad, o null si no se puede usar. Sólo cuenta como "no
+   * anda" un error al tocarlo o al leer (SecurityError con origen opaco): un
+   * storage lleno sigue siendo el de verdad y guarda las partidas de siempre.
+   */
+  function realStorage(name) {
     try {
       var s = win[name];
-      if (!s) return false;
-      var probe = "__sgh_probe__";
-      s.setItem(probe, "1");
-      s.removeItem(probe);
-      return true;
+      if (!s) return null;
+      s.getItem("__sgh_probe__");
+      return s;
     } catch {
-      return false;
+      return null;
     }
   }
 
   var patched = [];
+  var prefix = "game:" + gameId() + ":";
   ["localStorage", "sessionStorage"].forEach(function (name) {
-    if (works(name)) return;
+    var real = realStorage(name);
+    var facade = storageFacade(real ? scopedOps(real, prefix) : memoryOps());
     try {
-      Object.defineProperty(win, name, { value: memoryStorage(), configurable: true, writable: false });
-      patched.push(name);
+      Object.defineProperty(win, name, { value: facade, configurable: true, writable: false });
+      patched.push(real ? name + ":scoped" : name);
     } catch {
-      /* sin storage: el juego verá el error de siempre */
+      /* no se pudo reemplazar: el juego verá el storage de siempre */
     }
   });
 
@@ -151,6 +230,61 @@
     HubWorker.prototype = NativeWorker.prototype;
     win.Worker = HubWorker;
     patched.push("worker");
+  }
+
+  // Links a otros sitios: se los pide al hub, que los abre en otra pestaña.
+  var framed;
+  try {
+    framed = win.parent != null && win.parent !== win;
+  } catch {
+    framed = true;
+  }
+  if (framed && doc.addEventListener && win.URL) {
+    var here = (function () {
+      try {
+        return new win.URL(win.location.href).origin;
+      } catch {
+        return "";
+      }
+    })();
+    var webUrl = function (raw) {
+      try {
+        var u = new win.URL(String(raw), doc.baseURI);
+        return u.protocol === "https:" || u.protocol === "http:" ? u : null;
+      } catch {
+        return null;
+      }
+    };
+    var openViaHub = function (href) {
+      try {
+        win.parent.postMessage({ type: "sgh:open", url: href }, "*");
+      } catch {
+        /* sin hub: no pasa nada */
+      }
+    };
+    doc.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      var el = event.target;
+      var link = el && el.closest ? el.closest("a[href]") : null;
+      if (!link) return;
+      var url = webUrl(link.getAttribute("href"));
+      if (!url) return;
+      var target = (link.getAttribute("target") || "").toLowerCase();
+      var newTab = target !== "" && target !== "_self" && target !== "_parent" && target !== "_top";
+      if (url.origin === here && !newTab) return;
+      event.preventDefault();
+      openViaHub(url.href);
+    });
+    var nativeOpen = win.open;
+    win.open = function (raw) {
+      var url = raw ? webUrl(raw) : null;
+      if (url) {
+        openViaHub(url.href);
+        return null;
+      }
+      return nativeOpen ? nativeOpen.apply(win, arguments) : null;
+    };
+    patched.push("links");
   }
 
   win.__sghHostedShim = patched;

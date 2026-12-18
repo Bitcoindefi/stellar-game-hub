@@ -114,21 +114,187 @@ describe("compatibilidad de builds alojados con origen opaco", () => {
     expect((win.sessionStorage as Storage).getItem("a")).toBeNull();
   });
 
-  it("si el storage anda (origen de juegos separado) no toca nada", () => {
+  it("si el storage anda (origen de juegos separado) usa ése, sin tocar los pedidos ni las cookies", () => {
     const store = new Map<string, string>();
-    const real = {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
-    };
     const XHR = class extends FakeXHR {};
     const original = XHR.prototype.setRequestHeader;
-    const win: FakeWindow = { origin: "https://juegos.example", localStorage: real, sessionStorage: real, XMLHttpRequest: XHR };
+    const win = gamesOriginWindow(store, "/games/2048/index.html", { XMLHttpRequest: XHR });
     const doc = { cookie: "" };
     run(win, doc);
-    expect(win.__sghHostedShim).toEqual([]);
-    expect(win.localStorage).toBe(real);
+    expect(win.__sghHostedShim).toEqual(["localStorage:scoped", "sessionStorage:scoped"]);
     expect(XHR.prototype.setRequestHeader).toBe(original);
+    // El probe no escribe nada.
     expect(store.size).toBe(0);
+    (win.localStorage as Storage).setItem("bestScore", "2048");
+    expect(store.get("game:2048:bestScore")).toBe("2048");
+  });
+});
+
+/** Un Storage de verdad sobre un Map, con length y key(). */
+function fakeStorage(store: Map<string, string>, opts: { quota?: number } = {}) {
+  return {
+    get length() {
+      return store.size;
+    },
+    key: (i: number) => [...store.keys()][i] ?? null,
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (opts.quota !== undefined && store.size >= opts.quota) {
+        throw Object.assign(new Error("QuotaExceededError: the quota has been exceeded."), { name: "QuotaExceededError" });
+      }
+      store.set(k, String(v));
+    },
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear(),
+  };
+}
+
+function gamesOriginWindow(store: Map<string, string>, pathname: string, extra: Record<string, unknown> = {}, opts: { quota?: number } = {}) {
+  const win: FakeWindow = {
+    origin: "https://juegos.example",
+    location: { pathname, href: `https://juegos.example${pathname}` },
+    localStorage: fakeStorage(store, opts),
+    sessionStorage: fakeStorage(new Map(), opts),
+    ...extra,
+  };
+  return win;
+}
+
+describe("cada juego con su propio storage en el origen de juegos", () => {
+  it("clear() en un juego no borra las partidas de otro, y cada uno ve sólo sus claves", () => {
+    // Un solo localStorage para todo el origen de juegos, como en el navegador.
+    const shared = new Map<string, string>();
+    const evolve = gamesOriginWindow(shared, "/games/evolve/index.html");
+    const adr = gamesOriginWindow(shared, "/games/a-dark-room/index.html");
+    run(evolve, { cookie: "" });
+    run(adr, { cookie: "" });
+    const evolveLs = evolve.localStorage as Storage & Record<string, string | undefined>;
+    const adrLs = adr.localStorage as Storage & Record<string, string | undefined>;
+
+    evolveLs.setItem("evolved", "{\"year\":500}");
+    adrLs.gameState = "{\"fire\":1}";
+    adrLs.setItem("prestige", "3");
+    expect([...shared.keys()].sort()).toEqual(["game:a-dark-room:gameState", "game:a-dark-room:prestige", "game:evolve:evolved"]);
+
+    expect(adrLs.length).toBe(2);
+    expect(Object.keys(adrLs).sort()).toEqual(["gameState", "prestige"]);
+    expect(evolveLs.getItem("gameState")).toBeNull();
+    expect(evolveLs.key(0)).toBe("evolved");
+
+    // A Dark Room al reiniciar: localStorage.clear().
+    adrLs.clear();
+    expect(adrLs.length).toBe(0);
+    expect(evolveLs.getItem("evolved")).toBe("{\"year\":500}");
+    expect([...shared.keys()]).toEqual(["game:evolve:evolved"]);
+  });
+
+  it("las páginas de un mismo juego (índice y rompecabezas) comparten su espacio", () => {
+    const shared = new Map<string, string>();
+    const index = gamesOriginWindow(shared, "/games/rompecabezas/index.html");
+    const mines = gamesOriginWindow(shared, "/games/rompecabezas/js/mines.html");
+    run(index, { cookie: "" });
+    run(mines, { cookie: "" });
+    (mines.localStorage as Storage).setItem("prefs", "dark");
+    expect((index.localStorage as Storage).getItem("prefs")).toBe("dark");
+  });
+
+  it("un storage lleno sigue siendo el de verdad: las partidas que ya estaban se ven", () => {
+    const shared = new Map<string, string>([["game:evolve:evolved", "{\"year\":9000}"]]);
+    const win = gamesOriginWindow(shared, "/games/evolve/index.html", {}, { quota: 1 });
+    run(win, { cookie: "" });
+    expect(win.__sghHostedShim).toContain("localStorage:scoped");
+    const ls = win.localStorage as Storage;
+    expect(ls.getItem("evolved")).toBe("{\"year\":9000}");
+    // Guardar algo nuevo tira el error de cuota de siempre, para que el juego lo vea.
+    expect(() => ls.setItem("otra", "x")).toThrow(/quota/i);
+    expect(ls.getItem("evolved")).toBe("{\"year\":9000}");
+  });
+
+  it("si leer el storage tira SecurityError, va el storage en memoria", () => {
+    const win = gamesOriginWindow(new Map(), "/games/2048/index.html");
+    (win.localStorage as { getItem: () => never }).getItem = securityError;
+    run(win, { cookie: "" });
+    expect(win.__sghHostedShim).toContain("localStorage");
+    expect(win.__sghHostedShim).toContain("sessionStorage:scoped");
+    (win.localStorage as Storage).setItem("a", "1");
+    expect((win.localStorage as Storage).getItem("a")).toBe("1");
+  });
+});
+
+describe("links de un build alojado", () => {
+  type Listener = (event: FakeClick) => void;
+  type FakeClick = { button: number; defaultPrevented: boolean; target: unknown; preventDefault(): void };
+
+  function framedWindow(pathname = "/games/evolve/index.html") {
+    const posted: unknown[] = [];
+    const opened: unknown[] = [];
+    const listeners: Listener[] = [];
+    const href = `https://stellargame.vercel.app${pathname}`;
+    const win: FakeWindow = {
+      origin: "null",
+      location: { pathname, href },
+      URL,
+      parent: { postMessage: (m: unknown, target: string) => posted.push([m, target]) },
+      open: (...args: unknown[]) => {
+        opened.push(args);
+        return null;
+      },
+    };
+    const doc = {
+      baseURI: href,
+      cookie: "",
+      addEventListener: (type: string, fn: Listener) => type === "click" && listeners.push(fn),
+    };
+    run(win, doc);
+    const click = (attrs: Record<string, string>) => {
+      const link = { getAttribute: (name: string) => attrs[name] ?? null };
+      const event: FakeClick = {
+        button: 0,
+        defaultPrevented: false,
+        target: { closest: () => link },
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+      };
+      for (const fn of listeners) fn(event);
+      return event.defaultPrevented;
+    };
+    return { win, posted, opened, click };
+  }
+
+  it("un link a otro sitio, o con target=_blank, se le pide al hub y no navega el iframe", () => {
+    const { win, posted, click } = framedWindow();
+    expect(win.__sghHostedShim).toContain("links");
+    expect(click({ href: "https://github.com/pmotschmann/Evolve", target: "_blank" })).toBe(true);
+    expect(click({ href: "https://neverball.org/" })).toBe(true);
+    expect(click({ href: "wiki.html", target: "_blank" })).toBe(true);
+    expect(posted).toEqual([
+      [{ type: "sgh:open", url: "https://github.com/pmotschmann/Evolve" }, "*"],
+      [{ type: "sgh:open", url: "https://neverball.org/" }, "*"],
+      [{ type: "sgh:open", url: "https://stellargame.vercel.app/games/evolve/wiki.html" }, "*"],
+    ]);
+  });
+
+  it("los links del mismo build, las anclas y los que no son web siguen como siempre", () => {
+    const { posted, click } = framedWindow("/games/rompecabezas/js/mines.html");
+    expect(click({ href: "../doc/mines.html#mines" })).toBe(false);
+    expect(click({ href: "#" })).toBe(false);
+    expect(click({ href: "mailto:a@b.c" })).toBe(false);
+    expect(click({ href: "javascript:void(0)" })).toBe(false);
+    expect(posted).toEqual([]);
+  });
+
+  it("window.open de una URL web también va al hub", () => {
+    const { win, posted, opened } = framedWindow();
+    expect((win.open as (u: string) => unknown)("https://www.reddit.com/r/EvolveIdle/")).toBeNull();
+    expect(posted).toEqual([[{ type: "sgh:open", url: "https://www.reddit.com/r/EvolveIdle/" }, "*"]]);
+    expect(opened).toEqual([]);
+  });
+
+  it("abierto directo (sin hub) no toca los links", () => {
+    const win: FakeWindow = { origin: "null", location: { pathname: "/games/x/index.html", href: "https://h/games/x/index.html" }, URL };
+    win.parent = win;
+    run(win, { cookie: "", addEventListener: () => {} });
+    expect(win.__sghHostedShim).not.toContain("links");
   });
 });
