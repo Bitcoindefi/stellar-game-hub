@@ -191,3 +191,14 @@ describe("catálogo en inglés", () => {
     expect(searchGames("niebla", games, "es").map((g) => g.id)).toContain("lantern-chess");
   });
 });
+
+describe("el aviso de compras con dinero real", () => {
+  it("dice lo que pidió el dueño, en español y en inglés", () => {
+    const es = getDictionary("es");
+    const en = getDictionary("en");
+    expect(es.game.realMoneyText(true)).toBe("Tiene compras con dinero real y premios al azar.");
+    expect(en.game.realMoneyText(true)).toBe("It has real-money purchases and random prizes.");
+    expect(es.game.realMoneyText(false)).not.toMatch(/azar/);
+    expect(en.game.realMoneyText(false)).not.toMatch(/random/);
+  });
+});

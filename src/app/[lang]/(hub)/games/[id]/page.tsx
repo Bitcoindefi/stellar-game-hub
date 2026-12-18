@@ -6,7 +6,7 @@ import { LicensePanel } from "@/components/games/LicensePanel";
 import { Leaderboard } from "@/components/rankings/Leaderboard";
 import { CoverArt } from "@/components/games/CoverArt";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
-import { Web3Disclosure } from "@/components/games/Web3Disclosure";
+import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { Link } from "@/components/i18n/Link";
 import { games, getGame, relatedGames } from "@/lib/games/catalog";
 import { genreLabel, localize } from "@/lib/games/i18n";
@@ -140,6 +140,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
                     </span>
                   )}
                 </h2>
+                <RealMoneyNotice game={game} t={t} className="mx-4 mb-1 mt-2" />
                 <Web3Disclosure game={game} t={t} />
               </section>
             ) : (

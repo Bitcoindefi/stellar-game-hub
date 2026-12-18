@@ -1,4 +1,4 @@
-import { disclosure, type Disclosure } from "@/lib/games/labels";
+import { disclosure, realMoneyNotice, type Disclosure } from "@/lib/games/labels";
 import type { GameManifest } from "@/lib/games/types";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -23,8 +23,6 @@ export function disclosureRow(item: Disclosure, t: Dictionary): { label: string;
       return { label: g.payments, text: g.paymentsText };
     case "onchainRecords":
       return { label: g.onchain, text: g.onchainText };
-    case "realMoney":
-      return { label: g.realMoney, text: g.realMoneyText(item.randomRewards) };
     case "irreversible":
       return { label: g.reversal, text: g.reversalText };
     case "noEarnings":
@@ -38,9 +36,8 @@ export function disclosureRow(item: Disclosure, t: Dictionary): { label: string;
 
 /**
  * El recuadro "Antes de jugar" de un juego Web3: cadena, red, wallet, gasto,
- * NFTs o tokens, pagos en cripto, lo que escribe en la cadena, compras con
- * dinero real, que las transacciones no se revierten y que no hay promesas
- * de ganancia. Es fijo: sale de `chain`, no de un texto escrito a mano. Sirve
+ * NFTs o tokens, pagos en cripto, lo que escribe en la cadena, que las
+ * transacciones no se revierten y que no hay promesas de ganancia. Es fijo: sale de `chain`, no de un texto escrito a mano. Sirve
  * en la ficha (servidor) y en el aviso antes de jugar (cliente).
  */
 export function Web3Disclosure({ game, t, className = "" }: { game: GameManifest; t: Dictionary; className?: string }) {
@@ -55,5 +52,21 @@ export function Web3Disclosure({ game, t, className = "" }: { game: GameManifest
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * El aviso de compras con dinero real: "Tiene compras con dinero real y
+ * premios al azar" si hay premios al azar que se pagan. Va arriba del
+ * recuadro, en la ficha y en el aviso antes de jugar. Sólo avisa: no pide
+ * confirmar edad (decisión del dueño, 2026-12-18).
+ */
+export function RealMoneyNotice({ game, t, className = "" }: { game: GameManifest; t: Dictionary; className?: string }) {
+  const notice = realMoneyNotice(game);
+  if (!notice) return null;
+  return (
+    <p role="note" className={`rounded-(--radius-panel) border border-line px-4 py-3 text-sm ${className}`}>
+      <span className="font-semibold">{t.game.realMoneyText(notice.randomRewards)}</span>
+    </p>
   );
 }

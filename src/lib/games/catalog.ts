@@ -115,11 +115,11 @@ const hubGames: GameManifest[] = [
       tradable: false,
       features: ["Tienda premium en USDC y XLM de testnet", "Pagos con Cosmos Pay"],
     },
-    // Fuera de la cadena: goldpaws por MercadoPago, en pesos y con cobro real, y
-    // el Farol Dorado, un premio al azar que se paga con goldpaws. PEGI califica
-    // esos premios 16 o, a veces, 18. Queda pendiente que el dueño decida (16+,
-    // 18+ o sacar el premio al azar); mientras tanto `randomRewards` hace que la
-    // ficha pida confirmar 18+ (ver needsAgeGate).
+    // Fuera de la cadena: goldpaws (Huellitas) por MercadoPago, en pesos y con
+    // cobro real, y el Farol Dorado, un premio al azar que se paga con
+    // goldpaws. Decisión del dueño (2026-12-18): sin 18+, sólo el aviso "Tiene
+    // compras con dinero real y premios al azar" en la ficha y antes de jugar
+    // (ver realMoneyNotice).
     realMoney: { purchases: true, randomRewards: true },
     // Reporta el puntaje del gatito: nivel y medallas del Arcade (js/hub.js en su repo).
     sdk: true,

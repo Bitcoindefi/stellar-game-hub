@@ -27,18 +27,28 @@ export function isOtherChain(game: GameManifest) {
 
 /**
  * true si antes de abrirlo hay que confirmar que el jugador tiene 18 años o
- * más:
- *  - tiene premios al azar que se pagan con dinero real (PEGI los califica 16
- *    o 18; hasta que el dueño decida otra cosa, el hub pide 18+), o
- *  - no está confirmado que corra en testnet y sus activos se pueden negociar
- *    fuera del juego, o se gasta cripto. Con testnet nada tiene valor real;
- *    una red "sin confirmar" se trata como si fuera mainnet.
+ * más: no está confirmado que corra en testnet y sus activos se pueden
+ * negociar fuera del juego, o se gasta cripto. Con testnet nada tiene valor
+ * real; una red "sin confirmar" se trata como si fuera mainnet.
+ *
+ * Las compras con dinero real y los premios al azar no piden 18+: decisión
+ * del dueño del 2026-12-18. Llevan sólo un aviso claro (ver
+ * `realMoneyNotice`).
  */
 export function needsAgeGate(game: GameManifest) {
-  if (game.realMoney?.randomRewards) return true;
   const chain = game.chain;
   if (!chain || chain.network === "testnet") return false;
   return chain.tradable || chain.spend !== "none";
+}
+
+/**
+ * El aviso de compras con dinero real, si el juego vende algo fuera de la
+ * cadena: "Tiene compras con dinero real y premios al azar" si algo de lo que
+ * se paga da un premio al azar. Va arriba de todo en la ficha y en el aviso
+ * antes de jugar, y no pide confirmar edad. null si no vende nada.
+ */
+export function realMoneyNotice(game: GameManifest): { randomRewards: boolean } | null {
+  return game.realMoney ? { randomRewards: game.realMoney.randomRewards } : null;
 }
 
 /**
@@ -80,7 +90,9 @@ export function sourceOfferMissing(info: OpenSourceInfo) {
 /**
  * Lo que dice el recuadro "Antes de jugar" de una ficha Web3, en orden. Cada
  * entrada es una clave que la página traduce; así el contenido es fijo y no
- * depende de que alguien se acuerde de escribirlo juego por juego.
+ * depende de que alguien se acuerde de escribirlo juego por juego. Las compras
+ * con dinero real no van acá: van en un aviso aparte, arriba del recuadro
+ * (`realMoneyNotice`).
  */
 export type Disclosure =
   | { kind: "chain"; name: string; stellar: boolean }
@@ -91,7 +103,6 @@ export type Disclosure =
   | { kind: "assets"; nft: boolean; token: boolean; tradable: boolean | null }
   | { kind: "cryptoPayments" }
   | { kind: "onchainRecords" }
-  | { kind: "realMoney"; randomRewards: boolean }
   | { kind: "irreversible" }
   | { kind: "noEarnings" }
   | { kind: "regions"; regions: string[] }
@@ -114,7 +125,6 @@ export function disclosure(game: GameManifest): Disclosure[] {
     },
     ...(has("pagos-cripto") ? [{ kind: "cryptoPayments" as const }] : []),
     ...(has("prueba-zk") || has("estado-onchain") ? [{ kind: "onchainRecords" as const }] : []),
-    ...(game.realMoney ? [{ kind: "realMoney" as const, randomRewards: game.realMoney.randomRewards }] : []),
     { kind: "irreversible" },
     { kind: "noEarnings" },
     ...(chain.blockedRegions?.length ? [{ kind: "regions" as const, regions: chain.blockedRegions }] : []),

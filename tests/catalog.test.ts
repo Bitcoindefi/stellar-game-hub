@@ -15,7 +15,7 @@ import {
   web3Games,
   zkGamingWinners,
 } from "@/lib/games/catalog";
-import { isOtherChain, needsAgeGate, playableWithoutWallet, requiresSourceOffer, section, sourceOfferMissing } from "@/lib/games/labels";
+import { isOtherChain, needsAgeGate, playableWithoutWallet, realMoneyNotice, requiresSourceOffer, section, sourceOfferMissing } from "@/lib/games/labels";
 import { getScreens, primaryImage } from "@/lib/games/screens";
 import screensManifest from "@/lib/games/screens.json";
 import { isExternal } from "@/lib/games/types";
@@ -134,10 +134,24 @@ describe("secciones: Juegos y Web3", () => {
     for (const g of generalGames) expect(g.realMoney, g.id).toBeUndefined();
   });
 
-  it("Katsociety y Kale Grab Rush piden confirmar 18+", () => {
-    // Katsociety: premio al azar pagado con dinero real. Kale: token de mainnet, red sin confirmar.
-    expect(needsAgeGate(getGame("katsociety")!)).toBe(true);
-    expect(needsAgeGate(getGame("kale-grab-rush")!)).toBe(true);
+  it("Katsociety lleva el aviso de dinero real y premios al azar, sin 18+; Kale Grab Rush sigue con 18+", () => {
+    // Decisiones del dueño, 2026-12-18. Katsociety: el Farol Dorado es un
+    // premio al azar pagado con Huellitas compradas con dinero real, y sólo
+    // lleva el aviso. Kale: token de mainnet con la red sin confirmar.
+    const kat = getGame("katsociety")!;
+    expect(needsAgeGate(kat)).toBe(false);
+    expect(realMoneyNotice(kat)).toEqual({ randomRewards: true });
+    const kale = getGame("kale-grab-rush")!;
+    expect(kale.chain?.network).toBe("sin confirmar");
+    expect(needsAgeGate(kale)).toBe(true);
+  });
+
+  it("Runa y Katsociety van en Web3; Human vs Bots y Space Tokens, en Juegos", () => {
+    // Decisión del dueño, 2026-12-18.
+    expect(section(getGame("runa")!)).toBe("web3");
+    expect(section(getGame("katsociety")!)).toBe("web3");
+    expect(section(getGame("human-vs-bots")!)).toBe("juegos");
+    expect(section(getGame("space-tokens")!)).toBe("juegos");
   });
 });
 

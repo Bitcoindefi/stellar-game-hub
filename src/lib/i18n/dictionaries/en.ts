@@ -222,7 +222,7 @@ export const en: Dictionary = {
     onchainText: "It stores results or proofs on the chain. If you sign with your wallet, the network may charge you a fee.",
     realMoney: "Real money",
     realMoneyText: (randomRewards) =>
-      `It sells things for real money outside the chain.${randomRewards ? " Some random prizes are paid for with what you buy." : ""}`,
+      randomRewards ? "It has real-money purchases and random prizes." : "It has real-money purchases outside the chain.",
     reversal: "Transactions",
     reversalText: "Blockchain transactions can't be reversed: check what you sign before accepting.",
     earnings: "No promises",

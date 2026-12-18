@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { CoverArt } from "@/components/games/CoverArt";
-import { Web3Disclosure } from "@/components/games/Web3Disclosure";
+import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
@@ -349,6 +349,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
                   {t.gateTitle(game.title)}
                 </h1>
                 <p className="mt-2 text-sm text-muted">{t.gateBody}</p>
+                <RealMoneyNotice game={game} t={dict} className="mt-4" />
                 <Web3Disclosure game={game} t={dict} className="infobox mt-4" />
                 {/*
                   La confirmación y los botones quedan pegados abajo: en un

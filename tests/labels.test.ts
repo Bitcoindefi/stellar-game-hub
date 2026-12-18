@@ -7,6 +7,7 @@ import {
   isStellarWeb3,
   needsAgeGate,
   normalize,
+  realMoneyNotice,
   playableWithoutSpending,
   playableWithoutWallet,
   requiresSourceOffer,
@@ -74,9 +75,19 @@ describe("secciones", () => {
     expect(needsAgeGate(withChain({ network: "mainnet", spend: "optional" }))).toBe(true);
   });
 
-  it("los premios al azar pagados con dinero real piden 18+, aunque la cadena sea testnet", () => {
-    expect(needsAgeGate({ ...withChain({}), realMoney: { purchases: true, randomRewards: true } })).toBe(true);
-    expect(needsAgeGate({ ...withChain({}), realMoney: { purchases: true, randomRewards: false } })).toBe(false);
+  it("los premios al azar pagados con dinero real no piden 18+: sólo llevan el aviso", () => {
+    // Decisión del dueño, 2026-12-18.
+    const random: GameManifest = { ...withChain({}), realMoney: { purchases: true, randomRewards: true } };
+    const plain: GameManifest = { ...withChain({}), realMoney: { purchases: true, randomRewards: false } };
+    expect(needsAgeGate(random)).toBe(false);
+    expect(needsAgeGate(plain)).toBe(false);
+    expect(needsAgeGate({ ...random, chain: undefined })).toBe(false);
+    expect(realMoneyNotice(random)).toEqual({ randomRewards: true });
+    expect(realMoneyNotice(plain)).toEqual({ randomRewards: false });
+    expect(realMoneyNotice(withChain({}))).toBeNull();
+    expect(realMoneyNotice(base)).toBeNull();
+    // El aviso no apaga el 18+ que viene de la cadena.
+    expect(needsAgeGate({ ...random, chain: { ...chain, network: "mainnet", tradable: true } })).toBe(true);
   });
 
   it("fuera de testnet, un NFT o un token cuenta como negociable si la ficha no dice otra cosa", () => {
@@ -157,9 +168,9 @@ describe("recuadro 'Antes de jugar'", () => {
     expect(kinds(withChain({ assets: ["nft"] }))).not.toContain("onchainRecords");
   });
 
-  it("dice si vende con dinero real fuera de la cadena, y entonces pide 18+ si hay premios al azar", () => {
-    const rows = disclosure({ ...withChain({}), realMoney: { purchases: true, randomRewards: true } });
-    expect(rows.find((d) => d.kind === "realMoney")).toEqual({ kind: "realMoney", randomRewards: true });
-    expect(rows.at(-1)?.kind).toBe("age");
+  it("las compras con dinero real van en el aviso de arriba, no en el recuadro, y no suman 18+", () => {
+    const kinds = disclosure({ ...withChain({}), realMoney: { purchases: true, randomRewards: true } }).map((d) => d.kind as string);
+    expect(kinds).not.toContain("realMoney");
+    expect(kinds).not.toContain("age");
   });
 });

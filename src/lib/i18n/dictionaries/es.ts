@@ -224,8 +224,8 @@ export const es = {
     onchain: "En la cadena",
     onchainText: "Guarda resultados o pruebas en la cadena. Si lo firmás con tu wallet, la red puede cobrarte una comisión.",
     realMoney: "Dinero real",
-    realMoneyText: (randomRewards: boolean) =>
-      `Tiene compras con dinero real fuera de la cadena.${randomRewards ? " Algunos premios al azar se pagan con lo que comprás." : ""}`,
+    realMoneyText: (randomRewards: boolean): string =>
+      randomRewards ? "Tiene compras con dinero real y premios al azar." : "Tiene compras con dinero real fuera de la cadena.",
     reversal: "Transacciones",
     reversalText: "Las transacciones en una blockchain no se pueden revertir: revisá qué firmás antes de aceptar.",
     earnings: "Sin promesas",
