@@ -95,6 +95,26 @@ const RECIPES: Record<string, Step[]> = {
   "cuatro-en-linea": [{ click: /^start game$/i }, { wait: 1500 }, { clickAt: [0.5, 0.5] }, { wait: 2500 }, { clickAt: [0.42, 0.5] }, { wait: 2500 }, SHOT],
   neverball: [{ wait: 10000 }, SHOT],
   rompecabezas: [{ click: /^net$/i }, { wait: 5000 }, SHOT],
+  // Ports web.
+  // "Start New Game", el mapa con el cartel del objetivo y, con una tecla, el primer nivel.
+  "hex-a-hop": [{ press: "Enter" }, { wait: 6000 }, SHOT, { clickAt: [0.5, 0.5] }, { wait: 4000 }, { press: "Space" }, { wait: 3000 }, SHOT],
+  passage: [{ hold: ["ArrowRight", 4000] }, { wait: 500 }, SHOT, { hold: ["ArrowDown", 2500] }, SHOT],
+  // El menú de Pingus se dibuja en el canvas: "Niveles", el primer grupo, su primer nivel (dos
+  // toques: el primero puede llegar antes que la lista) y "Jugar". La lista de niveles no va en
+  // las capturas (un nivel se llama como un juego comercial).
+  pingus: [
+    { clickAt: [0.4, 0.57] },
+    { wait: 5000 },
+    { clickAt: [0.5, 0.35] },
+    { wait: 6000 },
+    { clickAt: [0.4, 0.33] },
+    { wait: 4000 },
+    { clickAt: [0.4, 0.33] },
+    { wait: 6000 },
+    { clickAt: [0.716, 0.754] },
+    { wait: 12000 },
+    SHOT,
+  ],
 };
 
 /**
@@ -105,6 +125,9 @@ const RECIPES: Record<string, Step[]> = {
 const BEFORE_FIRST: Record<string, Step[]> = {
   neverball: [{ click: /^play now$/i }, { wait: 35000 }],
   "a-dark-room": [{ click: /^disable audio$/i }, { wait: 1000 }],
+  // Pingus y Passage arrancan con una pantalla de inicio: un botón o una tecla.
+  pingus: [{ click: /^(jugar|play)$/i }, { wait: 12000 }],
+  passage: [{ press: "Space" }, { wait: 2500 }],
 };
 
 type Report = {

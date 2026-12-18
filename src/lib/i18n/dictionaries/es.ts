@@ -84,6 +84,7 @@ export const es = {
     unknown: "Red sin confirmar",
     adult: "18+",
     adultLabel: "Para mayores de 18",
+    port: "Port web no oficial",
   },
 
   hero: {

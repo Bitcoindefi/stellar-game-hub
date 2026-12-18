@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n/config";
 import { DEV_GAMES_EN } from "./dev-games";
 import { OPEN_SOURCE_EN } from "./open-source";
+import { PORTS_EN } from "./ports";
 import type { GameManifest } from "./types";
 
 /**
@@ -60,6 +61,7 @@ const LICENSES_EN: Record<string, string> = {
   "Código privado": "Private code",
   "Licencia propia (ver repo)": "Custom license (see repo)",
   "Ver el sitio del juego": "See the game's website",
+  "Dominio público": "Public domain",
 };
 
 const SOURCES_EN: Record<string, string> = {
@@ -300,7 +302,7 @@ const cache = new Map<string, GameManifest>();
  * claves internas (se usan para filtrar); para mostrarlas, `genreLabel`.
  */
 /** Los textos en inglés por id. Los juegos de prueba suman los suyos sólo cuando existen. */
-export const EN: Record<string, GameText> = { ...CATALOG_EN, ...OPEN_SOURCE_EN, ...DEV_GAMES_EN };
+export const EN: Record<string, GameText> = { ...CATALOG_EN, ...OPEN_SOURCE_EN, ...PORTS_EN, ...DEV_GAMES_EN };
 
 export function localize(game: GameManifest, lang: Locale): GameManifest {
   if (lang === "es") return game;
@@ -315,6 +317,7 @@ export function localize(game: GameManifest, lang: Locale): GameManifest {
     openSource: game.openSource && {
       ...game.openSource,
       holder: text?.holder ?? game.openSource.holder,
+      codeLicense: LICENSES_EN[game.openSource.codeLicense] ?? game.openSource.codeLicense,
       assetsLicense: text?.assetsLicense ?? game.openSource.assetsLicense,
       codeLicenseNote: text?.codeLicenseNote ?? game.openSource.codeLicenseNote,
     },

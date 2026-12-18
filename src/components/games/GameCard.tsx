@@ -21,7 +21,10 @@ export function useGameLabels() {
   const t = useT();
   return (game: GameManifest, compact = false): string[] => {
     const chain = game.chain;
-    if (!chain) return game.sdk ? [t.common.free, t.common.ranked] : [t.common.free];
+    if (!chain) {
+      const port = game.origin === "port" ? [t.chip.port] : [];
+      return game.sdk ? [t.common.free, ...port, t.common.ranked] : [t.common.free, ...port];
+    }
     const network = { testnet: t.chip.testnet, mainnet: t.chip.mainnet, "sin confirmar": t.chip.unknown }[chain.network];
     return [compact ? chain.name : t.chip.web3(chain.name), network, t.wallet[chain.wallet]];
   };

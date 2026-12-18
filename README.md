@@ -172,6 +172,26 @@ python3 -m http.server 4441 --bind 127.0.0.1 --directory public &
 CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048 panal
 ```
 
+### Ports web no oficiales
+
+Hex-a-hop, Passage y Pingus sólo salían para escritorio: los compilamos a web
+con Emscripten, en un solo hilo (sin SharedArrayBuffer ni COOP/COEP). Los
+builds están en `public/games/<id>/` y sus manifiestos, con
+`origin: "port"`, en [`src/lib/games/ports.ts`](src/lib/games/ports.ts). La
+ficha y /creditos dicen "Port web no oficial".
+
+En [`ports/<id>/`](ports/README.md) va sólo lo que hace falta para rehacer
+cada build: el script, los parches, el shell, el pre.js y `UPSTREAM.txt` con
+el commit exacto del original. El código del original no se sube: la ficha
+enlaza su commit exacto y la carpeta `ports/<id>/` fija en un commit del hub
+(decisión del dueño, 2026-12-18). `ports/install-port.sh <id> <dist>` copia
+un build nuevo al hub.
+
+Guardan en IndexedDB, así que las partidas quedan entre visitas sólo con el
+origen de juegos. Sin él se juegan igual, con origen opaco y sin guardar.
+Los borradores de aviso a cada proyecto original están en
+[`docs/ports-avisos.md`](docs/ports-avisos.md).
+
 ### Juegos de otros sitios
 
 Los juegos del ecosistema viven en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):

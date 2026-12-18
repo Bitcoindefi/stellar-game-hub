@@ -2,6 +2,7 @@ import type { GameManifest } from "./types";
 import { devGames } from "./dev-games";
 import { ecosystemGames } from "./ecosystem";
 import { openSourceGames } from "./open-source";
+import { portGames } from "./ports";
 import { otherEcosystemGames } from "./other-ecosystems";
 import type { Locale } from "@/lib/i18n/config";
 import { genreLabel, localize } from "./i18n";
@@ -160,11 +161,12 @@ const hubGames: GameManifest[] = [
 
 /**
  * Todo el catálogo. Primero lo del hub; después los juegos open source que
- * el hub aloja (open-source.ts), el ecosistema Stellar y al final los juegos
+ * el hub aloja (open-source.ts), los ports web no oficiales (ports.ts), el
+ * ecosistema Stellar y al final los juegos
  * de otras cadenas. Los de prueba (dev-games.ts) sólo
  * existen en un build local con `NEXT_PUBLIC_SGH_DEV_GAMES=1`.
  */
-export const games: GameManifest[] = [...hubGames, ...openSourceGames, ...ecosystemGames, ...otherEcosystemGames, ...devGames];
+export const games: GameManifest[] = [...hubGames, ...openSourceGames, ...portGames, ...ecosystemGames, ...otherEcosystemGames, ...devGames];
 
 /** Sección "Juegos": los que no tocan ninguna cadena. */
 export const generalGames = games.filter((g) => section(g) === "juegos");

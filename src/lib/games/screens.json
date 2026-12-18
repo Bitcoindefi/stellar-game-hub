@@ -77,6 +77,14 @@
     ],
     "tall": "/screens/gable-guardians/tall.jpg"
   },
+  "hex-a-hop": {
+    "wide": [
+      "/screens/hex-a-hop/wide-1.jpg",
+      "/screens/hex-a-hop/wide-2.jpg",
+      "/screens/hex-a-hop/wide-3.jpg"
+    ],
+    "tall": "/screens/hex-a-hop/tall.jpg"
+  },
   "human-vs-bots": {
     "wide": [
       "/screens/human-vs-bots/wide-1.jpg"
@@ -135,6 +143,21 @@
       "/screens/particle-clicker/wide-2.jpg"
     ],
     "tall": "/screens/particle-clicker/tall.jpg"
+  },
+  "passage": {
+    "wide": [
+      "/screens/passage/wide-1.jpg",
+      "/screens/passage/wide-2.jpg",
+      "/screens/passage/wide-3.jpg"
+    ],
+    "tall": "/screens/passage/tall.jpg"
+  },
+  "pingus": {
+    "wide": [
+      "/screens/pingus/wide-1.jpg",
+      "/screens/pingus/wide-2.jpg"
+    ],
+    "tall": "/screens/pingus/tall.jpg"
   },
   "rompecabezas": {
     "wide": [

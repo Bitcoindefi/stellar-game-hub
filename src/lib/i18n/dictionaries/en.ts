@@ -81,6 +81,7 @@ export const en: Dictionary = {
     unknown: "Network unconfirmed",
     adult: "18+",
     adultLabel: "Adults only (18+)",
+    port: "Unofficial web port",
   },
 
   hero: {

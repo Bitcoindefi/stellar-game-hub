@@ -115,6 +115,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
               <div className="min-w-0">
                 <h1 className="text-2xl font-semibold leading-tight">{game.title}</h1>
                 <p className="mt-1 truncate text-sm text-muted">{t.game.by(game.author.name)}</p>
+                {game.origin === "port" && <p className="mt-1 text-xs font-semibold text-muted">{t.chip.port}</p>}
               </div>
             </div>
 
