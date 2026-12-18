@@ -77,15 +77,15 @@ export type OpenSourceInfo = {
 };
 
 /**
- * Compras con dinero real fuera de la cadena (tarjeta, MercadoPago): monedas,
- * objetos o premios al azar que se pagan con plata de verdad.
- */
-/**
  * Permisos del navegador que un juego puede pedir además de los de base
  * (pantalla completa, autoplay y gamepad). Ver frame-policy.ts.
  */
-export type FramePermission = "accelerometer" | "gyroscope" | "screen-wake-lock" | "xr-spatial-tracking";
+export type FramePermission = "accelerometer" | "gyroscope" | "screen-wake-lock" | "xr-spatial-tracking" | "clipboard-write";
 
+/**
+ * Compras con dinero real fuera de la cadena (tarjeta, MercadoPago): monedas,
+ * objetos o premios al azar que se pagan con plata de verdad.
+ */
 export type RealMoneyInfo = {
   purchases: true;
   /** true si algo que se paga da un premio al azar (cajas, ruletas, sobres). */
@@ -100,7 +100,10 @@ export type GameManifest = {
   genres: string[];
   /**
    * Ruta local (`/games/<id>/...`) o URL absoluta de otro dominio. Los
-   * externos corren con su propio origen (ver GamePlayer).
+   * externos corren con su propio origen (ver frame-policy.ts). Un build
+   * alojado apunta a un archivo (`/games/<id>/index.html`), nunca a una
+   * carpeta: `/games/<id>/` redirige a `/games/<id>` y el proxy de idioma lo
+   * manda a una página del hub.
    */
   entry: string;
   controls: string;

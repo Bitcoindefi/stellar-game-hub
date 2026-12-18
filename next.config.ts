@@ -13,8 +13,10 @@ const nextConfig: NextConfig = {
       { source: "/otros-ecosistemas", destination: "/web3/otras-cadenas", permanent: true },
     ];
   },
-  // Los juegos corren en un iframe sin allow-same-origin (origen "null"), así
-  // que sus fuentes y fetch necesitan CORS. Son assets públicos y estáticos.
+  // Los juegos de /games/ corren en un iframe sin allow-same-origin (origen
+  // "null"), así que sus fuentes y fetch necesitan CORS. Son assets públicos y
+  // estáticos. Su entrada es siempre un archivo (.../index.html): una carpeta
+  // redirige y termina en el proxy de idioma.
   async headers() {
     const cors = [{ key: "Access-Control-Allow-Origin", value: "*" }];
     return [

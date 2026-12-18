@@ -29,6 +29,11 @@ export type CspOptions = {
  * Quedan afuera las que algún juego puede pedir: pantalla completa, autoplay,
  * gamepad, passkeys, portapapeles, sensores, pantalla encendida y pagos (el
  * checkout de un juego con compras puede usar Payment Request).
+ *
+ * Esta lista se aplica, no es Report-Only. usb=() y hid=() también valen para
+ * el hub: si algún día se suma el módulo de Ledger o Trezor del Stellar
+ * Wallets Kit (usa WebUSB), hay que cambiarlos a usb=(self) y hid=(self), o
+ * el login con wallet de hardware falla sin avisar.
  */
 export const PERMISSIONS_POLICY = [
   "camera=()",
@@ -119,8 +124,13 @@ export function hubCsp(frameOrigins: string[], opts: CspOptions = {}): string {
  * CSP de los builds alojados en `/games/`. Corren dentro del iframe del hub,
  * con sandbox, y no hablan con nadie más. Los motores (Emscripten, Godot,
  * love.js, pygbag) compilan WebAssembly y algunos generan código con eval.
+ *
+ * `frameAncestors`: quién puede embeber el build. En `/games/` del propio hub
+ * es 'self'. En un origen de juegos separado (perfil "hosted-origin") 'self'
+ * no sirve, porque el que embebe es el hub: ahí van los orígenes del hub
+ * (producción, previews y local en desarrollo).
  */
-export function gamesCsp(): string {
+export function gamesCsp(frameAncestors: string[] = ["'self'"]): string {
   return serialize({
     "default-src": ["'self'"],
     "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'wasm-unsafe-eval'", "blob:"],
@@ -133,7 +143,7 @@ export function gamesCsp(): string {
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'none'"],
-    "frame-ancestors": ["'self'"],
+    "frame-ancestors": frameAncestors,
   });
 }
 

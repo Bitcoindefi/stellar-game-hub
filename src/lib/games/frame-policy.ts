@@ -1,28 +1,34 @@
+import { SITE_URL } from "../site";
 import { isStellarWeb3 } from "./labels";
 import { isExternal, type FramePermission, type GameManifest } from "./types";
 
 /**
  * Qué puede hacer el iframe de un juego y de quién se aceptan sus mensajes.
- * Todo sale del manifiesto y del origen del hub: el launcher no decide nada
- * por su cuenta.
+ * Todo sale del manifiesto, del origen del hub y de la lista de orígenes de
+ * juegos: el launcher no decide nada por su cuenta.
  *
  * Tres perfiles:
  *  - "external": un juego que corre desde su propio sitio. Lleva
  *    allow-same-origin, que en un iframe de otro dominio quiere decir "su
  *    propio origen", no el nuestro: conserva su storage y su login, y no puede
  *    leer nada del hub. Puede abrir popups (wallets web, links a su sitio).
- *  - "hosted-opaque": un build alojado servido desde el mismo origen que el hub.
- *    SIN allow-same-origin, porque con el mismo origen que el hub
- *    allow-scripts + allow-same-origin le daría acceso a la sesión del
+ *  - "hosted-opaque": un build servido desde un origen del hub (producción,
+ *    alias, preview o local). SIN allow-same-origin, porque con el origen del
+ *    hub allow-scripts + allow-same-origin le daría acceso a la sesión del
  *    jugador. Corre con origen opaco ("null") y no puede guardar partidas.
- *  - "hosted-origin": un build alojado servido desde un origen separado del
- *    hub. Ahí allow-same-origin es seguro y le devuelve localStorage e
- *    IndexedDB, que es como guardan casi todos los ports.
+ *    Va a este perfil todo juego, alojado o externo, cuya entrada esté en un
+ *    origen del hub, y todo build alojado que no esté en la lista de orígenes
+ *    de juegos.
+ *  - "hosted-origin": un build alojado servido desde un origen de juegos
+ *    declarado (`GAMES_ORIGINS`), separado del hub. Ahí allow-same-origin es
+ *    seguro y le devuelve localStorage e IndexedDB, que es como guardan casi
+ *    todos los ports.
  *
  * Permisos del navegador (atributo `allow`): pantalla completa, autoplay y
- * gamepad para todos. Passkeys y portapapeles sólo para juegos de Stellar que
- * conectan una wallet. Sensores y pantalla siempre encendida, sólo si el
- * manifiesto los pide.
+ * gamepad para todos. Portapapeles (sólo escribir, y con un gesto del jugador)
+ * para los juegos externos, que lo usan para copiar links. Passkeys sólo para
+ * juegos de Stellar que conectan una wallet. Sensores, pantalla siempre
+ * encendida y portapapeles en un build alojado, sólo si el manifiesto los pide.
  */
 export type FrameProfile = "external" | "hosted-opaque" | "hosted-origin";
 
@@ -37,6 +43,16 @@ export type FramePolicy = {
   messageOrigins: string[];
 };
 
+/**
+ * Dónde corre el hub y dónde los juegos alojados. Sale de variables de entorno
+ * públicas; los tests pasan la suya.
+ *  - `hubOrigins`: orígenes conocidos del hub, además del de la página actual.
+ *  - `gamesOrigins`: orígenes de juegos separados del hub, los únicos donde un
+ *    build alojado puede llevar allow-same-origin. Vacía hasta que exista el
+ *    origen de juegos.
+ */
+export type OriginConfig = { hubOrigins: readonly string[]; gamesOrigins: readonly string[] };
+
 /** El origen de un documento con sandbox sin allow-same-origin. */
 export const OPAQUE_ORIGIN = "null";
 
@@ -48,6 +64,7 @@ const SANDBOX: Record<FrameProfile, string> = {
 };
 
 const BASE_ALLOW = ["autoplay", "fullscreen", "gamepad"];
+const EXTERNAL_ALLOW = ["clipboard-write"];
 const WALLET_ALLOW = ["clipboard-write", "publickey-credentials-get", "publickey-credentials-create"];
 
 /** Permisos que un manifiesto puede pedir además de los de base. */
@@ -56,6 +73,7 @@ export const FRAME_PERMISSIONS: readonly FramePermission[] = [
   "gyroscope",
   "screen-wake-lock",
   "xr-spatial-tracking",
+  "clipboard-write",
 ];
 
 /** Un juego de Stellar que pide (u ofrece) conectar una wallet. */
@@ -80,24 +98,95 @@ function originOf(url: string): string | null {
   }
 }
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function isLoopbackHost(hostname: string) {
+  return LOOPBACK_HOSTS.has(hostname) || hostname.endsWith(".localhost");
+}
+
+/**
+ * El origen de `url` si es https. http sólo en loopback (localhost,
+ * 127.0.0.1, *.localhost), para probar en local. Cualquier otra cosa, null.
+ */
+export function secureOrigin(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.protocol === "https:") return u.origin;
+    if (u.protocol === "http:" && isLoopbackHost(u.hostname)) return u.origin;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** "a.com, https://b.com" -> orígenes https válidos, sin repetir. Acepta hosts sueltos. */
+export function parseOriginList(raw: string | undefined): string[] {
+  const out: string[] = [];
+  for (const part of (raw ?? "").split(/[\s,]+/)) {
+    if (!part) continue;
+    const o = secureOrigin(/^[a-z]+:\/\//i.test(part) ? part : `https://${part}`);
+    if (o && !out.includes(o)) out.push(o);
+  }
+  return out;
+}
+
+/*
+ * Los NEXT_PUBLIC_ se escriben enteros para que Next los reemplace en el
+ * bundle del cliente. Los NEXT_PUBLIC_VERCEL_* los pone Vercel en cada deploy
+ * (la URL del deploy, la de la rama y la de producción), sin esquema.
+ */
+export const ORIGINS: OriginConfig = {
+  hubOrigins: parseOriginList(
+    [
+      SITE_URL,
+      process.env.NEXT_PUBLIC_HUB_ORIGINS,
+      process.env.NEXT_PUBLIC_VERCEL_URL,
+      process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL,
+      process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
+    ].join(","),
+  ),
+  gamesOrigins: parseOriginList(process.env.NEXT_PUBLIC_GAMES_ORIGINS),
+};
+
+/**
+ * true si `origin` es del hub: el de la página actual, uno conocido o
+ * loopback (localhost y 127.0.0.1, con cualquier puerto). Un origen de juegos
+ * para probar en local tiene que usar otro nombre, como juegos.localhost.
+ */
+export function isHubOrigin(origin: string, hubOrigin: string | null, config: OriginConfig = ORIGINS) {
+  if (origin === hubOrigin || config.hubOrigins.includes(origin)) return true;
+  try {
+    const host = new URL(origin).hostname;
+    return LOOPBACK_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * El perfil del juego. `hubOrigin` es el origen desde el que se sirve el hub
  * (`location.origin`). Sin saberlo todavía (render del servidor), un build
- * alojado con URL absoluta va al perfil opaco: es el más restrictivo.
+ * alojado va al perfil opaco: es el más restrictivo.
  */
-export function frameProfile(game: GameManifest, hubOrigin: string | null): FrameProfile {
-  if (!isHosted(game)) return "external";
+export function frameProfile(game: GameManifest, hubOrigin: string | null, config: OriginConfig = ORIGINS): FrameProfile {
   if (!isExternal(game)) return "hosted-opaque";
   const origin = originOf(game.entry);
-  if (!origin || !hubOrigin || origin === hubOrigin) return "hosted-opaque";
-  return "hosted-origin";
+  // Una entrada en un origen del hub corre como el hub: nunca allow-same-origin.
+  if (!origin || isHubOrigin(origin, hubOrigin, config)) return "hosted-opaque";
+  if (!isHosted(game)) return "external";
+  if (hubOrigin && config.gamesOrigins.includes(origin)) return "hosted-origin";
+  return "hosted-opaque";
 }
 
-export function framePolicy(game: GameManifest, hubOrigin: string | null): FramePolicy {
-  const profile = frameProfile(game, hubOrigin);
+export function framePolicy(game: GameManifest, hubOrigin: string | null, config: OriginConfig = ORIGINS): FramePolicy {
+  const profile = frameProfile(game, hubOrigin, config);
   const allow = [...BASE_ALLOW];
-  if (usesStellarWallet(game)) allow.push(...WALLET_ALLOW);
-  for (const p of FRAME_PERMISSIONS) if (game.permissions?.includes(p)) allow.push(p);
+  const add = (list: readonly string[]) => {
+    for (const p of list) if (!allow.includes(p)) allow.push(p);
+  };
+  if (profile === "external") add(EXTERNAL_ALLOW);
+  if (usesStellarWallet(game)) add(WALLET_ALLOW);
+  add(FRAME_PERMISSIONS.filter((p) => game.permissions?.includes(p)));
 
   const messageOrigins: string[] = [];
   if (profile === "hosted-opaque") {
@@ -106,7 +195,7 @@ export function framePolicy(game: GameManifest, hubOrigin: string | null): Frame
     const origin = originOf(game.entry);
     if (origin) messageOrigins.push(origin);
     for (const extra of game.messageOrigins ?? []) {
-      const o = originOf(extra);
+      const o = secureOrigin(extra);
       if (o && !messageOrigins.includes(o)) messageOrigins.push(o);
     }
   }
@@ -119,8 +208,14 @@ export function framePolicy(game: GameManifest, hubOrigin: string | null): Frame
  *  - Origen concreto y validado: postMessage con ese origen. Si el iframe ya
  *    navegó a otro sitio, el navegador descarta el mensaje.
  *  - Origen opaco: no hay origen que fijar, así que va por el MessagePort que
- *    el SDK manda con "sgh:ready". El puerto lo tiene sólo el documento que
- *    lo creó; si ese documento ya no está, el mensaje no llega a nadie.
+ *    manda el documento con "sgh:ready". Ojo: cualquier documento que cargue
+ *    en ese iframe también tiene origen "null" (el sandbox es del iframe, no
+ *    del documento), y si navega a otra página esa página puede mandar su
+ *    propio "sgh:ready" con su propio puerto. Por eso, con origen opaco, el
+ *    hub contesta un solo "sgh:ready" por cada vez que asigna el src, y deja
+ *    de escuchar si el iframe carga un segundo documento (ver
+ *    `frameMessageDecision`). Lo que de verdad impide navegar a otro lado es
+ *    el frame-src de la CSP cuando deje de ser Report-Only.
  *  - Opaco y sin puerto (un SDK viejo): no se manda nada.
  */
 export type InitRoute = { via: "origin"; targetOrigin: string } | { via: "port" } | null;
@@ -131,6 +226,72 @@ export function initRoute(messageOrigins: readonly string[], eventOrigin: string
   return hasPort ? { via: "port" } : null;
 }
 
+/**
+ * Lo que el hub sabe del documento que hay en el iframe desde la última vez
+ * que asignó el src: cuántos `load` hubo y si ya contestó un "sgh:ready".
+ * Vuelve a cero cada vez que se asigna el src (al abrir y al reiniciar).
+ */
+export type FrameDocState = { loads: number; readyAnswered: boolean };
+
+export const freshFrameDoc = (): FrameDocState => ({ loads: 0, readyAnswered: false });
+
+export type FrameMessageInput = {
+  /** `event.source` */
+  source: unknown;
+  /** `iframe.contentWindow` */
+  frameWindow: unknown;
+  /** `event.origin` */
+  origin: string;
+  /** `event.ports.length` */
+  ports: number;
+  /** El tipo del mensaje, ya validado por parseHubMessage. */
+  type: string;
+  messageOrigins: readonly string[];
+  doc: FrameDocState;
+};
+
+export type FrameMessageDecision = { accept: false } | { accept: true; init: InitRoute };
+
+/**
+ * Si el hub acepta un mensaje del iframe y, para "sgh:ready", por dónde manda
+ * "sgh:init". Reglas:
+ *  - El mensaje tiene que venir de la ventana del iframe y de un origen de la
+ *    política.
+ *  - Con origen opaco, sólo del primer documento que carga después de asignar
+ *    el src: pasado el segundo `load` el iframe navegó a otra página y no se
+ *    acepta nada más. Y un solo "sgh:ready" por documento: otro "sgh:ready"
+ *    es de un documento nuevo que llegó antes de su `load`.
+ * Con un origen concreto no hacen falta esas dos reglas: el origen ya dice
+ * quién es, y un juego que pasa de una página a otra vuelve a pedir el init.
+ */
+export function frameMessageDecision(input: FrameMessageInput): FrameMessageDecision {
+  const { source, frameWindow, origin, ports, type, messageOrigins, doc } = input;
+  if (frameWindow == null || source !== frameWindow) return { accept: false };
+  if (!messageOrigins.includes(origin)) return { accept: false };
+  if (origin === OPAQUE_ORIGIN) {
+    if (doc.loads > 1) return { accept: false };
+    if (type === "sgh:ready" && doc.readyAnswered) return { accept: false };
+  }
+  if (type !== "sgh:ready") return { accept: true, init: null };
+  return { accept: true, init: initRoute(messageOrigins, origin, ports > 0) };
+}
+
+type InitTarget = { postMessage(message: unknown, targetOrigin: string): void };
+type InitPort = { postMessage(message: unknown): void };
+
+/** Manda "sgh:init" por la ruta elegida. Devuelve true si salió. */
+export function deliverInit(route: InitRoute, init: unknown, frameWindow: InitTarget | null | undefined, ports: readonly InitPort[]) {
+  if (route?.via === "origin" && frameWindow) {
+    frameWindow.postMessage(init, route.targetOrigin);
+    return true;
+  }
+  if (route?.via === "port" && ports[0]) {
+    ports[0].postMessage(init);
+    return true;
+  }
+  return false;
+}
+
 /** Orígenes que el hub embebe en iframes: van al frame-src de la CSP. */
 export function frameSources(list: GameManifest[]): string[] {
   const out = new Set<string>();
@@ -139,7 +300,7 @@ export function frameSources(list: GameManifest[]): string[] {
     const origin = originOf(g.entry);
     if (origin) out.add(origin);
     for (const extra of g.messageOrigins ?? []) {
-      const o = originOf(extra);
+      const o = secureOrigin(extra);
       if (o) out.add(o);
     }
   }

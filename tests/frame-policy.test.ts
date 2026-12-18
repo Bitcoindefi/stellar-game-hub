@@ -1,17 +1,32 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { games } from "@/lib/games/catalog";
 import {
   FRAME_PERMISSIONS,
   OPAQUE_ORIGIN,
+  ORIGINS,
+  deliverInit,
+  frameMessageDecision,
   framePolicy,
   frameProfile,
   frameSources,
+  freshFrameDoc,
   initRoute,
+  isHubOrigin,
+  parseOriginList,
+  secureOrigin,
   usesStellarWallet,
+  type FrameDocState,
+  type FrameMessageInput,
+  type OriginConfig,
 } from "@/lib/games/frame-policy";
 import type { ChainInfo, GameManifest } from "@/lib/games/types";
+import { SITE_URL } from "@/lib/site";
 
 const HUB = "https://stellargame.vercel.app";
+const PREVIEW = "https://stellar-game-hub-git-algo-bitcoindefi.vercel.app";
+const GAMES = "https://sgh-games.vercel.app";
+/** La configuración de cuando exista el origen de juegos. */
+const WITH_GAMES: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [GAMES] };
 
 function game(over: Partial<GameManifest> = {}): GameManifest {
   return {
@@ -57,43 +72,123 @@ describe("perfiles del iframe", () => {
 
   it("un build alojado en el mismo origen que el hub nunca lleva allow-same-origin", () => {
     for (const entry of ["/games/2048/index.html", `${HUB}/games/2048/index.html`]) {
-      const p = framePolicy(game({ entry, openSource }), HUB);
+      const p = framePolicy(game({ entry, openSource }), HUB, WITH_GAMES);
       expect(p.profile, entry).toBe("hosted-opaque");
       expect(p.sandbox, entry).toBe("allow-scripts allow-pointer-lock");
       expect(p.messageOrigins, entry).toEqual([OPAQUE_ORIGIN]);
     }
   });
 
-  it("un build alojado en un origen separado recupera allow-same-origin para guardar partidas", () => {
-    const p = framePolicy(game({ entry: "https://sgh-games.vercel.app/2048/", openSource }), HUB);
+  it("un build alojado en el origen de juegos declarado recupera allow-same-origin para guardar partidas", () => {
+    const p = framePolicy(game({ entry: `${GAMES}/2048/index.html`, openSource }), HUB, WITH_GAMES);
     expect(p.profile).toBe("hosted-origin");
     expect(p.sandbox).toBe("allow-scripts allow-same-origin allow-pointer-lock");
     expect(p.sandbox).not.toContain("allow-popups");
-    expect(p.messageOrigins).toEqual(["https://sgh-games.vercel.app"]);
+    expect(p.messageOrigins).toEqual([GAMES]);
+  });
+
+  it("un build alojado en un origen que no está en la lista de juegos va al perfil opaco", () => {
+    const entry = "https://otro-origen.vercel.app/2048/index.html";
+    expect(frameProfile(game({ entry, openSource }), HUB, WITH_GAMES)).toBe("hosted-opaque");
+    // Sin origen de juegos configurado (hoy), ninguno recupera allow-same-origin.
+    expect(frameProfile(game({ entry: `${GAMES}/2048/index.html`, openSource }), HUB, { hubOrigins: [HUB], gamesOrigins: [] })).toBe(
+      "hosted-opaque",
+    );
+  });
+
+  it("una preview que abre un build con la URL de producción no le da el origen del hub", () => {
+    const entry = `${HUB}/games/2048/index.html`;
+    for (const hub of [PREVIEW, "http://127.0.0.1:3000", "http://localhost:3000", "https://otro-alias.example.com"]) {
+      const p = framePolicy(game({ entry, openSource }), hub, WITH_GAMES);
+      expect(p.profile, hub).toBe("hosted-opaque");
+      expect(p.sandbox, hub).not.toContain("allow-same-origin");
+    }
+    // Con la configuración real, producción es siempre un origen del hub.
+    expect(frameProfile(game({ entry: `${SITE_URL}/games/x/index.html`, openSource }), PREVIEW)).toBe("hosted-opaque");
+  });
+
+  it("un juego externo cuya entrada está en un origen del hub también va al perfil opaco", () => {
+    for (const entry of [`${HUB}/games/x/index.html`, "http://localhost:3000/games/x/index.html"]) {
+      const p = framePolicy(game({ entry }), PREVIEW, WITH_GAMES);
+      expect(p.profile, entry).toBe("hosted-opaque");
+      expect(p.sandbox, entry).not.toContain("allow-same-origin");
+      expect(p.sandbox, entry).not.toContain("allow-popups");
+    }
+    // Y el origen de la página actual, aunque no esté en la lista.
+    expect(frameProfile(game({ entry: `${PREVIEW}/x` }), PREVIEW, WITH_GAMES)).toBe("hosted-opaque");
+  });
+
+  it("si el origen de juegos coincide con uno del hub, gana el hub", () => {
+    const config: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [HUB] };
+    expect(frameProfile(game({ entry: `${HUB}/games/x/index.html`, openSource }), PREVIEW, config)).toBe("hosted-opaque");
   });
 
   it("sin saber el origen del hub (render del servidor), un build alojado va al perfil opaco", () => {
-    expect(frameProfile(game({ entry: "https://sgh-games.vercel.app/2048/", openSource }), null)).toBe("hosted-opaque");
-    expect(frameProfile(game(), null)).toBe("external");
+    expect(frameProfile(game({ entry: `${GAMES}/2048/index.html`, openSource }), null, WITH_GAMES)).toBe("hosted-opaque");
+    expect(frameProfile(game(), null, WITH_GAMES)).toBe("external");
+  });
+});
+
+describe("orígenes del hub y de juegos", () => {
+  it("producción siempre es un origen del hub, y loopback también", () => {
+    expect(ORIGINS.hubOrigins).toContain(new URL(SITE_URL).origin);
+    for (const o of [SITE_URL, "http://localhost:3000", "http://127.0.0.1:4420", "http://[::1]:3000"]) {
+      expect(isHubOrigin(o, null), o).toBe(true);
+    }
+    expect(isHubOrigin("http://juegos.localhost:4421", null)).toBe(false);
+    expect(isHubOrigin(GAMES, HUB)).toBe(false);
+  });
+
+  it("la lista de orígenes acepta hosts sueltos y descarta lo que no es https", () => {
+    expect(parseOriginList("a.vercel.app, https://b.example.com/ruta  http://c.example.com,,")).toEqual([
+      "https://a.vercel.app",
+      "https://b.example.com",
+    ]);
+    expect(parseOriginList("http://juegos.localhost:4421")).toEqual(["http://juegos.localhost:4421"]);
+    expect(parseOriginList(undefined)).toEqual([]);
+  });
+
+  it("secureOrigin: https, o http sólo en loopback", () => {
+    expect(secureOrigin("https://x.example.com/a")).toBe("https://x.example.com");
+    expect(secureOrigin("http://127.0.0.1:4420/a")).toBe("http://127.0.0.1:4420");
+    for (const bad of ["http://www.example.com", "ftp://x.example.com", "data:text/html,x", "no es una url"]) {
+      expect(secureOrigin(bad), bad).toBeNull();
+    }
   });
 });
 
 describe("permisos del navegador", () => {
-  const allowOf = (g: GameManifest) => framePolicy(g, HUB).allow.split("; ");
+  const allowOf = (g: GameManifest) => framePolicy(g, HUB, WITH_GAMES).allow.split("; ");
 
-  it("todos tienen autoplay, pantalla completa y gamepad, y nada más por defecto", () => {
-    expect(allowOf(game())).toEqual(["autoplay", "fullscreen", "gamepad"]);
+  it("todos tienen autoplay, pantalla completa y gamepad; los externos, además, portapapeles", () => {
+    expect(allowOf(game())).toEqual(["autoplay", "fullscreen", "gamepad", "clipboard-write"]);
     expect(allowOf(game({ entry: "/games/x/index.html", openSource }))).toEqual(["autoplay", "fullscreen", "gamepad"]);
+    expect(allowOf(game({ entry: `${GAMES}/x/index.html`, openSource }))).toEqual(["autoplay", "fullscreen", "gamepad"]);
   });
 
-  it("passkeys y portapapeles sólo para juegos de Stellar que conectan una wallet", () => {
-    const wallet = ["clipboard-write", "publickey-credentials-get", "publickey-credentials-create"];
+  it("Space Tokens conserva el portapapeles para copiar el link del badge", () => {
+    const spaceTokens = games.find((g) => g.id === "space-tokens")!;
+    expect(spaceTokens.chain).toBeUndefined();
+    expect(framePolicy(spaceTokens, HUB).allow.split("; ")).toContain("clipboard-write");
+  });
+
+  it("un build alojado tiene portapapeles sólo si el manifiesto lo pide", () => {
+    expect(allowOf(game({ entry: "/games/x/index.html", openSource, permissions: ["clipboard-write"] }))).toContain("clipboard-write");
+  });
+
+  it("passkeys sólo para juegos de Stellar que conectan una wallet", () => {
+    const passkeys = ["publickey-credentials-get", "publickey-credentials-create"];
     for (const w of ["required", "optional"] as const) {
-      expect(allowOf(game({ chain: stellarChain(w) })), w).toEqual(expect.arrayContaining(wallet));
+      expect(allowOf(game({ chain: stellarChain(w) })), w).toEqual(expect.arrayContaining([...passkeys, "clipboard-write"]));
     }
     const none = allowOf(game({ chain: stellarChain("none") }));
     const otherChain = allowOf(game({ chain: { ...stellarChain("required"), name: "Ronin" } }));
-    for (const list of [none, otherChain, allowOf(game())]) for (const p of wallet) expect(list).not.toContain(p);
+    for (const list of [none, otherChain, allowOf(game())]) for (const p of passkeys) expect(list).not.toContain(p);
+  });
+
+  it("no repite permisos", () => {
+    const list = allowOf(game({ chain: stellarChain("required"), permissions: ["clipboard-write"] }));
+    expect(new Set(list).size).toBe(list.length);
   });
 
   it("sensores y pantalla encendida, sólo si el manifiesto los pide", () => {
@@ -143,6 +238,99 @@ describe("a quién se le manda sgh:init", () => {
     const p = framePolicy(game({ messageOrigins: ["no es una url", "data:text/html,x"] }), HUB);
     expect(p.messageOrigins).toEqual(["https://juego.example.com"]);
   });
+
+  it("descarta messageOrigins http: no reciben mensajes ni entran en frame-src", () => {
+    const g = game({ messageOrigins: ["http://www.juego.example.com", "https://www.juego.example.com"] });
+    expect(framePolicy(g, HUB).messageOrigins).toEqual(["https://juego.example.com", "https://www.juego.example.com"]);
+    expect(frameSources([g])).not.toContain("http://www.juego.example.com");
+    expect(initRoute(framePolicy(g, HUB).messageOrigins, "http://www.juego.example.com", true)).toBeNull();
+  });
+});
+
+describe("qué mensajes del iframe acepta el hub", () => {
+  const frame = { id: "ventana del iframe" };
+  const opaque = framePolicy(game({ entry: "/games/x/index.html", openSource }), HUB).messageOrigins;
+  const external = framePolicy(game(), HUB).messageOrigins;
+  const doc = (over: Partial<FrameDocState> = {}): FrameDocState => ({ ...freshFrameDoc(), ...over });
+  const input = (over: Partial<FrameMessageInput> = {}): FrameMessageInput => ({
+    source: frame,
+    frameWindow: frame,
+    origin: OPAQUE_ORIGIN,
+    ports: 1,
+    type: "sgh:ready",
+    messageOrigins: opaque,
+    doc: doc(),
+    ...over,
+  });
+
+  it("sólo de la ventana del iframe", () => {
+    expect(frameMessageDecision(input({ source: { id: "otra ventana" } }))).toEqual({ accept: false });
+    expect(frameMessageDecision(input({ source: null, frameWindow: null }))).toEqual({ accept: false });
+    expect(frameMessageDecision(input({ source: undefined, frameWindow: undefined }))).toEqual({ accept: false });
+  });
+
+  it("sólo de un origen de la política", () => {
+    expect(frameMessageDecision(input({ origin: "https://juego.example.com" }))).toEqual({ accept: false });
+    expect(frameMessageDecision(input({ messageOrigins: external, origin: OPAQUE_ORIGIN }))).toEqual({ accept: false });
+    expect(frameMessageDecision(input({ messageOrigins: external, origin: "https://otro.example.com" }))).toEqual({ accept: false });
+  });
+
+  it("con origen opaco, contesta el primer sgh:ready por el puerto, antes o después del load", () => {
+    for (const loads of [0, 1]) {
+      expect(frameMessageDecision(input({ doc: doc({ loads }) })), String(loads)).toEqual({ accept: true, init: { via: "port" } });
+    }
+    expect(frameMessageDecision(input({ ports: 0 }))).toEqual({ accept: true, init: null });
+  });
+
+  it("con origen opaco, un segundo sgh:ready no recibe los datos del jugador", () => {
+    expect(frameMessageDecision(input({ doc: doc({ readyAnswered: true }) }))).toEqual({ accept: false });
+    expect(frameMessageDecision(input({ doc: doc({ loads: 1, readyAnswered: true }) }))).toEqual({ accept: false });
+  });
+
+  it("con origen opaco, después de un segundo load (el iframe navegó) no se acepta nada", () => {
+    for (const type of ["sgh:ready", "sgh:score", "sgh:gameover", "sgh:record", "sgh:achievement"]) {
+      expect(frameMessageDecision(input({ type, doc: doc({ loads: 2 }) })), type).toEqual({ accept: false });
+      expect(frameMessageDecision(input({ type, doc: doc({ loads: 2, readyAnswered: true }) })), type).toEqual({ accept: false });
+    }
+  });
+
+  it("con origen opaco, los eventos del primer documento pasan", () => {
+    for (const type of ["sgh:score", "sgh:gameover", "sgh:record", "sgh:achievement"]) {
+      expect(frameMessageDecision(input({ type, doc: doc({ loads: 1, readyAnswered: true }) })), type).toEqual({
+        accept: true,
+        init: null,
+      });
+    }
+  });
+
+  it("con origen concreto, cada página del juego vuelve a recibir el init en su origen", () => {
+    const decision = frameMessageDecision(
+      input({ messageOrigins: external, origin: "https://juego.example.com", ports: 0, doc: doc({ loads: 3, readyAnswered: true }) }),
+    );
+    expect(decision).toEqual({ accept: true, init: { via: "origin", targetOrigin: "https://juego.example.com" } });
+  });
+
+  it("el init sale por la ruta elegida y nunca con \"*\"", () => {
+    const win = { postMessage: vi.fn() };
+    const port = { postMessage: vi.fn() };
+    const init = { type: "sgh:init" };
+
+    expect(deliverInit({ via: "origin", targetOrigin: "https://juego.example.com" }, init, win, [port])).toBe(true);
+    expect(win.postMessage).toHaveBeenCalledWith(init, "https://juego.example.com");
+    expect(port.postMessage).not.toHaveBeenCalled();
+
+    win.postMessage.mockClear();
+    expect(deliverInit({ via: "port" }, init, win, [port])).toBe(true);
+    expect(port.postMessage).toHaveBeenCalledWith(init);
+    expect(win.postMessage).not.toHaveBeenCalled();
+
+    port.postMessage.mockClear();
+    expect(deliverInit(null, init, win, [port])).toBe(false);
+    expect(deliverInit({ via: "port" }, init, win, [])).toBe(false);
+    expect(deliverInit({ via: "origin", targetOrigin: "https://juego.example.com" }, init, null, [port])).toBe(false);
+    expect(win.postMessage).not.toHaveBeenCalled();
+    expect(port.postMessage).not.toHaveBeenCalled();
+  });
 });
 
 describe("frame-src de la CSP", () => {
@@ -172,6 +360,14 @@ describe("frame-src de la CSP", () => {
         expect(o.startsWith("https://"), `${g.id}: ${o}`).toBe(true);
       }
       for (const p of g.permissions ?? []) expect(FRAME_PERMISSIONS, `${g.id}: ${p}`).toContain(p);
+    }
+  });
+
+  it("los builds alojados del catálogo apuntan a un archivo, no a una carpeta", () => {
+    for (const g of games) {
+      if (!g.entry.startsWith("/") && g.openSource === undefined) continue;
+      const { pathname } = new URL(g.entry, SITE_URL);
+      expect(pathname, g.id).toMatch(/\/[^/]+\.[a-z0-9]+$/i);
     }
   });
 });

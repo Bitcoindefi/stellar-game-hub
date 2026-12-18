@@ -79,6 +79,13 @@ describe("headers de seguridad", () => {
     expect(csp["frame-ancestors"]).toEqual(["'self'"]);
   });
 
+  it("un origen de juegos separado deja que lo embeba el hub, no sólo él mismo", () => {
+    const hubs = ["https://stellargame.vercel.app", "http://127.0.0.1:3000"];
+    const csp = parse(gamesCsp(hubs));
+    expect(csp["frame-ancestors"]).toEqual(hubs);
+    expect(csp["frame-ancestors"]).not.toContain("'self'");
+  });
+
   it("frame-src del hub sale del catálogo", () => {
     const hub = securityHeaderRules()[1].headers[0].value;
     const katsociety = games.find((g) => g.id === "katsociety")!;

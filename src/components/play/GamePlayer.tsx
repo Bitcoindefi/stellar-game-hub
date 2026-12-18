@@ -7,7 +7,7 @@ import { Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { framePolicy, initRoute } from "@/lib/games/frame-policy";
+import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
@@ -22,7 +22,12 @@ import { reportScore } from "@/lib/rankings/client";
  * ventana del iframe) y por origen: el del juego, los `messageOrigins` del
  * manifiesto, o "null" si el build corre con origen opaco. Los datos del
  * jugador se mandan sólo al origen validado o por el MessagePort del SDK,
- * nunca con targetOrigin "*".
+ * nunca con targetOrigin "*". Con origen opaco se escucha sólo al primer
+ * documento que carga el iframe (ver `frameMessageDecision`).
+ *
+ * El puntaje y el récord aparecen recién cuando el juego da señales del SDK:
+ * un juego marcado con SDK cuyo build todavía no lo carga no muestra un
+ * contador que nunca se mueve.
  *
  * Ranking: cada récord nuevo de un jugador con cuenta se manda a la tabla del
  * juego. Al abrir el juego se manda también el récord que esa cuenta ya tenía
@@ -80,6 +85,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const [slow, setSlow] = useState(false);
   const [hintDismissed, setHintDismissed] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  // El SDK del juego ya habló: recién ahí se muestran puntaje y récord.
+  const [sdkSeen, setSdkSeen] = useState(false);
+  // Cuántos documentos cargó el iframe desde que se asignó el src.
+  const frameDoc = useRef(freshFrameDoc());
   const external = isExternal(game);
   const blocked = game.embeddable === false;
   // El origen del hub decide si un build alojado en otro origen puede llevar
@@ -136,7 +145,9 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // También espera a saber el origen del hub: el sandbox tiene que estar en su
   // valor final antes de navegar, porque se aplica al cargar el documento.
   useEffect(() => {
-    if (open && hubOrigin && frameRef.current) frameRef.current.src = game.entry;
+    if (!open || !hubOrigin || !frameRef.current) return;
+    frameDoc.current = freshFrameDoc();
+    frameRef.current.src = game.entry;
   }, [game.entry, open, hubOrigin]);
 
   useEffect(() => {
@@ -180,18 +191,28 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     };
 
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return;
-      if (!accepted.includes(event.origin)) return;
+      const frameWindow = frameRef.current?.contentWindow ?? null;
+      if (frameWindow === null || event.source !== frameWindow) return;
       const msg = parseHubMessage(event.data);
       if (!msg) return;
+      const decision = frameMessageDecision({
+        source: event.source,
+        frameWindow,
+        origin: event.origin,
+        ports: event.ports.length,
+        type: msg.type,
+        messageOrigins: accepted,
+        doc: frameDoc.current,
+      });
+      if (!decision.accept) return;
+      setSdkSeen(true);
       const { profileId: pid, name, address } = live.current;
 
       switch (msg.type) {
         case "sgh:ready": {
+          frameDoc.current.readyAnswered = true;
           const init = { type: "sgh:init", player: { name, address }, gameId: game.id };
-          const route = initRoute(accepted, event.origin, event.ports.length > 0);
-          if (route?.via === "origin") frameRef.current?.contentWindow?.postMessage(init, route.targetOrigin);
-          else if (route?.via === "port") event.ports[0].postMessage(init);
+          deliverInit(decision.init, init, frameWindow, event.ports);
           break;
         }
         case "sgh:score":
@@ -229,7 +250,9 @@ export function GamePlayer({ game }: { game: GameManifest }) {
     setScore(null);
     setLoaded(false);
     setSlow(false);
-    if (frameRef.current) frameRef.current.src = game.entry;
+    if (!frameRef.current) return;
+    frameDoc.current = freshFrameDoc();
+    frameRef.current.src = game.entry;
   };
 
   return (
@@ -243,7 +266,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         </Link>
         <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
-          {game.sdk && (
+          {game.sdk && sdkSeen && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
                 <dt className="text-faint">{t.score}</dt>
@@ -381,6 +404,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
               onLoad={() => {
                 // El primer load es el del iframe vacío, antes de asignar el src.
                 if (!frameRef.current?.getAttribute("src")) return;
+                frameDoc.current.loads += 1;
                 setLoaded(true);
                 // Los juegos de teclado responden sin que haya que hacer clic primero.
                 frameRef.current?.focus();
