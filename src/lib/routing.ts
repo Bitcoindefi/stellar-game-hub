@@ -18,6 +18,11 @@ export function hubUrl(pathname: string, search: string, siteUrl: string): URL {
   return url;
 }
 
+/** Un archivo adentro de un build alojado (`/games/<id>/<algo>`) o del SDK (`/sdk/<algo>`). */
+export function isBuildFile(pathname: string): boolean {
+  return /^\/games\/[^/]+\/[^/].*$/.test(pathname) || /^\/sdk\/[^/].*$/.test(pathname);
+}
+
 /** Una ruta que el navegador abre como página: no es la API, ni un interno de Next, ni un archivo. */
 export function isPageLoad(pathname: string): boolean {
   return !pathname.startsWith("/api/") && !pathname.startsWith("/_next/") && !/\.\w+$/.test(pathname);
@@ -84,6 +89,12 @@ export async function decideRoute(input: RouteInput): Promise<RouteDecision> {
   // matcher ya no los manda acá, pero si llegan, siguen de largo.
   if (!isPageLoad(pathname)) return { kind: "next" };
 
+  // Un archivo dentro de un build alojado o del SDK aunque no tenga
+  // extensión (LICENSE, LICENCE, COPYING): se sirve tal cual. Sin esto la
+  // redirección de idioma lo mandaba a /es/games/<id>/LICENSE, que es un 404.
+  // `/games/<id>` y `/games/<id>/` sí redirigen: llevan a la ficha del juego.
+  if (isBuildFile(pathname)) return { kind: "next" };
+
   // 4. Idioma.
   const [lang, path] = splitLocale(pathname);
   if (!lang) return { kind: "pick-locale" };
@@ -99,7 +110,7 @@ export async function decideRoute(input: RouteInput): Promise<RouteDecision> {
   return { kind: "next" };
 }
 
-function escapeRegex(text: string) {
+export function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { ORIGINS } from "./src/lib/games/frame-policy";
 import { gamesHostRedirects } from "./src/lib/routing";
-import { securityHeaderRules } from "./src/lib/security-headers";
+import { gamesSandboxRules, securityHeaderRules } from "./src/lib/security-headers";
 import { SITE_URL } from "./src/lib/site";
 
 const nextConfig: NextConfig = {
@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
         dev: process.env.NODE_ENV === "development",
         preview: process.env.VERCEL_ENV === "preview",
       }),
+      // Sandbox obligatorio de los builds alojados: abiertos directo, como
+      // página, corren con origen opaco y no con el del hub.
+      ...gamesSandboxRules(),
       { source: "/games/:path*", headers: cors },
       { source: "/sdk/:path*", headers: cors },
       // El service worker no se cachea: una versión nueva tiene que llegar ya.

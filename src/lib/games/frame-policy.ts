@@ -69,7 +69,8 @@ export const HOSTED_PREFIX = "/games/";
 /** El origen de un documento con sandbox sin allow-same-origin. */
 export const OPAQUE_ORIGIN = "null";
 
-const SANDBOX: Record<FrameProfile, string> = {
+/** El atributo sandbox de cada perfil. Los builds alojados llevan el mismo sandbox también como header (ver security-headers.ts). */
+export const SANDBOX: Record<FrameProfile, string> = {
   external:
     "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox",
   "hosted-opaque": "allow-scripts allow-pointer-lock",

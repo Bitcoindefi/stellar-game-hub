@@ -1,5 +1,6 @@
 import { games } from "./games/catalog";
-import { frameSources, ORIGINS, type OriginConfig } from "./games/frame-policy";
+import { frameSources, ORIGINS, SANDBOX, type OriginConfig } from "./games/frame-policy";
+import { escapeRegex } from "./routing";
 import { passkeyConfig, stellar } from "./stellar/config";
 
 /**
@@ -172,6 +173,40 @@ export function gamesFrameAncestors(config: OriginConfig = ORIGINS): string[] {
   const out = [...config.hubOrigins];
   if (isLoopbackOrigin(config.gamesOrigin)) for (const o of LOOPBACK_HUB) if (!out.includes(o)) out.push(o);
   return out;
+}
+
+/**
+ * El sandbox obligatorio de los builds alojados, como header
+ * `Content-Security-Policy: sandbox ...` (no Report-Only: ahí el navegador
+ * ignora `sandbox`). Es el mismo sandbox que les pone el iframe del launcher,
+ * así que adentro del reproductor no cambia nada. Lo que cambia es abrir
+ * `/games/<id>/index.html` directo, como página: sin el header, el código del
+ * juego correría con el origen del hub y podría leer la sesión del jugador
+ * (localStorage), llamar a la API o usar la passkey del hub. Con el header
+ * corre con origen opaco, igual que en el iframe.
+ *
+ * En el origen de juegos (un alias de este deploy) va con allow-same-origin:
+ * ahí el origen es el de los juegos y les devuelve el storage.
+ *
+ * Esta CSP sólo lleva `sandbox`: frame-ancestors y el resto siguen en
+ * Report-Only.
+ */
+export function gamesSandboxRules(config: OriginConfig = ORIGINS) {
+  const header = (profile: "hosted-opaque" | "hosted-origin") => [
+    { key: "Content-Security-Policy", value: `sandbox ${SANDBOX[profile]}` },
+  ];
+  let host: string | null = null;
+  try {
+    host = config.gamesOrigin ? new URL(config.gamesOrigin).hostname : null;
+  } catch {
+    host = null;
+  }
+  if (!host) return [{ source: "/games/:path*", headers: header("hosted-opaque") }];
+  const onGamesHost = [{ type: "host" as const, value: escapeRegex(host) }];
+  return [
+    { source: "/games/:path*", missing: onGamesHost, headers: header("hosted-opaque") },
+    { source: "/games/:path*", has: onGamesHost, headers: header("hosted-origin") },
+  ];
 }
 
 /** Lo que va en todas las respuestas. */

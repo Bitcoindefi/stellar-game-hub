@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
 import { games } from "@/lib/games/catalog";
-import { BASE_HEADERS, gamesCsp, hubCsp, PERMISSIONS_POLICY, securityHeaderRules } from "@/lib/security-headers";
+import { SANDBOX, type OriginConfig } from "@/lib/games/frame-policy";
+import { BASE_HEADERS, gamesCsp, gamesSandboxRules, hubCsp, PERMISSIONS_POLICY, securityHeaderRules } from "@/lib/security-headers";
 
 /** "a b; c d" -> { a: ["b"], c: ["d"] } */
 function parse(csp: string): Record<string, string[]> {
@@ -95,5 +96,34 @@ describe("headers de seguridad", () => {
   it("next.config aplica estas reglas antes que las propias", async () => {
     const rules = await nextConfig.headers!();
     expect(rules.slice(0, 3).map((r) => r.source)).toEqual(securityHeaderRules().map((r) => r.source));
+  });
+});
+
+describe("sandbox obligatorio de los builds alojados", () => {
+  const HUB_ONLY: OriginConfig = { hubOrigins: ["https://stellargame.vercel.app"], gamesOrigins: [], gamesOrigin: null };
+  const WITH_GAMES: OriginConfig = {
+    hubOrigins: ["https://stellargame.vercel.app"],
+    gamesOrigins: ["https://sgh-juegos.vercel.app"],
+    gamesOrigin: "https://sgh-juegos.vercel.app",
+  };
+
+  it("sin origen de juegos, /games/ va con el mismo sandbox que el iframe opaco y sin allow-same-origin", () => {
+    const rules = gamesSandboxRules(HUB_ONLY);
+    expect(rules).toHaveLength(1);
+    expect(rules[0].source).toBe("/games/:path*");
+    expect(rules[0].headers).toEqual([{ key: "Content-Security-Policy", value: `sandbox ${SANDBOX["hosted-opaque"]}` }]);
+    expect(rules[0].headers[0].value).not.toContain("allow-same-origin");
+    expect(rules[0].headers[0].value).not.toContain("allow-popups");
+    // Es una CSP obligatoria (sandbox no existe en Report-Only) que sólo lleva sandbox.
+    expect(rules[0].headers[0].value).not.toContain(";");
+  });
+
+  it("con origen de juegos: allow-same-origin sólo en el host de juegos; el hub sigue opaco", () => {
+    const [hub, games] = gamesSandboxRules(WITH_GAMES);
+    const host = [{ type: "host", value: "sgh-juegos\\.vercel\\.app" }];
+    expect(hub).toMatchObject({ source: "/games/:path*", missing: host });
+    expect(hub.headers[0].value).toBe(`sandbox ${SANDBOX["hosted-opaque"]}`);
+    expect(games).toMatchObject({ source: "/games/:path*", has: host });
+    expect(games.headers[0].value).toBe(`sandbox ${SANDBOX["hosted-origin"]}`);
   });
 });

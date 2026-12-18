@@ -3,7 +3,7 @@ import { pathToRegexp } from "next/dist/compiled/path-to-regexp";
 import type { OriginConfig } from "@/lib/games/frame-policy";
 import { rankMap } from "@/lib/games/rank";
 import { scorePostAllowed } from "@/lib/rankings/origin";
-import { decideRoute, gamesHostRedirects, hubUrl, isPageLoad, NOT_ON_GAMES_ORIGIN, type RouteInput } from "@/lib/routing";
+import { decideRoute, gamesHostRedirects, hubUrl, isBuildFile, isPageLoad, NOT_ON_GAMES_ORIGIN, type RouteInput } from "@/lib/routing";
 import { gamesCsp, gamesFrameAncestors, securityHeaderRules } from "@/lib/security-headers";
 import { isTakedownCheckedFile, TAKEDOWN_CHECKED_EXT } from "@/lib/takedowns/model";
 import { config as proxyConfig } from "@/proxy";
@@ -99,6 +99,19 @@ describe("el proxy y las bajas", () => {
 
   it("sin prefijo de idioma, el proxy elige el idioma", async () => {
     expect(await decideRoute(input({ pathname: "/explorar" }))).toEqual({ kind: "pick-locale" });
+  });
+
+  it("un archivo sin extensión dentro de un build (LICENSE, LICENCE) se sirve, no va al prefijo de idioma", async () => {
+    for (const pathname of ["/games/evolve/LICENSE", "/games/rompecabezas/LICENCE", "/games/x/doc/COPYING", "/sdk/LICENSE"]) {
+      expect(isBuildFile(pathname), pathname).toBe(true);
+      expect(await decideRoute(input({ pathname })), pathname).toEqual({ kind: "next" });
+      expect(await decideRoute(input({ pathname, host: GAMES_HOST })), pathname).toEqual({ kind: "next" });
+    }
+    // La carpeta de un build sigue llevando a la ficha del juego.
+    for (const pathname of ["/games/hextris", "/games/hextris/"]) {
+      expect(isBuildFile(pathname), pathname).toBe(false);
+      expect(await decideRoute(input({ pathname })), pathname).toEqual({ kind: "pick-locale" });
+    }
   });
 
   it("los builds de prueba (/games/_*) son 404 salvo con los juegos de prueba prendidos", async () => {
