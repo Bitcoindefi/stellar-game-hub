@@ -132,12 +132,18 @@ const hubGames: GameManifest[] = [
   {
     id: "space-tokens",
     title: "Space Tokens",
-    tagline: "Batallas espaciales entre exoplanetas reales de la NASA.",
+    tagline: "Explorá exoplanetas reales de la NASA y tratá con civilizaciones.",
     description:
-      "Acción espacial en 3D: saltás entre estrellas reales de Kepler y TESS, escaneás sus planetas y los defendés de oleadas de corsarios. Los datos de cada planeta son los reales de la NASA. Nació como demo de la charla \"De la idea al MVP con IA\" y es una remake del proyecto de NASA Space Apps.",
-    genres: ["Exploración", "Shooter", "Educativo"],
+      "Exploración espacial en 3D: saltás entre estrellas reales de Kepler y TESS, escaneás sus planetas y descubrís qué dice la NASA de cada uno. En el mapa hay civilizaciones inventadas con fronteras en disputa: aceptás encargos de sus embajadores, sellás pactos y mediás treguas. No hay combate. Los datos de los planetas son los reales de la NASA; las civilizaciones son ficción. Nació como demo de la charla \"De la idea al MVP con IA\" y es una remake del proyecto de NASA Space Apps.",
+    // Desde diciembre de 2026 es exploración y diplomacia: el combate sigue en
+    // su código pero apagado (README de leocagli/spacetokens-3d).
+    genres: ["Exploración", "Estrategia", "Educativo"],
+    // En el deploy de hoy la raíz es una portada ("Iniciar juego") y el juego
+    // vive en /juego. El README del repo ya dice que /juego va a redirigir a
+    // la raíz conservando la query: si pasa, este link sigue andando.
     entry: "https://spacetokens.vercel.app/juego?lang=es",
-    controls: "WASD o flechas para volar, Shift turbo, Espacio o clic para disparar, 1 a 4 cambian de arma, E escanea y M entra a un sistema. En celular, mantené apretado para volar.",
+    controls:
+      "Clic o toque en una estrella para verla y otra vez para saltar; en un planeta, para volar hasta él y escanearlo. WASD o flechas para volar, Shift turbo, E escanea, T tokeniza y M entra al sistema o vuelve al mapa. En celular, mantené apretado para volar y arrastrá el mapa.",
     orientation: "any",
     author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
     license: "Sin licencia publicada",
@@ -149,7 +155,8 @@ const hubGames: GameManifest[] = [
     maxScore: 500_000,
     achievements: [
       { id: "firstConfirmed", title: "Primer planeta confirmado", description: "Escaneaste tu primer planeta confirmado." },
-      { id: "firstRescue", title: "Primer rescate", description: "Liberaste un planeta de los corsarios." },
+      // El id quedó del modo con combate; en el juego hoy es "Primer contacto".
+      { id: "firstRescue", title: "Primer contacto", description: "Abriste relaciones diplomáticas con una civilización." },
       { id: "fiveTokens", title: "Coleccionista", description: "Juntaste 5 tokens de descubrimiento." },
       { id: "allFp", title: "Cazador de falsos positivos", description: "Revisaste todos los falsos positivos del mapa." },
       { id: "firstCatalog", title: "Cartógrafo", description: "Catalogaste un sistema completo." },

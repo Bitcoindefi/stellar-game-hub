@@ -104,13 +104,14 @@ const CATALOG_EN: Record<string, GameText> = {
     features: ["Premium shop in testnet USDC and XLM", "Cosmos Pay payments"],
   },
   "space-tokens": {
-    tagline: "Space battles among real NASA exoplanets.",
+    tagline: "Explore real NASA exoplanets and deal with alien civilizations.",
     description:
-      "3D space action: you jump between real Kepler and TESS stars, scan their planets and defend them from waves of corsairs. Every planet's data is NASA's real data. It began as the demo for the talk \"From idea to MVP with AI\" and is a remake of the NASA Space Apps project.",
-    controls: "WASD or arrows to fly, Shift for boost, Space or click to fire, 1 to 4 switch weapons, E scans and M enters a system. On a phone, press and hold to fly.",
+      "3D space exploration: you jump between real Kepler and TESS stars, scan their planets and find out what NASA says about each one. The map holds made-up civilizations with disputed borders: take on their ambassadors' errands, seal pacts and broker truces. There's no combat. The planets' data is NASA's real data; the civilizations are fiction. It began as the demo for the talk \"From idea to MVP with AI\" and is a remake of the NASA Space Apps project.",
+    controls:
+      "Click or tap a star to see it and again to jump; tap a planet to fly to it and scan it. WASD or arrows to fly, Shift for boost, E scans, T tokenizes and M enters a system or goes back to the map. On a phone, press and hold to fly and drag the map.",
     achievements: {
       firstConfirmed: { title: "First confirmed planet", description: "You scanned your first confirmed planet." },
-      firstRescue: { title: "First rescue", description: "You freed a planet from the corsairs." },
+      firstRescue: { title: "First contact", description: "You opened diplomatic relations with a civilization." },
       fiveTokens: { title: "Collector", description: "You gathered 5 discovery tokens." },
       allFp: { title: "False-positive hunter", description: "You checked every false positive on the map." },
       firstCatalog: { title: "Cartographer", description: "You catalogued a whole system." },

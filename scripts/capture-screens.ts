@@ -71,7 +71,11 @@ const SHOT: Step = { shot: true };
 const RECIPES: Record<string, Step[]> = {
   // El menú de Runa se dibuja en un canvas: no hay texto que buscar.
   runa: [{ clickAt: [0.23, 0.6] }, { wait: 20000 }, SHOT, { hold: ["w", 2500] }, { wait: 1500 }, SHOT],
-  "space-tokens": [{ click: /^despegar$/i }, { wait: 9000 }, SHOT, { hold: ["w", 2000] }, SHOT],
+  // La versión de exploración y diplomacia dice "Jugar" ("Continuar" con una
+  // partida guardada). "Despegar" es el botón de la versión con combate, que
+  // seguía en producción el 2026-12-18: sirve para las dos, pero las capturas
+  // de la versión vieja no van como portada.
+  "space-tokens": [{ click: /^(jugar|continuar|despegar)$/i }, { wait: 9000 }, SHOT, { hold: ["w", 2000] }, SHOT],
   kalien: [{ press: "Enter" }, { wait: 2500 }, { hold: ["ArrowUp", 1200] }, { press: "Space" }, SHOT, { wait: 3000 }, SHOT],
   "kale-grab-rush": [{ press: "Enter" }, { wait: 3000 }, { press: "1" }, { wait: 4000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
   "stellar-poker": [{ clickAt: [0.5, 0.5] }, { wait: 7000 }, SHOT],
