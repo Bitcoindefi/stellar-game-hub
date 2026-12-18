@@ -575,7 +575,8 @@ export const en: Dictionary = {
     afterTitle: "What happens next",
     afterItems: [
       "Within 72 hours of receiving the notice we reply with what we decided: removing the game, fixing its credits or explaining why it stays.",
-      "If the notice is clear, we can take the game down while we review it. Removals apply within minutes, without waiting for a deploy: the page, the launcher and the build stop being served, and the game leaves the store and search.",
+      "If the notice is clear, we can take the game down while we review it. Removals apply within minutes, without waiting for a deploy: the page and the launcher stop being served, and the game leaves the store and search.",
+      "If the hub hosts the game, at that same moment it stops serving the entry page and the large files of its build (.html, .htm, .wasm, .pck and .data), so the game no longer opens. The rest of its files (scripts, images and sound) stay on the server until we remove the build, in the next deploy.",
       "Every notice and every removal is logged with its date.",
     ],
     counterTitle: "If we removed your game",

@@ -579,7 +579,8 @@ export const es = {
     afterTitle: "Qué pasa después",
     afterItems: [
       "Dentro de las 72 horas de recibido el aviso te respondemos con lo que decidimos: sacar el juego, corregir sus créditos o explicarte por qué se queda.",
-      "Si el aviso es claro, podemos sacar el juego mientras lo revisamos. La baja se aplica en minutos, sin esperar un deploy: la ficha, el launcher y el build dejan de servirse, y el juego sale de la tienda y de la búsqueda.",
+      "Si el aviso es claro, podemos sacar el juego mientras lo revisamos. La baja se aplica en minutos, sin esperar un deploy: la ficha y el launcher dejan de servirse, y el juego sale de la tienda y de la búsqueda.",
+      "Si el hub aloja el juego, en ese mismo momento deja de servir la página de entrada y los archivos grandes de su build (.html, .htm, .wasm, .pck y .data), así que el juego ya no abre. El resto de sus archivos (scripts, imágenes y sonido) sigue en el servidor hasta que sacamos el build, en el deploy siguiente.",
       "Cada aviso y cada baja quedan anotados con su fecha.",
     ],
     counterTitle: "Si sacamos tu juego",

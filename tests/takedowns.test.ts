@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getDictionary } from "@/lib/i18n";
 import { parseTakedownArgs, takedownToken } from "@/lib/takedowns/cli";
 import {
   addNotice,
@@ -13,6 +14,7 @@ import {
   parseRemovedResponse,
   removedIds,
   servedOnGamesOrigin,
+  TAKEDOWN_CHECKED_EXT,
 } from "@/lib/takedowns/model";
 import { removedGameIds, resetTakedownCache } from "@/lib/takedowns/store";
 
@@ -269,6 +271,20 @@ describe("el script de bajas", () => {
   it("rechaza lo que no entiende", () => {
     for (const argv of [[], ["borrar", "x"], ["add"], ["add", "a/b"], ["remove"], ["list", "x"], ["note", "x"], ["note", "a/b", "y"], ["note"]]) {
       expect(parseTakedownArgs(argv).ok, argv.join(" ")).toBe(false);
+    }
+  });
+});
+
+describe("lo que /legal/takedown promete de una baja", () => {
+  // El proxy corta con 410 sólo la entrada y los binarios grandes de un build
+  // alojado (TAKEDOWN_CHECKED_EXT); el resto de los archivos sigue público
+  // hasta el deploy que saca el build. La página tiene que decir eso mismo.
+  it("nombra justo las extensiones que corta el proxy, en los dos idiomas", () => {
+    for (const lang of ["es", "en"] as const) {
+      const text = getDictionary(lang).takedown.afterItems.join(" ");
+      for (const ext of TAKEDOWN_CHECKED_EXT) expect(text, `${lang} .${ext}`).toContain(`.${ext}`);
+      expect(text, lang).toMatch(lang === "es" ? /deploy siguiente/ : /next deploy/);
+      expect(text, lang).not.toMatch(/el build dejan? de servirse|the build stop/);
     }
   });
 });
