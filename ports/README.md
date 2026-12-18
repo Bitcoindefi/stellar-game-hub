@@ -22,6 +22,27 @@ commit exacto. Para las licencias GPL, el código fuente correspondiente es el
 original en ese commit más esta carpeta; la ficha de cada juego enlaza las
 dos cosas en "Licencia y código", y /creditos también.
 
+Hex-a-hop es GPL-2.0-or-later, y la GPLv2 sólo cuenta como oferta del código
+la que sale "del mismo lugar" que el binario. Como el original queda en
+SourceForge, el hub distribuye ese build bajo la GPLv3 (6.d permite el código
+en el servidor de otro), lo que el "o posterior" permite: lo dicen
+`NOTICE.txt` y la ficha, y el texto de la GPLv3 va junto al de la GPLv2. Hay
+que vigilar que el commit siga en SourceForge: si se cae, el hub tiene que
+alojar ese código él mismo (decisión del dueño).
+
+### Los links a esta carpeta
+
+"Cómo lo armamos" tiene dos links. El primero es la copia de `ports/<id>/`
+que viaja con el build (`/games/hex-a-hop/port/`, `/games/passage/port/`,
+`/games/pingus/source/`): la sirve el hub y un test revisa que sea igual a
+esta carpeta. El segundo es esta carpeta en GitHub, fija en `PORTS_COMMIT`
+(src/lib/games/ports.ts), el commit que la agregó.
+
+**Al mergear a main:** sin squash ni rebase, para que `PORTS_COMMIT` siga
+existiendo en GitHub. Si la rama se reescribe, cambiar `PORTS_COMMIT` por el
+commit que agregó `ports/` en main (el test "PORTS_COMMIT existe en este
+repo" lo revisa).
+
 | Juego | Original | Commit | Licencia del código |
 |---|---|---|---|
 | `hex-a-hop` | https://sourceforge.net/projects/hexahop/ | `f3fc6e3f4682d8b3dc811849daf420749a136a4a` | GPL-2.0-or-later |
@@ -60,3 +81,23 @@ niega a copiar archivos comprimidos. Después, `pnpm capture:screens <id>` y
   del hub. El mismo cambio está en el `index.html` y en `source/` del build.
 - Los tres: `hosted-shim.js` va primero en `index.html` (lo pone
   `install-port.sh`).
+- Los tres: el reproductor del hub les pasa el idioma de la página como
+  `?lang=es|en`, y los shells lo leen antes que el idioma del navegador.
+  En Hex-a-hop y Passage ese cambio (y en Hex-a-hop, "Cargando..." en
+  español) se hizo a mano en el `index.html` ya compilado, igual que en
+  `shell.html`; el próximo build lo trae solo.
+- Hex-a-hop: `build.sh` copia también el texto de la GPLv3
+  (`licenses/hex-a-hop/COPYING-GPL-3.0.txt`); en el build de
+  `public/games/hex-a-hop/` se copió a mano, de
+  `/usr/share/common-licenses/GPL-3`.
+- Passage: la copia de esta carpeta va en `public/games/passage/port/`
+  (`install-port.sh` la suma si el build no trae una).
+
+## Guardado en IndexedDB
+
+Los tres guardan con IDBFS, en bases de IndexedDB con el nombre del punto
+de montaje (`/home/web_user/.hex-a-hop`, `/settings`, `/pingus-user`). En el
+origen de juegos todos los builds comparten un solo IndexedDB, así que
+`public/sdk/hosted-shim.js` le suma a cada nombre el prefijo `game:<id>:` y
+`indexedDB.databases()` sólo lista las del juego: uno no puede leer ni
+borrar las partidas de otro.

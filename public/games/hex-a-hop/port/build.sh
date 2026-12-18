@@ -98,6 +98,11 @@ em++ -O2 "${PORTS[@]}" "${OBJS[@]}" -o "$DIST/index.html" \
 L=$DIST/licenses
 mkdir -p "$L/hex-a-hop/assets" "$L/third-party"
 cp "$T/COPYING" "$L/hex-a-hop/COPYING-GPL-2.0.txt"
+# The hub distributes this build under GPLv3 ("version 2 or later"), so the
+# GPLv3 text ships too (Debian/Ubuntu base-files has it).
+GPL3_TEXT=${GPL3_TEXT:-/usr/share/common-licenses/GPL-3}
+[ -f "$GPL3_TEXT" ] || { echo "no GPLv3 text at $GPL3_TEXT (set GPL3_TEXT)" >&2; exit 1; }
+cp "$GPL3_TEXT" "$L/hex-a-hop/COPYING-GPL-3.0.txt"
 cp "$T/AUTHORS" "$T/README" "$L/hex-a-hop/"
 cp "$T/debian/copyright" "$L/hex-a-hop/copyright-debian.txt"
 for f in "${FREEDATA[@]}"; do

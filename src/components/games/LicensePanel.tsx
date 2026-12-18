@@ -43,6 +43,11 @@ export function LicensePanel({ game, t }: { game: GameManifest; t: Dictionary })
             {info.buildScriptsUrl && (
               <Item label={p.buildScripts}>
                 <Ext href={info.buildScriptsUrl}>{p.buildScriptsLink}</Ext>
+                {info.buildScriptsRepoUrl && (
+                  <span className="mt-0.5 block">
+                    <Ext href={info.buildScriptsRepoUrl}>{p.buildScriptsRepoLink}</Ext>
+                  </span>
+                )}
               </Item>
             )}
           </dl>

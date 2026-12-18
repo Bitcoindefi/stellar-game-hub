@@ -502,6 +502,7 @@ export const en: Dictionary = {
     sourceLink: "See the code of this build",
     buildScripts: "How we built it",
     buildScriptsLink: "Build scripts and patches",
+    buildScriptsRepoLink: "The same files on GitHub",
     license: "License",
     code: "Source code",
     noCode: "No public code",

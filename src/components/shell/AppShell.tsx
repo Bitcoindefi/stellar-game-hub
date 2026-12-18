@@ -5,10 +5,11 @@ import { Logo } from "@/components/Logo";
 import { ConnectButton } from "@/components/auth/ConnectButton";
 import { CoverArt } from "@/components/games/CoverArt";
 import { useRecentGames } from "@/components/games/ContinuePlaying";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Link } from "@/components/i18n/Link";
 import { getGame } from "@/lib/games/catalog";
+import { localize } from "@/lib/games/i18n";
 import { isOtherChain, section } from "@/lib/games/labels";
 import type { GameManifest } from "@/lib/games/types";
 import { splitLocale } from "@/lib/i18n/config";
@@ -36,6 +37,7 @@ function activeHref(path: string, game: GameManifest | undefined): string {
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useT();
+  const lang = useLang();
   const [, path] = splitLocale(usePathname());
 
   // En la ficha de un juego, la barra del celular es "volver + título".
@@ -141,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                 <path d="M15 5l-7 7 7 7" />
               </svg>
-              <span className="truncate text-base font-semibold">{openGame.title}</span>
+              <span className="truncate text-base font-semibold">{localize(openGame, lang).title}</span>
             </Link>
           ) : (
             <Link href="/" className="md:hidden" aria-label={t.nav.home}>
@@ -219,6 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /** Lo último que jugó, a un clic del launcher. */
 function QuickLaunch() {
   const t = useT();
+  const lang = useLang();
   const { recent } = useRecentGames(5);
   if (recent.length === 0) return null;
 
@@ -226,7 +229,7 @@ function QuickLaunch() {
     <div className="mt-6 min-h-0 px-3">
       <p className="px-3 pb-2 text-[0.8125rem] text-faint">{t.nav.quickLaunch}</p>
       <ul className="flex flex-col gap-0.5">
-        {recent.map((g) => (
+        {recent.map((game) => localize(game, lang)).map((g) => (
           <li key={g.id}>
             <Link
               href={`/play/${g.id}`}

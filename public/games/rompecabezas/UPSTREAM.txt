@@ -15,7 +15,7 @@ Cómo se rehace:
 Cambios del hub:
   - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
   - Suma index.html, propio del hub (MIT), para elegir un rompecabezas.
-  - Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). "Full instructions" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas.
+  - Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). "Full instructions" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas y carga /sdk/hosted-shim.js, así sus links a otros sitios se abren en otra pestaña.
   - "Back" vuelve al índice del hub.
 
 El diff exacto está en hub-changes.patch, junto a este archivo.

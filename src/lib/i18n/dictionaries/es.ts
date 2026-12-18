@@ -506,6 +506,7 @@ export const es = {
     sourceLink: "Ver el código de este build",
     buildScripts: "Cómo lo armamos",
     buildScriptsLink: "Scripts y parches del build",
+    buildScriptsRepoLink: "Los mismos archivos en GitHub",
     license: "Licencia",
     code: "Código fuente",
     noCode: "Sin código público",

@@ -121,6 +121,11 @@ const RECIPES: Record<string, Step[]> = {
  * Pasos que van antes de la primera captura, también en la del celular:
  * para que ninguna muestre una pantalla previa al juego (el lanzador HTML de
  * Neverball, el diálogo de sonido de A Dark Room).
+ *
+ * Ojo con Neverball: el menú muestra abajo una frase al azar, y alguna nombra
+ * otro juego ("Not compatible with Minecraft"). Una captura de la tienda no
+ * puede nombrar una marca ajena: si sale una así, repetir la captura o tapar
+ * esa franja (las de 2026-12-18 se taparon con la franja de arriba, espejada).
  */
 const BEFORE_FIRST: Record<string, Step[]> = {
   neverball: [{ click: /^play now$/i }, { wait: 35000 }],

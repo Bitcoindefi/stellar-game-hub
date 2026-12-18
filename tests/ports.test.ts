@@ -6,7 +6,7 @@ import { games } from "@/lib/games/catalog";
 import { creditsProblems } from "@/lib/games/credits";
 import { EN, localize } from "@/lib/games/i18n";
 import { requiresSourceOffer, section } from "@/lib/games/labels";
-import { portGames, portScriptsUrl, PORTS_COMMIT } from "@/lib/games/ports";
+import { portGames, portScriptsUrl, portServedScripts, PORTS_COMMIT } from "@/lib/games/ports";
 import { getDictionary } from "@/lib/i18n";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -39,7 +39,7 @@ describe("ports web no oficiales", () => {
   it("cada build trae su entrada, sus licencias y el shim antes que cualquier script", () => {
     for (const g of portGames) {
       const info = g.openSource!;
-      for (const url of [g.entry, info.licenseTextUrl, info.assetsLicenseUrl, g.licenseUrl].filter((u): u is string => !!u?.startsWith("/"))) {
+      for (const url of [g.entry, info.licenseTextUrl, info.assetsLicenseUrl, info.buildScriptsUrl, g.licenseUrl].filter((u): u is string => !!u?.startsWith("/"))) {
         expect(existsSync(local(url)), `${g.id}: ${url}`).toBe(true);
         expect(url, `${g.id}: ${url}`).toMatch(/\.(html|txt)$/);
       }
@@ -92,12 +92,16 @@ describe("el código de los ports (decisión del dueño, 2026-12-18)", () => {
     }
   });
 
-  it("la ficha enlaza el commit exacto del original y ports/<id>/ fijo en un commit del hub", () => {
+  it("la ficha enlaza el commit exacto del original, la copia de ports/<id>/ que sirve el hub y la del repo", () => {
     for (const g of portGames) {
       const info = g.openSource!;
       expect(info.sourceUrl, g.id).toContain(info.commit!);
-      expect(info.buildScriptsUrl, g.id).toBe(portScriptsUrl(g.id));
-      expect(info.buildScriptsUrl, g.id).toContain(`/tree/${PORTS_COMMIT}/ports/${g.id}`);
+      // Primero la copia servida: no depende de que PORTS_COMMIT llegue a GitHub.
+      expect(info.buildScriptsUrl, g.id).toBe(portServedScripts[g.id]);
+      expect(info.buildScriptsUrl, g.id).toMatch(new RegExp(`^/games/${g.id}/`));
+      expect(existsSync(local(info.buildScriptsUrl!)), g.id).toBe(true);
+      expect(info.buildScriptsRepoUrl, g.id).toBe(portScriptsUrl(g.id));
+      expect(info.buildScriptsRepoUrl, g.id).toContain(`/tree/${PORTS_COMMIT}/ports/${g.id}`);
     }
     const gpl = portGames.filter((g) => requiresSourceOffer(g.openSource!.codeLicense)).map((g) => g.id);
     expect(gpl.sort()).toEqual(["hex-a-hop", "pingus"]);
@@ -117,7 +121,8 @@ describe("el código de los ports (decisión del dueño, 2026-12-18)", () => {
   });
 
   it("las copias del código que viajan con el build son iguales a ports/<id>/", () => {
-    const copies: Record<string, string> = { "hex-a-hop": "/games/hex-a-hop/port", pingus: "/games/pingus/source" };
+    const copies: Record<string, string> = { "hex-a-hop": "/games/hex-a-hop/port", passage: "/games/passage/port", pingus: "/games/pingus/source" };
+    expect(Object.keys(copies).sort()).toEqual(portGames.map((g) => g.id).sort());
     for (const [id, copy] of Object.entries(copies)) {
       const dir = path.join(ROOT, "ports", id);
       for (const f of files(dir)) {
@@ -127,6 +132,28 @@ describe("el código de los ports (decisión del dueño, 2026-12-18)", () => {
     }
     expect(readFileSync(local("/games/hex-a-hop/NOTICE.txt"), "utf8")).toBe(readFileSync(path.join(ROOT, "ports/hex-a-hop/NOTICE.txt"), "utf8"));
     expect(readFileSync(local("/games/hex-a-hop/NOTICE.txt"), "utf8")).not.toMatch(/tar\.gz|tarball/);
+  });
+});
+
+describe("Hex-a-hop se distribuye bajo la GPLv3 (decisión del dueño 3: el código está en otro servidor)", () => {
+  const hex = portGames.find((g) => g.id === "hex-a-hop")!;
+
+  it("trae el texto de la GPLv3 junto al de la GPLv2, y NOTICE.txt lo dice", () => {
+    const dir = local("/games/hex-a-hop/licenses/hex-a-hop");
+    // El COPYING del original: la GPLv2 (sin su encabezado, que upstream no trae).
+    expect(readFileSync(path.join(dir, "COPYING-GPL-2.0.txt"), "utf8")).toContain("Copyright (C) 1989, 1991 Free Software Foundation");
+    const v3 = readFileSync(path.join(dir, "COPYING-GPL-3.0.txt"), "utf8");
+    expect(v3).toContain("Version 3, 29 June 2007");
+    expect(v3).toContain("END OF TERMS AND CONDITIONS");
+    const notice = readFileSync(local("/games/hex-a-hop/NOTICE.txt"), "utf8");
+    expect(notice).toMatch(/General Public\s+License, version 3/);
+    expect(notice).toContain("licenses/hex-a-hop/COPYING-GPL-3.0.txt");
+    expect(notice).toContain(hex.openSource!.commit!);
+  });
+
+  it("la ficha lo aclara en los dos idiomas", () => {
+    expect(hex.openSource!.codeLicenseNote).toMatch(/GPL-3\.0/);
+    expect(localize(hex, "en").openSource!.codeLicenseNote).toMatch(/under GPL-3\.0/);
   });
 });
 

@@ -176,6 +176,18 @@ export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): s
   return game.entry;
 }
 
+/**
+ * La URL que carga el reproductor: playEntry y, en un port web (que sirve el
+ * hub), el idioma de la página como ?lang=es|en. Los shells de los ports lo
+ * leen antes que el idioma del navegador: /es/play/pingus arranca en español
+ * aunque el navegador esté en inglés.
+ */
+export function playerUrl(game: GameManifest, lang: string, config: OriginConfig = ORIGINS): string {
+  const entry = playEntry(game, config);
+  if (game.origin !== "port" || !game.entry.startsWith(HOSTED_PREFIX)) return entry;
+  return `${entry}${entry.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}`;
+}
+
 const isAbsolute = (url: string) => /^https?:\/\//.test(url);
 
 /**
@@ -308,12 +320,18 @@ export type FrameMessageDecision = { accept: false } | { accept: true; init: Ini
  *    es de un documento nuevo que llegó antes de su `load`.
  * Con un origen concreto no hacen falta esas dos reglas: el origen ya dice
  * quién es, y un juego que pasa de una página a otra vuelve a pedir el init.
+ *
+ * "sgh:open" (un link del juego, ver public/sdk/hosted-shim.js) no es una
+ * señal del SDK y pasa también desde una página posterior del mismo marco
+ * (el índice de Rompecabezas abre js/net.html, y de ahí doc/net.html): el
+ * hub igual revisa la URL (openableUrl), pide un gesto del jugador y la abre
+ * con noopener, así que no le da nada al documento que la pide.
  */
 export function frameMessageDecision(input: FrameMessageInput): FrameMessageDecision {
   const { source, frameWindow, origin, ports, type, messageOrigins, doc } = input;
   if (frameWindow == null || source !== frameWindow) return { accept: false };
   if (!messageOrigins.includes(origin)) return { accept: false };
-  if (origin === OPAQUE_ORIGIN) {
+  if (origin === OPAQUE_ORIGIN && type !== "sgh:open") {
     if (doc.loads > 1) return { accept: false };
     if (type === "sgh:ready" && doc.readyAnswered) return { accept: false };
   }

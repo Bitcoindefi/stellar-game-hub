@@ -712,6 +712,10 @@ def puzzles_docs(out: Path):
         if found != 1:
             raise SystemExit(f"doc/{page.name}: no encontré el <body>")
         page.write_text(new, encoding="utf-8")
+        # El shim también va en el manual: sus links a otros sitios (nikoli,
+        # janko, chiark) se le piden al hub, que los abre en otra pestaña, en
+        # vez de cargar ese sitio adentro del reproductor.
+        insert_shim(out, f"doc/{page.name}")
 
 
 add(
@@ -733,7 +737,7 @@ add(
         post=puzzles_docs,
         changes=[
             "Suma index.html, propio del hub (MIT), para elegir un rompecabezas.",
-            "Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). \"Full instructions\" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas.",
+            "Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). \"Full instructions\" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas y carga /sdk/hosted-shim.js, así sus links a otros sitios se abren en otra pestaña.",
             "\"Back\" vuelve al índice del hub.",
         ],
         notes=[

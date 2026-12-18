@@ -44,7 +44,9 @@
 <script>
 (function () {
   'use strict';
-  var es = /^es\b/i.test(navigator.language || '');
+  // Language: ?lang=es|en (the hub passes it), else the browser language.
+  var langParam = /[?&]lang=(es|en)\b/i.exec(location.search || '');
+  var es = langParam ? langParam[1].toLowerCase() === 'es' : /^es\b/i.test(navigator.language || '');
   document.documentElement.lang = es ? 'es' : 'en';
   var T = es
     ? { up: 'Arriba', left: 'Izquierda', down: 'Abajo', right: 'Derecha',

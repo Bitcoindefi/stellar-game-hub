@@ -4,8 +4,9 @@
 #   ports/install-port.sh <id> <carpeta dist del build>
 #
 # Reemplaza la carpeta entera, suma public/sdk/hosted-shim.js como primer
-# script de index.html (como en todo build alojado) y deja los archivos sin
-# permiso de ejecución. Se niega a copiar tarballs: el código del original se
+# script de index.html (como en todo build alojado), suma la copia de
+# ports/<id>/ si el build no trae una y deja los archivos sin permiso de
+# ejecución. Se niega a copiar tarballs: el código del original se
 # enlaza por su commit, no se sube (ver ports/README.md).
 set -euo pipefail
 
@@ -23,6 +24,14 @@ fi
 rm -rf "$DEST"
 mkdir -p "$DEST"
 cp -r "$DIST/." "$DEST/"
+
+# ports/<id>/ viaja con el build: "Cómo lo armamos" enlaza esa copia, que
+# sirve el hub (ver portServedScripts en src/lib/games/ports.ts). Hex-a-hop
+# la trae en port/ y Pingus en source/ (las arman sus build.sh); si no hay
+# ninguna, va en port/.
+if [ ! -d "$DEST/port" ] && [ ! -d "$DEST/source" ]; then
+  cp -r "$HUB/ports/$ID" "$DEST/port"
+fi
 
 python3 - "$DEST/index.html" <<'PY'
 import sys

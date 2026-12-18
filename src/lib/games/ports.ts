@@ -16,13 +16,29 @@ import type { GameManifest } from "./types";
  */
 
 /**
- * El commit del repo del hub que agregó `ports/<id>/`. Los links a los
- * scripts del build van fijos a ese commit, no a una rama que se mueve.
+ * El commit del repo del hub que agregó `ports/<id>/`. El segundo link a los
+ * scripts del build va fijo a ese commit, no a una rama que se mueve.
+ *
+ * Ojo al mergear: si feature/hub-general se rebasea o se squashea, este
+ * commit puede no quedar en GitHub. Entonces hay que cambiarlo por el commit
+ * que agregó ports/ en main (ver ports/README.md). El primer link no depende
+ * de esto: es la copia que sirve el hub junto al build.
  */
 export const PORTS_COMMIT = "f2c0f8d76e857b2d0885c45a1ea35f5b25dd326f";
 
 /** La carpeta `ports/<id>/` del repo del hub, en `PORTS_COMMIT`. */
 export const portScriptsUrl = (id: string) => `${HUB_REPO}/tree/${PORTS_COMMIT}/ports/${id}`;
+
+/**
+ * La copia de `ports/<id>/` que sirve el hub junto al build (un test revisa
+ * que sea igual): el primer link de "Cómo lo armamos". Hex-a-hop y Passage la
+ * llevan en port/; Pingus en source/, con una página que lista los archivos.
+ */
+export const portServedScripts: Record<string, string> = {
+  "hex-a-hop": "/games/hex-a-hop/port/UPSTREAM.txt",
+  passage: "/games/passage/port/UPSTREAM.txt",
+  pingus: "/games/pingus/source/index.html",
+};
 
 const HEXAHOP = {
   site: "https://hexahop.sourceforge.net",
@@ -56,12 +72,19 @@ export const portGames: GameManifest[] = [
       upstreamUrl: HEXAHOP.project,
       commit: HEXAHOP.commit,
       codeLicense: "GPL-2.0-or-later",
+      // GPLv2 sólo acepta ofrecer el código "desde el mismo lugar" que el
+      // binario; la GPLv3 (6.d) permite un servidor de otro. Por eso el build
+      // se distribuye bajo la GPLv3, que el "o posterior" permite, y su texto
+      // va junto al de la GPLv2.
+      codeLicenseNote:
+        "El hub distribuye este build web bajo la GPL-3.0, como permite la cláusula \"versión 2 o posterior\". El código fuente correspondiente es el original en el commit enlazado más los scripts y parches del build.",
       licenseTextUrl: "/games/hex-a-hop/licenses/hex-a-hop/COPYING-GPL-2.0.txt",
       assetsLicense:
         "Gráficos y niveles: GPL-2.0-or-later. Música y sonidos: CC BY-SA 3.0, CC BY 3.0 o dominio público, con el autor de cada uno en NOTICE.txt",
       assetsLicenseUrl: "/games/hex-a-hop/NOTICE.txt",
       sourceUrl: `https://sourceforge.net/p/hexahop/code/ci/${HEXAHOP.commit}/tree/`,
-      buildScriptsUrl: portScriptsUrl("hex-a-hop"),
+      buildScriptsUrl: portServedScripts["hex-a-hop"],
+      buildScriptsRepoUrl: portScriptsUrl("hex-a-hop"),
       port: true,
     },
     sdk: false,
@@ -94,7 +117,8 @@ export const portGames: GameManifest[] = [
       licenseTextUrl: "/games/passage/LICENSES.txt",
       assetsLicense: "Dominio público (música, gráficos y fuentes del autor)",
       sourceUrl: `${PASSAGE.repo}/tree/${PASSAGE.commit}`,
-      buildScriptsUrl: portScriptsUrl("passage"),
+      buildScriptsUrl: portServedScripts["passage"],
+      buildScriptsRepoUrl: portScriptsUrl("passage"),
       port: true,
     },
     sdk: false,
@@ -129,7 +153,8 @@ export const portGames: GameManifest[] = [
         "GPL-3.0-or-later como el repositorio (cada nivel lo declara; imágenes, sonido y música no traen otra licencia). Fuentes: SIL OFL 1.1",
       assetsLicenseUrl: "/games/pingus/licenses/Pingus-AUTHORS.txt",
       sourceUrl: `${PINGUS.repo}/tree/${PINGUS.commit}`,
-      buildScriptsUrl: portScriptsUrl("pingus"),
+      buildScriptsUrl: portServedScripts["pingus"],
+      buildScriptsRepoUrl: portScriptsUrl("pingus"),
       port: true,
     },
     sdk: false,
@@ -157,6 +182,8 @@ export const PORTS_EN: Record<
       "A logic puzzle: each green tile breaks when you jump off it, and to clear the level you must break them all without getting stuck. Then come ice, trampolines, lifts and lasers that change the path. Over a hundred handmade levels, a map to pick the next one and undo for every jump. It's an unofficial web port of Tom Beaumont's game.",
     controls: "Click or tap a neighbouring tile to jump, or use the Q, W, E, A, S and D keys. Undo: U, Backspace or right-click. Menu: Escape or middle-click.",
     holder: "Tom Beaumont and the Hex-a-hop contributors",
+    codeLicenseNote:
+      "The hub distributes this web build under GPL-3.0, as the \"version 2 or later\" clause allows. Its Corresponding Source is the upstream code at the linked commit plus the build scripts and patches.",
     assetsLicense:
       "Graphics and levels: GPL-2.0-or-later. Music and sounds: CC BY-SA 3.0, CC BY 3.0 or public domain, each with its author in NOTICE.txt",
   },

@@ -91,6 +91,11 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
                       {info.buildScriptsUrl && (
                         <Row label={p.buildScripts}>
                           <Ext href={info.buildScriptsUrl}>{p.buildScriptsLink}</Ext>
+                          {info.buildScriptsRepoUrl && (
+                            <span className="mt-0.5 block">
+                              <Ext href={info.buildScriptsRepoUrl}>{p.buildScriptsRepoLink}</Ext>
+                            </span>
+                          )}
                         </Row>
                       )}
                     </dl>

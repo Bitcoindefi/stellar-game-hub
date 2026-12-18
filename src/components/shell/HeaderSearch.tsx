@@ -6,7 +6,7 @@ import { CoverArt } from "@/components/games/CoverArt";
 import { useLang, useLocalePath, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { generalGames, otherChainGames, searchGames, stellarWeb3Games } from "@/lib/games/catalog";
-import { genreLabel } from "@/lib/games/i18n";
+import { genreLabel, localize } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
 import { splitLocale } from "@/lib/i18n/config";
 import { useRemovedGames } from "@/lib/takedowns/client";
@@ -164,7 +164,7 @@ export function HeaderSearch() {
                     <CoverArt game={g} shape="tall" alt="" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{g.title}</span>
+                    <span className="block truncate text-sm font-medium">{localize(g, lang).title}</span>
                     <span className="block truncate text-[0.8125rem] text-muted">
                       {isWeb3(g) && g.chain ? `${t.chip.web3(g.chain.name)}, ` : ""}
                       {g.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}

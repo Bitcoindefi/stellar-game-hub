@@ -1,0 +1,63 @@
+Passage web port: upstream sources
+==================================
+
+Game:     Passage, by Jason Rohrer (2007)
+Page:     http://hcsoftware.sourceforge.net/passage/
+Repo:     https://github.com/jasonrohrer/passage
+Commit:   2f713f261dc907f6feda106ebbee0464eeab791d
+          (2017-10-11 "Exported latest revision from sourceforge cvs,
+          discarding history.", the author's own export)
+Licence:  public domain (code, music, graphics, fonts)
+
+Library:  minorGems, by Jason Rohrer
+Repo:     https://github.com/jasonrohrer/minorGems
+Commit:   2e89fd7d1ffc8bc65d545e0082b62c53799acdf2 (2026-12-10)
+Licence:  public domain (no_copyright.txt); formats/miniz.c is MIT
+
+Toolchain: Emscripten 7.0.5 (emsdk tag 7.0.5,
+          emscripten 8a4769663e53a3b44b1da03809cb079b45e032a4),
+          built-in SDL 1 emulation (no SDL2 port), single-threaded wasm.
+
+How to rebuild
+--------------
+  source /root/emsdk/emsdk_env.sh
+  ./build.sh            # writes ../dist
+
+build.sh fetches both repositories at the commits above (shallow fetch by
+commit), extracts them with `git archive`, applies patches/*.patch with
+`patch -p1` from the folder holding passage/ and minorGems/, compiles the
+same source lists as gameSource/Makefile.all and links with the web shell
+(web/shell.html) and persistence code (web/pre.js).
+
+What the patch changes (patches/0001-passage-web.patch, game.cpp only,
+everything inside #ifdef __EMSCRIPTEN__ so desktop builds are unchanged)
+-----------------------------------------------------------------------
+- Key state is read from JavaScript (Module.passageKeyState). Emscripten's
+  SDL 1 key table cannot be indexed with the SDL 1.3 arrow keycodes.
+  The on-screen touch d-pad writes to the same state.
+- The title screen waits by polling events and yielding with
+  emscripten_sleep() instead of blocking in SDL_WaitEvent(); a key, a
+  click or a tap starts the game.
+- The 15 fps frame limiter yields with emscripten_sleep() (ASYNCIFY).
+- The b (blow-up) and f (fullscreen) keys are left out: the page scales
+  the canvas to the frame.
+- q, Escape and window close return to the title instead of quitting.
+
+make_patch.py regenerates the patch from a pristine game.cpp and asserts
+that every anchor matches exactly once.
+
+Saving
+------
+Passage keeps no progress and no score table. Its settings folder
+(/settings, read through minorGems SettingsManager) is an IDBFS mount
+synced on start and on pagehide; defaults come from the data package. If
+IndexedDB is unavailable (private modes, quota errors) the game runs with
+the settings in memory.
+
+Embedding
+---------
+Meant for an iframe on its own origin with
+sandbox="allow-scripts allow-same-origin". In an opaque sandbox (no
+allow-same-origin) index.data and index.wasm become cross-origin fetches:
+without Access-Control-Allow-Origin on the game origin they are blocked and
+the page shows its "could not load" message instead of the game.

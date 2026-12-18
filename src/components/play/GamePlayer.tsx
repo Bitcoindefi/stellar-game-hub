@@ -5,9 +5,9 @@ import { isExternal, type GameManifest } from "@/lib/games/types";
 import { CoverArt } from "@/components/games/CoverArt";
 import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playEntry } from "@/lib/games/frame-policy";
+import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { parseHubMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
@@ -77,6 +77,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const { session, profile, profileId, ready } = useAuth();
   const dict = useT();
+  const lang = useLang();
   const t = dict.play;
   const formatScore = useCallback((n: number) => n.toLocaleString(dict.locale), [dict.locale]);
   const progress = usePlayerProgress(profileId)[game.id];
@@ -91,8 +92,9 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const frameDoc = useRef(freshFrameDoc());
   const external = isExternal(game);
   const blocked = game.embeddable === false;
-  // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry).
-  const src = playEntry(game);
+  // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry),
+  // y un port web recibe el idioma de la página (ver playerUrl).
+  const src = playerUrl(game, lang);
   // El origen del hub decide si un build alojado en otro origen puede llevar
   // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
   const hubOrigin = useSyncExternalStore(noopSubscribe, readOrigin, noOrigin);

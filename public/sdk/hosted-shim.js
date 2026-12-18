@@ -15,6 +15,11 @@
  *    suyo, y key(), length y las claves que ve son sólo las suyas.
  *    Un error de cuota al guardar no apaga el storage de verdad: sólo un
  *    SecurityError al leer manda al storage en memoria.
+ *    IndexedDB, lo mismo: los ports y Neverball guardan con IDBFS en bases
+ *    con el nombre del punto de montaje ("/settings", "/pingus-user"), que
+ *    en el origen de juegos compartirían todos. open() y deleteDatabase()
+ *    les suman el prefijo "game:<id>:" y databases() lista sólo las del
+ *    juego. Lo único que se nota desde el juego es db.name, con el prefijo.
  *
  * 2. Pedidos. Con origen opaco, todo pedido a los archivos del propio juego
  *    es de otro origen. jQuery no se da cuenta (compara con location) y le
@@ -171,6 +176,54 @@
       /* no se pudo reemplazar: el juego verá el storage de siempre */
     }
   });
+
+  var idb = null;
+  try {
+    idb = win.indexedDB || null;
+  } catch {
+    idb = null;
+  }
+  if (idb && typeof idb.open === "function" && typeof idb.deleteDatabase === "function") {
+    var idbOpen = idb.open;
+    var idbDelete = idb.deleteDatabase;
+    var idbList = idb.databases;
+    try {
+      Object.defineProperty(idb, "open", {
+        configurable: true,
+        writable: true,
+        value: function (name, version) {
+          return arguments.length > 1 ? idbOpen.call(idb, prefix + String(name), version) : idbOpen.call(idb, prefix + String(name));
+        },
+      });
+      Object.defineProperty(idb, "deleteDatabase", {
+        configurable: true,
+        writable: true,
+        value: function (name) {
+          return idbDelete.call(idb, prefix + String(name));
+        },
+      });
+      if (typeof idbList === "function") {
+        Object.defineProperty(idb, "databases", {
+          configurable: true,
+          writable: true,
+          value: function () {
+            return idbList.call(idb).then(function (list) {
+              return list
+                .filter(function (d) {
+                  return d && typeof d.name === "string" && d.name.indexOf(prefix) === 0;
+                })
+                .map(function (d) {
+                  return { name: d.name.slice(prefix.length), version: d.version };
+                });
+            });
+          },
+        });
+      }
+      patched.push("indexedDB:scoped");
+    } catch {
+      /* no se pudo reemplazar: el juego verá el IndexedDB de siempre */
+    }
+  }
 
   var cookieWorks = true;
   try {

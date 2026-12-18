@@ -13,6 +13,7 @@ import {
   initRoute,
   isHubOrigin,
   parseOriginList,
+  playerUrl,
   secureOrigin,
   usesStellarWallet,
   type FrameDocState,
@@ -300,6 +301,25 @@ describe("qué mensajes del iframe acepta el hub", () => {
     }
   });
 
+  it("con origen opaco, sgh:open (un link del juego) pasa también desde una página posterior", () => {
+    // El índice de Rompecabezas abre js/net.html: el iframe ya va por el segundo load.
+    for (const loads of [1, 2, 5]) {
+      expect(frameMessageDecision(input({ type: "sgh:open", ports: 0, doc: doc({ loads, readyAnswered: true }) })), String(loads)).toEqual({
+        accept: true,
+        init: null,
+      });
+    }
+    // Pero sólo de la ventana del iframe y de un origen de la política.
+    expect(frameMessageDecision(input({ type: "sgh:open", source: { id: "otra" }, doc: doc({ loads: 2 }) }))).toEqual({ accept: false });
+    expect(frameMessageDecision(input({ type: "sgh:open", origin: "https://otro.example.com", doc: doc({ loads: 2 }) }))).toEqual({
+      accept: false,
+    });
+    // Las señales del SDK de esa página siguen sin pasar.
+    for (const type of ["sgh:ready", "sgh:score"]) {
+      expect(frameMessageDecision(input({ type, doc: doc({ loads: 2 }) })), type).toEqual({ accept: false });
+    }
+  });
+
   it("con origen opaco, los eventos del primer documento pasan", () => {
     for (const type of ["sgh:score", "sgh:gameover", "sgh:record", "sgh:achievement"]) {
       expect(frameMessageDecision(input({ type, doc: doc({ loads: 1, readyAnswered: true }) })), type).toEqual({
@@ -375,5 +395,29 @@ describe("frame-src de la CSP", () => {
       const { pathname } = new URL(g.entry, SITE_URL);
       expect(pathname, g.id).toMatch(/\/[^/]+\.[a-z0-9]+$/i);
     }
+  });
+});
+
+describe("la URL del reproductor", () => {
+  const port = game({ id: "pingus", entry: "/games/pingus/index.html", origin: "port" });
+
+  it("un port web recibe el idioma de la página", () => {
+    const none: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [] };
+    expect(playerUrl(port, "es", none)).toBe("/games/pingus/index.html?lang=es");
+    expect(playerUrl(port, "en", none)).toBe("/games/pingus/index.html?lang=en");
+    expect(playerUrl(port, "en", { ...WITH_GAMES, gamesOrigin: GAMES })).toBe(`${GAMES}/games/pingus/index.html?lang=en`);
+  });
+
+  it("los demás juegos cargan su entrada tal cual", () => {
+    const hosted = game({ id: "2048", entry: "/games/2048/index.html", origin: "third-party" });
+    expect(playerUrl(hosted, "en", ORIGINS)).toBe(hosted.entry);
+    const external = game();
+    expect(playerUrl(external, "en", ORIGINS)).toBe(external.entry);
+  });
+
+  it("los tres ports del catálogo llevan el idioma", () => {
+    const ports = games.filter((g) => g.origin === "port");
+    expect(ports.map((g) => g.id).sort()).toEqual(["hex-a-hop", "passage", "pingus"]);
+    for (const g of ports) expect(playerUrl(g, "es", ORIGINS), g.id).toMatch(/\?lang=es$/);
   });
 });

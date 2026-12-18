@@ -20,6 +20,11 @@
   <div id="status">Loading...</div>
 </div>
 <script>
+  // Language: ?lang=es|en (the hub passes it), else the browser language.
+  var langParam = /[?&]lang=(es|en)\b/i.exec(location.search || '');
+  var es = langParam ? langParam[1].toLowerCase() === 'es' : /^es\b/i.test(navigator.language || '');
+  document.documentElement.lang = es ? 'es' : 'en';
+  var LOADING = es ? 'Cargando...' : 'Loading...';
   var statusEl = document.getElementById('status');
   var canvasEl = document.getElementById('canvas');
   // Keyboard input needs focus inside the iframe.
@@ -29,7 +34,7 @@
     setStatus: function (text) {
       if (!statusEl) return;
       var m = text && text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
-      if (m) text = 'Loading... ' + Math.round(100 * m[1] / m[2]) + '%';
+      if (m) text = LOADING + ' ' + Math.round(100 * m[1] / m[2]) + '%';
       statusEl.textContent = text || '';
       statusEl.style.display = text ? 'flex' : 'none';
     },
@@ -37,7 +42,7 @@
     printErr: function (t) { console.warn(t); },
     onAbort: function (what) { if (statusEl) { statusEl.style.display = 'flex'; statusEl.textContent = 'Error: ' + what; } }
   };
-  Module.setStatus('Loading...');
+  Module.setStatus(LOADING);
 </script>
 {{{ SCRIPT }}}
 </body>

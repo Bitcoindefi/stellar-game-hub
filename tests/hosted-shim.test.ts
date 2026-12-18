@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -296,5 +296,68 @@ describe("links de un build alojado", () => {
     win.parent = win;
     run(win, { cookie: "", addEventListener: () => {} });
     expect(win.__sghHostedShim).not.toContain("links");
+  });
+});
+
+/** Un IndexedDB falso: sólo los nombres, compartido por todo el origen. */
+function fakeIndexedDB(names: Set<string>) {
+  return {
+    open(name: string, version?: number) {
+      names.add(name);
+      return { name, version };
+    },
+    deleteDatabase(name: string) {
+      names.delete(name);
+      return { name };
+    },
+    databases() {
+      return Promise.resolve([...names].map((name) => ({ name, version: 1 })));
+    },
+  };
+}
+
+describe("cada juego con su propio IndexedDB en el origen de juegos", () => {
+  it("open, deleteDatabase y databases() ven sólo las bases del juego", async () => {
+    const shared = new Set<string>();
+    const hex = gamesOriginWindow(new Map(), "/games/hex-a-hop/index.html", { indexedDB: fakeIndexedDB(shared) });
+    const passage = gamesOriginWindow(new Map(), "/games/passage/index.html", { indexedDB: fakeIndexedDB(shared) });
+    run(hex, { cookie: "" });
+    run(passage, { cookie: "" });
+    expect(hex.__sghHostedShim).toContain("indexedDB:scoped");
+
+    type Idb = ReturnType<typeof fakeIndexedDB>;
+    const hexDb = hex.indexedDB as Idb;
+    const passageDb = passage.indexedDB as Idb;
+    expect(hexDb.open("/home/web_user/.hex-a-hop", 21)).toEqual({ name: "game:hex-a-hop:/home/web_user/.hex-a-hop", version: 21 });
+    passageDb.open("/settings");
+    expect([...shared].sort()).toEqual(["game:hex-a-hop:/home/web_user/.hex-a-hop", "game:passage:/settings"]);
+
+    expect(await hexDb.databases()).toEqual([{ name: "/home/web_user/.hex-a-hop", version: 1 }]);
+    expect(await passageDb.databases()).toEqual([{ name: "/settings", version: 1 }]);
+
+    // Un juego que borra "todas" sus bases no toca las de otro.
+    for (const d of await passageDb.databases()) passageDb.deleteDatabase(d.name);
+    passageDb.deleteDatabase("/home/web_user/.hex-a-hop");
+    expect([...shared]).toEqual(["game:hex-a-hop:/home/web_user/.hex-a-hop"]);
+  });
+
+  it("sin indexedDB (o con origen opaco) no toca nada", () => {
+    const { win, doc } = opaqueWindow();
+    run(win, doc);
+    expect(win.__sghHostedShim).not.toContain("indexedDB:scoped");
+  });
+});
+
+describe("el manual de Rompecabezas", () => {
+  it("cada página carga el shim antes que cualquier script, así sus links salen por el hub", () => {
+    const dir = path.resolve(import.meta.dirname, "..", "public", "games", "rompecabezas", "doc");
+    const pages = readdirSync(dir).filter((f) => f.endsWith(".html"));
+    expect(pages.length).toBeGreaterThan(40);
+    for (const page of pages) {
+      const html = readFileSync(path.join(dir, page), "utf8");
+      const shim = html.indexOf('<script src="/sdk/hosted-shim.js"></script>');
+      expect(shim, page).toBeGreaterThan(-1);
+      expect(html.indexOf("<script"), page).toBe(shim);
+    }
   });
 });

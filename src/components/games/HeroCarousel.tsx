@@ -87,7 +87,7 @@ export function HeroCarousel({ games: all, label }: { games: GameManifest[]; lab
               href={`/games/${g.id}`}
               aria-hidden={i !== index}
               tabIndex={i === index ? 0 : -1}
-              aria-label={g.title}
+              aria-label={localize(g, lang).title}
               className={`absolute inset-0 ${i === index ? "" : "invisible"}`}
             >
               <CoverArt game={g} priority={i === 0} alt="" />
@@ -127,7 +127,7 @@ export function HeroCarousel({ games: all, label }: { games: GameManifest[]; lab
             key={g.id}
             type="button"
             onClick={() => setIndex(i)}
-            aria-label={t.hero.item(i + 1, games.length, g.title)}
+            aria-label={t.hero.item(i + 1, games.length, localize(g, lang).title)}
             aria-current={i === index}
             className="grid h-6 w-6 place-items-center"
           >

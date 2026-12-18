@@ -84,11 +84,18 @@ export type OpenSourceInfo = {
   /** Texto completo de la licencia de los assets, si es otra que la del código. */
   assetsLicenseUrl?: string;
   /**
-   * Scripts, parches y UPSTREAM.txt con los que armamos el build
-   * (`ports/<id>/` en el repo del hub). Obligatorio si la licencia pide
-   * ofrecer el código: junto con `sourceUrl` es lo que permite rehacerlo.
+   * Scripts, parches y UPSTREAM.txt con los que armamos el build: la copia
+   * que sirve el hub junto al build (`/games/<id>/...`) o `ports/<id>/` fijo
+   * en un commit del repo del hub. Obligatorio si la licencia pide ofrecer el
+   * código: junto con `sourceUrl` es lo que permite rehacerlo.
    */
   buildScriptsUrl?: string;
+  /**
+   * Los mismos archivos en el repo del hub, fijos en un commit (segundo link
+   * de "Cómo lo armamos"). Si ese commit se pierde al mergear, el primero
+   * sigue andando porque lo sirve el hub.
+   */
+  buildScriptsRepoUrl?: string;
   /**
    * El código fuente exacto del build que sirve el hub. Obligatorio si la
    * licencia del código pide ofrecerlo: GPL, AGPL, LGPL o MPL (ver
