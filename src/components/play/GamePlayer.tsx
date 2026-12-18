@@ -15,7 +15,9 @@ import { reportScore } from "@/lib/rankings/client";
 
 /**
  * El launcher en sí. Carga el build web del juego en un iframe con sandbox y,
- * si el juego usa el SDK del hub, recibe sus eventos por postMessage.
+ * si el juego usa el SDK del hub (`sdk: true`), recibe sus eventos por
+ * postMessage. Un juego sin SDK nunca recibe "sgh:init" con los datos del
+ * jugador; de él sólo se acepta "sgh:open" (ver `frameMessageDecision`).
  *
  * Seguridad: el sandbox y los permisos salen de `framePolicy` (perfiles en
  * games/frame-policy.ts). Los mensajes se validan por `event.source` (la
@@ -207,6 +209,8 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         type: msg.type,
         messageOrigins: accepted,
         doc: frameDoc.current,
+        // Sin SDK no hay "sgh:init" (nombre y dirección del jugador) ni puntajes.
+        sdk: game.sdk,
       });
       if (!decision.accept) return;
       // Un link del juego (hosted-shim.js): en otra pestaña, sin opener, y

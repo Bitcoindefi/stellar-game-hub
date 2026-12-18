@@ -267,7 +267,37 @@ describe("qué mensajes del iframe acepta el hub", () => {
     type: "sgh:ready",
     messageOrigins: opaque,
     doc: doc(),
+    sdk: true,
     ...over,
+  });
+
+  it("a un juego sin SDK no le contesta sgh:ready ni le acepta puntajes, sólo sgh:open", () => {
+    const hostedOrigin = framePolicy(game({ entry: `${GAMES}/x/index.html`, openSource }), HUB, WITH_GAMES).messageOrigins;
+    expect(hostedOrigin).toEqual([GAMES]);
+    const cases = [
+      { messageOrigins: opaque, origin: OPAQUE_ORIGIN },
+      { messageOrigins: hostedOrigin, origin: GAMES },
+      { messageOrigins: external, origin: "https://juego.example.com" },
+    ];
+    for (const c of cases) {
+      for (const type of ["sgh:ready", "sgh:score", "sgh:gameover", "sgh:record", "sgh:achievement"]) {
+        expect(frameMessageDecision(input({ ...c, type, sdk: false })), `${c.origin} ${type}`).toEqual({ accept: false });
+      }
+      expect(frameMessageDecision(input({ ...c, type: "sgh:open", ports: 0, sdk: false })), c.origin).toEqual({ accept: true, init: null });
+      // El mismo sgh:ready, con SDK, sí recibe el init.
+      expect(frameMessageDecision(input({ ...c, sdk: true })), c.origin).toMatchObject({ accept: true });
+    }
+  });
+
+  it("los juegos alojados de terceros del catálogo no tienen SDK: nunca reciben sgh:init", () => {
+    const hosted = games.filter((g) => g.entry.startsWith("/games/") && g.origin !== "original");
+    expect(hosted.length).toBeGreaterThan(0);
+    for (const g of hosted) {
+      const policy = framePolicy(g, HUB);
+      const decision = frameMessageDecision(input({ messageOrigins: policy.messageOrigins, origin: policy.messageOrigins[0], sdk: g.sdk }));
+      expect(g.sdk, g.id).toBe(false);
+      expect(decision, g.id).toEqual({ accept: false });
+    }
   });
 
   it("sólo de la ventana del iframe", () => {

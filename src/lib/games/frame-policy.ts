@@ -326,6 +326,8 @@ export type FrameMessageInput = {
   type: string;
   messageOrigins: readonly string[];
   doc: FrameDocState;
+  /** `game.sdk`: el juego habla con el hub por el SDK (public/sdk/hub-sdk.js). */
+  sdk: boolean;
 };
 
 export type FrameMessageDecision = { accept: false } | { accept: true; init: InitRoute };
@@ -335,6 +337,10 @@ export type FrameMessageDecision = { accept: false } | { accept: true; init: Ini
  * "sgh:init". Reglas:
  *  - El mensaje tiene que venir de la ventana del iframe y de un origen de la
  *    política.
+ *  - Sólo un juego con `sdk: true` habla el protocolo del SDK. A cualquier
+ *    otro (un build de terceros alojado, un sitio externo) no se le contesta
+ *    "sgh:ready" con el nombre y la dirección del jugador, ni se le aceptan
+ *    puntajes ni logros: sólo "sgh:open".
  *  - Con origen opaco, sólo del primer documento que carga después de asignar
  *    el src: pasado el segundo `load` el iframe navegó a otra página y no se
  *    acepta nada más. Y un solo "sgh:ready" por documento: otro "sgh:ready"
@@ -349,9 +355,10 @@ export type FrameMessageDecision = { accept: false } | { accept: true; init: Ini
  * con noopener, así que no le da nada al documento que la pide.
  */
 export function frameMessageDecision(input: FrameMessageInput): FrameMessageDecision {
-  const { source, frameWindow, origin, ports, type, messageOrigins, doc } = input;
+  const { source, frameWindow, origin, ports, type, messageOrigins, doc, sdk } = input;
   if (frameWindow == null || source !== frameWindow) return { accept: false };
   if (!messageOrigins.includes(origin)) return { accept: false };
+  if (!sdk && type !== "sgh:open") return { accept: false };
   if (origin === OPAQUE_ORIGIN && type !== "sgh:open") {
     if (doc.loads > 1) return { accept: false };
     if (type === "sgh:ready" && doc.readyAnswered) return { accept: false };
