@@ -6,19 +6,32 @@ Titular:            Igor Babuschkin, Kevin Dungs, Tadej Novak y Gabor Biro
 Licencia (código):  MIT
 Licencia (assets):  MIT (Bootstrap y Glyphicons: MIT)
 Licencias copiadas: LICENSE
+Copias en .txt:     LICENSE.txt (el mismo texto, para verlo en el navegador)
 
 Cómo se rehace:
   git clone https://github.com/particle-clicker/particle-clicker /root/hub-src/particle-clicker && git -C /root/hub-src/particle-clicker checkout d6762d54eced10cca613262072fe5b44d157aa38
   python3 -I ports/web-imports/import.py particle-clicker
 
 Cambios del hub:
-  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
   - Saca Google Analytics.
-  - Saca el aviso del desafío "CERN 60" (js/ui.js) y el botón para compartir con un link a cern.ch: nada de marcas del CERN.
+  - Saca el aviso del desafío "CERN 60" (js/ui.js), el botón para compartir con un link a cern.ch y el menú "Social" (Facebook y Twitter del proyecto): nada de marcas del CERN ni de redes.
+  - El "About" y la descripción og: dicen "a 2014 hackathon" en vez de enlazar al sitio del CERN Webfest.
   - Saca las figuras de assets/info (gráficos de publicaciones científicas sin licencia clara) y sus <img> en html/.
+  - jQuery 2.1.1, AngularJS 1.3.0-beta.17, el JavaScript de Bootstrap 3.3.1 y Font Awesome 4.2.0 se cargan de vendor/ en vez de ajax.googleapis.com y maxcdn.bootstrapcdn.com (MIT; las fuentes de Font Awesome, SIL OFL 1.1 en vendor/font-awesome-4.2.0/fonts/OFL.txt).
+  - Se juega también con el celular vertical: saca el cartel que lo impedía (css/style.css) y, en vertical, pone el detector arriba y las pestañas abajo a todo el ancho (js/ui.js).
+
+Librerías copiadas de su CDN (verificadas al importar):
+  - vendor/jquery-2.1.1.min.js <- https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js (sha256 874706b2b1311a0719b5267f7d1cf803057e367e94ae1ff7bf78c5450d30f5d4)
+  - vendor/angular-1.3.0-beta.17.min.js <- https://ajax.googleapis.com/ajax/libs/angularjs/1.3.0-beta.17/angular.min.js (sha256 91f121371c25d8438f0d6fd1f135898d1677633fce7ef25dd9fc73e5052763a8)
+  - vendor/bootstrap-3.3.1.min.js <- https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/js/bootstrap.min.js (sha256 f971b901aeb9e55b07d472afee09bd5ae05159e1119dbd16d993e473565e7fc0)
+  - vendor/font-awesome-4.2.0/css/font-awesome.min.css <- https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/css/font-awesome.min.css (sha256 0fb1bbca73646e8e2b93c82e8d8b219647b13d4b440c48e338290b9a685b8de1)
+  - vendor/font-awesome-4.2.0/fonts/fontawesome-webfont.eot <- https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/fonts/fontawesome-webfont.eot (sha256 e511891d3e01b0b27aed51a219ced5119e2c3d0460465af8242e9bff4cb61b77)
+  - vendor/font-awesome-4.2.0/fonts/fontawesome-webfont.woff <- https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/fonts/fontawesome-webfont.woff (sha256 199411f659f41aaccb959bacb1b0de30e54f244352a48c6f9894e65ae0f8a9a1)
+  - vendor/font-awesome-4.2.0/fonts/fontawesome-webfont.ttf <- https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/fonts/fontawesome-webfont.ttf (sha256 4d6eb9e9d852a2a6f74e7c428456a2f07fc63a1613d10192d8ed3401d9da5ffa)
+  - vendor/font-awesome-4.2.0/fonts/fontawesome-webfont.svg <- https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/fonts/fontawesome-webfont.svg (sha256 d5b5636ebb2e124810436200086b74a60dff9e8a8be7f4a1088bf5d3458bc3c8)
 
 El diff exacto está en hub-changes.patch, junto a este archivo.
 
 Notas:
-  - Como el original, carga jQuery, AngularJS, el JavaScript de Bootstrap y Font Awesome de CDNs públicos (ajax.googleapis.com y maxcdn.bootstrapcdn.com).
   - No es un juego oficial del CERN ni está respaldado por el CERN.

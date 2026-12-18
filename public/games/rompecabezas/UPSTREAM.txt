@@ -6,20 +6,24 @@ Titular:            Simon Tatham y colaboradores
 Licencia (código):  MIT
 Licencia (assets):  MIT
 Licencias copiadas: LICENCE
+Copias en .txt:     LICENCE.txt (el mismo texto, para verlo en el navegador)
 
 Cómo se rehace:
   git clone https://git.tartarus.org/simon/puzzles.git /root/hub-src/sgt-puzzles-web && git -C /root/hub-src/sgt-puzzles-web checkout 8291b0109dbc5d67042dea5b280dbb9905466bc1
   python3 -I ports/web-imports/import.py rompecabezas
 
 Cambios del hub:
-  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
   - Suma index.html, propio del hub (MIT), para elegir un rompecabezas.
-  - "Full instructions" abre el manual en el sitio oficial, en otra pestaña; "Back" vuelve al índice del hub.
+  - Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). "Full instructions" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas.
+  - "Back" vuelve al índice del hub.
 
 El diff exacto está en hub-changes.patch, junto a este archivo.
 
 Notas:
+  - Página del proyecto: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/ (el repositorio, para clonar: https://git.tartarus.org/simon/puzzles.git).
   - Build web oficial de https://www.chiark.greenend.org.uk/~sgtatham/puzzles/ (js/<nombre>.html, .js y .wasm), bajado el 2026-12-18.
   - Es la versión 20261129.8291b01: el archivo fuente que publica el sitio, puzzles.tar.gz, redirige a puzzles-20261129.8291b01.tar.gz.
   - El código fuente es el de git.tartarus.org/simon/puzzles.git en el commit de arriba. LICENCE sale de ese commit.
   - El runtime de Emscripten que va dentro de cada .js es MIT.
+  - El manual: halibut --html sobre puzzles.but con "PREFIX-" borrado (como Makefile.doc con BINPREFIX vacío). Halibut 1.3 (paquete halibut de Ubuntu).

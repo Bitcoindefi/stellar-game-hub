@@ -29,7 +29,9 @@ const ADR = { repo: "https://github.com/doublespeakgames/adarkroom", commit: "1f
 const EVOLVE = { repo: "https://github.com/pmotschmann/Evolve", commit: "3436358dcd03d9f9e071d51ea071e0a78c0322e4" };
 const PARTICLE = { repo: "https://github.com/particle-clicker/particle-clicker", commit: "d6762d54eced10cca613262072fe5b44d157aa38" };
 const C4 = { repo: "https://github.com/kenrick95/c4", commit: "3f7eca436eec1bdb67b163ba7aa193739600135b" };
-const PUZZLES = { repo: "https://git.tartarus.org/simon/puzzles.git", commit: "8291b0109dbc5d67042dea5b280dbb9905466bc1" };
+// git.tartarus.org responde 403 a los clientes automáticos; el sitio del proyecto es la página pública.
+// La URL para clonar (git.tartarus.org/simon/puzzles.git) queda en UPSTREAM.txt.
+const PUZZLES = { repo: "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/", commit: "8291b0109dbc5d67042dea5b280dbb9905466bc1" };
 const NEVERBALL = { repo: "https://github.com/Neverball/neverball", commit: "201c506b5c35ed8697c332d8424fb171f261a4a9" };
 
 export const openSourceGames: GameManifest[] = [
@@ -83,7 +85,7 @@ export const openSourceGames: GameManifest[] = [
       upstreamUrl: HEXTRIS.repo,
       commit: HEXTRIS.commit,
       codeLicense: "GPL-3.0-or-later",
-      licenseTextUrl: "/games/panal/LICENSE.md",
+      licenseTextUrl: "/games/panal/LICENSE.txt",
       assetsLicense: "GPL-3.0-or-later (fuente Exo 2: SIL OFL 1.1)",
       sourceUrl: tree(HEXTRIS.repo, HEXTRIS.commit),
       buildScriptsUrl: "/games/panal/UPSTREAM.txt",
@@ -113,7 +115,7 @@ export const openSourceGames: GameManifest[] = [
       upstreamUrl: ADR.repo,
       commit: ADR.commit,
       codeLicense: "MPL-2.0",
-      licenseTextUrl: "/games/a-dark-room/LICENSE.md",
+      licenseTextUrl: "/games/a-dark-room/LICENSE.txt",
       assetsLicense: "MPL-2.0 (el repositorio no declara otra licencia para imágenes y audio)",
       sourceUrl: tree(ADR.repo, ADR.commit),
       buildScriptsUrl: "/games/a-dark-room/UPSTREAM.txt",
@@ -143,7 +145,7 @@ export const openSourceGames: GameManifest[] = [
       upstreamUrl: EVOLVE.repo,
       commit: EVOLVE.commit,
       codeLicense: "MPL-2.0",
-      licenseTextUrl: "/games/evolve/LICENSE",
+      licenseTextUrl: "/games/evolve/LICENSE.txt",
       assetsLicense: "MPL-2.0 (Weather Icons: SIL OFL 1.1 y MIT)",
       sourceUrl: tree(EVOLVE.repo, EVOLVE.commit),
       buildScriptsUrl: "/games/evolve/UPSTREAM.txt",
@@ -161,7 +163,7 @@ export const openSourceGames: GameManifest[] = [
     genres: ["Simulación", "Educativo"],
     entry: "/games/particle-clicker/index.html",
     controls: "Clic o toque en el detector para juntar datos; las mejoras y la investigación están en los paneles.",
-    orientation: "landscape",
+    orientation: "any",
     touch: "yes",
     author: { name: "Igor Babuschkin, Kevin Dungs, Tadej Novak y Gabor Biro", url: PARTICLE.repo },
     license: "MIT",
@@ -173,7 +175,7 @@ export const openSourceGames: GameManifest[] = [
       upstreamUrl: PARTICLE.repo,
       commit: PARTICLE.commit,
       codeLicense: "MIT",
-      licenseTextUrl: "/games/particle-clicker/LICENSE",
+      licenseTextUrl: "/games/particle-clicker/LICENSE.txt",
       assetsLicense: "MIT (sin las figuras de publicaciones científicas del original)",
       buildScriptsUrl: "/games/particle-clicker/UPSTREAM.txt",
     },
@@ -202,7 +204,7 @@ export const openSourceGames: GameManifest[] = [
       upstreamUrl: C4.repo,
       commit: C4.commit,
       codeLicense: "MIT",
-      licenseTextUrl: "/games/cuatro-en-linea/LICENSE",
+      licenseTextUrl: "/games/cuatro-en-linea/LICENSE.txt",
       assetsLicense: "MIT",
       buildScriptsUrl: "/games/cuatro-en-linea/UPSTREAM.txt",
     },
@@ -224,7 +226,7 @@ export const openSourceGames: GameManifest[] = [
     touch: "partial",
     author: { name: "Simon Tatham", url: "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/" },
     license: "MIT",
-    licenseUrl: `https://git.tartarus.org/?p=simon/puzzles.git;a=blob;f=LICENCE;hb=${PUZZLES.commit}`,
+    licenseUrl: "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/licence.html",
     websiteUrl: "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/",
     origin: "third-party",
     openSource: {
@@ -232,7 +234,7 @@ export const openSourceGames: GameManifest[] = [
       upstreamUrl: PUZZLES.repo,
       commit: PUZZLES.commit,
       codeLicense: "MIT",
-      licenseTextUrl: "/games/rompecabezas/LICENCE",
+      licenseTextUrl: "/games/rompecabezas/LICENCE.txt",
       assetsLicense: "MIT",
       buildScriptsUrl: "/games/rompecabezas/UPSTREAM.txt",
     },
@@ -251,8 +253,8 @@ export const openSourceGames: GameManifest[] = [
     controls: "Mouse para inclinar el piso; en el celular, deslizá el dedo. Clic o toque en los menús, Escape para pausar.",
     orientation: "landscape",
     touch: "yes",
-    author: { name: "Proyecto Neverball", url: "https://neverball.org" },
-    license: "GPL-3.0-or-later",
+    author: { name: "Neverball", url: "https://neverball.org" },
+    license: "GPL-3.0",
     licenseUrl: `${NEVERBALL.repo}/blob/${NEVERBALL.commit}/LICENSE.md`,
     repoUrl: NEVERBALL.repo,
     websiteUrl: "https://neverball.org",
@@ -261,10 +263,12 @@ export const openSourceGames: GameManifest[] = [
       holder: "Robert Kooima y los colaboradores de Neverball",
       upstreamUrl: NEVERBALL.repo,
       commit: NEVERBALL.commit,
-      codeLicense: "GPL-3.0-or-later",
+      codeLicense: "GPL-3.0",
+      codeLicenseNote:
+        "Neverball es GPL-2.0-or-later, pero share/ease.c es GPLv3: el build que sirve el hub, que lo incluye, se distribuye bajo la GPLv3.",
       licenseTextUrl: "/games/neverball/doc/legal/license-GPL-3.0.txt",
       assetsLicense: "GPL-2.0-or-later (fuentes DejaVu y WenQuanYi con sus licencias, ver doc/legal)",
-      assetsLicenseUrl: "/games/neverball/LICENSE.md",
+      assetsLicenseUrl: "/games/neverball/LICENSE.txt",
       sourceUrl: tree(NEVERBALL.repo, NEVERBALL.commit),
       buildScriptsUrl: "/games/neverball/UPSTREAM.txt",
     },
@@ -274,45 +278,75 @@ export const openSourceGames: GameManifest[] = [
   },
 ];
 
-/** Sus textos en inglés (ver i18n.ts). */
-export const OPEN_SOURCE_EN: Record<string, { tagline: string; description: string; controls?: string }> = {
+/**
+ * Sus textos en inglés (ver i18n.ts). Además de los de siempre, lo que en
+ * español lleva palabras: el título, el nombre del autor, el titular y las
+ * aclaraciones de licencia.
+ */
+export const OPEN_SOURCE_EN: Record<
+  string,
+  {
+    title?: string;
+    tagline: string;
+    description: string;
+    controls?: string;
+    authorName?: string;
+    holder?: string;
+    assetsLicense?: string;
+    codeLicenseNote?: string;
+  }
+> = {
   "2048": {
     tagline: "Merge matching tiles until you reach 2048.",
+    assetsLicense: "MIT (the Clear Sans font is by Intel, Apache-2.0)",
     description:
       "Slide every tile on the board to one side: when two tiles with the same number touch, they merge into one. Every move adds a new tile, so the board fills up fast. Gabriele Cirulli's classic, with its original code.",
     controls: "Arrow keys to move the tiles. On a phone, swipe on the board.",
   },
   panal: {
     tagline: "Spin the hexagon and match blocks of the same color.",
+    authorName: "Logan Engstrom, Garrett Finucane, Noah Moroze and Michael Yang",
+    holder: "Logan Engstrom, Garrett Finucane, Noah Moroze and Michael Yang",
+    assetsLicense: "GPL-3.0-or-later (Exo 2 font: SIL OFL 1.1)",
     description:
       "Blocks fall from all six sides towards a hexagon in the middle. Spin it so they stack well: three or more of the same color touching disappear and score points. If a stack spills past the grey border, it's over. It's Hextris, by Logan Engstrom, Garrett Finucane, Noah Moroze and Michael Yang, under another name.",
     controls: "Left and right arrows to spin, down arrow to speed up. On a phone, tap the left or right side of the screen.",
   },
   "a-dark-room": {
     tagline: "A text adventure that starts with a fire.",
+    holder: "Doublespeak Games and contributors",
+    assetsLicense: "MPL-2.0 (the repository declares no other license for images and audio)",
     description:
       "You wake up in a dark room and all you can do is light the fire. Little by little a village appears, then a world to explore and a story best discovered without spoilers. A minimalist text adventure, half management game and half exploration.",
     controls: "Mouse or tap on the buttons. On the map, arrows or WASD to move, or swipe.",
   },
   evolve: {
     tagline: "From primordial soup to a space empire.",
+    holder: "pmotschmann and the Evolve contributors",
+    assetsLicense: "MPL-2.0 (Weather Icons: SIL OFL 1.1 and MIT)",
     description:
       "A long incremental game: you start as a cell, evolve into a species and then run a whole civilization, with jobs, buildings, research, trade and wars, until you reach space. It mixes clicker and idle with lots of micromanagement.",
     controls: "Mouse or tap on the buttons and tabs. Hover over something to see what it does.",
   },
   "particle-clicker": {
     tagline: "A clicker through the history of particle physics.",
+    authorName: "Igor Babuschkin, Kevin Dungs, Tadej Novak and Gabor Biro",
+    holder: "Igor Babuschkin, Kevin Dungs, Tadej Novak and Gabor Biro",
+    assetsLicense: "MIT (without the scientific publication figures of the original)",
     description:
       "Click the detector to collect data, research the discoveries that built modern particle physics, hire people and buy upgrades. Every discovery comes with a short explanation of what it is and how it was found. Made by Igor Babuschkin, Kevin Dungs, Tadej Novak and Gabor Biro at a 2014 hackathon.",
     controls: "Click or tap the detector to collect data; upgrades and research are in the panels.",
   },
   "cuatro-en-linea": {
+    title: "Four in a Row",
     tagline: "Drop discs and line up four before your rival.",
     description:
       "The two-player classic: taking turns, each player drops a disc into one of seven columns and it falls to the bottom. The first to line up four horizontally, vertically or diagonally wins. Play against the computer or with someone else on the same device.",
     controls: "Click or tap a column to drop your disc. With a keyboard, keys 1 to 7.",
   },
   rompecabezas: {
+    title: "Simon Tatham's Puzzles",
+    holder: "Simon Tatham and contributors",
     tagline: "Forty logic puzzles, no luck and no tricks.",
     description:
       "Simon Tatham's classic collection: Mines, Bridges, Solo and dozens more, each with fresh boards generated on the spot and always a solution you can reason out. It's the project's official web build, with a hub index to pick from.",
@@ -321,6 +355,10 @@ export const OPEN_SOURCE_EN: Record<string, { tagline: string; description: stri
   },
   neverball: {
     tagline: "Tilt the floor and roll the ball to the goal.",
+    holder: "Robert Kooima and the Neverball contributors",
+    assetsLicense: "GPL-2.0-or-later (DejaVu and WenQuanYi fonts under their own licenses, see doc/legal)",
+    codeLicenseNote:
+      "Neverball is GPL-2.0-or-later, but share/ease.c is GPLv3: the build the hub serves includes it, so it is distributed under the GPLv3.",
     description:
       "You don't move the ball: you tilt the whole level. Collect coins to open the exit and get there before time runs out, without falling off the edges. Over a hundred 3D levels, from easy ramps to mazes that demand precision. It's the official web build of the Neverball project.",
     controls: "Mouse to tilt the floor; on a phone, swipe. Click or tap in the menus, Escape to pause.",

@@ -6,19 +6,22 @@ Titular:            Doublespeak Games y colaboradores
 Licencia (código):  MPL-2.0
 Licencia (assets):  MPL-2.0 (el repositorio no declara otra licencia para imágenes y audio)
 Licencias copiadas: LICENSE.md
+Copias en .txt:     LICENSE.txt (el mismo texto, para verlo en el navegador)
 
 Cómo se rehace:
   git clone https://github.com/doublespeakgames/adarkroom /root/hub-src/adarkroom && git -C /root/hub-src/adarkroom checkout 1fada4620b6c66bd07bf15a3f1eb8223df8bc1d7
   python3 -I ports/web-imports/import.py a-dark-room
 
 Cambios del hub:
-  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
   - Carga jQuery de lib/ (la copia que ya trae el repo) en vez de ajax.googleapis.com.
   - Saca Google Analytics (gtag).
   - No manda a los celulares a mobileWarning.html: en el hub se juega también con el dedo.
   - Saca el botón "get the app." del menú (script/engine.js) y los links a las tiendas del final (script/space.js).
+  - Saca el botón "share." del menú y las funciones getApp y share de script/engine.js (tiendas de apps y diálogos para compartir en redes).
 
 El diff exacto está en hub-changes.patch, junto a este archivo.
 
 Notas:
   - Código fuente original en el commit exacto: https://github.com/doublespeakgames/adarkroom/tree/1fada4620b6c66bd07bf15a3f1eb8223df8bc1d7
+  - "restart." llama a localStorage.clear(). /sdk/hosted-shim.js le da a cada juego su propio espacio de storage, así que sólo borra las partidas de A Dark Room.

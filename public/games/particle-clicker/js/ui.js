@@ -11,6 +11,26 @@ var UI = (function () {
     FastClick.attach(document.body);    
     
     var resize = function() {
+      // Hub: en un celular vertical, el detector arriba y las pestañas
+      // abajo, a todo el ancho (el original sólo se juega en horizontal).
+      var portrait = $(window).width() < 768 && $(window).height() > $(window).width();
+      $('#column-lab, #column-tabs').css('float', portrait ? 'none' : '');
+      if (portrait) {
+        var w = $(window).width();
+        var size = Math.max(Math.min(w - 40, 300, Math.floor(($(window).height() - 60) * 0.45)), 160);
+        $('#column-lab, #column-tabs').width(w);
+        $('.scrollable').height(Math.max($(window).height() - size - 200, 160) + 'px');
+        ['research', 'hr', 'upgrades'].forEach(function(t) {
+          if ($('#' + t + 'Content').parent().attr('id') == t + 'Large') {
+            $('#' + t + 'Content').detach().appendTo('#' + t);
+          }
+        });
+        if (detector.width != size) {
+          $('#detector').width(size).height(size);
+          detector.init(size);
+        }
+        return;
+      }
       var h = $(window).height();
       var offset = 111;
       if ($(window).width() < 992) {

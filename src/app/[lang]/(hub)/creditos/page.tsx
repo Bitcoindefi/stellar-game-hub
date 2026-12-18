@@ -70,6 +70,7 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
                       <Row label={p.holder}>{info.holder}</Row>
                       <Row label={p.codeLicense}>
                         {info.codeLicense} (<Ext href={info.licenseTextUrl}>{p.fullText}</Ext>)
+                        {info.codeLicenseNote && <span className="mt-0.5 block text-muted">{info.codeLicenseNote}</span>}
                       </Row>
                       <Row label={p.assets}>
                         {info.assetsLicenseUrl ? <Ext href={info.assetsLicenseUrl}>{info.assetsLicense}</Ext> : info.assetsLicense}

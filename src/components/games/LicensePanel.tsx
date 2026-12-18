@@ -24,6 +24,7 @@ export function LicensePanel({ game, t }: { game: GameManifest; t: Dictionary })
             <Item label={p.holder}>{info.holder}</Item>
             <Item label={p.codeLicense}>
               {info.codeLicense} (<Ext href={info.licenseTextUrl}>{p.fullText}</Ext>)
+              {info.codeLicenseNote && <span className="mt-0.5 block text-muted">{info.codeLicenseNote}</span>}
             </Item>
             <Item label={p.assets}>{info.assetsLicenseUrl ? <Ext href={info.assetsLicenseUrl}>{info.assetsLicense}</Ext> : info.assetsLicense}</Item>
             <Item label={p.upstream}>

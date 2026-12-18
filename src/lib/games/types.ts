@@ -72,6 +72,8 @@ export type OpenSourceInfo = {
   commit?: string;
   /** Licencia del código, como identificador SPDX: "GPL-3.0-or-later", "MPL-2.0", "MIT". */
   codeLicense: string;
+  /** Una aclaración corta si la licencia del build no es la obvia (por ejemplo, un archivo GPLv3 en un proyecto GPLv2). */
+  codeLicenseNote?: string;
   /**
    * El texto completo de la licencia: el archivo que se copia junto al build
    * (`/games/<id>/LICENSE.txt`) o un link https al del original en ese commit.

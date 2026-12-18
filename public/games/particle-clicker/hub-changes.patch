@@ -1,3 +1,17 @@
+--- a/css/style.css
++++ b/css/style.css
+@@ -196,11 +196,6 @@
+ }
+ 
+ /** Responsive **/
+-@media screen and (orientation:portrait) and (max-width: 767px) {
+-  #mobile-orientation-container {
+-    display: block;
+-  }
+-}
+ 
+ @media screen and (orientation:landscape) and (max-width: 767px) {
+   
 --- a/html/Jpsi.html
 +++ b/html/Jpsi.html
 @@ -2,7 +2,6 @@
@@ -48,7 +62,7 @@
  </p>
 --- a/index.html
 +++ b/index.html
-@@ -1,6 +1,7 @@
+@@ -1,17 +1,18 @@
  <!DOCTYPE html>
  <html lang="en" ng-app="particleClicker">
    <head>
@@ -56,6 +70,19 @@
      <title>Particle Clicker</title>
      <meta charset="utf-8">
      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+     <meta property="og:title" content="Particle Clicker">
+     <meta property="og:type" content="game">
+-    <meta property="og:description" content="An addictive incremental game that was made during the CERN Webfest 2014. It takes the player on a historic journey through modern particle physics.">
++    <meta property="og:description" content="An addictive incremental game that was made during a 2014 hackathon. It takes the player on a historic journey through modern particle physics.">
+     <meta property="og:image" content="https://avatars2.githubusercontent.com/u/8345868">
+ 
+     <link rel="stylesheet" href="css/bootstrap.min.css">
+-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.2.0/css/font-awesome.min.css">
++    <link rel="stylesheet" href="vendor/font-awesome-4.2.0/css/font-awesome.min.css">
+     <link rel="stylesheet" href="css/style.css">
+     
+     <link rel="icon" type="image/png" href="assets/favicon.png" />
 @@ -19,14 +20,6 @@
      <link rel="apple-touch-icon" sizes="72x72" href="assets/mobile/icon.png">
      <meta name="apple-mobile-web-app-capable" content="yes">
@@ -71,17 +98,73 @@
    </head>
    <body>  
      <nav class="navbar navbar-default navbar-fixed-top" role="navigation">
-@@ -61,7 +54,6 @@
-               <ul class="dropdown-menu" role="menu">
-                 <li><a href="https://facebook.com/particleclicker"><i class="fa fa-facebook-square"></i> Facebook</a></li>
-                 <li><a href="https://twitter.com/particleclicker"><i class="fa fa-twitter"></i> Twitter</a></li>
--                <li><a href="https://plus.google.com/share?url=http%3A%2F%2Fcern.ch%2Fparticle-clicker" target="_blank" title="Share on Google+"><i class="fa fa-google-plus-square"></i> Google+</a></li>
-               </ul>
-             </li>
+@@ -56,14 +49,6 @@
            </ul>
+           <ul class="nav navbar-nav navbar-right">
+             <li><a href="https://github.com/particle-clicker/particle-clicker/" target="_blank"><i class="fa fa-github"></i> GitHub</a></li>
+-            <li class="dropdown">
+-              <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-share-alt"></i> Social<span class="caret"></span></a>
+-              <ul class="dropdown-menu" role="menu">
+-                <li><a href="https://facebook.com/particleclicker"><i class="fa fa-facebook-square"></i> Facebook</a></li>
+-                <li><a href="https://twitter.com/particleclicker"><i class="fa fa-twitter"></i> Twitter</a></li>
+-                <li><a href="https://plus.google.com/share?url=http%3A%2F%2Fcern.ch%2Fparticle-clicker" target="_blank" title="Share on Google+"><i class="fa fa-google-plus-square"></i> Google+</a></li>
+-              </ul>
+-            </li>
+           </ul>
+         </div>
+       </div>
+@@ -272,7 +257,7 @@
+             <h4>About</h4>
+             <p class="small">Version: 0.9</p>
+             <p class="small bg-warning">This is a pre-release. If you encounter any bugs please report them using <a href="https://github.com/particle-clicker/particle-clicker/issues"><i class="fa fa-github"></i> GitHub issues</a>. This game runs best in landscape mode. Performance of the event display may rely heavily on your hardware.</p>
+-            <p>Particle Clicker is a game that was made during the <a href="https://webfest.web.cern.ch">CERN Webfest 2014</a>. The idea is borrowed from <a href="http://orteil.dashnet.org/cookieclicker/">Cookie Clicker</a>, an amazing and addictive cookie-themed game.</p>
++            <p>Particle Clicker is a game that was made during a 2014 hackathon. The idea is borrowed from <a href="http://orteil.dashnet.org/cookieclicker/">Cookie Clicker</a>, an amazing and addictive cookie-themed game.</p>
+             <h5>Libraries</h5>
+             <p>This game is realised using a few libraries. Those are</p>
+             <ul>
+@@ -299,9 +284,9 @@
+       </div>
+     </div>
+ 
+-    <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+-    <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.3.0-beta.17/angular.min.js"></script>
+-    <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.1/js/bootstrap.min.js"></script>
++    <script src="vendor/jquery-2.1.1.min.js"></script>
++    <script src="vendor/angular-1.3.0-beta.17.min.js"></script>
++    <script src="vendor/bootstrap-3.3.1.min.js"></script>
+     <script src="js/external/jquery.cookie-1.4.1.min.js"></script>
+     <script src="js/external/retina.js"></script>
+     <script src="js/external/fastclick.js"></script>
 --- a/js/ui.js
 +++ b/js/ui.js
-@@ -150,21 +150,6 @@
+@@ -11,6 +11,26 @@
+     FastClick.attach(document.body);    
+     
+     var resize = function() {
++      // Hub: en un celular vertical, el detector arriba y las pestañas
++      // abajo, a todo el ancho (el original sólo se juega en horizontal).
++      var portrait = $(window).width() < 768 && $(window).height() > $(window).width();
++      $('#column-lab, #column-tabs').css('float', portrait ? 'none' : '');
++      if (portrait) {
++        var w = $(window).width();
++        var size = Math.max(Math.min(w - 40, 300, Math.floor(($(window).height() - 60) * 0.45)), 160);
++        $('#column-lab, #column-tabs').width(w);
++        $('.scrollable').height(Math.max($(window).height() - size - 200, 160) + 'px');
++        ['research', 'hr', 'upgrades'].forEach(function(t) {
++          if ($('#' + t + 'Content').parent().attr('id') == t + 'Large') {
++            $('#' + t + 'Content').detach().appendTo('#' + t);
++          }
++        });
++        if (detector.width != size) {
++          $('#detector').width(size).height(size);
++          detector.init(size);
++        }
++        return;
++      }
+       var h = $(window).height();
+       var offset = 111;
+       if ($(window).width() < 992) {
+@@ -150,21 +170,6 @@
      {
        $.cookie('cookielaw', 'informed', { expires: 365 });
        $('#cookielaw').slideUp(300, function() { $('#cookielaw').remove(); });

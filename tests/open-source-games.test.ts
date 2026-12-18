@@ -1,15 +1,26 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { pathToRegexp } from "next/dist/compiled/path-to-regexp";
 import { describe, expect, it } from "vitest";
 import { games } from "@/lib/games/catalog";
 import { hostedSaves, type OriginConfig } from "@/lib/games/frame-policy";
-import { EN, GENRES } from "@/lib/games/i18n";
+import { EN, GENRES, localize } from "@/lib/games/i18n";
 import { requiresSourceOffer, section } from "@/lib/games/labels";
 import { openSourceGames } from "@/lib/games/open-source";
 import type { GameManifest } from "@/lib/games/types";
+import { decideRoute } from "@/lib/routing";
+import { config as proxyConfig } from "@/proxy";
 
 const PUBLIC = path.resolve(import.meta.dirname, "..", "public");
 const local = (url: string) => path.join(PUBLIC, url);
+
+/** Todos los .html y .js que se sirven de un build (hub-changes.patch no se carga). */
+function servedCode(id: string): string[] {
+  const root = local(`/games/${id}`);
+  return (readdirSync(root, { recursive: true, encoding: "utf8" }) as string[])
+    .filter((f) => /\.(html?|js|mjs)$/.test(f))
+    .map((f) => path.join(root, f));
+}
 
 const NO_ORIGIN: OriginConfig = { hubOrigins: ["https://hub.example"], gamesOrigins: [], gamesOrigin: null };
 const WITH_ORIGIN: OriginConfig = {
@@ -79,19 +90,152 @@ describe("juegos open source alojados", () => {
     }
   });
 
-  it("ningún build carga analytics ni anuncios", () => {
+  it("ningún build carga analytics ni anuncios, ni enlaza tiendas de apps o diálogos para compartir en redes", () => {
+    const banned =
+      /googletagmanager|google-analytics\.com\/(analytics|ga)\.js|adsbygoogle|googlesyndication|itunes\.apple\.com|apps\.apple\.com|play\.google\.com\/store|facebook\.com\/sharer|twitter\.com\/intent|plus\.google\.com\/share|reddit\.com\/submit/i;
     for (const g of openSourceGames) {
-      const html = readFileSync(local(g.entry), "utf8");
-      expect(html, g.id).not.toMatch(/googletagmanager|google-analytics|adsbygoogle|googlesyndication/);
+      for (const file of servedCode(g.id)) {
+        const text = readFileSync(file, "utf8");
+        const hit = banned.exec(text);
+        expect(hit?.[0], path.relative(PUBLIC, file)).toBeUndefined();
+      }
     }
   });
 
+  it("ningún build carga scripts ni hojas de estilo de otro sitio (todo va copiado al build)", () => {
+    const remote = /<(script|link)\b[^>]*\b(src|href)\s*=\s*["']?(https?:)?\/\/[^"'\s>]+[^>]*>/gi;
+    for (const g of openSourceGames) {
+      for (const file of servedCode(g.id).filter((f) => f.endsWith(".html"))) {
+        const html = readFileSync(file, "utf8");
+        for (const m of html.matchAll(remote)) {
+          const tag = m[0];
+          // Un <link> que no carga nada (canonical, icon de otra página) no cuenta; un stylesheet o preload sí.
+          if (m[1].toLowerCase() === "link" && !/rel\s*=\s*["']?(stylesheet|preload|modulepreload)/i.test(tag)) continue;
+          expect(tag, path.relative(PUBLIC, file)).toBeUndefined();
+        }
+      }
+    }
+  });
+
+  it("cada librería copiada de un CDN está en el build y la página la pide de ahí", () => {
+    const vendored: Record<string, string[]> = {
+      "particle-clicker": [
+        "vendor/jquery-2.1.1.min.js",
+        "vendor/angular-1.3.0-beta.17.min.js",
+        "vendor/bootstrap-3.3.1.min.js",
+        "vendor/font-awesome-4.2.0/css/font-awesome.min.css",
+      ],
+      evolve: [
+        "lib/vendor/jquery-3.6.3.min.js",
+        "lib/vendor/vue-2.7.14.min.js",
+        "lib/vendor/buefy-0.9.22.min.js",
+        "lib/vendor/popper-2.9.2.min.js",
+        "lib/vendor/sortable-1.10.2.min.js",
+        "lib/vendor/chart-3.8.2.min.js",
+      ],
+    };
+    for (const [id, files] of Object.entries(vendored)) {
+      const html = readFileSync(local(`/games/${id}/index.html`), "utf8");
+      for (const f of files) {
+        expect(existsSync(local(`/games/${id}/${f}`)), `${id}/${f}`).toBe(true);
+        expect(html, `${id}/${f}`).toContain(`"${f}"`);
+        // Con su licencia: MIT en el encabezado del archivo.
+        expect(readFileSync(local(`/games/${id}/${f}`), "utf8").slice(0, 400), `${id}/${f}`).toMatch(/MIT|license/i);
+      }
+    }
+  });
+
+  it("las fuentes viajan con su licencia (Clear Sans: Apache-2.0; Exo 2 y Font Awesome: SIL OFL 1.1)", () => {
+    expect(readFileSync(local("/games/2048/style/fonts/LICENSE-Apache-2.0.txt"), "utf8")).toContain("Apache License");
+    for (const f of ["/games/panal/style/fonts/OFL.txt", "/games/panal/style/fa/fonts/OFL.txt", "/games/particle-clicker/vendor/font-awesome-4.2.0/fonts/OFL.txt"]) {
+      expect(readFileSync(local(f), "utf8"), f).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    }
+    expect(readFileSync(local("/games/panal/style/fonts/OFL.txt"), "utf8")).toContain("Natanael Gama");
+  });
+
   it("los nombres que la investigación pidió cambiar no aparecen", () => {
-    const shown = (g: GameManifest) => [g.title, g.tagline, EN[g.id]?.tagline ?? ""].join(" ");
-    for (const g of openSourceGames) expect(shown(g), g.id).not.toMatch(/tetris|connect ?four|cern/i);
+    const shown = (g: GameManifest) => [g.title, g.tagline, EN[g.id]?.tagline ?? "", EN[g.id]?.title ?? ""].join(" ");
+    for (const g of openSourceGames) expect(shown(g), g.id).not.toMatch(/tetris|connect[ _-]?four|cern/i);
     expect(readFileSync(local("/games/panal/index.html"), "utf8")).not.toMatch(/tetris|<title>Hextris/i);
-    expect(readFileSync(local("/games/cuatro-en-linea/index.html"), "utf8")).not.toMatch(/connect four/i);
+    expect(readFileSync(local("/games/cuatro-en-linea/index.html"), "utf8")).not.toMatch(/connect[ _-]?four|offline or online/i);
+    expect(readFileSync(local("/games/particle-clicker/index.html"), "utf8")).not.toMatch(/cern|facebook\.com|twitter\.com/i);
     expect(games.map((g) => g.id)).not.toContain("tower-game");
+  });
+
+  it("el manual de los rompecabezas está en el build: \"Full instructions\" no sale del juego", () => {
+    const mines = readFileSync(local("/games/rompecabezas/js/mines.html"), "utf8");
+    expect(mines).toContain('href="../doc/mines.html#mines"');
+    expect(mines).not.toContain("chiark.greenend.org.uk/~sgtatham/puzzles/doc");
+    expect(readFileSync(local("/games/rompecabezas/doc/mines.html"), "utf8")).toContain('<a href="../js/mines.html">Back to Mines</a>');
+  });
+});
+
+describe("los links de licencia y de código de los builds alojados", () => {
+  // Todo lo local que enlaza la ficha: tiene que existir, tener extensión
+  // (el navegador lo muestra en vez de bajarlo) y llegar sin pasar por la
+  // redirección de idioma del proxy.
+  const links = openSourceGames.flatMap((g) => {
+    const info = g.openSource!;
+    return [info.licenseTextUrl, info.assetsLicenseUrl, info.buildScriptsUrl, g.licenseUrl]
+      .filter((u): u is string => typeof u === "string" && u.startsWith("/"))
+      .map((u) => ({ id: g.id, url: u }));
+  });
+
+  it("hay links locales que revisar", () => {
+    expect(links.length).toBeGreaterThanOrEqual(openSourceGames.length * 2);
+  });
+
+  it("cada link local existe, termina en .txt o .html y el proxy lo deja pasar", async () => {
+    const [pages] = proxyConfig.matcher.map((m) => pathToRegexp(m));
+    for (const { id, url } of links) {
+      expect(existsSync(local(url)), `${id}: ${url}`).toBe(true);
+      expect(url, `${id}: ${url}`).toMatch(/\.(txt|html)$/);
+      const decision = await decideRoute({
+        host: "stellargame.vercel.app",
+        pathname: url,
+        gamesHost: null,
+        devGames: false,
+        known: new Set(games.map((g) => g.id)),
+        isRemoved: () => false,
+      });
+      // O el proxy no lo ve (archivo con extensión), o lo deja pasar tal cual.
+      if (pages.test(url)) expect(decision, `${id}: ${url}`).toEqual({ kind: "next" });
+      expect(decision.kind, `${id}: ${url}`).toBe("next");
+    }
+  });
+
+  it("los links externos van a páginas, no a URLs para clonar", () => {
+    for (const g of openSourceGames) {
+      for (const u of [g.openSource!.upstreamUrl, g.repoUrl, g.licenseUrl].filter((x): x is string => !!x)) {
+        expect(new URL(u, "https://stellargame.vercel.app").pathname, `${g.id}: ${u}`).not.toMatch(/\.git$/);
+      }
+    }
+  });
+});
+
+describe("los juegos open source en inglés", () => {
+  const SPANISH = /\b(y|de|del|la|el|los|las|sin|con|fuente|colaboradores|proyecto|repositorio|declara|imágenes|figuras|es|pero)\b/i;
+
+  it("título, autor, titular y aclaraciones de licencia no quedan en español", () => {
+    for (const g of openSourceGames) {
+      const en = localize(g, "en");
+      const info = en.openSource!;
+      for (const [field, text] of Object.entries({
+        title: en.title,
+        author: en.author?.name ?? "",
+        holder: info.holder,
+        assetsLicense: info.assetsLicense,
+        codeLicenseNote: info.codeLicenseNote ?? "",
+      })) {
+        expect(SPANISH.exec(text)?.[0], `${g.id}.${field}: ${text}`).toBeUndefined();
+      }
+    }
+  });
+
+  it("los títulos en español tienen su versión en inglés, sin cambiar el id", () => {
+    expect(localize(openSourceGames.find((g) => g.id === "cuatro-en-linea")!, "en").title).toBe("Four in a Row");
+    expect(localize(openSourceGames.find((g) => g.id === "rompecabezas")!, "en").title).toBe("Simon Tatham's Puzzles");
+    expect(localize(openSourceGames.find((g) => g.id === "rompecabezas")!, "es").title).toBe("Rompecabezas de Simon Tatham");
   });
 });
 

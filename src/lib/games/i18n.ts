@@ -13,6 +13,8 @@ import type { GameManifest } from "./types";
  */
 
 type GameText = {
+  /** Sólo si el título en español no sirve en inglés. El id no cambia. */
+  title?: string;
   tagline: string;
   description: string;
   /** Sólo si el juego tiene controles propios; si no, va el texto por defecto. */
@@ -21,6 +23,12 @@ type GameText = {
   features?: string[];
   /** Por id de logro, para los juegos que los declaran. */
   achievements?: Record<string, { title: string; description: string }>;
+  /** El nombre del autor, si en español lleva palabras ("A, B y C"). */
+  authorName?: string;
+  /** Los campos de `openSource` que en español llevan palabras. */
+  holder?: string;
+  assetsLicense?: string;
+  codeLicenseNote?: string;
 };
 
 /** Los géneros son claves internas en español; esto es cómo se muestran en inglés. */
@@ -302,6 +310,14 @@ export function localize(game: GameManifest, lang: Locale): GameManifest {
   const text = EN[game.id];
   const localized: GameManifest = {
     ...game,
+    title: text?.title ?? game.title,
+    author: game.author && text?.authorName ? { ...game.author, name: text.authorName } : game.author,
+    openSource: game.openSource && {
+      ...game.openSource,
+      holder: text?.holder ?? game.openSource.holder,
+      assetsLicense: text?.assetsLicense ?? game.openSource.assetsLicense,
+      codeLicenseNote: text?.codeLicenseNote ?? game.openSource.codeLicenseNote,
+    },
     tagline: text?.tagline ?? game.tagline,
     description: text?.description ?? game.description,
     controls: text?.controls ?? (game.controls === DEFAULT_CONTROLS_ES ? DEFAULT_CONTROLS_EN : game.controls),
