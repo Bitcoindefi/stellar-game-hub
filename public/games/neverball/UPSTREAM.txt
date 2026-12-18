@@ -1,0 +1,31 @@
+neverball: build alojado por Stellar Game Hub
+
+Proyecto original:  https://github.com/Neverball/neverball
+Commit:             201c506b5c35ed8697c332d8424fb171f261a4a9
+Titular:            Robert Kooima y los colaboradores de Neverball
+Licencia (código):  GPL-3.0-or-later
+Licencia (assets):  GPL-2.0-or-later (fuentes DejaVu y WenQuanYi con sus licencias; ver doc/legal)
+Licencias copiadas: LICENSE.md, doc/legal
+
+Cómo se rehace:
+  git clone https://github.com/Neverball/neverball /root/hub-src/neverball-web && git -C /root/hub-src/neverball-web checkout 201c506b5c35ed8697c332d8424fb171f261a4a9
+  python3 -I ports/web-imports/import.py neverball
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - El link al código fuente lleva al commit exacto en GitHub (el zip de play.neverball.org trae ese mismo commit, ver neverball-commit.txt adentro del zip).
+  - No trae el catálogo de paquetes extra (packages/): el juego base viene completo en neverball.data.
+  - Saca el link al web manifest de play.neverball.org.
+  - No registra el service worker de play.neverball.org (no se copia): con él, una baja del hub no llegaría a quien ya lo tiene en cache.
+  - Saca el video de la portada (anim.mp4), que no se copia.
+  - Con origen opaco (sin origen de juegos separado) no pide almacenamiento persistente ni monta IndexedDB: la carpeta del jugador queda en memoria.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - Build web oficial de https://play.neverball.org (Emscripten y gl4es), bajado el 2026-12-18. Su neverball-source.zip trae neverball-commit.txt con el commit de arriba.
+  - sha256 neverball.js  fe08ec8e1df5b591d47b026e2f9a95729a21d8095ee345b42da627f30ec3273b
+  - sha256 neverball.wasm 56d0c65e82889f3bd98b909a84f9bb8fe44ee5c660d1c71c26fe2c0c4ef31960
+  - sha256 neverball.data 5ab089fcc2a1bddce06d67edaf1b800d98536c264116d8f008068f8e0e88f8e0
+  - share/ease.c es GPLv3, así que el conjunto se trata como GPL-3.0-or-later. gl4es (https://github.com/ptitSeb/gl4es) es MIT.
+  - La bola Octocat (data/ball/octocat) usa una marca de GitHub con permiso dado al proyecto Neverball: ver doc/legal/license-octocat.md.

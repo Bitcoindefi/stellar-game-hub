@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n/config";
 import { DEV_GAMES_EN } from "./dev-games";
+import { OPEN_SOURCE_EN } from "./open-source";
 import type { GameManifest } from "./types";
 
 /**
@@ -40,6 +41,9 @@ const GENRES_EN: Record<string, string> = {
   Simulación: "Simulation",
   ZK: "ZK",
 };
+
+/** La lista cerrada de géneros: un juego sólo puede usar estos. */
+export const GENRES = Object.keys(GENRES_EN);
 
 const LICENSES_EN: Record<string, string> = {
   "Ver repo": "See repo",
@@ -288,7 +292,7 @@ const cache = new Map<string, GameManifest>();
  * claves internas (se usan para filtrar); para mostrarlas, `genreLabel`.
  */
 /** Los textos en inglés por id. Los juegos de prueba suman los suyos sólo cuando existen. */
-export const EN: Record<string, GameText> = { ...CATALOG_EN, ...DEV_GAMES_EN };
+export const EN: Record<string, GameText> = { ...CATALOG_EN, ...OPEN_SOURCE_EN, ...DEV_GAMES_EN };
 
 export function localize(game: GameManifest, lang: Locale): GameManifest {
   if (lang === "es") return game;

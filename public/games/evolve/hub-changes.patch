@@ -1,0 +1,80 @@
+--- a/index.html
++++ b/index.html
+@@ -1,13 +1,13 @@
+ <!DOCTYPE HTML>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+     <title>Evolve</title>
+     <meta http-equiv="Content-type" content="text/html;charset=utf-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <link rel="icon" href="evolved-light.ico" type="images/x-icon" media="(prefers-color-scheme:dark)">
+     <link rel="icon" href="evolved.ico" type="images/x-icon" media="(prefers-color-scheme:light)">
+     <link rel="icon" href="evolved.ico" type="images/x-icon" media="(prefers-color-scheme:no-preference)">
+-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato&display=swap">
+     <link rel="stylesheet" href="lib/buefy.min.0.9.22.css">
+     <link rel="stylesheet" type="text/css" href="lib/weather-icons.min.css">
+     <link rel="stylesheet" type="text/css" href="evolve/evolve.css">
+@@ -53,12 +53,5 @@
+     </style>
+     <div class="loading"><div class="lds-dual-ring"></div></div>
+ 
+-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CPC46V71CB"></script>
+-    <script>
+-        window.dataLayer = window.dataLayer || [];
+-        function gtag(){dataLayer.push(arguments);}
+-        gtag('js', new Date());
+-        gtag('config', 'G-CPC46V71CB');
+-    </script>
+ </body>
+ </html>
+--- a/save.html
++++ b/save.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE HTML>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+     <title>Evolve Save String</title>
+     <meta http-equiv="Content-type" content="text/html;charset=utf-8">
+     <link rel="icon" href="evolved.ico" type="images/x-icon">
+@@ -29,12 +30,5 @@
+             document.getElementById('save').innerHTML = 'No Save data detected';
+         }
+     </script>
+-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CPC46V71CB"></script>
+-    <script>
+-        window.dataLayer = window.dataLayer || [];
+-        function gtag(){dataLayer.push(arguments);}
+-        gtag('js', new Date());
+-        gtag('config', 'G-CPC46V71CB');
+-    </script>
+ </body>
+ </html>
+--- a/wiki.html
++++ b/wiki.html
+@@ -1,10 +1,10 @@
+ <!DOCTYPE HTML>
+ <html>
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+     <title>Evolve Wiki</title>
+     <meta http-equiv="Content-type" content="text/html;charset=utf-8">
+     <link rel="icon" href="evolved.ico" type="images/x-icon">
+-    <link href="https://fonts.googleapis.com/css?family=Lato&display=swap" rel="stylesheet">
+     <link rel="stylesheet" href="lib/buefy.min.0.9.22.css">
+     <link rel="stylesheet" type="text/css" href="evolve/evolve.css">
+     <link rel="stylesheet" type="text/css" href="wiki/wiki.css">
+@@ -48,12 +48,5 @@
+         }
+     </style>
+     <div class="loading"><div class="lds-dual-ring"></div></div>
+-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CPC46V71CB"></script>
+-    <script>
+-        window.dataLayer = window.dataLayer || [];
+-        function gtag(){dataLayer.push(arguments);}
+-        gtag('js', new Date());
+-        gtag('config', 'G-CPC46V71CB');
+-    </script>
+ </body>
+ </html>

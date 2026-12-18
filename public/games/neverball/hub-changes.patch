@@ -1,0 +1,80 @@
+--- a/index.html
++++ b/index.html
+@@ -16,12 +16,11 @@
+ <html lang="en-us" class="no-js">
+ 
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+ 
+   <link rel="icon" href="favicon.svg">
+-  <link rel="manifest" href="neverball.webmanifest">
+-  <link rel="preload" href="packages/available-packages.txt" as="fetch">
+ 
+   <title>Neverball</title>
+ 
+@@ -618,9 +617,6 @@
+ 
+         <!-- <img id="screenshot" alt="Screenshot of the Neverball title screen." width="320" height="180" src="screenshot.png"> -->
+ 
+-        <div id="screenshot" class="is-suspended:hidden">
+-          <video src="anim.mp4" poster="anim.jpg" width="640" height="360" loop muted autoplay playsinline></video>
+-        </div>
+ 
+         <p class="is-installed:hidden">Play Neverball in your browser!</p>
+         <p class="hidden is-installed:block">Welcome back to Neverball!</p>
+@@ -753,7 +749,7 @@
+       <p>
+         <span id="version-indicator"></span><span class="in-app:hidden">This version of Neverball is built with <a href="https://emscripten.org/">Emscripten</a> and <a href="https://github.com/ptitSeb/gl4es">gl4es</a>.
+ 
+-        You have the freedom to run, study, modify, and distribute Neverball and its modified versions. Grab the source code here: <a href="./neverball-source.zip" download="neverball-source.zip">neverball-source.zip</a></span>
++        You have the freedom to run, study, modify, and distribute Neverball and its modified versions. Grab the source code here: <a href="https://github.com/Neverball/neverball/tree/201c506b5c35ed8697c332d8424fb171f261a4a9" target="_blank" rel="noopener">github.com/Neverball/neverball (201c506)</a></span>
+       </p>
+     </div>
+   </main>
+@@ -801,7 +797,7 @@
+             if (window.localStorage.getItem('isAppInstalled') !== '1') {
+               // This is our first run. Do preparation now and note that we did.
+               if (navigator.storage && navigator.storage.persist) {
+-                await navigator.storage.persist();
++                await navigator.storage.persist().catch(() => false);
+               }
+ 
+               await Neverball.prepareApp();
+@@ -1447,6 +1443,8 @@
+ 
+         // Create the user folder and mount IndexedDB on it.
+         FS.mkdir('/neverball');
++        // Hub: con origen opaco no hay IndexedDB; la carpeta queda en memoria.
++        if (window.origin === 'null') return;
+         FS.mount(this._module.IDBFS, {autoPersist: true}, '/neverball');
+ 
+         // Load persisted filesystem.
+@@ -1771,7 +1769,7 @@
+       },
+ 
+       initInstalledState: function () {
+-        if (window.localStorage.getItem('isAppInstalled') === '1' || ('serviceWorker' in navigator && navigator.serviceWorker.controller)) {
++        if (window.localStorage.getItem('isAppInstalled') === '1' || (false /* sin service worker en el hub */ && navigator.serviceWorker.controller)) {
+           document.body.classList.add('is-installed');
+         }
+       },
+@@ -1955,7 +1953,7 @@
+ 
+         this.setStatusText('Preparing runtime...');
+ 
+-        if ('serviceWorker' in navigator) {
++        if (false /* sin service worker en el hub */) {
+           const registration = await navigator.serviceWorker.register('./service-worker.js', {
+             updateViaCache: 'none',
+           });
+@@ -2016,7 +2014,7 @@
+       },
+ 
+       updateVersionText: function () {
+-        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
++        if (false /* sin service worker en el hub */ && navigator.serviceWorker.controller) {
+           const messageChannel = new MessageChannel();
+           messageChannel.port1.onmessage = (event) => {
+             const versionStr = event.data.version;

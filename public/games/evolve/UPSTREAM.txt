@@ -1,0 +1,24 @@
+evolve: build alojado por Stellar Game Hub
+
+Proyecto original:  https://github.com/pmotschmann/Evolve
+Commit:             3436358dcd03d9f9e071d51ea071e0a78c0322e4
+Titular:            pmotschmann y colaboradores de Evolve
+Licencia (código):  MPL-2.0
+Licencia (assets):  MPL-2.0 (Weather Icons: SIL OFL 1.1 y MIT)
+Licencias copiadas: LICENSE
+
+Cómo se rehace:
+  git clone https://github.com/pmotschmann/Evolve /root/hub-src/evolve && git -C /root/hub-src/evolve checkout 3436358dcd03d9f9e071d51ea071e0a78c0322e4
+  python3 -I ports/web-imports/import.py evolve
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - Saca Google Analytics (gtag) de index.html, wiki.html y save.html.
+  - Saca la hoja de Google Fonts (Lato): el juego usa la fuente del sistema.
+  - No copia los scripts de traducción de strings/ (.py), que no se sirven.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - Como el original, carga jQuery, Vue, Buefy, Popper, SortableJS y Chart.js de unpkg.com, con integridad SRI fija.
+  - Código fuente original en el commit exacto: https://github.com/pmotschmann/Evolve/tree/3436358dcd03d9f9e071d51ea071e0a78c0322e4

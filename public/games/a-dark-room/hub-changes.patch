@@ -1,0 +1,104 @@
+--- a/index.html
++++ b/index.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html itemscope itemtype="https://schema.org/CreativeWork">
+ <head>
++<script src="/sdk/hosted-shim.js"></script>
+ 	<meta charset="UTF-8"/>
+ 	<!--  
+ 		A Dark Room (v1.4)
+@@ -16,12 +17,7 @@
+ 	<meta itemprop="name" property="og:title" content="A Dark Room" />
+ 	<link rel="shortcut icon" href="favicon.ico" />
+ 	<link rel="image_src" href="img/adr.png" />
+-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.1/jquery.min.js"></script>
+-	<script>
+-		if(!window.jQuery) {
+-			document.write('<script src="lib/jquery.min.js"><\/script>')
+-		}
+-	</script>
++	<script src="lib/jquery.min.js"></script>
+ 	<script src="lib/jquery.color-2.1.2.min.js"></script>
+ 	<script src="lib/jquery.event.move.js"></script>
+ 	<script src="lib/jquery.event.swipe.js"></script>
+@@ -89,15 +85,6 @@
+   <link rel="stylesheet" type="text/css" href="css/fabricator.css" />
+ 	
+ 	<script src="script/localization.js"></script>
+-	<!-- Google tag (gtag.js) -->
+-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-606P6J79WH"></script>
+-	<script>
+-		window.dataLayer = window.dataLayer || [];
+-		function gtag(){dataLayer.push(arguments);}
+-		gtag('js', new Date());
+-
+-		gtag('config', 'G-606P6J79WH');
+-	</script>
+ 	
+ </head>
+ <body>
+--- a/script/engine.js
++++ b/script/engine.js
+@@ -89,11 +89,6 @@
+       // Check for HTML5 support
+       if(!Engine.browserValid()) {
+         window.location = 'browserWarning.html';
+-      }
+-
+-      // Check for mobile
+-      if(Engine.isMobile()) {
+-        window.location = 'mobileWarning.html';
+       }
+ 
+       Engine.disableSelection();
+@@ -146,12 +141,6 @@
+         .addClass('volume menuBtn')
+         .text(_('sound on.'))
+         .click(() => Engine.toggleVolume())
+-        .appendTo(menu);
+-
+-      $('<span>')
+-        .addClass('appStore menuBtn')
+-        .text(_('get the app.'))
+-        .click(Engine.getApp)
+         .appendTo(menu);
+ 
+       $('<span>')
+--- a/script/space.js
++++ b/script/space.js
+@@ -537,33 +537,7 @@
+ 			.click(Engine.confirmDelete)
+ 			.appendTo('.centerCont')
+ 			.animate({opacity:1},1500);
+-		$('<br />')
+-			.appendTo('.centerCont');
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<span>')
+-				.addClass('endGame')
+-				.text(_('expanded story. alternate ending. behind the scenes commentary. get the app.'))
+-				.appendTo('.centerCont')
+-				.animate({opacity:1}, 1500);
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<span>')
+-			.addClass('endGame endGameOption')
+-			.text(_('iOS.'))
+-			.click(function() { window.open('https://itunes.apple.com/app/apple-store/id736683061?pt=2073437&ct=gameover&mt=8'); })
+-			.appendTo('.centerCont')
+-			.animate({opacity:1},1500);
+-		$('<br />')
+-				.appendTo('.centerCont');
+-		$('<span>')
+-				.addClass('endGame endGameOption')
+-				.text(_('android.'))
+-				.click(function() { window.open('https://play.google.com/store/apps/details?id=com.yourcompany.adarkroom'); })
+-				.appendTo('.centerCont')
+-				.animate({opacity:1},1500);
++		
+ 	},
+ 	
+ 	keyDown: function(event) {
