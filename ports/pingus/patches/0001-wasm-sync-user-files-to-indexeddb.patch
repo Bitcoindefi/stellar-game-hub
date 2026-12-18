@@ -1,0 +1,32 @@
+Subject: wasm: copy written user files to IndexedDB
+
+Upstream keeps the browser user directory in MEMFS only. The hub web
+shell mounts /pingus-user on IDBFS; after every successful
+System::write_file this calls Module.pingusPersist(), which the shell
+debounces into FS.syncfs(false).
+
+--- a/src/util/system.cpp
++++ b/src/util/system.cpp
+@@ -62,6 +62,10 @@
+ 
+ #include <logmich/log.hpp>
+ 
++#ifdef __EMSCRIPTEN__
++#  include <emscripten.h>
++#endif
++
+ #include "pingus/globals.hpp"
+ #include "util/pathname.hpp"
+ #include "util/raise_exception.hpp"
+@@ -972,6 +976,11 @@
+       log_warn("Cannot remove {}: {}", temporary.string(), cleanup.message());
+     throw std::system_error(error, filename);
+   }
++#ifdef __EMSCRIPTEN__
++  // The web shell mounts the user directory on IDBFS. Ask it to copy
++  // the change to IndexedDB so progress and options survive a reload.
++  EM_ASM({ if (Module['pingusPersist']) Module['pingusPersist'](); });
++#endif
+ }
+ 
+ std::string

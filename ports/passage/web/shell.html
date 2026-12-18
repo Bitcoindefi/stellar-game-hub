@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passage</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; overflow: hidden;
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; flex-direction: column; }
+  #stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  #canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; outline: none; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; pointer-events: none; }
+  #msg .dot { width: 10px; height: 10px; border-radius: 50%; background: #c33; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+  #pad { display: none; flex: 0 0 auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); justify-content: center; }
+  body.touch #pad { display: flex; }
+  #pad .grid { display: grid; grid-template-columns: repeat(3, var(--b)); grid-template-rows: repeat(2, var(--b)); gap: 8px; --b: clamp(52px, 15vmin, 84px); }
+  #pad button { all: unset; display: flex; align-items: center; justify-content: center; border-radius: 14px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #eee; font-size: calc(var(--b) * .42); touch-action: none; }
+  #pad button.on { background: rgba(255,255,255,.28); }
+  #pad .up { grid-column: 2; grid-row: 1; } #pad .left { grid-column: 1; grid-row: 2; }
+  #pad .down { grid-column: 2; grid-row: 2; } #pad .right { grid-column: 3; grid-row: 2; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    body.touch { flex-direction: row; }
+    body.touch #pad { align-items: center; padding: 8px calc(8px + env(safe-area-inset-right)) 8px 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="msg"><div class="dot" aria-hidden="true"></div></div>
+</div>
+<div id="pad">
+  <div class="grid">
+    <button class="up" data-id="3" data-label="up">&#9650;</button>
+    <button class="left" data-id="1" data-label="left">&#9664;</button>
+    <button class="down" data-id="4" data-label="down">&#9660;</button>
+    <button class="right" data-id="2" data-label="right">&#9654;</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var es = /^es\b/i.test(navigator.language || '');
+  document.documentElement.lang = es ? 'es' : 'en';
+  var T = es
+    ? { up: 'Arriba', left: 'Izquierda', down: 'Abajo', right: 'Derecha',
+        fail: 'No se pudo cargar el juego. Recargá la página para intentar de nuevo.' }
+    : { up: 'Up', left: 'Left', down: 'Down', right: 'Right',
+        fail: 'The game could not load. Reload the page to try again.' };
+
+  // Audio: browsers start every AudioContext suspended until the first user
+  // input. Track the contexts the game creates and resume them on input.
+  var contexts = [];
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    var Tracked = function (opts) { var c = new AC(opts); contexts.push(c); return c; };
+    Tracked.prototype = AC.prototype;
+    window.AudioContext = Tracked;
+    if (window.webkitAudioContext) window.webkitAudioContext = Tracked;
+  }
+  window.passageAudioContexts = contexts; // diagnostics
+  function resumeAudio() {
+    for (var i = 0; i < contexts.length; i++) {
+      if (contexts[i].state !== 'running') { try { contexts[i].resume(); } catch (e) {} }
+    }
+  }
+
+  var canvas = document.getElementById('canvas');
+  var stage = document.getElementById('stage');
+  var msg = document.getElementById('msg');
+  var keyState = new Uint8Array(16);
+
+  // Ids shared with the patched game.cpp (webKeyId).
+  var CODES = { ArrowLeft: 1, ArrowRight: 2, ArrowUp: 3, ArrowDown: 4,
+                KeyS: 5, KeyP: 6, KeyO: 7, KeyI: 8 };
+
+  function press() {
+    Module.passagePresses = (Module.passagePresses | 0) + 1;
+    resumeAudio();
+  }
+
+  window.addEventListener('keydown', function (e) {
+    var id = CODES[e.code];
+    if (id) keyState[id] = 1;
+    if (!e.repeat) press();
+    if (id || e.code === 'Space') e.preventDefault();
+  }, true);
+  window.addEventListener('keyup', function (e) {
+    var id = CODES[e.code];
+    if (id) keyState[id] = 0;
+  }, true);
+  window.addEventListener('blur', function () { keyState.fill(0); });
+
+  // Clicking or tapping the game also starts it from the title screen.
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') document.body.classList.add('touch');
+    try { window.focus(); canvas.focus({ preventScroll: true }); } catch (err) {}
+    press();
+  });
+
+  // On-screen d-pad for touch screens.
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+  window.addEventListener('touchstart', function () { document.body.classList.add('touch'); }, { passive: true, once: true });
+  var buttons = document.querySelectorAll('#pad button');
+  Array.prototype.forEach.call(buttons, function (b) {
+    var id = +b.getAttribute('data-id');
+    b.setAttribute('aria-label', T[b.getAttribute('data-label')]);
+    var on = function (e) {
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      keyState[id] = 1; b.classList.add('on'); press();
+    };
+    var off = function () { keyState[id] = 0; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointercancel', off);
+    b.addEventListener('lostpointercapture', off);
+  });
+
+  // Scale the canvas to the frame, using whole multiples of the game's
+  // 100-pixel width when there is room, so every game pixel is the same size.
+  var GAME_W = 100;
+  function fit() {
+    if (!canvas.width || !canvas.height) return;
+    var gameH = GAME_W * canvas.height / canvas.width;
+    var W = stage.clientWidth, H = stage.clientHeight;
+    var s = Math.min(W / GAME_W, H / gameH);
+    if (s >= 1) s = Math.floor(s);
+    canvas.style.setProperty('width', Math.round(GAME_W * s) + 'px', 'important');
+    canvas.style.setProperty('height', Math.round(gameH * s) + 'px', 'important');
+  }
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+  new MutationObserver(function () {
+    if (canvas.width > 0) msg.style.display = 'none';
+    fit();
+  }).observe(canvas, { attributes: true, attributeFilter: ['width', 'height'] });
+
+  function fail() {
+    msg.style.display = 'flex';
+    msg.textContent = T.fail;
+  }
+
+  window.Module = {
+    canvas: canvas,
+    keyboardListeningElement: document,
+    passageKeyState: keyState,
+    passagePresses: 0,
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.warn(t); },
+    onAbort: fail
+  };
+  window.addEventListener('error', function (e) {
+    if (e && e.filename && /index\.(js|wasm)/.test(e.filename)) fail();
+  });
+})();
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

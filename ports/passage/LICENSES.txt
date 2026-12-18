@@ -1,0 +1,66 @@
+Passage, web build
+==================
+
+Passage (2007) by Jason Rohrer. Code, music, graphics and fonts by the
+author. Official page: http://hcsoftware.sourceforge.net/passage/
+
+This is an unofficial web port. The game itself is unchanged apart from the
+web adaptations described in the port's source folder (patches/).
+
+
+Licences
+--------
+
+1. Passage: public domain.
+   Upstream: https://github.com/jasonrohrer/passage
+   Commit:   2f713f261dc907f6feda106ebbee0464eeab791d
+   Evidence in that commit:
+   - documentation/html/index.html: "License: Placed in the public domain"
+   - documentation/inspiredArt/indieCadeSubmit/Passage.txt:
+     "Copyright Notice:   Placed in the Public Domain"
+   - build/macOSX/Passage.app/Contents/Info.plist: "Public Domain, 2007"
+   The official page credits the author with all code, music, graphics and
+   fonts. Debian lists the copyright as "None, placed in the public domain".
+
+2. minorGems (support library by Jason Rohrer): public domain.
+   Upstream: https://github.com/jasonrohrer/minorGems
+   Commit:   2e89fd7d1ffc8bc65d545e0082b62c53799acdf2
+   Evidence: no_copyright.txt (copied next to this file as
+   minorGems-no_copyright.txt): "This work is not copyrighted. I place it
+   into the public domain."
+
+3. miniz 2.0.6 (compiled in through minorGems/formats/encodingUtils.cpp),
+   MIT licence:
+
+   Copyright 2013-2014 RAD Game Tools and Valve Software
+   Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+   All Rights Reserved.
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to permit
+   persons to whom the Software is furnished to do so, subject to the
+   following conditions:
+
+   The above copyright notice and this permission notice shall be included
+   in all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+   NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+   USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+4. Emscripten runtime and its SDL 1 emulation (index.js), from Emscripten
+   7.0.5: MIT licence / University of Illinois/NCSA Open Source Licence.
+   Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+   https://github.com/emscripten-core/emscripten/blob/main/LICENSE
+   The wasm also contains parts of musl libc (MIT) and LLVM libc++/libc++abi
+   (Apache-2.0 WITH LLVM-exception) as distributed with Emscripten.
+
+5. Port files (shell.html, pre.js, build.sh, patches): released into the
+   public domain like the game, so the whole port can be reused freely.
