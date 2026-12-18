@@ -133,6 +133,16 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const showRotateHint = game.orientation === "landscape" && portraitPhone && !hintDismissed && !blocked && open && !expanded;
   const screen = screenButton({ fullscreenEnabled: canFullscreen, playable: !blocked && open });
   const isExpanded = expanded && screen === "expand";
+  // El foco sigue al modo ampliado: al entrar va al botón de salir (el de
+  // ampliar queda oculto con la barra) y al salir vuelve al de ampliar.
+  const expandRef = useRef<HTMLButtonElement>(null);
+  const collapseRef = useRef<HTMLButtonElement>(null);
+  const wasExpanded = useRef(false);
+  useEffect(() => {
+    if (isExpanded) collapseRef.current?.focus();
+    else if (wasExpanded.current) expandRef.current?.focus();
+    wasExpanded.current = isExpanded;
+  }, [isExpanded]);
 
   // Escape también sale del modo ampliado (si el foco no está adentro del juego).
   useEffect(() => {
@@ -355,7 +365,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             </ToolButton>
           )}
           {screen === "expand" && (
-            <ToolButton onClick={() => setExpanded(true)} label={t.expand}>
+            <ToolButton ref={expandRef} onClick={() => setExpanded(true)} label={t.expand}>
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </ToolButton>
           )}
@@ -374,6 +384,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       <div ref={stageRef} className="relative flex-1 bg-black">
         {isExpanded && (
           <button
+            ref={collapseRef}
             type="button"
             onClick={() => setExpanded(false)}
             aria-label={t.collapse}
@@ -513,9 +524,19 @@ function ToolIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ToolButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
+function ToolButton({
+  onClick,
+  label,
+  children,
+  ref,
+}: {
+  onClick: () => void;
+  label: string;
+  children: React.ReactNode;
+  ref?: React.Ref<HTMLButtonElement>;
+}) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="btn btn-ghost btn-sm px-2 lg:px-3">
+    <button ref={ref} type="button" onClick={onClick} aria-label={label} title={label} className="btn btn-ghost btn-sm px-2 lg:px-3">
       <ToolIcon>{children}</ToolIcon>
       <span className="hidden lg:inline">{label}</span>
     </button>
