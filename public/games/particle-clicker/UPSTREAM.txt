@@ -1,0 +1,24 @@
+particle-clicker: build alojado por Stellar Game Hub
+
+Proyecto original:  https://github.com/particle-clicker/particle-clicker
+Commit:             d6762d54eced10cca613262072fe5b44d157aa38
+Titular:            Igor Babuschkin, Kevin Dungs, Tadej Novak y Gabor Biro
+Licencia (código):  MIT
+Licencia (assets):  MIT (Bootstrap y Glyphicons: MIT)
+Licencias copiadas: LICENSE
+
+Cómo se rehace:
+  git clone https://github.com/particle-clicker/particle-clicker /root/hub-src/particle-clicker && git -C /root/hub-src/particle-clicker checkout d6762d54eced10cca613262072fe5b44d157aa38
+  python3 -I ports/web-imports/import.py particle-clicker
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - Saca Google Analytics.
+  - Saca el aviso del desafío "CERN 60" (js/ui.js) y el botón para compartir con un link a cern.ch: nada de marcas del CERN.
+  - Saca las figuras de assets/info (gráficos de publicaciones científicas sin licencia clara) y sus <img> en html/.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - Como el original, carga jQuery, AngularJS, el JavaScript de Bootstrap y Font Awesome de CDNs públicos (ajax.googleapis.com y maxcdn.bootstrapcdn.com).
+  - No es un juego oficial del CERN ni está respaldado por el CERN.

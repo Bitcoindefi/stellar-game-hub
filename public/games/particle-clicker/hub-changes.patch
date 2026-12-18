@@ -1,0 +1,105 @@
+--- a/html/Jpsi.html
++++ b/html/Jpsi.html
+@@ -2,7 +2,6 @@
+ 
+ <section data-min-level="1">
+   <h4>The J/ψ meson</h4>
+-  <img class="img-responsive" src="assets/info/jpsi.png" alt="A plot from one of the original publications" align="center">
+   <p>
+     The J/ψ is a meson consisting of a charm quark and its antiquark. It is the first excited state of the charmonium (a bound charm-anticharm state), and was discovered independently by two research groups in 1974: one at the Stanford Linear Accelerator Center, led by Burton Richter, and one at the Brookhaven National Laboratory, led by Samuel Ting of MIT. Richter and Ting were awarded the 1976 Nobel Prize in Physics for their shared discovery.
+   </p>
+--- a/html/b.html
++++ b/html/b.html
+@@ -2,7 +2,6 @@
+ 
+ <section data-min-level="1">
+   <h4>The bottom (or beauty) quark</h4>
+-  <img class="img-responsive" src="assets/info/b.png" alt="A plot from one of the original publications" align="center">
+   <p>
+     The bottom (or beauty) quark is a third-generation quark with a charge of &minus;&frac13; times the electron charge.
+     It has a large mass (around 4.2 GeV/c<sup>2</sup> — more that four times the mass of a proton!).
+--- a/html/tau.html
++++ b/html/tau.html
+@@ -2,7 +2,6 @@
+ 
+ <section data-min-level="1">
+   <h4>The τ lepton</h4>
+-  <img class="img-responsive" src="assets/info/tau.png" alt="A plot from the original publication" align="right">
+   <p>
+     The τ (tau) is an elementary particle that can be thought of as a much heavier cousin of the electron, with a spin of &frac12;. It belongs to the family of leptons, along with the electron, the muon, and the three neutrinos. Despite the origin of the word lepton (meaning fine, small, thin) the τ is very massive at 1776.82 MeV/c<sup>2</sup>, which is nearly 3500 times the mass of the electron and around twice the mass of the proton.
+   </p>
+--- a/html/top.html
++++ b/html/top.html
+@@ -1,6 +1,5 @@
+ <p class="lead">You discovered the top quark!</p>
+ <h5><b>The top quark</b></h5>
+-<img class="img-responsive" src="assets/info/t.png" alt="A proton and an antiproton annhilate to form a top-antitop pair" align="center">
+ 
+ <p>
+ At 174.2 GeV/c<sup>2</sup>, the top quark is the heaviest particle we know of. It belongs to the third generation of quarks and has a charge of &frac23; times the electron charge. As a result of its large mass, it decays (mostly into bottom quarks) almost instantly after it is produced. This behemoth does not form bound states with other quarks or antiquarks.
+--- a/html/weak.html
++++ b/html/weak.html
+@@ -1,6 +1,5 @@
+ <p class="lead">You discovered the W and Z bosons!</p>
+ <h5><b>The weak force</b></h5>
+-<img class="img-responsive" src="assets/info/w.png" alt="A W&minus; boson produced in the transformation of a neutron into a proton" align="center">
+ <p>
+ The weak interaction is a nuclear process that is responsible, among other things, for &beta; (beta) decay the transformation of neutrons into protons. The weak force is mediated by two bosons called the W and the Z. The W comes in two types: W<sup>+</sup> and W</sup>&minus;</sup>. The Z is neutral and is sometimes represented as Z<sup>0</sup>.
+ </p>
+--- a/index.html
++++ b/index.html
+@@ -1,6 +1,7 @@
+ <!DOCTYPE html>
+ <html lang="en" ng-app="particleClicker">
+   <head>
++<script src="/sdk/hosted-shim.js"></script>
+     <title>Particle Clicker</title>
+     <meta charset="utf-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@@ -19,14 +20,6 @@
+     <link rel="apple-touch-icon" sizes="72x72" href="assets/mobile/icon.png">
+     <meta name="apple-mobile-web-app-capable" content="yes">
+ 
+-    <!-- Google Analytics -->
+-    <script>
+-    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+-    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+-    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+-    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+-    </script>
+-    <!-- End Google Analytics -->
+   </head>
+   <body>  
+     <nav class="navbar navbar-default navbar-fixed-top" role="navigation">
+@@ -61,7 +54,6 @@
+               <ul class="dropdown-menu" role="menu">
+                 <li><a href="https://facebook.com/particleclicker"><i class="fa fa-facebook-square"></i> Facebook</a></li>
+                 <li><a href="https://twitter.com/particleclicker"><i class="fa fa-twitter"></i> Twitter</a></li>
+-                <li><a href="https://plus.google.com/share?url=http%3A%2F%2Fcern.ch%2Fparticle-clicker" target="_blank" title="Share on Google+"><i class="fa fa-google-plus-square"></i> Google+</a></li>
+               </ul>
+             </li>
+           </ul>
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -150,21 +150,6 @@
+     {
+       $.cookie('cookielaw', 'informed', { expires: 365 });
+       $('#cookielaw').slideUp(300, function() { $('#cookielaw').remove(); });
+-    })
+-
+-    $('#messages-container').append(alert);
+-  }
+-
+-  if (typeof $.cookie('cern60') === 'undefined') {
+-    var alert = '<div id="cern60" class="alert alert-info" role="alert">';
+-    alert += '<button type="button" class="btn btn-primary">Close</button>';
+-    alert += '<i class="fa fa-area-chart alert-glyph"></i> <span class="alert-text"><a class="alert-link" href="http://home.web.cern.ch/about/updates/2014/12/take-part-cern-60-public-computing-challenge" target="_blank">Join the CERN 60 computing challenge!</a></span>';
+-    alert += '</div>';
+-    alert = $(alert);
+-    alert.find('button').click(function ()
+-    {
+-      $.cookie('cern60', 'closed', { expires: 365 });
+-      $('#cern60').slideUp(300, function() { $('#cern60').remove(); });
+     })
+ 
+     $('#messages-container').append(alert);

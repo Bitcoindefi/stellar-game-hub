@@ -1,0 +1,25 @@
+rompecabezas: build alojado por Stellar Game Hub
+
+Proyecto original:  https://git.tartarus.org/simon/puzzles.git
+Commit:             8291b0109dbc5d67042dea5b280dbb9905466bc1
+Titular:            Simon Tatham y colaboradores
+Licencia (código):  MIT
+Licencia (assets):  MIT
+Licencias copiadas: LICENCE
+
+Cómo se rehace:
+  git clone https://git.tartarus.org/simon/puzzles.git /root/hub-src/sgt-puzzles-web && git -C /root/hub-src/sgt-puzzles-web checkout 8291b0109dbc5d67042dea5b280dbb9905466bc1
+  python3 -I ports/web-imports/import.py rompecabezas
+
+Cambios del hub:
+  - Carga /sdk/hosted-shim.js primero (storage en memoria, pedidos y workers si el iframe corre con origen opaco).
+  - Suma index.html, propio del hub (MIT), para elegir un rompecabezas.
+  - "Full instructions" abre el manual en el sitio oficial, en otra pestaña; "Back" vuelve al índice del hub.
+
+El diff exacto está en hub-changes.patch, junto a este archivo.
+
+Notas:
+  - Build web oficial de https://www.chiark.greenend.org.uk/~sgtatham/puzzles/ (js/<nombre>.html, .js y .wasm), bajado el 2026-12-18.
+  - Es la versión 20261129.8291b01: el archivo fuente que publica el sitio, puzzles.tar.gz, redirige a puzzles-20261129.8291b01.tar.gz.
+  - El código fuente es el de git.tartarus.org/simon/puzzles.git en el commit de arriba. LICENCE sale de ese commit.
+  - El runtime de Emscripten que va dentro de cada .js es MIT.
