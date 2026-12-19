@@ -173,7 +173,7 @@ function Browser<F extends BaseFilters>({ spec }: { spec: Spec<F> }) {
           ))}
         </div>
 
-        <p className="mt-5 text-sm text-muted" aria-live="polite">
+        <p className="mt-5 text-sm text-muted" role="status" aria-live="polite" aria-atomic="true">
           {t.explore.count(results.length, games.length)}
         </p>
 

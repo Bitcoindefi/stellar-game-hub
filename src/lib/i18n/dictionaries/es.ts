@@ -33,6 +33,7 @@ export const es = {
     back: "Volver",
     creators: "Para creadores",
     models: "Modelos 3D",
+    resources: "Recursos",
     ranking: "Ranking",
     groupGames: "Juegos",
     groupWeb3: "Web3",
@@ -490,6 +491,63 @@ export const es = {
     creditTitle: "Cómo dar crédito con CC BY 4.0",
     creditBody: "Una línea así en los créditos del juego, por cada modelo. Si lo cambiaste, aclará que es una versión modificada.",
     licenseLink: "Leer la licencia completa",
+  },
+
+  resources: {
+    title: "Recursos para crear juegos",
+    metaTitle: "Recursos gratis para crear juegos web",
+    metaDescription:
+      "33 recursos gratis para hacer juegos para el hub: íconos, UI, accesibilidad, easing, audio, shaders y un pipeline 3D de Blender a glTF/Three.js. Curados de @theozguratillay y @0xKense1.",
+    intro:
+      "Herramientas y guías gratis para cada etapa de un juego del hub: del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web. Cada link abre en otra pestaña; no alojamos nada, sólo apuntamos a la fuente.",
+    count: (n: number) => `${n} recursos gratis, agrupados por etapa`,
+    guideCta: "Leer la guía completa, con el cómo usar cada uno",
+    categories: {
+      art: {
+        title: "Arte, íconos y tipografías",
+        body: "Lo visual: íconos con licencia clara, paletas de pixel art y fuentes abiertas para el HUD y los menús.",
+      },
+      ui: {
+        title: "UI, HUD y accesibilidad",
+        body: "Referencias de pantallas reales y una guía punto por punto para que tu juego se entienda y se pueda jugar.",
+      },
+      feel: {
+        title: "Game feel, animación y shaders",
+        body: "El jugo: curvas de easing para que todo responda bien y shaders para los efectos, con código a la vista.",
+      },
+      tools: {
+        title: "Niveles, mundo y algoritmos",
+        body: "Un editor de niveles 2D open source y guías interactivas de pathfinding, hex grids y mapas procedurales.",
+      },
+      audio: {
+        title: "Audio y música",
+        body: "Efectos retro en un clic, música chiptune en el navegador y una biblioteca enorme de sonidos.",
+      },
+      learning: {
+        title: "Aprender y arquitectura",
+        body: "Postmortems, charlas y libros gratis sobre cómo se hacen los juegos y cómo se ordena su código.",
+      },
+      market: {
+        title: "Practicar, mercado y marketing",
+        body: "Game jams para terminar juegos y datos abiertos de Steam para entender el mercado antes de publicar.",
+      },
+      pipeline3d: {
+        title: "Pipeline 3D: de Blender a la web",
+        body: "13 repos open source para modelar, limpiar, riggear, simular y exportar a glTF/GLB, listos para Three.js.",
+      },
+    },
+    badges: {
+      "open-source": "Open source",
+      "cc-by": "CC BY",
+      "open-license": "Licencia abierta",
+      "free-book": "Libro gratis",
+      "per-file-license": "Licencia por archivo",
+    },
+    openLabel: (name: string) => `Abrir ${name} (se abre en otra pestaña)`,
+    sourcesTitle: "De dónde sale esta lista",
+    sourcesBody:
+      "Dos recomendaciones públicas, cada una creditada a su autor. El hub sólo las juntó, las ordenó por etapa y les sumó el cómo usarlas para un juego de la tienda.",
+    sourceCredit: (handle: string) => `Recopilado por ${handle} en X`,
   },
 
   licensePanel: {

@@ -1,0 +1,301 @@
+# Recursos para crear juegos del Hub
+
+Una guía de 33 recursos gratis para hacer juegos web para **Stellar Game Hub**:
+del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web.
+Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
+(web/2D/3D/terminal, HUD/UI, accesibilidad, audio procedural, pipeline de
+Blender a glTF/Three.js, trailers con FFmpeg, mercado y métricas).
+
+La versión navegable, con los links a mano, está en la página **Recursos** del
+hub (`/recursos`, en la barra "Para creadores"). Los datos tipados viven en
+[`src/lib/gamedev/resources.ts`](../src/lib/gamedev/resources.ts).
+
+**De dónde sale esta lista.** Dos recomendaciones públicas, cada una creditada a
+su autor. El hub sólo las juntó, las ordenó por etapa y les sumó el cómo usarlas
+para un juego de la tienda:
+
+- **Fuente 1 — 20 sitios gratis**, recopilados por [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950).
+- **Fuente 2 — 13 repos open source** para el pipeline 3D, recopilados por
+  [@0xKense1](https://x.com/0xKense1/status/2134300535754805653).
+
+No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
+Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
+juego, sobre todo si lo vas a publicar o vender.
+
+---
+
+## Fuente 1 — 20 sitios gratis (@theozguratillay)
+
+### Arte, íconos y tipografías
+
+1. **Game-icons.net** — <https://game-icons.net>
+   Más de 4.000 íconos de juegos vectoriales con licencia CC BY 3.0.
+   *En el hub:* úsalos para el HUD, los botones de acción, los logros y la
+   portada de la ficha. Son SVG, así que se tiñen con `currentColor` y pesan
+   nada. **Dales crédito** (CC BY): una línea en los créditos del juego y en
+   [`/creditos`](https://stellargame.vercel.app/es/creditos).
+
+2. **Lospec** — <https://lospec.com>
+   Paletas y herramientas de pixel art. El Palette List tiene cientos de paletas
+   listas para copiar en hex.
+   *En el hub:* fijá una paleta chica (8–16 colores) al empezar un juego 2D para
+   que todo el arte y el HUD combinen. Recordá que el launcher es de fondo negro
+   y superficies sólidas: elegí una paleta que se lea sobre oscuro.
+
+3. **Google Fonts** — <https://fonts.google.com>
+   Tipografías de licencia abierta, usables en juegos gratis o pagos.
+   *En el hub:* para el juego adentro del iframe podés cargar la fuente que
+   quieras. Ojo: **el hub en sí no carga fuentes** (usa la del sistema), así que
+   subí la fuente con tu build, no dependas de una CDN que pueda caerse, y
+   subsetéala para que el juego arranque rápido.
+
+### UI, HUD y accesibilidad
+
+4. **Game UI Database** — <https://gameuidatabase.com>
+   Miles de pantallas reales de UI/HUD/menús/inventarios, filtrables por tipo.
+   *En el hub:* antes de dibujar tu HUD, mirá cómo resuelven el puntaje, las
+   vidas o el inventario juegos del mismo género. El hub ya te pone el marco
+   (puntaje, reinicio, pantalla completa); tu HUD va adentro y no debería pelear
+   con el del launcher.
+
+5. **Game Accessibility Guidelines** — <https://gameaccessibilityguidelines.com>
+   Guía punto por punto de accesibilidad, en tres niveles (básico, intermedio,
+   avanzado).
+   *En el hub:* apuntá por lo menos a todo el nivel **básico**: controles
+   remapeables, no depender sólo del color, texto legible, subtítulos para el
+   audio importante, pausa. El hub ya trae su parte (saltar al contenido,
+   `focus-visible`, `prefers-reduced-motion`, navegación por teclado); que tu
+   juego acompañe.
+
+### Game feel, animación y shaders
+
+6. **Easings.net** — <https://easings.net>
+   Catálogo visual de curvas de easing con su fórmula y su `cubic-bezier`.
+   *En el hub:* el "juice" de un juego está en cómo se mueven las cosas. Copiá
+   una curva de acá para tus tweens. El hub ya define sus curvas como tokens en
+   [`globals.css`](../src/app/globals.css) (`--ease-out`, `--ease-spring`,
+   `--ease-in-out`): seguí ese mismo lenguaje. **Respetá `prefers-reduced-motion`**:
+   si el usuario lo pide, cortá las animaciones.
+
+7. **Shadertoy** — <https://shadertoy.com>
+   Miles de shaders GLSL con el código fuente a la vista.
+   *En el hub:* para fondos, transiciones o efectos (agua, fuego, glow) en un
+   juego WebGL/Three.js. Adaptá el fragment shader a tu motor. Cuidá el costo en
+   GPU: muchos juegos del hub se juegan en celular.
+
+8. **The Book of Shaders** — <https://thebookofshaders.com>
+   Libro gratis para aprender shaders desde cero (fragment shaders, ruido, SDF).
+   *En el hub:* si Shadertoy te queda grande, empezá acá. Te da la base para
+   escribir tus propios efectos en vez de copiar y pegar.
+
+### Niveles, mundo y algoritmos
+
+9. **Tiled (mapeditor.org)** — <https://mapeditor.org>
+   Editor de niveles 2D open source; exporta a JSON/TMX.
+   *En el hub:* diseñá tus mapas de tiles acá y cargalos en tu motor (Phaser,
+   PixiJS, canvas propio). Mantené el tileset y el JSON dentro del build para que
+   el juego cargue sin pedir nada afuera.
+
+10. **Red Blob Games** — <https://redblobgames.com>
+    Guías interactivas de pathfinding (A\*), hex grids y mapas procedurales.
+    *En el hub:* la referencia para IA de movimiento, tableros hexagonales o
+    generación de niveles. Las explicaciones son interactivas y van directo al
+    código.
+
+### Audio y música
+
+11. **sfxr (jsfxr)** — <https://sfxr.me>
+    Generador de efectos de sonido retro en un clic (salto, moneda, explosión).
+    *En el hub:* la forma más rápida de tener SFX propios y libres. Exportá WAV,
+    convertilos a un formato liviano (ver FFmpeg) y guardalos en el build.
+
+12. **BeepBox** — <https://beepbox.co>
+    Música chiptune en el navegador, sin instalar nada. Exporta WAV/MP3 y a
+    archivo propio.
+    *En el hub:* loops de fondo livianos. El audio tuyo es libre; cuidá no
+    pasarte de peso para que el juego arranque rápido en el iframe.
+
+13. **Freesound** — <https://freesound.org>
+    Biblioteca enorme de efectos de sonido.
+    *En el hub:* **la licencia es archivo por archivo** (CC0, CC BY, etc.).
+    Revisala en cada descarga y, si pide crédito, anotalo en los créditos del
+    juego. Preferí CC0 cuando puedas para no arrastrar atribuciones.
+
+### Aprender y arquitectura
+
+14. **Game Developer** — <https://gamedeveloper.com>
+    Postmortems de desarrolladores sobre qué salió bien y qué no.
+    *En el hub:* leé postmortems de juegos del tamaño del tuyo antes de arrancar,
+    para no repetir errores conocidos de alcance y tiempo.
+
+15. **GDC Vault (gratis)** — <https://gdcvault.com/free>
+    Archivo gratuito de charlas de la Game Developers Conference.
+    *En el hub:* charlas de diseño, código y producción. Buscá las de juegos web
+    o de jam para ideas que entren en un alcance chico.
+
+16. **Game Programming Patterns** — <https://gameprogrammingpatterns.com>
+    Libro gratis online sobre patrones de arquitectura para juegos (game loop,
+    component, state, object pool).
+    *En el hub:* la referencia para ordenar el código de tu juego. Un **game
+    loop** y un **state machine** limpios te ahorran bugs cuando sumás el
+    [SDK del hub](../README.md#sdk-del-hub-opcional) (puntajes y logros).
+
+### Practicar, mercado y marketing
+
+17. **itch.io Game Jams** — <https://itch.io/jams>
+    Game jams (muchas semanales) para practicar y, sobre todo, **terminar**
+    juegos.
+    *En el hub:* un juego de jam, acotado y completo, es un candidato ideal para
+    la tienda. Si es web y open source, mirá cómo se aloja en
+    ["Juegos open source alojados"](../README.md#juegos-open-source-alojados).
+
+18. **SteamDB** — <https://steamdb.info>
+    Historial de jugadores y precios en Steam.
+    *En el hub:* para dimensionar un género antes de invertir meses. Dato de
+    mercado, no una promesa.
+
+19. **Gamalytic** — <https://gamalytic.com>
+    Estimaciones de ventas en Steam.
+    *En el hub:* complementa a SteamDB con estimaciones de ingresos. Tomalo como
+    orden de magnitud.
+
+20. **How To Market A Game** — <https://howtomarketagame.com>
+    Referencia de marketing indie (lo que funciona y lo que no).
+    *En el hub:* para pensar la página, el trailer y el lanzamiento. El trailer
+    lo armás con FFmpeg (abajo); la captura de la ficha, con `pnpm capture:screens`.
+
+---
+
+## Fuente 2 — 13 repos open source: pipeline 3D (@0xKense1)
+
+Flujo de trabajo de **Blender a la web**: modelar → limpiar → riggear → animar
+→ texturizar → simular → renderizar → **exportar a glTF/GLB** para Three.js.
+Para un juego del hub, el destino casi siempre es un **GLB** liviano que carga
+Three.js dentro del iframe; o un **MP4/trailer** para la ficha. Hacé el trabajo
+pesado offline en Blender y mandá a la web sólo el resultado optimizado.
+
+1. **Blender MCP** — <https://github.com/ahujasid/mcp-for-blender>
+   Deja que Claude opere dentro de Blender para modelar, posar y renderizar.
+   *En el hub:* automatizá tareas repetidas del pipeline (armar variantes, posar,
+   preparar renders) con un agente, sin salir de Blender.
+
+2. **PyMeshLab** — <https://github.com/cnr-isti-vclab/PyMeshLab>
+   Une cientos de piezas sueltas en una malla limpia, con Python.
+   *En el hub:* ideal para limpiar modelos bajados o generados antes de exportar.
+   Menos vértices y una topología sana = GLB más liviano y mejor FPS.
+
+3. **MeshLib** — <https://github.com/MeshInspector/MeshLib>
+   Reparación rápida, booleanas y remeshing de modelos con agujeros o
+   solapamientos.
+   *En el hub:* arreglá mallas rotas (huecos, caras invertidas) que romperían el
+   export a glTF o se verían mal en Three.js.
+
+4. **UniRig** — <https://github.com/VAST-AI-Research/UniRig>
+   Modelo de IA para rigging automático de esqueletos en personajes 3D.
+   *En el hub:* ponele huesos a un personaje rápido para después animarlo y
+   exportarlo con sus animaciones a GLB.
+
+5. **MakeHuman** — <https://github.com/makehumancommunity/makehuman>
+   Cuerpos humanos base, gratis, para personajes y equipamiento.
+   *En el hub:* arrancá tus personajes de una base limpia y ya proporcionada, en
+   vez de modelar desde cero.
+
+6. **Spring Bones** — <https://github.com/artellblender/springbones>
+   Huesos con inercia y rebote para capas, telas, pelo y accesorios.
+   *En el hub:* dale movimiento secundario (pelo, capa) al personaje. Hornealo a
+   la animación antes de exportar, porque Three.js no corre el addon.
+
+7. **Ucupaint** — <https://github.com/ucupumar/ucupaint>
+   Pintura y apilado de capas de texturas dentro de Blender.
+   *En el hub:* manejá las texturas por capas y **horneá** el resultado a un
+   atlas chico. Menos texturas y más chicas cargan antes en el navegador.
+
+8. **Mantaflow** — <https://github.com/tum-pbs/mantaflow>
+   Simulador de humo y fuego integrado en Blender.
+   *En el hub:* para efectos de humo/fuego **renderizados** (sprites, texturas o
+   video). En vivo en la web es muy caro: hornealo a un flipbook o un clip.
+
+9. **OpenVDB** — <https://github.com/AcademySoftwareFoundation/openvdb>
+   Formato volumétrico para humo/fuego, compatible con Blender, Houdini y Unreal.
+   *En el hub:* el formato donde viven esas simulaciones de volumen antes de
+   renderizarlas a algo que la web pueda mostrar.
+
+10. **geonodes** — <https://github.com/al1brn/geonodes>
+    Geometry Nodes de Blender escritos en Python (p. ej. rayos procedurales).
+    *En el hub:* generá geometría procedural (rayos, vegetación, estructuras) por
+    código y después exportá la malla resultante a GLB.
+
+11. **Cycles** — <https://github.com/blender/cycles>
+    El motor path tracer en GPU de Blender.
+    *En el hub:* para renders de alta calidad: el ícono de la tienda, el arte de
+    la ficha o los frames de un trailer. No corre en la web; es trabajo offline.
+
+12. **FFmpeg** — <https://github.com/FFmpeg/FFmpeg>
+    Convierte carpetas de frames renderizados en video 4K, trailers o previews.
+    *En el hub:* juntá los frames de Cycles en un **trailer MP4**, convertí/comprimí
+    el audio de sfxr/BeepBox/Freesound a un formato liviano, y generá previews.
+    La herramienta de todos los días para audio y video del juego.
+
+13. **glTF Blender IO** — <https://github.com/KhronosGroup/glTF-Blender-IO>
+    Exporta modelos/personajes con rig y animaciones a glTF/GLB para Three.js,
+    Godot y Unreal.
+    *En el hub:* **el último paso** del pipeline. Exportá a **GLB** (todo en un
+    archivo), activá Draco si tu loader lo soporta, y cargalo en Three.js dentro
+    del iframe. Es el mismo formato que usa la página de
+    [Modelos 3D](https://stellargame.vercel.app/es/modelos) del hub.
+
+---
+
+## Checklist de creación para juegos del Hub
+
+Qué herramienta tocar en cada etapa. No hace falta usarlas todas: elegí según el
+juego (2D, 3D, terminal).
+
+1. **Idea y alcance.** Mirá postmortems (**Game Developer**) y charlas
+   (**GDC Vault**); dimensioná el género con **SteamDB** / **Gamalytic**. Si
+   querés terminar algo chico y completo, entrá a una **itch.io Game Jam**.
+2. **Arquitectura.** Ordená el código con **Game Programming Patterns**
+   (game loop, state machine) para que después encaje con el SDK del hub.
+3. **Arte 2D.** Fijá una paleta en **Lospec**, sumá íconos de **Game-icons.net**
+   (con crédito CC BY) y una tipografía de **Google Fonts** (subida con el build).
+4. **Niveles y mundo.** Dibujá los mapas en **Tiled**; para pathfinding, hex
+   grids o generación procedural, **Red Blob Games**.
+5. **Arte 3D (pipeline).** Base con **MakeHuman** → riggeá con **UniRig** →
+   movimiento secundario con **Spring Bones** → limpiá con **PyMeshLab** /
+   **MeshLib** → texturas por capas con **Ucupaint** → geometría procedural con
+   **geonodes** → automatizá con **Blender MCP**.
+6. **Efectos.** Shaders de **Shadertoy** (aprendé con **The Book of Shaders**);
+   humo/fuego con **Mantaflow** / **OpenVDB**, horneados; renders con **Cycles**.
+7. **Exportar a la web.** Pasá el 3D a **GLB** con **glTF Blender IO**,
+   optimizado y liviano para Three.js dentro del iframe.
+8. **Audio.** SFX con **sfxr**, música con **BeepBox**, y lo que falte en
+   **Freesound** (revisá la licencia archivo por archivo).
+9. **Game feel.** Animá con curvas de **Easings.net**, reusando los tokens de
+   [`globals.css`](../src/app/globals.css). Respetá `prefers-reduced-motion`.
+10. **UI/HUD.** Inspirate en **Game UI Database** sin pelear con el marco del
+    launcher (puntaje, reinicio, pantalla completa).
+11. **Accesibilidad.** Pasá tu juego por **Game Accessibility Guidelines**
+    (mínimo, el nivel básico).
+12. **Integrar al hub.** Sumá el juego al catálogo y, si querés puntajes y
+    logros, el [SDK del hub](../README.md#sdk-del-hub-opcional). Revisá
+    ["Cómo sumar un juego"](../README.md#cómo-sumar-un-juego).
+13. **Presentar.** Capturas de la ficha con `pnpm capture:screens`; trailer y
+    previews con **FFmpeg**; la página y el lanzamiento con **How To Market A
+    Game**.
+
+---
+
+## Licencias y crédito
+
+- **Siempre** revisá la licencia antes de usar un asset en un juego que vas a
+  publicar. Las más comunes acá: CC0 (sin atribución), CC BY (pide crédito),
+  CC BY-SA (crédito + compartir igual). **Freesound** es archivo por archivo.
+- Los 13 repos de la Fuente 2 son **open source**, cada uno con su licencia:
+  leela antes de redistribuir o incluir su código.
+- Si tu juego entra al hub, su licencia y sus créditos van en la ficha y en
+  [`/creditos`](https://stellargame.vercel.app/es/creditos) (ver
+  ["Créditos, licencias y bajas"](../README.md#créditos-licencias-y-bajas)).
+
+Gracias a [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950)
+y a [@0xKense1](https://x.com/0xKense1/status/2134300535754805653) por las dos
+listas que arman esta guía.

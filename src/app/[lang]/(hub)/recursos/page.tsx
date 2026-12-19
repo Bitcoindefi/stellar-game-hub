@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import {
+  RESOURCE_COUNT,
+  RESOURCE_SOURCES,
+  groupedResources,
+  resourceHost,
+} from "@/lib/gamedev/resources";
+import { getDictionary } from "@/lib/i18n";
+import { isLocale } from "@/lib/i18n/config";
+import { localeAlternates } from "@/lib/i18n/metadata";
+import { REPO_URL } from "@/lib/site";
+
+/** La guía larga en el repo, con el "cómo usar cada recurso" para juegos del hub. */
+const GUIDE_URL = `${REPO_URL}/blob/main/docs/recursos-para-crear-juegos.md`;
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/recursos">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = getDictionary(lang).resources;
+  return {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    alternates: localeAlternates(lang, "/recursos"),
+  };
+}
+
+/**
+ * Recursos de desarrollo de juegos para quien hace juegos para el hub: 33 sitios
+ * y repos gratis, agrupados por etapa, cada uno con un link a la fuente. El
+ * "cómo usar cada uno" vive en la guía del repo; acá va la lista navegable.
+ * Los datos salen de `src/lib/gamedev/resources.ts`.
+ */
+export default async function ResourcesPage({ params }: PageProps<"/[lang]/recursos">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return null;
+  const t = getDictionary(lang).resources;
+  const groups = groupedResources();
+
+  return (
+    <div className="mx-auto max-w-[90rem]">
+      <h1 className="title text-[2rem]">{t.title}</h1>
+      <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span className="text-faint">{t.count(RESOURCE_COUNT)}</span>
+        <a href={GUIDE_URL} target="_blank" rel="noopener" className="link">
+          {t.guideCta}
+        </a>
+      </div>
+
+      <div className="mt-10 flex flex-col gap-12">
+        {groups.map(({ category, items }) => {
+          const label = t.categories[category];
+          return (
+            <section key={category}>
+              <h2 className="heading text-lg">{label.title}</h2>
+              <p className="mt-1 max-w-[68ch] text-sm text-muted">{label.body}</p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((r) => (
+                  <li key={r.id}>
+                    <a
+                      href={r.url}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={t.openLabel(r.name)}
+                      className="group flex h-full items-start justify-between gap-3 rounded-(--radius-panel) bg-surface p-4 transition-colors duration-[var(--tap-fast)] ease-(--ease-out) hover:bg-surface-2"
+                    >
+                      <span className="min-w-0">
+                        <span className="heading block truncate text-[0.9375rem] text-text">{r.name}</span>
+                        <span className="mt-0.5 block truncate text-xs text-faint">{resourceHost(r.url)}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        {r.badge && <span className="tag h-6 px-2 text-[0.6875rem]">{t.badges[r.badge]}</span>}
+                        <ExternalIcon />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+
+      <section className="mt-14 max-w-[68ch]">
+        <h2 className="heading text-base">{t.sourcesTitle}</h2>
+        <p className="mt-1.5 text-sm text-muted">{t.sourcesBody}</p>
+        <ul className="mt-3 flex flex-col gap-2 text-sm">
+          {Object.values(RESOURCE_SOURCES).map((s) => (
+            <li key={s.handle}>
+              <a href={s.url} target="_blank" rel="noopener" className="link">
+                {t.sourceCredit(s.handle)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function ExternalIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="mt-0.5 shrink-0 text-faint transition-colors duration-[var(--tap-fast)] ease-(--ease-out) group-hover:text-muted"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 17 17 7M9 7h8v8" />
+    </svg>
+  );
+}

@@ -1,0 +1,138 @@
+/**
+ * Recursos de desarrollo de juegos, curados para quien hace juegos para el hub.
+ *
+ * Dos listas de recomendaciones públicas, cada una creditada a su autor:
+ *   - 20 sitios gratis de @theozguratillay (arte, UI, audio, aprendizaje, mercado).
+ *   - 13 repos open source de @0xKense1 para el pipeline 3D (Blender a glTF/Three.js).
+ *
+ * Es un módulo de datos tipado y neutro al idioma: nombres propios y URLs. Las
+ * etiquetas de cada categoría y los textos de la página viven en los
+ * diccionarios (`src/lib/i18n`). La guía larga, con el "cómo usar cada uno" para
+ * juegos del hub, está en `docs/recursos-para-crear-juegos.md`.
+ *
+ * Un test (tests/gamedev-resources.test.ts) exige que cada entrada sea un link
+ * https válido, sin ids ni URLs repetidas, con una categoría y una fuente
+ * conocidas.
+ */
+
+/** Las dos recomendaciones públicas que arman esta lista, con su autor. */
+export const RESOURCE_SOURCES = {
+  theozguratillay: {
+    handle: "@theozguratillay",
+    url: "https://x.com/theozguratillay/status/2134227253055684950",
+  },
+  "0xKense1": {
+    handle: "@0xKense1",
+    url: "https://x.com/0xKense1/status/2134300535754805653",
+  },
+} as const;
+
+export type ResourceSource = keyof typeof RESOURCE_SOURCES;
+
+/** Las categorías, en el orden en que se muestran. */
+export const RESOURCE_CATEGORIES = [
+  "art",
+  "ui",
+  "feel",
+  "tools",
+  "audio",
+  "learning",
+  "market",
+  "pipeline3d",
+] as const;
+
+export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
+
+/** Nota corta de licencia o tipo. El texto lo pone el diccionario, por idioma. */
+export type ResourceBadge = "open-source" | "cc-by" | "open-license" | "free-book" | "per-file-license";
+
+export type GamedevResource = {
+  /** Slug estable: key de React y de los tests. */
+  id: string;
+  /** Nombre propio del sitio o del repo. */
+  name: string;
+  /** URL exacta, verificada contra la fuente. */
+  url: string;
+  category: ResourceCategory;
+  source: ResourceSource;
+  /** Nota corta de licencia o tipo, cuando ayuda a dar crédito o a decidir. */
+  badge?: ResourceBadge;
+};
+
+/**
+ * Los 33 recursos. El orden dentro de cada categoría sigue el de su fuente.
+ * No agregar nada sin su URL exacta: el test valida cada link.
+ */
+export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
+  // --- Arte, íconos y tipografías ---
+  { id: "game-icons", name: "Game-icons.net", url: "https://game-icons.net", category: "art", source: "theozguratillay", badge: "cc-by" },
+  { id: "lospec", name: "Lospec", url: "https://lospec.com", category: "art", source: "theozguratillay" },
+  { id: "google-fonts", name: "Google Fonts", url: "https://fonts.google.com", category: "art", source: "theozguratillay", badge: "open-license" },
+
+  // --- UI, HUD y accesibilidad ---
+  { id: "game-ui-database", name: "Game UI Database", url: "https://gameuidatabase.com", category: "ui", source: "theozguratillay" },
+  { id: "game-accessibility-guidelines", name: "Game Accessibility Guidelines", url: "https://gameaccessibilityguidelines.com", category: "ui", source: "theozguratillay" },
+
+  // --- Game feel, animación y shaders ---
+  { id: "easings", name: "Easings.net", url: "https://easings.net", category: "feel", source: "theozguratillay" },
+  { id: "shadertoy", name: "Shadertoy", url: "https://shadertoy.com", category: "feel", source: "theozguratillay" },
+  { id: "book-of-shaders", name: "The Book of Shaders", url: "https://thebookofshaders.com", category: "feel", source: "theozguratillay", badge: "free-book" },
+
+  // --- Niveles, mundo y algoritmos ---
+  { id: "tiled", name: "Tiled (mapeditor.org)", url: "https://mapeditor.org", category: "tools", source: "theozguratillay", badge: "open-source" },
+  { id: "redblobgames", name: "Red Blob Games", url: "https://redblobgames.com", category: "tools", source: "theozguratillay" },
+
+  // --- Audio y música ---
+  { id: "sfxr", name: "sfxr (jsfxr)", url: "https://sfxr.me", category: "audio", source: "theozguratillay" },
+  { id: "beepbox", name: "BeepBox", url: "https://beepbox.co", category: "audio", source: "theozguratillay" },
+  { id: "freesound", name: "Freesound", url: "https://freesound.org", category: "audio", source: "theozguratillay", badge: "per-file-license" },
+
+  // --- Aprender y arquitectura ---
+  { id: "game-developer", name: "Game Developer", url: "https://gamedeveloper.com", category: "learning", source: "theozguratillay" },
+  { id: "gdc-vault", name: "GDC Vault (gratis)", url: "https://gdcvault.com/free", category: "learning", source: "theozguratillay" },
+  { id: "game-programming-patterns", name: "Game Programming Patterns", url: "https://gameprogrammingpatterns.com", category: "learning", source: "theozguratillay", badge: "free-book" },
+
+  // --- Practicar, mercado y marketing ---
+  { id: "itch-jams", name: "itch.io Game Jams", url: "https://itch.io/jams", category: "market", source: "theozguratillay" },
+  { id: "steamdb", name: "SteamDB", url: "https://steamdb.info", category: "market", source: "theozguratillay" },
+  { id: "gamalytic", name: "Gamalytic", url: "https://gamalytic.com", category: "market", source: "theozguratillay" },
+  { id: "how-to-market-a-game", name: "How To Market A Game", url: "https://howtomarketagame.com", category: "market", source: "theozguratillay" },
+
+  // --- Pipeline 3D: Blender a glTF/Three.js (repos open source) ---
+  { id: "blender-mcp", name: "Blender MCP", url: "https://github.com/ahujasid/mcp-for-blender", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "pymeshlab", name: "PyMeshLab", url: "https://github.com/cnr-isti-vclab/PyMeshLab", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "meshlib", name: "MeshLib", url: "https://github.com/MeshInspector/MeshLib", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "unirig", name: "UniRig", url: "https://github.com/VAST-AI-Research/UniRig", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "makehuman", name: "MakeHuman", url: "https://github.com/makehumancommunity/makehuman", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "spring-bones", name: "Spring Bones", url: "https://github.com/artellblender/springbones", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "ucupaint", name: "Ucupaint", url: "https://github.com/ucupumar/ucupaint", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "mantaflow", name: "Mantaflow", url: "https://github.com/tum-pbs/mantaflow", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "openvdb", name: "OpenVDB", url: "https://github.com/AcademySoftwareFoundation/openvdb", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "geonodes", name: "geonodes", url: "https://github.com/al1brn/geonodes", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "cycles", name: "Cycles", url: "https://github.com/blender/cycles", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "ffmpeg", name: "FFmpeg", url: "https://github.com/FFmpeg/FFmpeg", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  { id: "gltf-blender-io", name: "glTF Blender IO", url: "https://github.com/KhronosGroup/glTF-Blender-IO", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+];
+
+/** Cantidad total de recursos. Útil para el intro de la página y los tests. */
+export const RESOURCE_COUNT = GAMEDEV_RESOURCES.length;
+
+/** Los recursos de una categoría, en su orden original. */
+export function resourcesByCategory(category: ResourceCategory): GamedevResource[] {
+  return GAMEDEV_RESOURCES.filter((r) => r.category === category);
+}
+
+/**
+ * Los recursos agrupados por categoría, en el orden de `RESOURCE_CATEGORIES`.
+ * Deja afuera las categorías sin recursos.
+ */
+export function groupedResources(): { category: ResourceCategory; items: GamedevResource[] }[] {
+  return RESOURCE_CATEGORIES.map((category) => ({ category, items: resourcesByCategory(category) })).filter(
+    (group) => group.items.length > 0,
+  );
+}
+
+/** El host de una URL, para mostrar debajo del nombre (ej. "github.com"). */
+export function resourceHost(url: string): string {
+  return new URL(url).host.replace(/^www\./, "");
+}

@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import {
+  GAMEDEV_RESOURCES,
+  RESOURCE_CATEGORIES,
+  RESOURCE_COUNT,
+  RESOURCE_SOURCES,
+  groupedResources,
+  resourceHost,
+  resourcesByCategory,
+} from "@/lib/gamedev/resources";
+
+describe("recursos de desarrollo de juegos", () => {
+  it("están las dos fuentes: 20 sitios y 13 repos, 33 en total", () => {
+    expect(RESOURCE_COUNT).toBe(33);
+    expect(GAMEDEV_RESOURCES).toHaveLength(33);
+    const bySource = (source: string) => GAMEDEV_RESOURCES.filter((r) => r.source === source).length;
+    expect(bySource("theozguratillay")).toBe(20);
+    expect(bySource("0xKense1")).toBe(13);
+  });
+
+  it("cada entrada es un link https válido, sin credenciales", () => {
+    for (const r of GAMEDEV_RESOURCES) {
+      const url = new URL(r.url);
+      expect(url.protocol, r.id).toBe("https:");
+      expect(url.host, r.id).not.toBe("");
+      expect(url.username, r.id).toBe("");
+      expect(url.password, r.id).toBe("");
+      // La URL guardada es exactamente la que se muestra: sin barra final ni query de más.
+      expect(r.url, r.id).not.toMatch(/\/$/);
+      expect(r.url, r.id).toBe(r.url.trim());
+    }
+  });
+
+  it("no hay ids ni URLs repetidas", () => {
+    const ids = GAMEDEV_RESOURCES.map((r) => r.id);
+    expect(new Set(ids).size, "ids").toBe(ids.length);
+    const urls = GAMEDEV_RESOURCES.map((r) => r.url);
+    expect(new Set(urls).size, "urls").toBe(urls.length);
+    // Los 20 sitios son cada uno un dominio distinto (los repos comparten github.com).
+    const siteHosts = GAMEDEV_RESOURCES.filter((r) => r.source === "theozguratillay").map((r) => resourceHost(r.url));
+    expect(new Set(siteHosts).size, "hosts").toBe(siteHosts.length);
+  });
+
+  it("cada entrada tiene nombre, categoría y fuente conocidas", () => {
+    const categories = new Set<string>(RESOURCE_CATEGORIES);
+    const sources = new Set(Object.keys(RESOURCE_SOURCES));
+    for (const r of GAMEDEV_RESOURCES) {
+      expect(r.name.trim(), r.id).not.toBe("");
+      expect(categories.has(r.category), r.id).toBe(true);
+      expect(sources.has(r.source), r.id).toBe(true);
+    }
+  });
+
+  it("las URLs de las fuentes son los posts de X, en https", () => {
+    for (const { handle, url } of Object.values(RESOURCE_SOURCES)) {
+      expect(handle).toMatch(/^@/);
+      expect(new URL(url).protocol).toBe("https:");
+      expect(url).toMatch(/^https:\/\/x\.com\//);
+    }
+  });
+
+  it("los 13 repos del pipeline 3D son de github.com y están marcados open source", () => {
+    const repos = GAMEDEV_RESOURCES.filter((r) => r.category === "pipeline3d");
+    expect(repos).toHaveLength(13);
+    for (const r of repos) {
+      expect(resourceHost(r.url), r.id).toBe("github.com");
+      expect(r.source, r.id).toBe("0xKense1");
+      expect(r.badge, r.id).toBe("open-source");
+    }
+  });
+});
+
+describe("helpers de recursos", () => {
+  it("agrupa por categoría sin perder ni duplicar recursos", () => {
+    const groups = groupedResources();
+    const flat = groups.flatMap((g) => g.items);
+    expect(flat).toHaveLength(RESOURCE_COUNT);
+    expect(new Set(flat.map((r) => r.id)).size).toBe(RESOURCE_COUNT);
+    // Cada grupo tiene al menos un recurso y sigue el orden declarado.
+    for (const g of groups) expect(g.items.length).toBeGreaterThan(0);
+    const order = groups.map((g) => g.category);
+    expect(order).toEqual([...RESOURCE_CATEGORIES].filter((c) => resourcesByCategory(c).length > 0));
+  });
+
+  it("resourcesByCategory devuelve sólo esa categoría", () => {
+    for (const category of RESOURCE_CATEGORIES) {
+      for (const r of resourcesByCategory(category)) expect(r.category).toBe(category);
+    }
+  });
+
+  it("resourceHost saca el www y el esquema", () => {
+    expect(resourceHost("https://www.fonts.google.com/x")).toBe("fonts.google.com");
+    expect(resourceHost("https://github.com/blender/cycles")).toBe("github.com");
+  });
+});
