@@ -158,7 +158,7 @@ describe("secciones: Juegos y Web3", () => {
   it("Space Tokens se describe como es hoy: exploración y diplomacia, sin combate", () => {
     const st = getGame("space-tokens")!;
     expect(st.genres).not.toContain("Shooter");
-    expect(st.entry).toBe("https://spacetokens.vercel.app/juego?lang=es");
+    expect(st.entry).toBe("https://spacetokens.vercel.app/?lang=es");
     const en = localize(st, "en");
     for (const g of [st, en]) {
       const text = [g.tagline, g.description, g.controls, ...g.achievements.flatMap((a) => [a.title, a.description])].join(" ");

@@ -141,7 +141,7 @@ const hubGames: GameManifest[] = [
     // En el deploy de hoy la raíz es una portada ("Iniciar juego") y el juego
     // vive en /juego. El README del repo ya dice que /juego va a redirigir a
     // la raíz conservando la query: si pasa, este link sigue andando.
-    entry: "https://spacetokens.vercel.app/juego?lang=es",
+    entry: "https://spacetokens.vercel.app/?lang=es",
     controls:
       "Tocá o hacé clic en una estrella para verla y otra vez para saltar; en un planeta, para volar hasta él y escanearlo. WASD o flechas para volar, Shift turbo, E escanea, T tokeniza y M entra al sistema o vuelve al mapa. En celular, mantené apretado para volar y arrastrá el mapa.",
     orientation: "any",
