@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T01:49:30.237Z",
+  "generatedAt": "2026-12-21T15:27:31.887Z",
   "sources": [
     {
       "id": "base",
@@ -10,13 +10,13 @@
     {
       "id": "monad",
       "found": 13,
-      "listed": 13,
+      "listed": 11,
       "error": null
     },
     {
       "id": "cartridge",
       "found": 27,
-      "listed": 13,
+      "listed": 11,
       "error": null
     },
     {
@@ -376,12 +376,6 @@
       "source": "monad"
     },
     {
-      "name": "Levr Bet",
-      "url": "https://www.levr.bet",
-      "chain": "Monad",
-      "source": "monad"
-    },
-    {
       "name": "LootGO",
       "url": "https://lootgo.app",
       "chain": "Monad",
@@ -414,12 +408,6 @@
     {
       "name": "Rug Rumble",
       "url": "https://rugrumble.xyz",
-      "chain": "Monad",
-      "source": "monad"
-    },
-    {
-      "name": "Valley of Heroes",
-      "url": "https://valleyofheroes.xyz",
       "chain": "Monad",
       "source": "monad"
     },
@@ -466,20 +454,8 @@
       "source": "cartridge"
     },
     {
-      "name": "Coloniz",
-      "url": "https://coloniz.xyz",
-      "chain": "Starknet",
-      "source": "cartridge"
-    },
-    {
       "name": "Dope Wars",
       "url": "https://dopewars.game",
-      "chain": "Starknet",
-      "source": "cartridge"
-    },
-    {
-      "name": "Dragark",
-      "url": "https://dragark.net",
       "chain": "Starknet",
       "source": "cartridge"
     },
