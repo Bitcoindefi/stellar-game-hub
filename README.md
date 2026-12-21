@@ -261,6 +261,36 @@ tiene dos partes:
   `src/lib/web3-directory/directory.json`. Para sumar una fuente: un lector en
   `src/lib/web3-directory/parse.ts` (con su test) y su entrada en `SOURCES`.
 
+### Crear un juego propio (con referencias de interfaz)
+
+Para hacer un juego nuevo con un agente, el repo trae dos cosas:
+
+- [`.mcp.json`](.mcp.json) registra el servidor MCP de la
+  [OpenGame Game UI Database](https://opengame.io/gui)
+  (`https://gui.opengame.io/mcp`): más de 1.500 sets de interfaces de juego
+  completas (título, HUD, pausa, inventario, resultados, ajustes...), cada uno
+  en un solo estilo. Claude Code lo ofrece al abrir el repo; hay que aprobarlo
+  una vez.
+- La skill [`crear-juego`](.claude/skills/crear-juego/SKILL.md) guía el
+  proceso: concepto, un set de OpenGame como dirección visual, el build en
+  `public/games/<id>/` con el shim y el SDK, el manifiesto, las capturas y
+  `pnpm check`.
+
+Las pantallas de OpenGame son referencias generadas con IA, de uso libre
+salvo revenderlas ([licencia](https://github.com/opengamehq/game-ui-database/blob/main/LICENSE.md)).
+Cada set está inspirado en un juego real: no se copian sus nombres, logos ni
+personajes.
+
+Sin token se puede buscar y ver todo. El token de OpenGame sólo hace falta
+para leer la biblioteca guardada en opengame.io, y nunca va en el repo. Se
+configura en el scope local, con el mismo nombre para reemplazar al del
+proyecto:
+
+```sh
+claude mcp add --transport http --scope local opengame-gui https://gui.opengame.io/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
 ## SDK del hub (opcional)
 
 Un juego que quiera reportar puntajes y logros incluye una línea:
