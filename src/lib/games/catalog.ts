@@ -134,16 +134,16 @@ const hubGames: GameManifest[] = [
     title: "Space Tokens",
     tagline: "Explorá exoplanetas reales de la NASA y hacé contacto con civilizaciones alienígenas.",
     description:
-      "Exploración espacial en 3D: saltás entre estrellas reales de Kepler y TESS, escaneás sus planetas y descubrís qué dice la NASA de cada uno. En el mapa hay civilizaciones inventadas con fronteras en disputa: aceptás encargos de sus embajadores, sellás pactos y mediás treguas. No hay combate. Los datos de los planetas son los reales de la NASA; las civilizaciones son ficción. Nació como demo de la charla \"De la idea al MVP con IA\" y es una remake del proyecto de NASA Space Apps.",
-    // Desde diciembre de 2026 es exploración y diplomacia: el combate sigue en
-    // su código pero apagado (README de leocagli/spacetokens-3d).
+      "Exploración espacial en 3D: saltás entre estrellas reales de Kepler y TESS, escaneás sus planetas y descubrís qué dice la NASA de cada uno. En el mapa hay civilizaciones inventadas con fronteras en disputa: aceptás encargos de sus embajadores, sellás pactos y mediás treguas. Cerca de las fronteras puede haber incursiones cortas de corsarios: siempre se avisan antes de saltar y se pueden apagar. Los datos de los planetas son los reales de la NASA; las civilizaciones son ficción. Nació como demo de la charla \"De la idea al MVP con IA\" y es una remake del proyecto de NASA Space Apps.",
+    // Exploración y diplomacia primero; el combate volvió el 22/12/2026 como
+    // incursiones opcionales (README de leocagli/spacetokens-3d).
     genres: ["Exploración", "Estrategia", "Educativo"],
     // En el deploy de hoy la raíz es una portada ("Iniciar juego") y el juego
     // vive en /juego. El README del repo ya dice que /juego va a redirigir a
     // la raíz conservando la query: si pasa, este link sigue andando.
     entry: "https://spacetokens.vercel.app/?lang=es",
     controls:
-      "Tocá o hacé clic en una estrella para verla y otra vez para saltar; en un planeta, para volar hasta él y escanearlo. WASD o flechas para volar, Shift turbo, E escanea, T tokeniza y M entra al sistema o vuelve al mapa. En celular, mantené apretado para volar y arrastrá el mapa.",
+      "Tocá o hacé clic en una estrella para verla y otra vez para saltar; en un planeta, para volar hasta él y escanearlo. WASD o flechas para volar, Shift turbo, Espacio o clic izquierdo dispara si hay corsarios, E escanea, T tokeniza y M entra al sistema o vuelve al mapa. En celular, mantené apretado para volar, arrastrá el mapa y usá el botón Disparar si hay corsarios.",
     orientation: "any",
     author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
     license: "Sin licencia publicada",

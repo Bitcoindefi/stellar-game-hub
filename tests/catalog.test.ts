@@ -155,13 +155,19 @@ describe("secciones: Juegos y Web3", () => {
     expect(section(getGame("space-tokens")!)).toBe("juegos");
   });
 
-  it("Space Tokens se describe como es hoy: exploración y diplomacia, sin combate", () => {
+  it("Space Tokens se describe como es hoy: exploración y diplomacia, con incursiones opcionales y avisadas", () => {
     const st = getGame("space-tokens")!;
     expect(st.genres).not.toContain("Shooter");
     expect(st.entry).toBe("https://spacetokens.vercel.app/?lang=es");
     const en = localize(st, "en");
+    // La ficha dice que hay combate, que se avisa y que se apaga; nunca lo niega.
+    expect(st.description).toMatch(/incursiones cortas de corsarios: siempre se avisan antes de saltar y se pueden apagar/);
+    expect(en.description).toMatch(/corsair raids: you're always warned before the jump and you can turn them off/);
+    expect(st.description).not.toMatch(/no hay combate/i);
+    expect(en.description).not.toMatch(/no combat/i);
+    // El resto se sigue presentando como exploración: ni el lema ni los logros hablan de pelear.
     for (const g of [st, en]) {
-      const text = [g.tagline, g.description, g.controls, ...g.achievements.flatMap((a) => [a.title, a.description])].join(" ");
+      const text = [g.tagline, ...g.achievements.flatMap((a) => [a.title, a.description])].join(" ");
       expect(text, g.tagline).not.toMatch(/dispar|corsario|arma|rescate|fire|corsair|weapon|rescue|battle|batalla/i);
     }
     expect(st.achievements.find((a) => a.id === "firstRescue")?.title).toBe("Primer contacto");

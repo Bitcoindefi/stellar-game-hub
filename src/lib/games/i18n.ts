@@ -106,9 +106,9 @@ const CATALOG_EN: Record<string, GameText> = {
   "space-tokens": {
     tagline: "Explore real NASA exoplanets and make contact with alien civilizations.",
     description:
-      "3D space exploration: you jump between real Kepler and TESS stars, scan their planets and find out what NASA says about each one. The map holds made-up civilizations with disputed borders: take on their ambassadors' errands, seal pacts and broker truces. There's no combat. The planets' data is NASA's real data; the civilizations are fiction. It began as the demo for the talk \"From idea to MVP with AI\" and is a remake of the NASA Space Apps project.",
+      "3D space exploration: you jump between real Kepler and TESS stars, scan their planets and find out what NASA says about each one. The map holds made-up civilizations with disputed borders: take on their ambassadors' errands, seal pacts and broker truces. Near the borders there can be short corsair raids: you're always warned before the jump and you can turn them off. The planets' data is NASA's real data; the civilizations are fiction. It began as the demo for the talk \"From idea to MVP with AI\" and is a remake of the NASA Space Apps project.",
     controls:
-      "Click or tap a star to see it and again to jump; tap a planet to fly to it and scan it. WASD or arrows to fly, Shift for boost, E scans, T tokenizes and M enters a system or goes back to the map. On a phone, press and hold to fly and drag the map.",
+      "Click or tap a star to see it and again to jump; tap a planet to fly to it and scan it. WASD or arrows to fly, Shift for boost, Space or left click fires at corsairs, E scans, T tokenizes and M enters a system or goes back to the map. On a phone, press and hold to fly, drag the map and use the Fire button if there are corsairs.",
     achievements: {
       firstConfirmed: { title: "First confirmed planet", description: "You scanned your first confirmed planet." },
       firstRescue: { title: "First contact", description: "You opened diplomatic relations with a civilization." },
