@@ -87,9 +87,10 @@
   },
   "human-vs-bots": {
     "wide": [
-      "/screens/human-vs-bots/wide-1.jpg"
+      "/screens/human-vs-bots/wide-1.jpg",
+      "/screens/human-vs-bots/wide-2.jpg"
     ],
-    "tall": null
+    "tall": "/screens/human-vs-bots/tall.jpg"
   },
   "kale-grab-rush": {
     "wide": [
