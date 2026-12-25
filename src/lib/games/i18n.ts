@@ -1,36 +1,20 @@
 import type { Locale } from "@/lib/i18n/config";
 import { DEV_GAMES_EN } from "./dev-games";
+import { HUB_GAMES_EN } from "./hub-games";
 import { OPEN_SOURCE_EN } from "./open-source";
 import { PORTS_EN } from "./ports";
-import type { GameManifest } from "./types";
+import type { GameManifest, GameText } from "./types";
 
 /**
- * El catálogo se escribe en español (catalog.ts, ecosystem.ts). Acá vive su
- * versión en inglés: los textos de cada juego por id, y los nombres de género,
- * licencia y origen. `localize(game, lang)` devuelve el manifiesto listo para
- * mostrar en ese idioma.
+ * El catálogo se escribe en español. Acá se arma su versión en inglés: los
+ * textos de cada juego por id, y los nombres de género, licencia y origen.
+ * `localize(game, lang)` devuelve el manifiesto listo para mostrar en ese
+ * idioma.
  *
- * Al sumar un juego, sumá su entrada en `EN`: un test falla si falta.
+ * Los textos de un juego propio o alojado van en su ficha (`fichas/<id>.ts`);
+ * los de los juegos de otros sitios (ecosystem.ts, other-ecosystems.ts), en
+ * `SITES_EN`. Un test falla si falta alguno.
  */
-
-type GameText = {
-  /** Sólo si el título en español no sirve en inglés. El id no cambia. */
-  title?: string;
-  tagline: string;
-  description: string;
-  /** Sólo si el juego tiene controles propios; si no, va el texto por defecto. */
-  controls?: string;
-  /** En el mismo orden que `chain.features` del manifiesto. */
-  features?: string[];
-  /** Por id de logro, para los juegos que los declaran. */
-  achievements?: Record<string, { title: string; description: string }>;
-  /** El nombre del autor, si en español lleva palabras ("A, B y C"). */
-  authorName?: string;
-  /** Los campos de `openSource` que en español llevan palabras. */
-  holder?: string;
-  assetsLicense?: string;
-  codeLicenseNote?: string;
-};
 
 /** Los géneros son claves internas en español; esto es cómo se muestran en inglés. */
 const GENRES_EN: Record<string, string> = {
@@ -81,43 +65,8 @@ const PLACES_EN: Record<string, string> = {
 const DEFAULT_CONTROLS_ES = "Seguí las instrucciones del juego.";
 const DEFAULT_CONTROLS_EN = "Follow the in-game instructions.";
 
-const CATALOG_EN: Record<string, GameText> = {
-  runa: {
-    tagline: "The terminal RPG that became a 3D world.",
-    description:
-      "It started as an ASCII RPG where you don't control your character: you write the rules it follows. Today the hero, the Colossus and the kingdom are 3D models generated with Tripo, and the world syncs peer to peer while you play. Link your Stellar wallet for PvP and join the public room with up to 8 players.",
-    controls:
-      "WASD to move, Shift to run, E to talk or challenge, I for inventory, F to attack the Colossus, V for wallet and PvP, Tab for the text screen.",
-    features: ["Stellar wallet for PvP", "Peer-to-peer world"],
-  },
-  "human-vs-bots": {
-    tagline: "Turn-based strategy on a hex map, against LLMs.",
-    description:
-      "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model.",
-    controls: "Click to select and move units, scroll to zoom. Match controls are in the side panel.",
-  },
-  katsociety: {
-    tagline: "A neighbourhood of paper kittens.",
-    description:
-      "Look after your kitten, decorate your house, plant, fish and visit your neighbours in a 2.5D neighbourhood made of cut paper. It has a premium shop: on-chain it charges testnet USDC or XLM, with Cosmos Pay payments, and separately it sells in-game coins for real money.",
-    controls: "Mouse or touch to move and interact. The menu and sound are at the top.",
-    features: ["Premium shop in testnet USDC and XLM", "Cosmos Pay payments"],
-  },
-  "space-tokens": {
-    tagline: "Explore real NASA exoplanets and make contact with alien civilizations.",
-    description:
-      "3D space exploration: you pilot your ship and go down without a cut from the galaxy map to flying low over each planet. You fly over living worlds, lava, ice and gas giants with storms; you lift animals and plants with the beam, carry them in the hold and deliver or sell them in the villages that give you errands. The stars and planets are the real ones from Kepler and TESS: scan them to find out what NASA says about each one. The map holds made-up civilizations with disputed borders: take on their ambassadors' errands, seal pacts and broker truces. Near the borders there can be short corsair raids: you're always warned before the jump and you can turn them off. The planets' data is NASA's real data; the civilizations and the life on each world are fiction. It began as the demo for the talk \"From idea to MVP with AI\" and is a remake of the NASA Space Apps project.",
-    controls:
-      "WASD or arrows to fly and Shift for boost. The wheel, the + and - keys or two fingers zoom in and out: from the galaxy map to the system, to orbit and to low flight. Over a planet, hold Space to use the chosen tool: 1 is the beam and 2 the scanner. M opens the map, C centers the ship and N mutes. On the map, tap a star to see it and again to jump. If there are corsairs, Space or click fires. On a phone everything is in the cockpit: the + and - buttons zoom in and out and the big button uses the tool.",
-    achievements: {
-      firstConfirmed: { title: "First confirmed planet", description: "You scanned your first confirmed planet." },
-      firstRescue: { title: "First contact", description: "You opened diplomatic relations with a civilization." },
-      fiveTokens: { title: "Collector", description: "You gathered 5 discovery tokens." },
-      allFp: { title: "False-positive hunter", description: "You checked every false positive on the map." },
-      firstCatalog: { title: "Cartographer", description: "You catalogued a whole system." },
-      firstColony: { title: "First colony", description: "You founded a colony." },
-    },
-  },
+/** Los juegos que corren desde su propio sitio. */
+const SITES_EN: Record<string, GameText> = {
   chickenz: {
     tagline: "Competitive real-time platformer, with results proven in ZK.",
     description:
@@ -304,7 +253,7 @@ const cache = new Map<string, GameManifest>();
  * claves internas (se usan para filtrar); para mostrarlas, `genreLabel`.
  */
 /** Los textos en inglés por id. Los juegos de prueba suman los suyos sólo cuando existen. */
-export const EN: Record<string, GameText> = { ...CATALOG_EN, ...OPEN_SOURCE_EN, ...PORTS_EN, ...DEV_GAMES_EN };
+export const EN: Record<string, GameText> = { ...HUB_GAMES_EN, ...SITES_EN, ...OPEN_SOURCE_EN, ...PORTS_EN, ...DEV_GAMES_EN };
 
 export function localize(game: GameManifest, lang: Locale): GameManifest {
   if (lang === "es") return game;

@@ -7,7 +7,7 @@ import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosu
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl } from "@/lib/games/frame-policy";
+import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl, usesHubSdk } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { screenButton } from "@/lib/games/screen-mode";
 import { parseHubMessage } from "@/lib/hub-protocol";
@@ -96,7 +96,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   const external = isExternal(game);
   const blocked = game.embeddable === false;
   // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry),
-  // y un port web recibe el idioma de la página (ver playerUrl).
+  // y recibe el idioma de la página (ver playerUrl).
   const src = playerUrl(game, lang);
   // El origen del hub decide si un build alojado en otro origen puede llevar
   // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
@@ -236,7 +236,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         messageOrigins: accepted,
         doc: frameDoc.current,
         // Sin SDK no hay "sgh:init" (nombre y dirección del jugador) ni puntajes.
-        sdk: game.sdk,
+        sdk: usesHubSdk(game),
       });
       if (!decision.accept) return;
       // Un link del juego (hosted-shim.js): en otra pestaña, sin opener, y

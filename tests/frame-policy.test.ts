@@ -15,6 +15,7 @@ import {
   parseOriginList,
   playerUrl,
   secureOrigin,
+  usesHubSdk,
   usesStellarWallet,
   type FrameDocState,
   type FrameMessageInput,
@@ -289,15 +290,59 @@ describe("qué mensajes del iframe acepta el hub", () => {
     }
   });
 
-  it("los juegos alojados de terceros del catálogo no tienen SDK: nunca reciben sgh:init", () => {
+  it("los juegos alojados de terceros del catálogo reciben sgh:init sólo si su ficha los habilita (hostedSdk)", () => {
     const hosted = games.filter((g) => g.entry.startsWith("/games/") && g.origin !== "original");
     expect(hosted.length).toBeGreaterThan(0);
+    // La lista de habilitados son las fichas con `hostedSdk`: cada juego se suma en su archivo.
+    const enabled = hosted.filter((g) => g.hostedSdk).map((g) => g.id);
+    expect(hosted.filter((g) => g.sdk).map((g) => g.id)).toEqual(enabled);
     for (const g of hosted) {
       const policy = framePolicy(g, HUB);
-      const decision = frameMessageDecision(input({ messageOrigins: policy.messageOrigins, origin: policy.messageOrigins[0], sdk: g.sdk }));
-      expect(g.sdk, g.id).toBe(false);
-      expect(decision, g.id).toEqual({ accept: false });
+      const decision = frameMessageDecision(
+        input({ messageOrigins: policy.messageOrigins, origin: policy.messageOrigins[0], sdk: usesHubSdk(g) }),
+      );
+      if (enabled.includes(g.id)) expect(decision, g.id).toEqual({ accept: true, init: { via: "port" } });
+      else expect(decision, g.id).toEqual({ accept: false });
     }
+  });
+
+  it("hostedSdk va sólo en builds de terceros que sirve el hub", () => {
+    for (const g of games.filter((x) => x.hostedSdk)) {
+      expect(g.entry, g.id).toMatch(/^\/games\//);
+      expect(g.origin, g.id).not.toBe("original");
+    }
+  });
+
+  it("un build de terceros alojado no habla con el hub sólo por decir sdk: true", () => {
+    const entry = "/games/x/index.html";
+    for (const origin of ["third-party", "port", "community"] as const) {
+      expect(usesHubSdk(game({ entry, openSource, origin })), origin).toBe(false);
+      expect(usesHubSdk(game({ entry, openSource, origin, hostedSdk: true })), origin).toBe(true);
+      expect(usesHubSdk(game({ entry, openSource, origin, hostedSdk: true, sdk: false })), origin).toBe(false);
+      // También si la entrada es absoluta, en el origen de juegos.
+      expect(usesHubSdk(game({ entry: `${GAMES}/games/x/index.html`, origin }), WITH_GAMES), origin).toBe(false);
+    }
+    // Los propios y los que corren desde su sitio, como siempre: lo dice `sdk`.
+    expect(usesHubSdk(game({ entry, openSource, origin: "original" }))).toBe(true);
+    expect(usesHubSdk(game())).toBe(true);
+    expect(usesHubSdk(game({ sdk: false }))).toBe(false);
+  });
+
+  it("un juego alojado habilitado pasa por las mismas comprobaciones de origen que el resto", () => {
+    const g = game({ entry: "/games/x/index.html", openSource, hostedSdk: true });
+    const sdk = usesHubSdk(g);
+    const config: OriginConfig = { ...WITH_GAMES, gamesOrigin: GAMES };
+    const { messageOrigins } = framePolicy(g, HUB, config);
+    expect(messageOrigins).toEqual([GAMES]);
+    // Los datos del jugador salen sólo hacia el origen de juegos, nunca a "*".
+    expect(frameMessageDecision(input({ messageOrigins, origin: GAMES, sdk }))).toEqual({
+      accept: true,
+      init: { via: "origin", targetOrigin: GAMES },
+    });
+    for (const origin of [HUB, OPAQUE_ORIGIN, "https://otro.example.com"]) {
+      expect(frameMessageDecision(input({ messageOrigins, origin, sdk })), origin).toEqual({ accept: false });
+    }
+    expect(frameMessageDecision(input({ messageOrigins, origin: GAMES, sdk, source: { id: "otra ventana" } }))).toEqual({ accept: false });
   });
 
   it("sólo de la ventana del iframe", () => {
@@ -431,23 +476,28 @@ describe("frame-src de la CSP", () => {
 describe("la URL del reproductor", () => {
   const port = game({ id: "pingus", entry: "/games/pingus/index.html", origin: "port" });
 
-  it("un port web recibe el idioma de la página", () => {
+  it("todo juego que sirve el hub recibe el idioma de la página, sea port o no", () => {
     const none: OriginConfig = { hubOrigins: [HUB], gamesOrigins: [] };
     expect(playerUrl(port, "es", none)).toBe("/games/pingus/index.html?lang=es");
     expect(playerUrl(port, "en", none)).toBe("/games/pingus/index.html?lang=en");
     expect(playerUrl(port, "en", { ...WITH_GAMES, gamesOrigin: GAMES })).toBe(`${GAMES}/games/pingus/index.html?lang=en`);
+    const hosted = game({ id: "2048", entry: "/games/2048/index.html", origin: "third-party" });
+    expect(playerUrl(hosted, "es", none)).toBe("/games/2048/index.html?lang=es");
+    expect(playerUrl(hosted, "en", { ...WITH_GAMES, gamesOrigin: GAMES })).toBe(`${GAMES}/games/2048/index.html?lang=en`);
+    expect(playerUrl({ ...hosted, entry: "/games/2048/index.html?a=1" }, "en", none)).toBe("/games/2048/index.html?a=1&lang=en");
   });
 
-  it("los demás juegos cargan su entrada tal cual", () => {
-    const hosted = game({ id: "2048", entry: "/games/2048/index.html", origin: "third-party" });
-    expect(playerUrl(hosted, "en", ORIGINS)).toBe(hosted.entry);
+  it("los juegos externos cargan su entrada tal cual", () => {
     const external = game();
     expect(playerUrl(external, "en", ORIGINS)).toBe(external.entry);
+    for (const g of games.filter((x) => !x.entry.startsWith("/games/"))) {
+      for (const lang of ["es", "en"]) expect(playerUrl(g, lang, ORIGINS), g.id).toBe(g.entry);
+    }
   });
 
-  it("los tres ports del catálogo llevan el idioma", () => {
-    const ports = games.filter((g) => g.origin === "port");
-    expect(ports.map((g) => g.id).sort()).toEqual(["hex-a-hop", "passage", "pingus"]);
-    for (const g of ports) expect(playerUrl(g, "es", ORIGINS), g.id).toMatch(/\?lang=es$/);
+  it("todos los juegos alojados del catálogo llevan el idioma", () => {
+    const hosted = games.filter((g) => g.entry.startsWith("/games/"));
+    expect(hosted.length).toBeGreaterThanOrEqual(11);
+    for (const g of hosted) for (const lang of ["es", "en"]) expect(playerUrl(g, lang, ORIGINS), g.id).toMatch(new RegExp(`\\?lang=${lang}$`));
   });
 });

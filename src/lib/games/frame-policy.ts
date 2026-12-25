@@ -27,7 +27,7 @@ import { isExternal, type FramePermission, type GameManifest } from "./types";
  * Origen de juegos (`NEXT_PUBLIC_GAMES_ORIGIN`): si está, los builds alojados
  * (`entry` en `/games/<id>/...`) se cargan desde ese origen y no desde el
  * hub (ver `playEntry`), y van al perfil "hosted-origin". Sin la variable
- * (desarrollo local, producción de hoy) se cargan del hub, con origen opaco.
+ * (desarrollo local) se cargan del hub, con origen opaco.
  *
  * Permisos del navegador (atributo `allow`): pantalla completa, autoplay y
  * gamepad para todos. Portapapeles (sólo escribir, y con un gesto del jugador)
@@ -53,8 +53,8 @@ export type FramePolicy = {
  * públicas; los tests pasan la suya.
  *  - `hubOrigins`: orígenes conocidos del hub, además del de la página actual.
  *  - `gamesOrigins`: orígenes de juegos separados del hub, los únicos donde un
- *    build alojado puede llevar allow-same-origin. Vacía hasta que exista el
- *    origen de juegos.
+ *    build alojado puede llevar allow-same-origin. Vacía si no hay origen de
+ *    juegos configurado.
  */
 export type OriginConfig = {
   hubOrigins: readonly string[];
@@ -105,6 +105,18 @@ export function isHosted(game: GameManifest, config: OriginConfig = ORIGINS) {
   if (!isExternal(game) || game.openSource !== undefined) return true;
   const origin = originOf(game.entry);
   return origin !== null && config.gamesOrigins.includes(origin);
+}
+
+/**
+ * true si el juego habla con el hub por el SDK: recibe "sgh:init" (el nombre
+ * y la dirección pública del jugador) y se le aceptan puntajes y logros. Un
+ * juego propio o de otro sitio, si dice `sdk: true`. Un build de terceros que
+ * sirve el hub necesita además `hostedSdk: true` en su ficha: compartir esos
+ * datos con código ajeno se decide juego por juego, nunca de paso.
+ */
+export function usesHubSdk(game: GameManifest, config: OriginConfig = ORIGINS) {
+  if (!game.sdk) return false;
+  return game.origin === "original" || !isHosted(game, config) || game.hostedSdk === true;
 }
 
 function originOf(url: string): string | null {
@@ -198,14 +210,15 @@ export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): s
 }
 
 /**
- * La URL que carga el reproductor: playEntry y, en un port web (que sirve el
- * hub), el idioma de la página como ?lang=es|en. Los shells de los ports lo
- * leen antes que el idioma del navegador: /es/play/pingus arranca en español
- * aunque el navegador esté en inglés.
+ * La URL que carga el reproductor: playEntry y, en todo juego que sirve el
+ * hub (`/games/<id>/...`), el idioma de la página como ?lang=es|en. El juego
+ * que lo lee lo usa antes que el idioma del navegador: /es/play/pingus
+ * arranca en español aunque el navegador esté en inglés. El que no lo lee, lo
+ * ignora. Un juego externo se abre con su URL tal cual.
  */
 export function playerUrl(game: GameManifest, lang: string, config: OriginConfig = ORIGINS): string {
   const entry = playEntry(game, config);
-  if (game.origin !== "port" || !game.entry.startsWith(HOSTED_PREFIX)) return entry;
+  if (!game.entry.startsWith(HOSTED_PREFIX)) return entry;
   return `${entry}${entry.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}`;
 }
 
@@ -326,7 +339,7 @@ export type FrameMessageInput = {
   type: string;
   messageOrigins: readonly string[];
   doc: FrameDocState;
-  /** `game.sdk`: el juego habla con el hub por el SDK (public/sdk/hub-sdk.js). */
+  /** `usesHubSdk(game)`: el juego habla con el hub por el SDK (public/sdk/hub-sdk.js). */
   sdk: boolean;
 };
 
@@ -337,8 +350,9 @@ export type FrameMessageDecision = { accept: false } | { accept: true; init: Ini
  * "sgh:init". Reglas:
  *  - El mensaje tiene que venir de la ventana del iframe y de un origen de la
  *    política.
- *  - Sólo un juego con `sdk: true` habla el protocolo del SDK. A cualquier
- *    otro (un build de terceros alojado, un sitio externo) no se le contesta
+ *  - Sólo un juego habilitado (`usesHubSdk`) habla el protocolo del SDK. A
+ *    cualquier otro (un build de terceros alojado sin `hostedSdk`, un sitio
+ *    externo sin SDK) no se le contesta
  *    "sgh:ready" con el nombre y la dirección del jugador, ni se le aceptan
  *    puntajes ni logros: sólo "sgh:open".
  *  - Con origen opaco, sólo del primer documento que carga después de asignar

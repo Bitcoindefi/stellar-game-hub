@@ -1,0 +1,66 @@
+from common import Edit, Game
+
+GAME = Game(
+    id="cuatro-en-linea",
+    src="c4-ghp",
+    repo="https://github.com/kenrick95/c4",
+    commit="3f7eca436eec1bdb67b163ba7aa193739600135b",
+    code_license="MIT",
+    assets_license="MIT",
+    holder="Kenrick",
+    include=["index.html", "logo.svg", "assets"],
+    licenses=["LICENSE"],
+    license_src="c4",
+    license_commit="a572b2af70bd8e0ef4568a6fc688dde2a2d8d131",
+    edits=[
+        Edit("index.html", r"[ \t]*<link rel=\"canonical\"[^\n]*\n", "", regex=True),
+        Edit("index.html", r"[ \t]*<meta property=\"og:url\"[^\n]*\n", "", regex=True),
+        Edit("index.html", "https://kenrick95.github.io/c4/", "./", count=0),
+        Edit("index.html", "c4 - Connect Four", "Cuatro en línea", count=0),
+        Edit(
+            "index.html",
+            "Connect Four game in JS + Canvas. Play against artificial intelligence or with other human offline or online!",
+            "A four-in-a-row game in JS + Canvas. Play against the computer or with another person on the same device.",
+            count=2,
+        ),
+        Edit("index.html", "Connect Four board. Rows are listed", "Game board. Rows are listed"),
+        Edit("index.html", "Connect Four columns. Use keys", "Board columns. Use keys"),
+        Edit("index.html", "<p>Connect Four is a two-player game.</p>", "<p>Four in a row is a game for two players.</p>"),
+        Edit(
+            "index.html",
+            r"[ \t]*<p>\s*For a more detailed explanation, you can refer to\s*<a\s+href=\"https://en\.wikipedia\.org/wiki/Connect_Four\".*?</p>\n",
+            "",
+            regex=True,
+        ),
+        Edit(
+            "index.html",
+            r"[ \t]*<li>\s*<label\s*><input\s+class=\"game-settings-mode-input\"\s+type=\"radio\"\s+name=\"mode\"\s+value=\"online-human\"\s*/>\s*Online: Human player vs human player</label\s*>\s*</li>\n",
+            "",
+            regex=True,
+        ),
+        Edit(
+            "index.html",
+            '<button class="game-settings-submit" type="submit" value="confirm">',
+            '<button class="game-settings-submit" type="button" value="confirm" onclick="this.closest(\'dialog\').close(this.value)">',
+        ),
+        Edit(
+            "index.html",
+            '<button class="message-body-dismiss" type="submit" value="ok">',
+            '<button class="message-body-dismiss" type="button" value="ok" onclick="this.closest(\'dialog\').close(this.value)">',
+        ),
+        Edit("index.html", r"(value=\"offline-ai\"\s+checked)\s+autofocus", r"\1", regex=True),
+    ],
+    changes=[
+        "Se llama \"Cuatro en línea\" (el título original usa una marca registrada). Los textos en inglés de adentro del juego se reescribieron a mano (\"Four in a row\", \"Game board\"), sin el nombre original.",
+        "La descripción de la página ya no promete el modo online y no hay link al artículo de Wikipedia con el nombre original.",
+        "Rutas relativas en vez de https://kenrick95.github.io/c4/ (el build de gh-pages trae la base absoluta).",
+        "Saca el modo online, que se conecta al servidor del autor (wss://c4-server.fly.dev): quedan contra la IA y dos jugadores en el mismo dispositivo.",
+        "Los botones de los diálogos (\"Start game\" y \"OK\") cierran el diálogo con un clic en vez de mandar el formulario: el iframe del hub no tiene allow-forms.",
+        "Saca el autofocus del primer modo de juego: en un iframe de otro origen Chrome lo bloquea y lo anota como error en la consola.",
+    ],
+    notes=[
+        "El build es la rama gh-pages en el commit de arriba, que el autor generó desde kenrick95/c4@5341678b93053d21920a9520899f8db983fd618f.",
+        "LICENSE sale de la rama master en a572b2af70bd8e0ef4568a6fc688dde2a2d8d131.",
+        "El código del cliente online (wss://c4-server.fly.dev) sigue dentro de assets/index-*.js, que no se toca, pero no se puede llegar a él: el modo online no aparece en el menú.",
+    ],
+)
