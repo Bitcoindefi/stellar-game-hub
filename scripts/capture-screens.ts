@@ -6,8 +6,8 @@
  *
  * Abre la URL de cada juego en Chromium, espera a que cargue y guarda:
  *   public/screens/<id>/wide-1.jpg   1280x720, apenas carga
- *   public/screens/<id>/wide-N.jpg   1280x720, más adentro: los pasos de RECIPES
- *                                    o, si el juego no tiene receta, un botón
+ *   public/screens/<id>/wide-N.jpg   1280x720, más adentro: los pasos de su ficha
+ *                                    (o de RECIPES) o, si el juego no tiene receta, un botón
  *                                    de entrada sin wallet o un scroll
  *   public/screens/<id>/tall.jpg     720x960, vista de celular
  *
@@ -25,10 +25,12 @@
  */
 import { chromium, type Browser, type Page } from "playwright";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { games } from "../src/lib/games/catalog";
-import { isExternal, type GameManifest } from "../src/lib/games/types";
+import { isExternal, type CaptureSettings, type CaptureStep, type GameManifest } from "../src/lib/games/types";
 import { frameBlocked } from "./frame-headers";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -53,29 +55,13 @@ const ENTER_LABELS = [
   /^(enter|launch|launch app|open app|new game|nueva partida|continue|skip)$/i,
 ];
 
-/**
- * Pasos para llegar a una pantalla de juego de verdad, por id. Sólo cosas que
- * haría un visitante sin cuenta: tocar "jugar", apretar una tecla, moverse.
- * Nada de conectar wallets, firmar, ni elegir un nombre de usuario.
- */
-type Step =
-  | { click: RegExp }
-  | { clickAt: [number, number] } // fracción del viewport
-  | { press: string }
-  | { hold: [string, number] } // tecla, ms
-  | { wait: number }
-  | { shot: true };
+const SHOT: CaptureStep = { shot: true };
 
-const SHOT: Step = { shot: true };
+/** Las fichas de los juegos propios y alojados: cada una trae sus pasos en `capture`. */
+const FICHAS = path.join(ROOT, "src", "lib", "games", "fichas");
 
-const RECIPES: Record<string, Step[]> = {
-  // El menú de Runa se dibuja en un canvas: no hay texto que buscar.
-  runa: [{ clickAt: [0.23, 0.6] }, { wait: 20000 }, SHOT, { hold: ["w", 2500] }, { wait: 1500 }, SHOT],
-  // La versión de exploración y diplomacia dice "Jugar" ("Continuar" con una
-  // partida guardada). "Despegar" es el botón de la versión con combate, que
-  // seguía en producción el 2026-12-18: sirve para las dos, pero las capturas
-  // de la versión vieja no van como portada.
-  "space-tokens": [{ click: /^(jugar|continuar|despegar)$/i }, { wait: 9000 }, SHOT, { hold: ["w", 2000] }, SHOT],
+/** Los pasos de los juegos de otros sitios, que no tienen ficha propia. */
+const RECIPES: Record<string, CaptureStep[]> = {
   kalien: [{ press: "Enter" }, { wait: 2500 }, { hold: ["ArrowUp", 1200] }, { press: "Space" }, SHOT, { wait: 3000 }, SHOT],
   "kale-grab-rush": [{ press: "Enter" }, { wait: 3000 }, { press: "1" }, { wait: 4000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
   "stellar-poker": [{ clickAt: [0.5, 0.5] }, { wait: 7000 }, SHOT],
@@ -91,53 +77,15 @@ const RECIPES: Record<string, Step[]> = {
   "veilstar-brawl": [{ click: /play now/i }, { wait: 6000 }, SHOT, { click: /practice/i }, { wait: 9000 }, SHOT],
   "zk-mastermind": [{ click: /start game/i }, { wait: 5000 }, SHOT],
   zkarcade: [{ clickAt: [0.246, 0.707] }, { wait: 7000 }, SHOT],
-  // Builds alojados.
-  "2048": [{ press: "ArrowUp" }, { press: "ArrowLeft" }, { press: "ArrowDown" }, { press: "ArrowRight" }, { press: "ArrowUp" }, { press: "ArrowLeft" }, { wait: 800 }, SHOT],
-  panal: [{ press: "Enter" }, { wait: 6000 }, { press: "ArrowLeft" }, { wait: 2500 }, SHOT],
-  "a-dark-room": [{ click: /light fire/i }, { wait: 4000 }, { click: /stoke fire/i }, { wait: 6000 }, SHOT],
-  "particle-clicker": [{ clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { clickAt: [0.5, 0.45] }, { wait: 1500 }, SHOT],
-  "cuatro-en-linea": [{ click: /^start game$/i }, { wait: 1500 }, { clickAt: [0.5, 0.5] }, { wait: 2500 }, { clickAt: [0.42, 0.5] }, { wait: 2500 }, SHOT],
-  neverball: [{ wait: 10000 }, SHOT],
-  rompecabezas: [{ click: /^net$/i }, { wait: 5000 }, SHOT],
-  // Ports web.
-  // "Start New Game", el mapa con el cartel del objetivo y, con una tecla, el primer nivel.
-  "hex-a-hop": [{ press: "Enter" }, { wait: 6000 }, SHOT, { clickAt: [0.5, 0.5] }, { wait: 4000 }, { press: "Space" }, { wait: 3000 }, SHOT],
-  passage: [{ hold: ["ArrowRight", 4000] }, { wait: 500 }, SHOT, { hold: ["ArrowDown", 2500] }, SHOT],
-  // El menú de Pingus se dibuja en el canvas: "Niveles", el primer grupo, su primer nivel (dos
-  // toques: el primero puede llegar antes que la lista) y "Jugar". La lista de niveles no va en
-  // las capturas (un nivel se llama como un juego comercial).
-  pingus: [
-    { clickAt: [0.4, 0.57] },
-    { wait: 5000 },
-    { clickAt: [0.5, 0.35] },
-    { wait: 6000 },
-    { clickAt: [0.4, 0.33] },
-    { wait: 4000 },
-    { clickAt: [0.4, 0.33] },
-    { wait: 6000 },
-    { clickAt: [0.716, 0.754] },
-    { wait: 12000 },
-    SHOT,
-  ],
 };
 
-/**
- * Pasos que van antes de la primera captura, también en la del celular:
- * para que ninguna muestre una pantalla previa al juego (el lanzador HTML de
- * Neverball, el diálogo de sonido de A Dark Room).
- *
- * Ojo con Neverball: el menú muestra abajo una frase al azar, y alguna nombra
- * otro juego ("Not compatible with Minecraft"). Una captura de la tienda no
- * puede nombrar una marca ajena: si sale una así, repetir la captura o tapar
- * esa franja (las de 2026-12-18 se taparon con la franja de arriba, espejada).
- */
-const BEFORE_FIRST: Record<string, Step[]> = {
-  neverball: [{ click: /^play now$/i }, { wait: 35000 }],
-  "a-dark-room": [{ click: /^disable audio$/i }, { wait: 1000 }],
-  // Pingus y Passage arrancan con una pantalla de inicio: un botón o una tecla.
-  pingus: [{ click: /^(jugar|play)$/i }, { wait: 12000 }],
-  passage: [{ press: "Space" }, { wait: 2500 }],
-};
+/** Los ajustes de captura de un juego: los de su ficha o, si es de otro sitio, los de acá. */
+async function captureSettings(id: string): Promise<CaptureSettings> {
+  const file = path.join(FICHAS, `${id}.ts`);
+  if (!existsSync(file)) return { steps: RECIPES[id] };
+  const ficha: { capture?: CaptureSettings } = await import(pathToFileURL(file).href);
+  return ficha.capture ?? {};
+}
 
 type Report = {
   id: string;
@@ -196,7 +144,7 @@ async function clickText(page: Page, label: RegExp) {
 }
 
 /** Corre la receta de un juego. Devuelve los hashes de las capturas que sacó. */
-async function runRecipe(page: Page, steps: Step[], dir: string, report: Report, seen: Set<string>) {
+async function runRecipe(page: Page, steps: CaptureStep[], dir: string, report: Report, seen: Set<string>) {
   let n = 2;
   for (const step of steps) {
     if ("click" in step) {
@@ -232,6 +180,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
   const dir = path.join(OUT, game.id);
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
+  const { before, steps: recipe } = await captureSettings(game.id);
   const report: Report = {
     id: game.id,
     url: captureUrl(game),
@@ -264,12 +213,11 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
     report.pageTitle = (await page.title().catch(() => "")).slice(0, 120);
-    if (BEFORE_FIRST[game.id]) await runRecipe(page, BEFORE_FIRST[game.id], dir, report, new Set());
+    if (before) await runRecipe(page, before, dir, report, new Set());
 
     const first = await shoot(page, path.join(dir, "wide-1.jpg"));
     report.shots.push("wide-1.jpg");
 
-    const recipe = RECIPES[game.id];
     if (recipe) {
       await runRecipe(page, recipe, dir, report, new Set([first]));
     } else {
@@ -310,7 +258,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(SETTLE_MS);
     await dismissBanners(page);
-    if (BEFORE_FIRST[game.id]) await runRecipe(page, BEFORE_FIRST[game.id], dir, report, new Set());
+    if (before) await runRecipe(page, before, dir, report, new Set());
     await shoot(page, path.join(dir, "tall.jpg"));
     report.shots.push("tall.jpg");
   } catch (e) {

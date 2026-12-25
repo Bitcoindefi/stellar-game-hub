@@ -68,9 +68,13 @@ Un botón nuevo es una de esas variantes, no clases sueltas.
 - Textos de la interfaz: [`src/lib/i18n/dictionaries/es.ts`](src/lib/i18n/dictionaries/es.ts)
   y `en.ts`. TypeScript y un test exigen que tengan las mismas claves.
 - Textos de los juegos: el catálogo se escribe en español y su versión en
-  inglés vive en [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts) (bajada,
-  descripción, controles, características, géneros, licencias). Al sumar un
-  juego, sumá su entrada ahí: un test falla si falta.
+  inglés (bajada, descripción, controles, logros, licencias) va al lado: en la
+  ficha del juego, como `en`, o en [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts)
+  si el juego corre desde su propio sitio. Ahí están también los géneros y lo
+  que se repite entre juegos. Un test falla si falta la entrada de un juego.
+- Dentro del juego: el hub le pasa el idioma de la página, `?lang=es` o
+  `?lang=en`, a todo juego que sirve él (`/games/...`). A los de otros sitios
+  les abre su URL tal cual.
 - Qué idioma abre: [`src/proxy.ts`](src/proxy.ts) redirige las URLs sin prefijo
   con `pickLocale` ([`src/lib/i18n/config.ts`](src/lib/i18n/config.ts)): primero
   la elección del selector (cookie `sgh_lang`), después el país que informa
@@ -105,14 +109,34 @@ La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio
 o, si es open source, alojado por el hub (ver "Juegos open source alojados").
 
 1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
-   (juegos propios) o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts):
-   URL, título, géneros, portada (imagen, o dos colores y un glifo), autor,
-   licencia, repo y, si el juego toca una cadena, su campo `chain` (ver
-   "Juegos y Web3"). Sumá sus textos en inglés en
-   [`src/lib/games/i18n.ts`](src/lib/games/i18n.ts).
+   a través de su ficha, o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts)
+   si corre desde su propio sitio (ver "Dónde va cada ficha"): URL, título,
+   géneros, portada (imagen, o dos colores y un glifo), autor, licencia, repo
+   y, si el juego toca una cadena, su campo `chain` (ver "Juegos y Web3").
+   Sumá también sus textos en inglés.
 2. Listo. Aparece en la tienda con su página y su ruta `/play/<id>`.
 3. Sacale capturas (ver abajo). Sin capturas usa su `cover.image` o una
    portada generada con sus dos colores y su glifo.
+
+### Dónde va cada ficha
+
+Los juegos propios y los que aloja el hub tienen **un archivo cada uno**:
+`src/lib/games/fichas/<id>.ts`. Ahí va todo lo del juego, así dos ramas que
+tocan juegos distintos no chocan:
+
+- `game`: el manifiesto, en español.
+- `en`: sus textos en inglés.
+- `capture` (opcional): los pasos para sacarle capturas.
+
+Los archivos compartidos sólo importan las fichas y fijan el orden del
+catálogo. Una ficha nueva se suma en uno de ellos, una vez:
+
+| Juego | Dónde se lista | Además |
+|---|---|---|
+| Propio | [`hub-games.ts`](src/lib/games/hub-games.ts) | |
+| Open source alojado | [`open-source.ts`](src/lib/games/open-source.ts) | Su receta, `ports/web-imports/recipes/<id>.py` |
+| Port web no oficial | [`ports.ts`](src/lib/games/ports.ts) | Su carpeta, `ports/<id>/` |
+| De otro sitio | [`ecosystem.ts`](src/lib/games/ecosystem.ts), con el manifiesto entero | Sus textos en inglés, en [`i18n.ts`](src/lib/games/i18n.ts) |
 
 ### Capturas de los juegos
 
@@ -128,9 +152,10 @@ pnpm screens:manifest                   # regenera src/lib/games/screens.json
 ```
 
 `scripts/capture-screens.ts` abre cada juego con Playwright y, si el juego
-tiene una receta en `RECIPES`, sigue sus pasos (tocar "jugar", apretar una
-tecla) para llegar a una pantalla de juego de verdad. Nunca conecta wallets ni
-firma nada. También deja `screens-report.json` con el status HTTP y si el sitio
+tiene una receta, sigue sus pasos (tocar "jugar", apretar una tecla) para
+llegar a una pantalla de juego de verdad. La receta es el `capture` de su ficha
+o, en los juegos de otros sitios, su entrada en `RECIPES`, dentro del script.
+Nunca conecta wallets ni firma nada. También deja `screens-report.json` con el status HTTP y si el sitio
 prohíbe iframes, que sirve para detectar juegos caídos.
 
 Sin instalar nada: el workflow **Capturas de los juegos** corre lo mismo en
@@ -142,8 +167,9 @@ Después de sumar, borrar o reordenar capturas, corré `pnpm screens:manifest`.
 
 Los juegos open source que ya son web (2048, Panal, A Dark Room, Evolve,
 Particle Clicker, Cuatro en línea, los rompecabezas de Simon Tatham y
-Neverball) los sirve el hub desde `public/games/<id>/`. Sus manifiestos están
-en [`src/lib/games/open-source.ts`](src/lib/games/open-source.ts) y los copia
+Neverball) los sirve el hub desde `public/games/<id>/`. Cada uno tiene su
+ficha (`src/lib/games/fichas/<id>.ts`) y su receta
+(`ports/web-imports/recipes/<id>.py`). Los copia
 [`ports/web-imports/import.py`](ports/web-imports/import.py) desde un clon del
 original en un commit exacto, fuera del repo (`/root/hub-src/<carpeta>`):
 
@@ -156,14 +182,16 @@ anuncios y links a tiendas, aplica los cambios de nombre que pidió la
 investigación (Hextris va como "Panal", c4 como "Cuatro en línea") y deja en
 cada carpeta `UPSTREAM.txt` (repositorio, commit, licencias, cambios) y
 `hub-changes.patch` (el diff exacto). Cada cambio tiene que coincidir una sola
-vez con el original, o el script corta.
+vez con el original, o el script corta. Una receta nueva no se anota en ningún
+lado: el script lee la carpeta. Lo que comparten está en
+[`common.py`](ports/web-imports/common.py).
 
 Todos cargan primero [`/sdk/hosted-shim.js`](public/sdk/hosted-shim.js). Sin
 origen de juegos separado el iframe corre con origen opaco, y ahí
 `localStorage`, las cookies, los `Worker` y los pedidos de jQuery fallan: el
 shim pone el storage en memoria y arregla lo demás, así el juego anda aunque
 la partida no quede guardada al recargar (la ficha lo dice en "Partidas"). Con
-origen de juegos no toca nada.
+origen de juegos, como en producción, no toca nada.
 
 Para capturarlos, un servidor local de `public/`:
 
@@ -176,9 +204,9 @@ CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048 panal
 
 Hex-a-hop, Passage y Pingus sólo salían para escritorio: los compilamos a web
 con Emscripten, en un solo hilo (sin SharedArrayBuffer ni COOP/COEP). Los
-builds están en `public/games/<id>/` y sus manifiestos, con
-`origin: "port"`, en [`src/lib/games/ports.ts`](src/lib/games/ports.ts). La
-ficha y /creditos dicen "Port web no oficial".
+builds están en `public/games/<id>/` y sus fichas, con `origin: "port"`, en
+`src/lib/games/fichas/<id>.ts`. La página del juego y /creditos dicen "Port web
+no oficial".
 
 En [`ports/<id>/`](ports/README.md) va sólo lo que hace falta para rehacer
 cada build: el script, los parches, el shell, el pre.js y `UPSTREAM.txt` con
@@ -191,6 +219,35 @@ Guardan en IndexedDB, así que las partidas quedan entre visitas sólo con el
 origen de juegos. Sin él se juegan igual, con origen opaco y sin guardar.
 Los borradores de aviso a cada proyecto original están en
 [`docs/ports-avisos.md`](docs/ports-avisos.md).
+
+### Conectar un juego alojado (idioma, puntaje y logros)
+
+El idioma ya le llega a todo juego alojado: es el `?lang=es|en` de su URL. Si
+el juego no lo lee, no cambia nada.
+
+El puntaje y los logros van por el [SDK del hub](#sdk-del-hub-opcional). Un
+build de terceros (open source alojado o port) no puede usarlo hasta que su
+ficha lo habilita, porque al abrirse el juego recibe el nombre y la dirección
+pública del jugador. Para conectar uno, en un PR propio:
+
+1. **El build.** Sumale `<script src="/sdk/hub-sdk.js"></script>` y las
+   llamadas a `StellarHub` (`score`, `gameOver`, `submit`, `achievement`). No se
+   edita a mano en `public/games/<id>/`: el cambio va en su receta
+   (`ports/web-imports/recipes/<id>.py`) o en su carpeta `ports/<id>/`, y se
+   rehace el build. Así queda en `hub-changes.patch` o en los parches.
+2. **La ficha**, `src/lib/games/fichas/<id>.ts`:
+   - `sdk: true` y `hostedSdk: true`. Van los dos: con `sdk` solo, el juego
+     sigue sin recibir ni mandar nada, y un test lo marca.
+   - `maxScore`: el puntaje más alto posible, o uno que nadie pueda pasar. El
+     ranking rechaza los que lo superen.
+   - `achievements`, con los mismos ids que manda el juego, y sus textos en
+     inglés en `en.achievements`.
+3. **El PR** dice qué datos del jugador recibe el juego y para qué los usa.
+
+Los habilitados son las fichas con `hostedSdk`; no hay otra lista que tocar.
+Las comprobaciones de los mensajes son las mismas para todos (ver
+"Aislamiento"): sólo cuentan los de la ventana de ese iframe y desde el origen
+esperado.
 
 ### Juegos de otros sitios
 
@@ -225,8 +282,8 @@ Lo decide el campo `chain` del manifiesto (`section(g)` en
 - `spend`: si se gasta cripto: `none`, `optional` o `required`.
 - `assets`: `nft`, `token`, `pagos-cripto`, `prueba-zk`, `estado-onchain`.
 - `tradable`: si los activos se pueden vender fuera del juego.
-- `features`: qué hace on-chain. Los textos en inglés van en `i18n.ts`, en el
-  mismo orden.
+- `features`: qué hace on-chain. Los textos en inglés (`features` en la ficha
+  o en `i18n.ts`) van en el mismo orden.
 - `blockedRegions`: países (ISO 3166-1) donde no se ofrece, si hace falta.
 
 Cada ficha Web3 muestra un recuadro fijo "Antes de jugar", armado desde
@@ -314,7 +371,9 @@ StellarHub.achievement("score-500"); // id declarado en el manifiesto
 Si el juego se abre fuera del hub, todas las llamadas son no-ops: el mismo
 build sirve suelto o embebido. Los logros que no estén en el manifiesto se
 ignoran. Con `sdk: true` en el manifiesto, el launcher muestra el puntaje y el
-récord, y el juego entra al [ranking](#rankings).
+récord, y el juego entra al [ranking](#rankings). Un build de terceros que
+sirve el hub necesita además `hostedSdk: true` (ver "Conectar un juego
+alojado").
 
 El SDK es un envoltorio fino sobre `postMessage`. Un juego que prefiera no
 cargar un script de otro dominio puede hablar el protocolo directo
@@ -335,16 +394,17 @@ embebe es el hub.
 
 ### Aislamiento
 
-Los juegos servidos desde el hub usan `sandbox="allow-scripts allow-pointer-lock"`,
-**sin** `allow-same-origin`: corren con origen opaco aunque estén en el mismo
-dominio, así que no pueden leer el storage, la sesión ni la wallet del hub.
+Los builds alojados que se cargan desde el propio hub (sin origen de juegos)
+usan `sandbox="allow-scripts allow-pointer-lock"`, **sin** `allow-same-origin`:
+corren con origen opaco aunque estén en el mismo dominio, así que no pueden leer el storage, la sesión ni la wallet del hub.
 Por ese origen opaco, `/games/*` y `/sdk/*` se sirven con CORS abierto (son
-assets estáticos y públicos).
+assets estáticos y públicos). En producción se cargan desde el origen de
+juegos (ver abajo), que es otro sitio.
 
 Los juegos de otros dominios sí llevan `allow-same-origin`, que para ellos
 significa su propio origen: conservan su storage, su login y sus wallets, y
 siguen sin acceso al hub. También pueden abrir popups (wallets web) y usar
-passkeys. En los dos casos el launcher acepta mensajes sólo de la ventana de
+passkeys. En todos los casos el launcher acepta mensajes sólo de la ventana de
 ese iframe.
 
 ### Origen de juegos (para que los builds alojados guarden)
@@ -356,14 +416,17 @@ ahí sí darle `allow-same-origin`: ese permiso vale para el origen de los
 juegos, no para el del hub, así que guarda sus partidas y sigue sin ver la
 sesión del jugador.
 
+**Producción ya lo usa:** los builds se cargan desde
+`https://sgh-juegos.vercel.app`.
+
 - `NEXT_PUBLIC_GAMES_ORIGIN=https://<otro-sitio>`: los builds alojados
   (`entry` en `/games/<id>/...`) se cargan desde ese origen, con el perfil
   `hosted-origin` (ver [`frame-policy.ts`](src/lib/games/frame-policy.ts)).
   El origen entra solo en el `frame-src` de la CSP del hub, y el
   `frame-ancestors` de `/games/` pasa a listar los orígenes del hub (las dos
   cosas en Report-Only).
-- Sin la variable (desarrollo local, producción de hoy) todo queda como
-  antes: los builds se cargan del hub, con origen opaco, y no guardan.
+- Sin la variable (desarrollo local, por ejemplo) los builds se cargan del
+  hub, con origen opaco, y no guardan.
 - `NEXT_PUBLIC_HUB_ORIGINS`: si el hub tiene un dominio propio además de
   `stellargame.vercel.app`, tiene que estar acá (separados por coma). Con esa
   lista se arma el `frame-ancestors` de `/games/` (quién puede embeber los
@@ -379,11 +442,12 @@ sesión del jugador.
 Tiene que ser otro **sitio**, no sólo otro subdominio del mismo sitio.
 `vercel.app` está en la Public Suffix List, así que cada `*.vercel.app` es un
 sitio distinto: `sgh-juegos.vercel.app` y `stellargame.vercel.app` no
-comparten nada. Dos formas de armarlo (ninguna está creada todavía):
+comparten nada. Dos formas de armarlo (`sgh-juegos.vercel.app` se comporta
+como la primera: fuera de `/games/` y `/sdk/` redirige al hub):
 
 1. **Un alias del mismo proyecto** (lo más simple). En Vercel, Settings ->
-   Domains del proyecto del hub, sumar un dominio `*.vercel.app` libre (por
-   ejemplo `sgh-juegos.vercel.app`) y poner
+   Domains del proyecto del hub, sumar un dominio `*.vercel.app` libre (acá,
+   `sgh-juegos.vercel.app`) y poner
    `NEXT_PUBLIC_GAMES_ORIGIN=https://sgh-juegos.vercel.app` en Production. Es
    el mismo deploy con otro nombre. En ese dominio se sirven sólo `/games/`
    y `/sdk/`: cualquier otra ruta, también `/api/*`, `/_next/*`, `sw.js`,

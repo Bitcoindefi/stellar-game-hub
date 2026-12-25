@@ -164,6 +164,15 @@ export type GameManifest = {
    */
   sdk: boolean;
   /**
+   * Habilita el SDK en un build de terceros que sirve el hub (un juego open
+   * source alojado o un port): al abrirse recibe el nombre y la dirección
+   * pública del jugador, y puede mandar puntajes y logros. Sin este campo no
+   * recibe ni manda nada, aunque diga `sdk: true` (ver `usesHubSdk` en
+   * frame-policy.ts). Los juegos con el campo son la lista de habilitados:
+   * cada uno se suma en su propio PR, para que un mantenedor lo revise.
+   */
+  hostedSdk?: true;
+  /**
    * Otros orígenes de los que se aceptan mensajes del SDK, si el juego navega
    * dentro del iframe a otro dominio (por ejemplo, de dominio.com a
    * www.dominio.com). Sólo orígenes https, sin ruta. También entran en el
@@ -184,6 +193,50 @@ export type GameManifest = {
   embeddable?: boolean;
   /** ISO. Si no se conoce, se omite y el juego va al final de "Nuevos". */
   releasedAt?: string;
+};
+
+/** Los textos en inglés de un juego (ver i18n.ts). Los de la ficha van en español. */
+export type GameText = {
+  /** Sólo si el título en español no sirve en inglés. El id no cambia. */
+  title?: string;
+  tagline: string;
+  description: string;
+  /** Sólo si el juego tiene controles propios; si no, va el texto por defecto. */
+  controls?: string;
+  /** En el mismo orden que `chain.features` del manifiesto. */
+  features?: string[];
+  /** Por id de logro, para los juegos que los declaran. */
+  achievements?: Record<string, { title: string; description: string }>;
+  /** El nombre del autor, si en español lleva palabras ("A, B y C"). */
+  authorName?: string;
+  /** Los campos de `openSource` que en español llevan palabras. */
+  holder?: string;
+  assetsLicense?: string;
+  codeLicenseNote?: string;
+};
+
+/**
+ * Un paso para llegar a una pantalla de juego de verdad al sacar capturas
+ * (scripts/capture-screens.ts). Sólo cosas que haría un visitante sin cuenta:
+ * tocar "jugar", apretar una tecla, moverse. Nada de conectar wallets, firmar,
+ * ni elegir un nombre de usuario.
+ */
+export type CaptureStep =
+  | { click: RegExp }
+  | { clickAt: [number, number] } // fracción del viewport
+  | { press: string }
+  | { hold: [string, number] } // tecla, ms
+  | { wait: number }
+  | { shot: true };
+
+export type CaptureSettings = {
+  /**
+   * Pasos que van antes de la primera captura, también en la del celular:
+   * para que ninguna muestre una pantalla previa al juego.
+   */
+  before?: CaptureStep[];
+  /** Pasos después de la primera captura; `shot` saca otra. */
+  steps?: CaptureStep[];
 };
 
 export function isExternal(game: GameManifest) {

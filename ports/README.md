@@ -36,7 +36,7 @@ alojar ese código él mismo (decisión del dueño).
 que viaja con el build (`/games/hex-a-hop/port/`, `/games/passage/port/`,
 `/games/pingus/source/`): la sirve el hub y un test revisa que sea igual a
 esta carpeta. El segundo es esta carpeta en GitHub, fija en `PORTS_COMMIT`
-(src/lib/games/ports.ts), el commit que la agregó.
+(src/lib/games/port-scripts.ts), el commit que la agregó.
 
 **Al mergear a main:** sin squash ni rebase, para que `PORTS_COMMIT` siga
 existiendo en GitHub. Si la rama se reescribe, cambiar `PORTS_COMMIT` por el
@@ -50,7 +50,7 @@ repo" lo revisa).
 | `pingus` | https://github.com/Pingus/pingus | `ef3a8ee41b6bd401efec2db95a0cb9e5be80008e` | GPL-3.0-or-later |
 
 Los tres van en la sección Juegos, con `origin: "port"` y la etiqueta "Port
-web no oficial" (src/lib/games/ports.ts).
+web no oficial". La ficha de cada uno es `src/lib/games/fichas/<id>.ts`.
 
 ## Rehacer un build
 

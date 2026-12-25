@@ -92,7 +92,9 @@ carpeta).
 
 ## 4. Sumarlo al catálogo
 
-1. Manifiesto en `src/lib/games/catalog.ts` con `origin: "original"`,
+1. Su ficha, `src/lib/games/fichas/<id>.ts`, que exporta `game` (el
+   manifiesto) y `en` (sus textos en inglés: un test falla si faltan). El
+   manifiesto lleva `origin: "original"`,
    `entry: "/games/<id>/index.html"`, `sdk: true` si usa el SDK, los
    `achievements` del paso 1 (mismos ids que el código), `orientation`,
    `touch` y `openSource` completo (`holder`, `upstreamUrl` y `sourceUrl`
@@ -100,7 +102,9 @@ carpeta).
    `licenseTextUrl`, `assetsLicense`). Usá `_savecheck` en
    `src/lib/games/dev-games.ts` como modelo de `openSource` para un juego
    propio.
-2. Sus textos en inglés en `src/lib/games/i18n.ts`: un test falla si faltan.
+2. Importala en `src/lib/games/hub-games.ts`, en el lugar del catálogo que le
+   toque. Si las capturas necesitan pasos (tocar "jugar"), van en la ficha,
+   como `capture`.
 3. Sin `chain`, salvo que el juego mismo toque una cadena (ver "Juegos y
    Web3" en el README).
 
