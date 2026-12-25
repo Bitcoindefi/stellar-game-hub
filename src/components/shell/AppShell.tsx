@@ -23,7 +23,7 @@ import { HeaderSearch } from "./HeaderSearch";
 function activeHref(path: string, game: GameManifest | undefined): string {
   if (game) return section(game) === "juegos" ? "/" : isOtherChain(game) ? "/web3/otras-cadenas" : "/web3";
   if (path.startsWith("/web3/otras-cadenas")) return "/web3/otras-cadenas";
-  for (const href of ["/web3", "/explorar", "/library", "/ranking", "/profile", "/modelos"]) {
+  for (const href of ["/web3", "/explorar", "/library", "/ranking", "/profile", "/modelos", "/recursos"]) {
     if (path.startsWith(href)) return href;
   }
   return path === "/" ? "/" : "";
@@ -65,7 +65,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ],
     },
     { label: t.nav.account, items: [{ href: "/profile", label: t.nav.profile, icon: IconProfile }] },
-    { label: t.nav.creators, items: [{ href: "/modelos", label: t.nav.models, icon: IconCube }] },
+    {
+      label: t.nav.creators,
+      items: [
+        { href: "/modelos", label: t.nav.models, icon: IconCube },
+        { href: "/recursos", label: t.nav.resources, icon: IconBook },
+      ],
+    },
   ];
   const mobile = [
     { href: "/", label: t.nav.discover, icon: IconStore, on: active === "/" },
@@ -311,6 +317,15 @@ function IconCube() {
       <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
       <path d="M4 7.5 12 12l8-4.5" />
       <path d="M12 12v9" />
+    </svg>
+  );
+}
+
+function IconBook() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18a1 1 0 0 1 1 1v13H6a2 2 0 0 0-2 2V5.5Z" />
+      <path d="M6 18a2 2 0 0 0-2 2M8 8h7M8 11h7" />
     </svg>
   );
 }

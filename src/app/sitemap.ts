@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/web3", priority: 0.6, changeFrequency: "weekly" },
     { path: "/web3/otras-cadenas", priority: 0.5, changeFrequency: "weekly" },
     { path: "/modelos", priority: 0.5, changeFrequency: "weekly" },
+    { path: "/recursos", priority: 0.4, changeFrequency: "monthly" },
     { path: "/creditos", priority: 0.3, changeFrequency: "monthly" },
     { path: "/legal/takedown", priority: 0.2, changeFrequency: "monthly" },
     ...games

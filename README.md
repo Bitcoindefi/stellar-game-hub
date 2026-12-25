@@ -108,6 +108,13 @@ en cada push a `main` y en cada pull request.
 La tienda es sólo de juegos reales, cada uno corriendo desde su propio sitio
 o, si es open source, alojado por el hub (ver "Juegos open source alojados").
 
+¿Estás empezando un juego? La guía
+[`docs/recursos-para-crear-juegos.md`](docs/recursos-para-crear-juegos.md) junta
+33 recursos gratis (arte, UI, accesibilidad, easing, audio, shaders y un
+pipeline 3D de Blender a glTF/Three.js), cada uno con el cómo usarlo para un
+juego del hub y un checklist por etapa. La versión navegable está en `/recursos`
+([datos en `src/lib/gamedev/resources.ts`](src/lib/gamedev/resources.ts)).
+
 1. Agregá su manifiesto en [`src/lib/games/catalog.ts`](src/lib/games/catalog.ts)
    a través de su ficha, o en [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts)
    si corre desde su propio sitio (ver "Dónde va cada ficha"): URL, título,
