@@ -162,6 +162,59 @@ describe("juegos open source alojados", () => {
     expect(games.map((g) => g.id)).not.toContain("tower-game");
   });
 
+  it("Neverball trae sus niveles: los paquetes de la lista existen, el lanzador instala Easy, Medium y Hard, y no se piden a otro sitio", () => {
+    const dir = local("/games/neverball");
+    const list = readFileSync(path.join(dir, "packages/available-packages.txt"), "utf8");
+    const packages = list
+      .split(/^(?=package )/m)
+      .filter(Boolean)
+      .map((block) => {
+        const field = (key: string) => new RegExp(`^${key} (.*)$`, "m").exec(block)?.[1] ?? "";
+        return {
+          id: field("package"),
+          filename: field("filename"),
+          size: Number(field("size")),
+          shot: field("shot"),
+          levels: field("files").split(" ").filter((f) => f.endsWith(".sol")),
+        };
+      });
+    const levels = Object.fromEntries(packages.map((p) => [p.id, p.levels.length]));
+    expect(levels).toEqual({
+      "course-putt": 18,
+      "set-easy": 25,
+      "set-fwp": 20,
+      "set-hard": 25,
+      "set-medium": 25,
+      "set-mym": 25,
+      "set-mym2": 25,
+      "set-tones": 20,
+    });
+    for (const p of packages) {
+      const zip = readFileSync(path.join(dir, "packages", p.filename));
+      expect(zip.length, p.id).toBe(p.size);
+      expect(existsSync(path.join(dir, "packages", p.shot)), p.shot).toBe(true);
+      for (const level of p.levels) expect(zip.includes(level), `${p.id}: ${level}`).toBe(true);
+    }
+
+    const html = readFileSync(path.join(dir, "index.html"), "utf8");
+    for (const id of ["set-easy", "set-medium", "set-hard", "course-putt"]) {
+      expect(html, id).toContain(`Neverball.installPackage('${id}', Neverball.showProgress)`);
+    }
+    const wasm = readFileSync(path.join(dir, "neverball.wasm"));
+    expect(wasm.includes("https://play.neverball.org/packages/")).toBe(false);
+    expect(wasm.includes("\0packages/\0")).toBe(true);
+
+    // Lo que promete la ficha.
+    const game = openSourceGames.find((g) => g.id === "neverball")!;
+    const ready = levels["set-easy"] + levels["set-medium"] + levels["set-hard"];
+    const more = levels["set-mym"] + levels["set-mym2"] + levels["set-fwp"] + levels["set-tones"];
+    for (const text of [game.description, localize(game, "en").description]) {
+      expect(text).toContain(String(ready));
+      expect(text).toContain(String(more));
+      expect(text).toContain(String(levels["course-putt"]));
+    }
+  });
+
   it("el manual de los rompecabezas está en el build: \"Full instructions\" no sale del juego", () => {
     const mines = readFileSync(local("/games/rompecabezas/js/mines.html"), "utf8");
     expect(mines).toContain('href="../doc/mines.html#mines"');
