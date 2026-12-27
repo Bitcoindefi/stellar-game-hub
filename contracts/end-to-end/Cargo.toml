@@ -1,0 +1,17 @@
+[package]
+name = "end-to-end"
+description = "Tests that run the compiled contracts together"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dev-dependencies]
+serde_json = { workspace = true }
+soroban-sdk = { workspace = true, features = ["testutils"] }
+verified-run = { workspace = true }

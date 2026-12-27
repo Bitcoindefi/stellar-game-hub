@@ -81,8 +81,10 @@ board seed = sha256(day seed || XDR(rules address) || XDR(player address))
 
 Each address is encoded as the XDR of its `ScVal`. Moves are public once they
 are on the network. With one shared board, anyone could copy the best run of
-the day and submit it. With a board per player, a copied run is not legal for
-anyone else.
+the day and submit it. With a board per player, a copied run breaks within a few
+dozen moves on any other board, and the contract rejects it whole. A copy of only
+the first moves can happen to be legal, and then it earns what those moves are
+worth on the board of whoever sends it.
 
 ## 2048 rules
 
