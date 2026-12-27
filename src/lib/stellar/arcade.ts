@@ -43,8 +43,19 @@ export type Prepared = {
   send(onStage: (stage: SendStage) => void): Promise<Receipt>;
 };
 
-/** Qué pasó con una partida que ya se había mandado. */
-export type Settled = { state: "verified"; receipt: Receipt } | { state: "rejected" } | { state: "unknown" };
+/**
+ * Qué pasó con una partida que ya se había mandado. `rejected`: la red la
+ * procesó y no quedó. `missing`: ni la red ni el contrato la conocen. `unknown`:
+ * no se les pudo preguntar.
+ */
+export type Settled = { state: "verified"; receipt: Receipt } | { state: "rejected" | "missing" | "unknown" };
+
+/**
+ * Pasado este tiempo, un envío que no entró a la red ya no puede entrar: la
+ * transacción de una wallet vence a los 5 minutos, y la firma de una passkey a
+ * los 100 ledgers, entre 8 y 10. El resto es margen.
+ */
+export const SEND_EXPIRES_MS = 15 * 60_000;
 
 export interface Arcade {
   /** La dirección del contrato. Las partidas guardadas en el dispositivo quedan atadas a ella. */
@@ -53,13 +64,16 @@ export interface Arcade {
   rulesOf(gameId: string): string | null;
   /** El día de la red. */
   day(): Promise<number>;
-  /** La semilla del tablero de ese jugador, en hexadecimal. null si nadie abrió el día. */
+  /**
+   * La semilla del tablero de ese jugador, en hexadecimal. null si nadie abrió el
+   * día, y también en el mismo ledger en que se abre: hay que esperar al siguiente.
+   */
   boardSeed(rules: string, day: number, player: string): Promise<string | null>;
   /**
    * Abre el día: el contrato sortea la semilla. No necesita a ningún jugador, así
    * que lo paga una cuenta descartable y nadie firma. Con `payer`, una wallet
-   * común, lo paga y lo firma ella. La semilla que se ve al simular no es la
-   * definitiva: después hay que leer `boardSeed`.
+   * común, lo paga y lo firma ella. No devuelve la semilla: se lee con
+   * `boardSeed` a partir del ledger siguiente (ver `dealBoard`).
    */
   openDay(payer?: Signer): Promise<void>;
   /** Las mejores 20 partidas del día, de mayor a menor. */
@@ -68,8 +82,11 @@ export interface Arcade {
   profile(rules: string, player: string): Promise<Profile | null>;
   /** Simula el envío y revisa lo que se va a firmar. No firma ni gasta nada. */
   prepare(signer: Signer, submission: Submission): Promise<Prepared>;
-  /** Busca una partida que se mandó antes y de la que no se supo el resultado. */
-  settle(player: string, submission: Submission, hash: string | null): Promise<Settled>;
+  /**
+   * Busca una partida que se mandó antes y de la que no se supo el resultado.
+   * `wait` espera a que la red la procese; sin eso, pregunta una sola vez.
+   */
+  settle(player: string, submission: Submission, sent: { hash: string | null; wait: boolean }): Promise<Settled>;
 }
 
 /** Por qué no salió algo. El texto que ve el jugador está en `daily.errors` del diccionario. */
@@ -80,6 +97,7 @@ export const ARCADE_ERRORS = [
   "day_closed",
   "day_not_open",
   "failed",
+  "fee_too_high",
   "illegal",
   "network",
   "no_account",

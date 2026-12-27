@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { closesAt, verifiableUntil } from "@/lib/daily/days";
 import { movesFromText, movesToText } from "@/lib/daily/moves";
-import { dropExpired, parseRuns, withRun, type NewRun, type StoredRun } from "@/lib/daily/runs";
+import { dropExpired, parseRuns, sendExpired, withRun, type NewRun, type StoredRun } from "@/lib/daily/runs";
 import * as engine from "@/lib/replay/engine-2048";
+import { rateLimit } from "@/lib/daily/limit";
+import { SEND_EXPIRES_MS } from "@/lib/stellar/arcade";
 import { autoplay } from "@/lib/stellar/arcade-fake";
 
 const seed = "cd".repeat(32);
@@ -61,9 +63,40 @@ describe("las partidas guardadas en el dispositivo", () => {
     expect(list.some((r) => r.id === "n30")).toBe(false);
   });
 
+  it("una enviada sin confirmar no sale nunca, ni siquiera con el lugar lleno", () => {
+    const base = withRun([], run(80)).stored;
+    const sent: StoredRun[] = Array.from({ length: 60 }, (_, i) => ({ ...base, id: `n${i}`, player: `P${i}`, score: i, state: "sent" }));
+    const { list } = withRun(sent, run(4));
+    expect(list).toHaveLength(61);
+    // Con una sola guardada, sale esa aunque tenga más puntaje.
+    const mixed = sent.map((r, i) => (i === 40 ? { ...r, state: "saved" as const, score: 9_999 } : r));
+    expect(withRun(mixed, run(4)).list.filter((r) => r.state === "sent")).toHaveLength(59);
+  });
+
+  it("un envío se da por vencido a los 15 minutos, y uno sin hora cuenta desde que terminó la partida", () => {
+    expect(sendExpired({ sentAt: 1_000, savedAt: 0 }, 1_000 + SEND_EXPIRES_MS)).toBe(false);
+    expect(sendExpired({ sentAt: 1_000, savedAt: 0 }, 1_001 + SEND_EXPIRES_MS)).toBe(true);
+    expect(sendExpired({ sentAt: undefined as never, savedAt: 0 }, 1 + SEND_EXPIRES_MS)).toBe(true);
+  });
+
   it("un storage tocado a mano no rompe nada", () => {
     for (const raw of [null, "", "{", "5", "{}", "[null, 3, {}]"]) expect(parseRuns(raw), String(raw)).toEqual([]);
     const { list } = withRun([], run(80));
     expect(parseRuns(JSON.stringify([...list, { id: 4 }]))).toEqual(list);
+  });
+});
+
+describe("el freno de partidas", () => {
+  it("deja pasar cinco seguidas y después una cada tanto", () => {
+    let now = 0;
+    const allowed = rateLimit(5, 20_000, () => now);
+    const count = (tries: number) => Array.from({ length: tries }, allowed).filter(Boolean).length;
+    expect(count(80)).toBe(5);
+    now = 19_999;
+    expect(count(3)).toBe(0);
+    now = 41_000;
+    expect(count(9)).toBe(2);
+    now = 10 * 60_000;
+    expect(count(80)).toBe(5);
   });
 });

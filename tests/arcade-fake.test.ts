@@ -77,6 +77,41 @@ describe("el arcade falso sigue las reglas", () => {
     vi.unstubAllGlobals();
   });
 
+  it("los tableros de un día recién abierto se leen un ledger después, y hasta entonces no se acepta nada", async () => {
+    vi.stubGlobal("window", { localStorage: { getItem: () => "unopened" } });
+    const arcade = fakeArcade();
+    const day = dayOf(Date.now());
+    const soon = <T>(promise: Promise<T>) => vi.advanceTimersByTimeAsync(600).then(() => promise);
+    const opening = arcade.openDay();
+    await vi.advanceTimersByTimeAsync(4000);
+    await opening;
+    expect(await soon(arcade.boardSeed("R", day, "GA"))).toBeNull();
+    const early = arcade.prepare(signer, { rules: "R", day, moves: "AA", count: 1, score: 0 }).catch((e) => e.code);
+    expect(await soon(early)).toBe("day_not_open");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await soon(arcade.boardSeed("R", day, "GA"))).toMatch(/^[0-9a-f]{64}$/);
+    vi.unstubAllGlobals();
+  });
+
+  it("si el tablero no aparece después de abrir el día, se insiste y recién ahí se da por fallado", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_SGH_FAKE_ARCADE", "1");
+    vi.resetModules();
+    const { getArcade } = await import("@/lib/stellar/arcade");
+    const { dealBoard } = await import("@/lib/daily/board");
+    const arcade = (await getArcade())!;
+    vi.spyOn(arcade, "openDay").mockResolvedValue();
+    const seed = vi.spyOn(arcade, "boardSeed").mockResolvedValue(null);
+    const started = Date.now();
+    const failed = dealBoard("2048", "GA").catch((e) => ({ code: e.code, after: Date.now() - started }));
+    const { code, after } = (await now(failed)) as { code: string; after: number };
+    expect(code).toBe("day_not_open");
+    expect(after).toBeGreaterThanOrEqual(10_000);
+    // Un corte en el medio no lo corta: alcanza con que conteste después.
+    seed.mockReset().mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("red")).mockResolvedValueOnce(null).mockResolvedValueOnce("ab".repeat(32));
+    expect((await now(dealBoard("2048", "GA"))).seed).toBe("ab".repeat(32));
+  });
+
   it("verifica, arma la racha y deja la mejor", async () => {
     const arcade = fakeArcade();
     const day = dayOf(Date.now());

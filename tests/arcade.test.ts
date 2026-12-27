@@ -2,12 +2,12 @@ import { Account, Address, Keypair, SorobanDataBuilder, StrKey, TransactionBuild
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { movesFromText } from "@/lib/daily/moves";
 import { getDictionary } from "@/lib/i18n";
-import { ARCADE_ERRORS, ArcadeError, readAddresses, type Submission } from "@/lib/stellar/arcade";
+import { ARCADE_ERRORS, ArcadeError, SEND_EXPIRES_MS, readAddresses, type Submission } from "@/lib/stellar/arcade";
 import { assertOnlyThisCall } from "@/lib/stellar/arcade-auth";
 import { asArcadeError, chainArcade, simulationError, submitArgs, type Signing } from "@/lib/stellar/arcade-chain";
 import { autoplay } from "@/lib/stellar/arcade-fake";
 import { stellar } from "@/lib/stellar/config";
-import { forgetPayer, type Payload } from "@/lib/stellar/payer";
+import { MAX_FEE, forgetPayer, payAndSend, type Payload } from "@/lib/stellar/payer";
 
 const contract = (n: number) => StrKey.encodeContract(Buffer.alloc(32, n));
 const ARCADE = contract(1);
@@ -118,7 +118,7 @@ function network({ score = submission.score, auth, error, existing = [WALLET] }:
       const reply: Record<string, xdr.ScVal> = {
         submit: verified(score),
         execute: xdr.ScVal.scvVoid(),
-        open_day: xdr.ScVal.scvBytes(Buffer.alloc(32, 9)),
+        open_day: xdr.ScVal.scvVoid(),
         day: u32(submission.day),
         board_seed: xdr.ScVal.scvBytes(Buffer.alloc(32, 5)),
         top: xdr.ScVal.scvVec([struct({ player: new Address(ACCOUNT).toScVal(), score: u64(900), count: u32(80) })]),
@@ -141,6 +141,17 @@ function network({ score = submission.score, auth, error, existing = [WALLET] }:
     })),
   };
   return { server: server as unknown as rpc.Server, spies: server, sent };
+}
+
+/** El contrato no tiene guardada ninguna partida del jugador. */
+function withoutRun(net: ReturnType<typeof network>) {
+  const simulate = net.spies.simulateTransaction.getMockImplementation()!;
+  net.spies.simulateTransaction.mockImplementation(async (tx) => {
+    const result = await simulate(tx);
+    const { func } = tx.operations[0];
+    const reads = func.type === "hostFunctionTypeInvokeContract" && func.invokeContract.functionName.toString() === "run";
+    return reads ? ({ ...result, result: { auth: [], retval: xdr.ScVal.scvVoid() } } as never) : result;
+  });
 }
 
 let eventPlayer = WALLET;
@@ -319,14 +330,7 @@ describe("enviar con passkey", () => {
   it("sin relayer y sin Friendbot, se dice que nadie paga", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
     const net = network();
-    // Tampoco está ya en el contrato.
-    const simulate = net.spies.simulateTransaction.getMockImplementation()!;
-    net.spies.simulateTransaction.mockImplementation(async (tx) => {
-      const result = await simulate(tx);
-      const { func } = tx.operations[0];
-      if (func.type === "hostFunctionTypeInvokeContract" && func.invokeContract.functionName.toString() === "run") return { ...result, result: { auth: [], retval: xdr.ScVal.scvVoid() } } as never;
-      return result;
-    });
+    withoutRun(net);
     const sign = signing({ relay: async () => ({ state: "refused", detail: "no" }) });
     const prepared = await client(net, sign).prepare(byPasskey, submission);
     expect(await code(prepared.send(() => {}))).toBe("nobody_pays");
@@ -399,14 +403,129 @@ describe("una partida que salió y no se supo más", () => {
 
   it("se encuentra después por su hash, o porque ya está en el contrato", async () => {
     const net = network();
-    expect(await client(net).settle(WALLET, submission, HASH)).toMatchObject({ state: "verified", receipt: { hash: HASH } });
-    expect(await client(net).settle(WALLET, submission, null)).toMatchObject({ state: "verified", receipt: { hash: null, score: submission.score } });
+    expect(await client(net).settle(WALLET, submission, { hash: HASH, wait: true })).toMatchObject({ state: "verified", receipt: { hash: HASH } });
+    expect(await client(net).settle(WALLET, submission, { hash: null, wait: false })).toMatchObject({ state: "verified", receipt: { hash: null, score: submission.score } });
   });
 
   it("si la transacción falló, se puede volver a mandar", async () => {
     const net = network();
     net.spies.pollTransaction.mockResolvedValue({ status: rpc.Api.GetTransactionStatus.FAILED, resultXdr: { toXdr: () => "x" } } as never);
-    expect(await client(net).settle(WALLET, submission, HASH)).toEqual({ state: "rejected" });
+    expect(await client(net).settle(WALLET, submission, { hash: HASH, wait: true })).toEqual({ state: "rejected" });
+  });
+
+  it("la que nunca entró se distingue de la que no se pudo consultar", async () => {
+    const net = network();
+    withoutRun(net);
+    net.spies.pollTransaction.mockResolvedValue({ status: rpc.Api.GetTransactionStatus.NOT_FOUND } as never);
+    const arcade = client(net);
+    const prepared = await arcade.prepare(byWallet, submission);
+    expect(await code(prepared.send(() => {}))).toBe("unconfirmed");
+    // Cuando el hub la da por vencida, la transacción ya no puede entrar a la red.
+    const tx = TransactionBuilder.fromXdr(net.sent[0], stellar.networkPassphrase) as unknown as { timeBounds: { maxTime: string } };
+    expect(Number(tx.timeBounds.maxTime) * 1000).toBeLessThan(Date.now() + SEND_EXPIRES_MS);
+
+    net.spies.pollTransaction.mockClear();
+    expect(await arcade.settle(WALLET, submission, { hash: HASH, wait: false })).toEqual({ state: "missing" });
+    expect(net.spies.pollTransaction).toHaveBeenCalledWith(HASH, expect.objectContaining({ attempts: 1 }));
+
+    net.spies.pollTransaction.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await arcade.settle(WALLET, submission, { hash: HASH, wait: false })).toEqual({ state: "unknown" });
+    net.spies.simulateTransaction.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await arcade.settle(WALLET, submission, { hash: null, wait: false })).toEqual({ state: "unknown" });
+  });
+
+  it("a un relayer que da el hash de algo que nunca salió no se le vuelve a pedir", async () => {
+    eventPlayer = ACCOUNT;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    const net = network();
+    withoutRun(net);
+    net.spies.getAccount.mockImplementation(async (id: string) => new Account(id, "1"));
+    net.spies.pollTransaction.mockResolvedValueOnce({ status: rpc.Api.GetTransactionStatus.NOT_FOUND } as never);
+    const sign = signing({ relay: vi.fn(async () => ({ state: "sent" as const, hash: "00".repeat(32) })) });
+    const arcade = client(net, sign);
+    expect(await code((await arcade.prepare(byPasskey, submission)).send(() => {}))).toBe("unconfirmed");
+    expect((await (await arcade.prepare(byPasskey, submission)).send(() => {})).hash).toBe(HASH);
+    expect(sign.relay).toHaveBeenCalledTimes(1);
+    expect(net.sent).toHaveLength(1);
+  });
+});
+
+describe("la cuenta descartable", () => {
+  const openDay = () => xdr.HostFunction.hostFunctionTypeInvokeContract(callTo(ARCADE, "open_day", [])).toXdr("base64");
+
+  it("si Friendbot dice que sí y no la fondea, se olvida y la próxima prueba con otra", async () => {
+    vi.useFakeTimers();
+    const funded: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      funded.push(new URL(url).searchParams.get("addr") ?? "");
+      return new Response("{}", { status: funded.length === 1 ? 400 : 200 });
+    }));
+    const net = network();
+    net.spies.getAccount.mockImplementation(async (id: string) => {
+      if (id === funded[0]) throw new Error(`Account not found: ${id}`);
+      return new Account(id, "1");
+    });
+    const arcade = client(net);
+    const first = code(arcade.openDay());
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await first).toBe("nobody_pays");
+    const second = code(arcade.openDay());
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await second).toBe("sin error");
+    expect(funded).toHaveLength(2);
+    vi.useRealTimers();
+  });
+
+  it("dos envíos a la vez salen uno atrás del otro, con secuencias distintas", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    const net = network();
+    let sequence = 1;
+    net.spies.getAccount.mockImplementation(async (id: string) => new Account(id, String(sequence)));
+    // La secuencia de la cuenta avanza cuando la red confirma, no cuando se manda.
+    const confirmed = net.spies.pollTransaction.getMockImplementation()!;
+    net.spies.pollTransaction.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      sequence++;
+      return confirmed();
+    });
+    const pay = () => payAndSend(net.server, { func: openDay(), auth: [] }, null);
+    await Promise.all([pay(), pay(), pay()]);
+    const used = net.sent.map((tx) => (TransactionBuilder.fromXdr(tx, stellar.networkPassphrase) as unknown as { sequence: string }).sequence);
+    expect(used).toEqual(["2", "3", "4"]);
+  });
+
+  it("un envío que falla no traba la cola", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    const net = network();
+    net.spies.getAccount.mockImplementation(async (id: string) => new Account(id, "1"));
+    net.spies.sendTransaction.mockResolvedValueOnce({ status: "ERROR", hash: HASH } as never);
+    const pay = () => payAndSend(net.server, { func: openDay(), auth: [] }, null);
+    expect(await Promise.all([code(pay()), code(pay())])).toEqual(["failed", "sin error"]);
+  });
+});
+
+describe("el tope de comisión", () => {
+  const costing = (stroops: number) => {
+    const net = network();
+    const simulate = net.spies.simulateTransaction.getMockImplementation()!;
+    net.spies.simulateTransaction.mockImplementation(
+      async (tx) => ({ ...(await simulate(tx)), minResourceFee: String(stroops), transactionData: new SorobanDataBuilder().setResourceFee(stroops) }) as never,
+    );
+    return net;
+  };
+
+  it("una primera partida, que ronda 1 XLM, pasa", async () => {
+    expect(await code(client(costing(12_000_000)).prepare(byWallet, submission))).toBe("sin error");
+  });
+
+  it("si la red pide más de 5 XLM no se llega a firmar, tampoco para abrir el día", async () => {
+    const sign = signing();
+    const arcade = client(costing(MAX_FEE), sign);
+    expect(await code(arcade.prepare(byWallet, submission))).toBe("fee_too_high");
+    expect(await code(arcade.prepare(byPasskey, submission))).toBe("fee_too_high");
+    expect(await code(arcade.openDay(byWallet))).toBe("fee_too_high");
+    expect(sign.wallet).not.toHaveBeenCalled();
+    expect(sign.passkey).not.toHaveBeenCalled();
   });
 });
 

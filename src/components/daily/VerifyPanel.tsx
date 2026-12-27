@@ -7,7 +7,7 @@ import { Link } from "@/components/i18n/Link";
 import { useEffect, useRef } from "react";
 import { badgeTiles } from "@/lib/daily/game";
 import type { StoredRun } from "@/lib/daily/runs";
-import { explorerTxUrl, type ArcadeErrorCode, type Receipt } from "@/lib/stellar/arcade";
+import { FAKE_ARCADE, explorerTxUrl, type ArcadeErrorCode, type Receipt } from "@/lib/stellar/arcade";
 import { shortAddress } from "@/lib/stellar/config";
 import { RunReplay } from "./BoardView";
 import { CheckIcon, Spinner } from "./icons";
@@ -23,6 +23,7 @@ export function VerifyPanel({
   run,
   onPlayAgain,
   onNewBoard,
+  onBusy,
   inline = false,
 }: {
   run: StoredRun;
@@ -30,6 +31,8 @@ export function VerifyPanel({
   onPlayAgain?: () => void;
   /** Vuelve a pedir el tablero: el día de esta partida ya pasó. */
   onNewBoard?: () => void;
+  /** true mientras hay una firma pedida o un envío sin confirmar. */
+  onBusy?: (busy: boolean) => void;
   /** El puntaje y las jugadas ya se ven al lado: no se repiten. */
   inline?: boolean;
 }) {
@@ -43,6 +46,11 @@ export function VerifyPanel({
     if (connect && (await connect())) retry();
   };
   const format = (n: number) => n.toLocaleString(dict.locale);
+  const busy = BUSY.has(state.step);
+  useEffect(() => {
+    onBusy?.(busy);
+    return () => onBusy?.(false);
+  }, [busy, onBusy]);
 
   if (!signer && state.step !== "verified") {
     return (
@@ -50,31 +58,37 @@ export function VerifyPanel({
         <Message title={t.savedHere} body={t.otherAccount} />
         {!session && (
           <div className="mt-4">
-            <ConnectButton primary />
+            <ConnectButton primary block />
           </div>
         )}
       </Layout>
     );
   }
 
+  const inLauncher = onPlayAgain !== undefined;
   const byWallet = signer !== null && signer.kind !== "passkey";
   const message = announce(state, byWallet, t);
 
   return (
-    <Layout run={run} score={inline ? null : format(state.step === "verified" ? state.receipt.score : run.score)} state={state.step}>
+    <Layout run={run} score={inline ? null : format(state.step === "verified" ? state.receipt.score : run.score)} state={state.step} compact={inLauncher && state.step === "verified"}>
       {/* Lo que cambia mientras se verifica se anuncia; el foco no se mueve. */}
       <div role="status">
-        <Message title={message.title} body={message.body} tone={state.step === "error" && !CALM.has(state.code) ? "danger" : state.step === "verified" ? "ok" : undefined} />
+        <Message
+          title={
+            <>
+              {message.title}
+              {inLauncher && state.step === "verified" && <span className="score ml-auto text-lg text-text sm:hidden">{format(state.receipt.score)}</span>}
+            </>
+          }
+           body={message.body} tone={state.step === "error" && !CALM.has(state.code) ? "danger" : state.step === "verified" ? "ok" : undefined} />
       </div>
 
       {(state.step === "ready" || state.step === "preparing") && (
         <>
           <button type="button" onClick={verify} disabled={state.step === "preparing"} className="btn btn-primary btn-lg btn-block mt-4">
-            {state.step === "preparing" ? t.preparing : t.verify}
+            {state.step === "preparing" ? t.preparing : FAKE_ARCADE ? t.simVerify : t.verify}
           </button>
-          <p className="mt-3 text-[0.8125rem] text-muted">
-            {byWallet ? t.signWithWallet : t.signWithPasskey} {t.signOnly}
-          </p>
+          <p className="mt-3 text-[0.8125rem] text-muted">{FAKE_ARCADE ? t.simSign : `${byWallet ? t.signWithWallet : t.signWithPasskey} ${t.signOnly}`}</p>
         </>
       )}
 
@@ -98,6 +112,7 @@ export function VerifyPanel({
   );
 }
 
+const BUSY = new Set<VerifyState["step"]>(["signing", "replaying"]);
 /** Fallas que no se arreglan insistiendo: lo que queda es jugar otra. */
 const NO_RETRY = new Set<ArcadeErrorCode>(["day_closed", "illegal", "score_mismatch"]);
 /** Lo que no es una falla sino un paso más: va sin rojo. */
@@ -148,6 +163,13 @@ function ErrorAction({
 type DailyText = ReturnType<typeof useT>["daily"];
 
 function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title: string; body: string } {
+  const place = state.step === "verified" ? (state.receipt.bestToday ? t.verifiedBest : t.verifiedNotBest) : "";
+  if (FAKE_ARCADE) {
+    // Sin contrato detrás, los textos no pueden decir que lo hay.
+    if (state.step === "signing") return { title: t.simSigningTitle, body: t.simSign };
+    if (state.step === "replaying") return { title: t.simReplayingTitle, body: t.simReplayingBody };
+    if (state.step === "verified") return { title: t.simVerifiedTitle, body: `${t.simVerifiedBody} ${place}` };
+  }
   switch (state.step) {
     case "preparing":
     case "ready":
@@ -161,7 +183,7 @@ function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title:
     case "settling":
       return { title: t.settlingTitle, body: t.settlingBody };
     case "verified":
-      return { title: t.verifiedTitle, body: `${t.verifiedBody} ${state.receipt.bestToday ? t.verifiedBest : t.verifiedNotBest}` };
+      return { title: t.verifiedTitle, body: `${t.verifiedBody} ${place}` };
     case "error":
       return t.errors[state.code] ?? t.errors.failed;
   }
@@ -173,48 +195,58 @@ function Verified({ run, receipt, onPlayAgain }: { run: StoredRun; receipt: Rece
   const badges = badgeTiles(receipt.newBadges);
   // El puesto sale de volver a leer la tabla, ya con esta partida adentro.
   const { data: place } = useArcadeQuery(`puesto:${run.id}`, async (arcade) => (await arcade.top(run.rules, run.day)).findIndex((row) => row.player === run.player) + 1);
+  // En el launcher de un celular va todo más junto: arriba tiene que entrar el ticket del juego, con su sello.
+  const inLauncher = onPlayAgain !== undefined;
   return (
     <>
-      <dl className="infobox mt-4 text-sm">
-        <div className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-          <dt className="text-muted">{t.streak}</dt>
-          <dd className="score">{t.streakDays(receipt.streak)}</dd>
-        </div>
+      <dl className={`infobox mt-4 text-sm ${inLauncher ? "max-sm:flex max-sm:flex-wrap" : ""}`}>
+        <Fact label={t.streak} tight={inLauncher}>
+          {t.streakDays(receipt.streak)}
+        </Fact>
         {Boolean(place) && (
-          <div className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-            <dt className="text-muted">{t.place}</dt>
-            <dd className="score">{place}</dd>
-          </div>
+          <Fact label={t.place} tight={inLauncher}>
+            {place}
+          </Fact>
         )}
         {receipt.hash && (
-          <div className="flex items-baseline justify-between gap-4 px-3 py-2.5">
-            <dt className="text-muted">{t.transaction}</dt>
-            <dd>
-              <a href={explorerTxUrl(receipt.hash)} target="_blank" rel="noreferrer" aria-label={t.seeTx} className="link score">
+          <Fact label={FAKE_ARCADE ? t.simTransaction : t.transaction} tight={inLauncher}>
+            {FAKE_ARCADE ? (
+              <span className="font-normal text-muted">{t.simNoTransaction}</span>
+            ) : (
+              <a href={explorerTxUrl(receipt.hash)} target="_blank" rel="noreferrer" aria-label={t.seeTx} className="link">
                 {shortAddress(receipt.hash)}
               </a>
-            </dd>
-          </div>
+            )}
+          </Fact>
         )}
-        {badges.length > 0 && <p className="px-3 py-2.5">{t.newBadges(badges.map((n) => n.toLocaleString(dict.locale)).join(", "))}</p>}
+        {badges.length > 0 && <p className="w-full px-3 py-2.5">{t.newBadges(badges.map((n) => n.toLocaleString(dict.locale)).join(", "))}</p>}
       </dl>
-      <div className="mt-4 flex flex-col gap-2">
-        {onPlayAgain && (
-          <button type="button" onClick={onPlayAgain} className="btn btn-primary btn-lg btn-block">
+      {onPlayAgain && (
+        <div className="mt-4 grid gap-2 max-sm:grid-cols-2">
+          <button type="button" onClick={onPlayAgain} className="btn btn-primary btn-lg max-sm:px-2">
             {t.playAgain}
           </button>
-        )}
-        {onPlayAgain && (
-          <Link href="/desafio" className="btn btn-secondary btn-lg btn-block">
+          <Link href="/desafio" className="btn btn-secondary btn-lg max-sm:px-2">
             {t.seeTable}
           </Link>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }
 
-export function Message({ title, body, tone }: { title: string; body: string; tone?: "ok" | "danger" }) {
+function Fact({ label, tight, children }: { label: string; tight: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={`flex items-baseline justify-between gap-x-4 px-3 py-2.5 ${tight ? "max-sm:flex-1 max-sm:flex-col max-sm:justify-start max-sm:border-line max-sm:py-2 max-sm:not-first:border-l max-sm:not-first:border-t-0" : ""}`}
+    >
+      <dt className={`text-muted ${tight ? "max-sm:text-[0.8125rem]" : ""}`}>{label}</dt>
+      <dd className="score">{children}</dd>
+    </div>
+  );
+}
+
+export function Message({ title, body, tone }: { title: React.ReactNode; body: string; tone?: "ok" | "danger" }) {
   return (
     <>
       <p className={`heading flex items-center gap-2 text-base ${tone === "ok" ? "text-ok" : tone === "danger" ? "text-danger" : ""}`}>
@@ -226,7 +258,20 @@ export function Message({ title, body, tone }: { title: string; body: string; to
   );
 }
 
-function Layout({ run, score, state, children }: { run: StoredRun; score: string | null; state?: VerifyState["step"]; children: React.ReactNode }) {
+function Layout({
+  run,
+  score,
+  state,
+  compact = false,
+  children,
+}: {
+  run: StoredRun;
+  score: string | null;
+  state?: VerifyState["step"];
+  /** En un celular, sin el puntaje grande: ya va en el título y en el ticket del juego. */
+  compact?: boolean;
+  children: React.ReactNode;
+}) {
   const dict = useT();
   const root = useRef<HTMLDivElement>(null);
   // Al cambiar de paso desaparece el botón que se tocó: el foco se queda acá y no vuelve al principio de la página.
@@ -236,12 +281,12 @@ function Layout({ run, score, state, children }: { run: StoredRun; score: string
   return (
     <div ref={root} tabIndex={-1} style={{ outline: "none" }} data-verify={state}>
       {score !== null && (
-        <>
+        <div className={compact ? "max-sm:hidden" : ""}>
           <p className="score text-4xl leading-none">
             {score} <span className="text-base font-normal text-muted">{dict.daily.points}</span>
           </p>
           <p className="mb-5 mt-2 text-sm text-muted">{dict.daily.moves(run.count.toLocaleString(dict.locale))}</p>
-        </>
+        </div>
       )}
       {children}
     </div>

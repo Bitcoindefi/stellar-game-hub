@@ -5,6 +5,7 @@ import { isExternal, type GameManifest } from "@/lib/games/types";
 import { CoverArt } from "@/components/games/CoverArt";
 import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { SimulatedNotice } from "@/components/daily/Simulated";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { acceptsRun, deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl, usesHubSdk } from "@/lib/games/frame-policy";
@@ -14,6 +15,7 @@ import { hasVerifiedRuns } from "@/lib/daily/game";
 import { hubInit, parseHubMessage, type DailyInit, type ReplayInit, type RunMessage, type VerifiedMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
+import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 
 /**
  * El launcher en sí. Carga el build web del juego en un iframe con sandbox y,
@@ -97,6 +99,7 @@ export function GamePlayer({
   verified = null,
   action,
   aside = false,
+  bottomPanel = 0,
   children,
 }: {
   game: GameManifest;
@@ -113,10 +116,13 @@ export function GamePlayer({
   action?: React.ReactNode;
   /** Hay un panel abierto a la derecha: en pantallas anchas el juego se achica para que no lo tape. */
   aside?: boolean;
+  /** En un celular el panel va abajo. Con su alto, en píxeles, el juego se achica para quedar entero arriba; en 0, el panel lo tapa. */
+  bottomPanel?: number;
   /** Lo que va encima del juego. */
   children?: React.ReactNode;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const { session, profile, profileId, ready } = useAuth();
   const dict = useT();
@@ -234,10 +240,12 @@ export function GamePlayer({
 
   // Referencias vivas para el handler, sin re-suscribir en cada render.
   const address = session?.address ?? null;
-  const live = useRef({ profileId, name: profile.displayName, address, played, onRun });
+  // Al ranking va sólo una cuenta: el jugador inventado del arcade falso no es de nadie.
+  const ranked = session && !("demo" in session && session.demo) ? session.address : null;
+  const live = useRef({ profileId, name: profile.displayName, address, ranked, played, onRun });
   useEffect(() => {
-    live.current = { profileId, name: profile.displayName, address, played, onRun };
-  }, [profileId, profile.displayName, address, played, onRun]);
+    live.current = { profileId, name: profile.displayName, address, ranked, played, onRun };
+  }, [profileId, profile.displayName, address, ranked, played, onRun]);
 
   useEffect(() => {
     if (verified) tell.current?.(verified);
@@ -247,12 +255,12 @@ export function GamePlayer({
   const synced = useRef<string | null>(null);
   const best = progress?.bestScore ?? 0;
   useEffect(() => {
-    if (!ready || !game.sdk || !address || best <= 0) return;
-    const key = `${address}:${game.id}`;
+    if (!ready || !game.sdk || !ranked || best <= 0) return;
+    const key = `${ranked}:${game.id}`;
     if (synced.current === key) return;
     synced.current = key;
-    void reportScore(game.id, best, address, live.current.name);
-  }, [ready, game.sdk, game.id, address, best]);
+    void reportScore(game.id, best, ranked, live.current.name);
+  }, [ready, game.sdk, game.id, ranked, best]);
 
   const { messageOrigins } = policy;
   const originsKey = messageOrigins.join(" ");
@@ -261,13 +269,13 @@ export function GamePlayer({
 
     // Anota un puntaje: el récord local y, si hay cuenta, el ranking.
     const save = (value: number) => {
-      const { profileId: pid, name, address, played } = live.current;
+      const { profileId: pid, name, ranked, played } = live.current;
       if (played?.mode === "replay" || !recordScore(pid, game.id, value)) return;
       // Con el tablero del día el resultado ya tiene su panel.
       if (!played) toast(t.toastRecord, t.points(formatScore(Math.floor(value))));
-      if (address) {
-        synced.current = `${address}:${game.id}`;
-        void reportScore(game.id, value, address, name);
+      if (ranked) {
+        synced.current = `${ranked}:${game.id}`;
+        void reportScore(game.id, value, ranked, name);
       }
     };
 
@@ -339,7 +347,8 @@ export function GamePlayer({
   }, [game, originsKey, toast, t, formatScore]);
 
   const fullscreen = () => {
-    const el = stageRef.current;
+    // Con el arcade falso el cartel tiene que verse también en pantalla completa.
+    const el = FAKE_ARCADE && played ? rootRef.current : stageRef.current;
     if (!el) return;
     if (document.fullscreenElement) document.exitFullscreen();
     else el.requestFullscreen?.().catch(() => {});
@@ -357,6 +366,7 @@ export function GamePlayer({
 
   return (
     <div
+      ref={rootRef}
       data-expanded={isExpanded || undefined}
       className={
         isExpanded
@@ -432,6 +442,8 @@ export function GamePlayer({
           )}
         </div>
       </header>
+
+      {played && <SimulatedNotice />}
 
       {showRotateHint && (
         <div className="flex items-center gap-3 bg-surface-2 px-4 py-2 text-sm">
@@ -559,14 +571,19 @@ export function GamePlayer({
               sandbox={policy.sandbox}
               allow={policy.allow}
               referrerPolicy="strict-origin-when-cross-origin"
-              className={`absolute inset-0 h-full w-full border-0 ${aside ? "sm:w-[calc(100%-23rem)]" : ""} transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
+              style={{ "--panel": `${bottomPanel}px` } as React.CSSProperties}
+              className={`absolute inset-0 h-full w-full border-0 max-sm:h-[calc(100%-var(--panel))] ${aside ? "sm:w-[calc(100%-23rem)]" : ""} transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
             />
           </>
         )}
         {children}
       </div>
 
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2">
+      {/* Con el panel abierto, los avisos van sobre el juego: en un celular, arriba. Nunca tapan los botones del panel. */}
+      <div
+        aria-live="polite"
+        className={`pointer-events-none fixed inset-x-4 z-50 flex flex-col items-end gap-2 ${aside ? "max-sm:top-16 sm:bottom-4 sm:right-[24rem]" : "bottom-4"}`}
+      >
         {toasts.map((item) => (
           <div key={item.id} className="animate-toast rounded-(--radius-screen) border border-line bg-surface-2 px-4 py-3">
             <p className="text-[0.8125rem] text-muted">{item.title}</p>

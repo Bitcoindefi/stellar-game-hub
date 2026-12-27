@@ -72,7 +72,7 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
 
   const sent = { runs: [] as RunMessage[], achievements: [] as string[], over: [] as number[], records: [] as number[], live: [] as number[] };
   let answer: (init: Init) => void = () => {};
-  let confirm: (run: { day: number; score: number }) => void = () => {};
+  let confirm: (run: { day: number; count: number; score: number }) => void = () => {};
   Object.assign(window, {
     // Sin animaciones, así todo pasa en el momento.
     matchMedia: () => ({ matches: true }),
@@ -112,7 +112,7 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
     text: (selector: string) => $(selector).textContent!.trim(),
     play: (moves: number[]) => moves.forEach((d) => press(KEYS[d])),
     answer: (late: Init) => answer(late),
-    confirm: (day: number, score: number) => confirm({ day, score }),
+    confirm: (day: number, count: number, score: number) => confirm({ day, count, score }),
     mode: () => $("#app").dataset.mode,
     storage: () => Object.fromEntries(Object.entries({ ...window.localStorage }).map(([k, v]) => [k, String(v)])),
   };
@@ -482,16 +482,17 @@ describe("la repetición", () => {
 });
 
 describe("cuando el contrato confirma la partida", () => {
-  it("el sello pasa a verificada, sólo para esa partida y ese puntaje", () => {
+  it("el sello pasa a verificada, sólo para esa partida: el día, las jugadas y el puntaje", () => {
     const { moves, score } = wholeGame(SEED);
     const page = open();
     page.play(moves);
     vi.useRealTimers();
     return vi.waitFor(() => expect(page.text("#sheet-stamp")).toBe("Para verificar"), 3000).then(() => {
-      page.confirm(DAY, score + 4);
-      page.confirm(DAY + 1, score);
+      page.confirm(DAY, moves.length, score + 4);
+      page.confirm(DAY, moves.length - 1, score);
+      page.confirm(DAY + 1, moves.length, score);
       expect(page.text("#sheet-stamp")).toBe("Para verificar");
-      page.confirm(DAY, score);
+      page.confirm(DAY, moves.length, score);
       expect(page.text("#sheet-stamp")).toBe("Verificada");
       expect(page.text("#sheet-lead")).toBe("El contrato dice lo mismo.");
       expect(page.problems).toEqual([]);

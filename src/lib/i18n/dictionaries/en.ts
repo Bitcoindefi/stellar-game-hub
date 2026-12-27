@@ -32,7 +32,7 @@ export const en: Dictionary = {
     creators: "For creators",
     models: "3D models",
     resources: "Resources",
-    ranking: "Ranking",
+    ranking: "Leaderboards",
     groupGames: "Games",
     groupWeb3: "Web3",
     stellar: "Stellar",
@@ -293,7 +293,7 @@ export const en: Dictionary = {
     title: "Daily Challenge",
     pitch: "One 2048 board a day. When you finish, a Stellar contract plays your game again and works out the score itself.",
     bannerBody: "One 2048 board a day, and a Stellar contract that plays your game again to work out the score.",
-    playToday: "Play today's",
+    playToday: "Play today's board",
     seeTable: "See the leaderboard",
     closesIn: "Closes in",
     streak: "Your streak",
@@ -370,7 +370,8 @@ export const en: Dictionary = {
     pendingVerify: "Verify",
     pendingSent: "Sent, not confirmed",
 
-    tableTitle: "Leaderboard of the day",
+    tableToday: "Today's leaderboard",
+    tableYesterday: "Yesterday's leaderboard",
     today: "Today",
     yesterday: "Yesterday",
     chooseDay: "Choose the day",
@@ -422,6 +423,24 @@ export const en: Dictionary = {
     badgeEarned: (tile) => `You reached ${tile}`,
     badgeMissing: (tile) => `You haven't reached ${tile} yet`,
 
+    simulated: "Simulated: there is no contract behind this and nothing is sent to Stellar.",
+    simulatedTag: "Simulated, no contract",
+    simVerify: "Simulate the verification",
+    simSign: "In the simulation nothing is signed and nothing is paid.",
+    simSigningTitle: "Simulating the signature",
+    simReplayingTitle: "The simulator is playing your game again",
+    simReplayingBody: "On testnet a contract does this. Here your browser does it, with the same rules.",
+    simVerifiedTitle: "Simulated verification",
+    simVerifiedBody: "A simulator in your browser worked out the score, not a contract.",
+    simTransaction: "Transaction",
+    simNoTransaction: "None",
+    demoPlay: "Play as a demo player",
+    demoHint: "It's a made up player, with no Stellar account. Reloading the page forgets it.",
+    demoName: "Demo player",
+    demoKind: "Made up player of the simulation",
+    demoAccount: "None",
+    demoRealNote: "What's below does create or connect a real testnet account, and creating one sends a transaction.",
+
     errors: {
       auth_unexpected: {
         title: "We didn't ask you to sign",
@@ -432,6 +451,10 @@ export const en: Dictionary = {
       day_closed: { title: "That game's day is over", body: "Each game is verified on its own day, or in the first hour of the next one." },
       day_not_open: { title: "The day isn't open yet", body: "The contract has no boards for that day. Try again in a moment." },
       failed: { title: "The verification didn't go through", body: "The network didn't record the game. You can try again." },
+      fee_too_high: {
+        title: "The fee isn't normal",
+        body: "The network asks for more than 5 XLM to record this game, when it usually costs less than 1. We didn't ask you to sign: try again later.",
+      },
       illegal: {
         title: "The contract didn't accept the game",
         body: "Playing it again, it found a move that isn't valid on your board for that day.",
@@ -452,7 +475,7 @@ export const en: Dictionary = {
       session: { title: "You need to sign in again", body: "Your account's session expired in this browser. Sign in with the same account and carry on." },
       unconfirmed: {
         title: "The network hasn't answered yet",
-        body: "The game was sent, but we didn't get to see the result. No need to sign again: check back in a moment.",
+        body: "The game was sent, but we didn't get to see the result. Check back in a moment. If it doesn't show up in 15 minutes, you'll be able to verify it again.",
       },
       wallet_changed: {
         title: "Your wallet returned a different transaction",

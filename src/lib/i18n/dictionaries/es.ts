@@ -377,7 +377,8 @@ export const es = {
     pendingSent: "Enviada, sin confirmar",
 
     // La tabla
-    tableTitle: "Tabla del día",
+    tableToday: "Tabla de hoy",
+    tableYesterday: "Tabla de ayer",
     today: "Hoy",
     yesterday: "Ayer",
     chooseDay: "Elegir el día",
@@ -433,6 +434,25 @@ export const es = {
     badgeMissing: (tile: string) => `Todavía no llegaste a ${tile}`,
 
     /** Un mensaje por cada código de lib/stellar/arcade.ts: qué pasó y qué se puede hacer. */
+    // Con el arcade falso (desarrollo): nada de esto puede sonar a que hay un contrato.
+    simulated: "Simulado: acá no hay un contrato detrás y no se manda nada a Stellar.",
+    simulatedTag: "Simulado, sin contrato",
+    simVerify: "Simular la verificación",
+    simSign: "En la simulación no se firma ni se paga nada.",
+    simSigningTitle: "Simulando la firma",
+    simReplayingTitle: "El simulador está volviendo a jugar tu partida",
+    simReplayingBody: "En testnet esto lo hace un contrato. Acá lo hace tu navegador, con las mismas reglas.",
+    simVerifiedTitle: "Verificación simulada",
+    simVerifiedBody: "El puntaje lo calculó un simulador en tu navegador, no un contrato.",
+    simTransaction: "Transacción",
+    simNoTransaction: "Ninguna",
+    demoPlay: "Jugar como jugador de prueba",
+    demoHint: "Es un jugador inventado, sin cuenta de Stellar. Al recargar la página se olvida.",
+    demoName: "Jugador de prueba",
+    demoKind: "Jugador inventado de la simulación",
+    demoAccount: "Ninguna",
+    demoRealNote: "Lo de abajo sí crea o conecta una cuenta de verdad en testnet, y crearla manda una transacción.",
+
     errors: {
       auth_unexpected: {
         title: "No te pedimos la firma",
@@ -443,6 +463,10 @@ export const es = {
       day_closed: { title: "El día de esa partida ya cerró", body: "Cada partida se verifica en su día, o en la primera hora del siguiente." },
       day_not_open: { title: "El día todavía no está abierto", body: "El contrato no tiene tableros para ese día. Probá de nuevo en un momento." },
       failed: { title: "La verificación no salió", body: "La red no registró la partida. Podés volver a intentarlo." },
+      fee_too_high: {
+        title: "La comisión no es normal",
+        body: "La red pide más de 5 XLM por registrar esta partida, cuando suele costar menos de 1. No te pedimos la firma: probá más tarde.",
+      },
       illegal: {
         title: "El contrato no aceptó la partida",
         body: "Al volver a jugarla encontró una jugada que no vale en tu tablero de ese día.",
@@ -463,7 +487,7 @@ export const es = {
       session: { title: "Tenés que volver a entrar", body: "La sesión con tu cuenta se venció en este navegador. Entrá con la misma cuenta y seguí." },
       unconfirmed: {
         title: "La red todavía no contestó",
-        body: "La partida salió, pero no llegamos a ver el resultado. No hace falta firmar de nuevo: fijate en un momento.",
+        body: "La partida salió, pero no llegamos a ver el resultado. Fijate en un momento. Si en 15 minutos no aparece, vas a poder verificarla de nuevo.",
       },
       wallet_changed: {
         title: "Tu wallet devolvió otra transacción",

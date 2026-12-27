@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { Receipt, Submission } from "@/lib/stellar/arcade";
+import { SEND_EXPIRES_MS, type Receipt, type Submission } from "@/lib/stellar/arcade";
 import { verifiableUntil } from "./days";
 import { continuesRun } from "./moves";
 
@@ -22,14 +22,20 @@ export type StoredRun = Submission & {
   /** `sent`: salió, y no se sabe todavía si se confirmó. */
   state: "saved" | "sent" | "verified";
   hash: string | null;
+  /** Cuándo salió, si salió. */
+  sentAt: number | null;
   receipt: Receipt | null;
 };
 
-export type NewRun = Omit<StoredRun, "id" | "state" | "hash" | "receipt">;
+export type NewRun = Omit<StoredRun, "id" | "state" | "hash" | "sentAt" | "receipt">;
 
 const KEY = "sgh:desafio:partidas:v1";
 const EVENT = "sgh:desafio:partidas";
-/** Tope de partidas guardadas. Al pasarse, salen primero las ya verificadas y después las de menor puntaje. */
+/**
+ * Tope de partidas guardadas. Al pasarse, salen primero las ya verificadas y
+ * después las de menor puntaje. Una enviada que no se confirmó no sale nunca:
+ * hay una firma puesta en ella.
+ */
 const MAX_RUNS = 60;
 const EMPTY: StoredRun[] = [];
 
@@ -40,16 +46,24 @@ export function withRun(list: StoredRun[], run: NewRun): { list: StoredRun[]; st
   const repeated = list.find((other) => same(other) && other.moves === run.moves && other.count === run.count);
   if (repeated) return { list, stored: repeated };
 
-  const stored: StoredRun = { ...run, id: `${run.day}-${run.savedAt}-${run.count}`, state: "saved", hash: null, receipt: null };
+  const stored: StoredRun = { ...run, id: `${run.day}-${run.savedAt}-${run.count}`, state: "saved", hash: null, sentAt: null, receipt: null };
   const kept = list.filter((other) => !(same(other) && other.state === "saved" && continuesRun(run, other)));
   const next = [stored, ...kept];
   if (next.length > MAX_RUNS) {
     const worst = [...next]
-      .filter((r) => r !== stored)
+      .filter((r) => r !== stored && r.state !== "sent")
       .sort((a, b) => Number(b.state === "verified") - Number(a.state === "verified") || a.score - b.score)[0];
     return { list: next.filter((r) => r !== worst), stored };
   }
   return { list: next, stored };
+}
+
+/**
+ * true si un envío ya no puede entrar a la red. Si para entonces tampoco está en
+ * el contrato, la partida vuelve a estar para verificar en vez de quedar trabada.
+ */
+export function sendExpired(run: Pick<StoredRun, "sentAt" | "savedAt">, now: number): boolean {
+  return now - (run.sentAt ?? run.savedAt) > SEND_EXPIRES_MS;
 }
 
 /** Saca las que ya no se pueden verificar. Las verificadas se quedan hasta la misma hora, para mostrar su resultado. */
@@ -105,7 +119,7 @@ export function saveRun(run: NewRun): StoredRun {
   return stored;
 }
 
-export function updateRun(id: string, change: Partial<Pick<StoredRun, "state" | "hash" | "receipt">>) {
+export function updateRun(id: string, change: Partial<Pick<StoredRun, "state" | "hash" | "sentAt" | "receipt">>) {
   write(read().map((run) => (run.id === id ? { ...run, ...change } : run)));
 }
 

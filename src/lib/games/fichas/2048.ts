@@ -57,7 +57,7 @@ export const en: GameText = {
     "tile-1024": { title: "Halfway there", description: "You reached the 1024 tile." },
     "tile-2048": { title: "2048", description: "You reached the 2048 tile." },
     "tile-4096": { title: "Beyond", description: "You reached the 4096 tile." },
-    daily: { title: "Daily date", description: "You finished a daily challenge." },
+    daily: { title: "Daily regular", description: "You finished a daily challenge." },
   },
 };
 

@@ -206,10 +206,11 @@ describe("SDK del hub: canal privado para el init", () => {
     const { hub, receive } = runSdk(true);
     const seen = vi.fn();
     hub.onVerified(seen);
-    receive({ type: "sgh:verified", day: 20814, score: "1420" });
-    receive({ type: "sgh:verified", day: 20814, score: 1420 }, {});
+    receive({ type: "sgh:verified", day: 20814, count: 150, score: "1420" });
+    receive({ type: "sgh:verified", day: 20814, score: 1420 });
+    receive({ type: "sgh:verified", day: 20814, count: 150, score: 1420 }, {});
     expect(seen).not.toHaveBeenCalled();
-    receive({ type: "sgh:verified", day: 20814, score: 1420, extra: 1 });
-    expect(seen.mock.calls).toEqual([[{ day: 20814, score: 1420 }]]);
+    receive({ type: "sgh:verified", day: 20814, count: 150, score: 1420, extra: 1 });
+    expect(seen.mock.calls).toEqual([[{ day: 20814, count: 150, score: 1420 }]]);
   });
 });

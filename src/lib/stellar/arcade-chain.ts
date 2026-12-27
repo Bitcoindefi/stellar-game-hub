@@ -16,7 +16,7 @@ import {
 import { assertOnlyThisCall } from "./arcade-auth";
 import { stellar } from "./config";
 import { HubError } from "./errors";
-import { FEE, broadcast, payAndSend, type Payload } from "./payer";
+import { FEE, assembled, broadcast, distrustRelay, payAndSend, type Payload } from "./payer";
 
 /**
  * El cliente de verdad: habla con el RPC de Stellar. Se carga a demanda desde
@@ -156,10 +156,12 @@ export function chainArcade(
   const profile = async (rules: string, player: string) => parseProfile(await read("profile", address(rules), address(player)));
 
   /** Espera la confirmación y arma el resultado con lo que dejó escrito el contrato. */
-  async function receipt(player: string, submission: Submission, hash: string, expected: Verified | null): Promise<Receipt> {
+  async function receipt(player: string, submission: Submission, hash: string, expected: Verified | null, attempts = 40): Promise<Receipt> {
     // Cada segundo y medio, hasta un minuto: un ledger de testnet tarda unos cinco.
-    const tx = await server.pollTransaction(hash, { attempts: 40, sleepStrategy: () => 1500 }).catch(() => null);
-    if (!tx || tx.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw new ArcadeError("unconfirmed", undefined, hash);
+    const tx = await server.pollTransaction(hash, { attempts, sleepStrategy: () => 1500 }).catch((e) => {
+      throw new ArcadeError("network", String(e), hash);
+    });
+    if (tx.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw new ArcadeError("unconfirmed", undefined, hash);
     if (tx.status === rpc.Api.GetTransactionStatus.FAILED) throw new ArcadeError("failed", tx.resultXdr.toXdr("base64"), hash);
     const score = scoreFromEvents(tx.events.contractEventsXdr.flat(), arcade, player, submission);
     if (score === null) throw new ArcadeError("failed", "la transacción no verificó esta partida", hash);
@@ -178,7 +180,7 @@ export function chainArcade(
 
   /** Si la partida ya está en el contrato aunque no se sepa con qué transacción. */
   async function alreadyThere(player: string, submission: Submission): Promise<Receipt | null> {
-    const best = await run(submission.rules, submission.day, player).catch(() => null);
+    const best = await run(submission.rules, submission.day, player);
     if (!best || best.moves !== submission.moves || best.count !== submission.count) return null;
     const now = await profile(submission.rules, player).catch(() => null);
     return { score: best.score, bestToday: true, streak: now?.streak ?? 0, newBadges: 0, hash: null };
@@ -216,7 +218,7 @@ export function chainArcade(
     const source = await existingAccount(signer.address);
     const { tx, simulation, expected } = await dryRun(source, signer.address, submission);
     assertOnlyThisCall(simulation.result.auth, signer.address, call(arcade, "submit", submitArgs(signer.address, submission)), "transaction");
-    const ready = rpc.assembleTransaction(tx, simulation).build();
+    const ready = assembled(tx, simulation);
     return {
       expected,
       async send(onStage) {
@@ -236,7 +238,7 @@ export function chainArcade(
     const [{ expected }, simulation] = await Promise.all([dryRun(nobody(), account, submission), simulate(tx)]);
     const wanted = call(account, "execute", args);
     assertOnlyThisCall(simulation.result.auth, account, wanted, "entry");
-    const ready = rpc.assembleTransaction(tx, simulation).build();
+    const ready = assembled(tx, simulation);
 
     return {
       expected,
@@ -262,8 +264,9 @@ export function chainArcade(
           onStage({ stage: "replaying", hash });
           return await receipt(account, submission, hash, expected);
         } catch (e) {
-          // El relayer pudo haberla mandado sin llegar a contestar.
-          const there = await alreadyThere(account, submission);
+          // El relayer pudo haberla mandado sin llegar a contestar, o dar el hash de algo que nunca salió.
+          if (e instanceof ArcadeError && e.code === "unconfirmed") distrustRelay();
+          const there = await alreadyThere(account, submission).catch(() => null);
           if (there) return there;
           throw e;
         }
@@ -287,7 +290,7 @@ export function chainArcade(
           const simulation = await simulate(tx);
           // Abrir el día no autoriza nada: si pide algo, no es lo que se quiso hacer.
           if (simulation.result.auth.length > 0) throw new ArcadeError("auth_unexpected", "open_day pide una autorización");
-          hash = await signAndBroadcast(payer, rpc.assembleTransaction(tx, simulation).build());
+          hash = await signAndBroadcast(payer, assembled(tx, simulation));
         } else {
           // Sin relayer: el público rechaza todo pedido sin autorizaciones.
           const func = xdr.HostFunction.hostFunctionTypeInvokeContract(call(arcade, "open_day", [])).toXdr("base64");
@@ -335,17 +338,25 @@ export function chainArcade(
         throw asArcadeError(e);
       }
     },
-    async settle(player, submission, hash) {
+    async settle(player, submission, { hash, wait }) {
+      // Sin hash no hay transacción que buscar: decide lo que guarda el contrato.
+      let inNetwork: "no" | "unknown" = "no";
       if (hash) {
         try {
-          return { state: "verified", receipt: await receipt(player, submission, hash, null) };
+          return { state: "verified", receipt: await receipt(player, submission, hash, null, wait ? 40 : 1) };
         } catch (e) {
-          const error = asArcadeError(e);
-          if (error.code === "failed") return { state: "rejected" };
+          const { code } = asArcadeError(e);
+          if (code === "failed") return { state: "rejected" };
+          if (code !== "unconfirmed") inNetwork = "unknown";
         }
       }
-      const there = await alreadyThere(player, submission);
-      return there ? { state: "verified", receipt: there } : { state: "unknown" };
+      try {
+        const there = await alreadyThere(player, submission);
+        if (there) return { state: "verified", receipt: there };
+      } catch {
+        return { state: "unknown" };
+      }
+      return { state: inNetwork === "no" ? "missing" : "unknown" };
     },
   };
 }

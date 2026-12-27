@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Avatar, ConnectButton } from "@/components/auth/ConnectButton";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { SourceTag } from "@/components/daily/SourceTag";
 import { VerifiedProfile } from "@/components/daily/VerifiedProfile";
 import { Link } from "@/components/i18n/Link";
 import { PassportLink } from "@/components/profile/PassportLink";
 import { dailyGame } from "@/lib/daily/game";
 import { games } from "@/lib/games/catalog";
+import { localize } from "@/lib/games/i18n";
 import { usePlayerProgress } from "@/lib/progress";
 import { explorerAccountUrl } from "@/lib/stellar/config";
 import { fundWithFriendbot, getNativeBalance } from "@/lib/stellar/account";
@@ -17,10 +18,11 @@ import { fundWithFriendbot, getNativeBalance } from "@/lib/stellar/account";
 export default function ProfilePage() {
   const { session, profile, profileId, disconnect } = useAuth();
   const t = useT();
+  const lang = useLang();
   const progress = usePlayerProgress(profileId);
 
   const totalPlays = Object.values(progress).reduce((n, g) => n + g.plays, 0);
-  const unlocked = games.flatMap((g) =>
+  const unlocked = games.map((game) => localize(game, lang)).flatMap((g) =>
     g.achievements.filter((a) => progress[g.id]?.achievements[a.id]).map((a) => ({ game: g, a })),
   );
   const totalAchievements = games.reduce((n, g) => n + g.achievements.length, 0);
@@ -63,7 +65,8 @@ export default function ProfilePage() {
     );
   }
 
-  const kind = { wallet: t.profile.kindWallet, cosmos: t.profile.kindCosmos, passkey: t.profile.kindPasskey }[session.kind];
+  const demo = session.kind === "wallet" && session.demo;
+  const kind = demo ? t.daily.demoKind : { wallet: t.profile.kindWallet, cosmos: t.profile.kindCosmos, passkey: t.profile.kindPasskey }[session.kind];
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -73,10 +76,15 @@ export default function ProfilePage() {
         <div className="min-w-0 flex-1">
           {/* key: si el nombre cambia desde afuera, el formulario arranca de nuevo. */}
           <NameForm key={profile.displayName} />
-          <p className="mt-2 text-sm text-muted">{t.profile.onTestnet(kind)}</p>
-          <a href={explorerAccountUrl(session.address)} target="_blank" rel="noreferrer" className="link mt-0.5 block truncate text-[0.8125rem] text-muted">
-            {session.address}
-          </a>
+          <p className="mt-2 text-sm text-muted">{demo ? kind : t.profile.onTestnet(kind)}</p>
+          {/* El jugador inventado no tiene cuenta: nada que buscar en la red. */}
+          {demo ? (
+            <p className="mt-0.5 text-[0.8125rem] text-muted">{t.daily.demoHint}</p>
+          ) : (
+            <a href={explorerAccountUrl(session.address)} target="_blank" rel="noreferrer" className="link mt-0.5 block truncate text-[0.8125rem] text-muted">
+              {session.address}
+            </a>
+          )}
         </div>
         <button type="button" onClick={disconnect} className="btn btn-secondary self-start">
           {t.profile.signOut}
@@ -86,7 +94,9 @@ export default function ProfilePage() {
       <section className="mt-4 grid gap-4 sm:grid-cols-3">
         <Stat label={t.profile.plays} value={totalPlays.toLocaleString(t.locale)} />
         <Stat label={t.profile.achievements} value={`${unlocked.length}/${totalAchievements}`} />
-        {session.address.startsWith("G") ? (
+        {demo ? (
+          <Stat label={t.profile.account} value={t.daily.demoAccount} />
+        ) : session.address.startsWith("G") ? (
           <Balance key={session.address} address={session.address} />
         ) : (
           <Stat label={t.profile.account} value={t.profile.passkey} />
@@ -95,9 +105,11 @@ export default function ProfilePage() {
 
       <VerifiedProfile address={session.address} />
 
-      <div className="mt-10">
-        <PassportLink address={session.address} />
-      </div>
+      {!demo && (
+        <div className="mt-10">
+          <PassportLink address={session.address} />
+        </div>
+      )}
 
       <section className="mt-10">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">

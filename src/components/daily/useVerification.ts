@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@/components/auth/AuthProvider";
 import { rememberProfile } from "@/lib/daily/profile-cache";
-import { updateRun, type StoredRun } from "@/lib/daily/runs";
+import { sendExpired, updateRun, type StoredRun } from "@/lib/daily/runs";
 import { fundWithFriendbot } from "@/lib/stellar/account";
-import { ArcadeError, getArcade, type Arcade, type ArcadeErrorCode, type Prepared, type Receipt } from "@/lib/stellar/arcade";
+import { ArcadeError, FAKE_ARCADE, getArcade, type Arcade, type ArcadeErrorCode, type Prepared, type Receipt } from "@/lib/stellar/arcade";
 import { errorCode } from "./useDaily";
 
 export type VerifyState =
@@ -71,19 +71,6 @@ export function useVerification(run: StoredRun, session: Session | null) {
     [run, show],
   );
 
-  const settle = useCallback(async () => {
-    show({ step: "settling" });
-    try {
-      const settled = await (await arcadeFor(run)).settle(run.player, run, run.hash);
-      if (settled.state === "verified") return succeed(settled.receipt);
-      // La transacción falló: la partida vuelve a estar para verificar.
-      if (settled.state === "rejected") updateRun(run.id, { state: "saved", hash: null });
-      show({ step: "error", code: settled.state === "rejected" ? "failed" : "unconfirmed" });
-    } catch (e) {
-      show({ step: "error", code: errorCode(e) });
-    }
-  }, [run, show, succeed]);
-
   const ready = useCallback(async () => {
     show({ step: "preparing" });
     try {
@@ -93,6 +80,21 @@ export function useVerification(run: StoredRun, session: Session | null) {
       show({ step: "error", code: errorCode(e) });
     }
   }, [prepare, show]);
+
+  const settle = useCallback(async () => {
+    show({ step: "settling" });
+    try {
+      const expired = sendExpired(run, Date.now());
+      const settled = await (await arcadeFor(run)).settle(run.player, run, { hash: run.hash, wait: !expired });
+      if (settled.state === "verified") return succeed(settled.receipt);
+      // Falló, o venció sin haber entrado nunca: vuelve a estar para verificar.
+      if (settled.state === "rejected" || (settled.state === "missing" && expired)) updateRun(run.id, { state: "saved", hash: null, sentAt: null });
+      if (settled.state === "missing" && expired) return ready();
+      show({ step: "error", code: settled.state === "rejected" ? "failed" : "unconfirmed" });
+    } catch (e) {
+      show({ step: "error", code: errorCode(e) });
+    }
+  }, [ready, run, show, succeed]);
 
   const address = signer?.address ?? null;
   useEffect(() => {
@@ -121,14 +123,14 @@ export function useVerification(run: StoredRun, session: Session | null) {
         show({ step: stage.stage });
         if (stage.stage === "replaying" && stage.hash) {
           sent = stage.hash;
-          updateRun(run.id, { state: "sent", hash: stage.hash });
+          updateRun(run.id, { state: "sent", hash: stage.hash, sentAt: Date.now() });
         }
       });
       succeed(receipt);
     } catch (e) {
       const code = errorCode(e);
       // Si no se sabe qué pasó queda como enviada, para buscarla después.
-      if (sent && code !== "unconfirmed" && code !== "network") updateRun(run.id, { state: "saved", hash: null });
+      if (sent && code !== "unconfirmed" && code !== "network") updateRun(run.id, { state: "saved", hash: null, sentAt: null });
       prepared.current = null;
       show({ step: "error", code });
     } finally {
@@ -140,7 +142,7 @@ export function useVerification(run: StoredRun, session: Session | null) {
   const fund = useCallback(async () => {
     show({ step: "funding" });
     try {
-      await fundWithFriendbot(run.player);
+      if (!FAKE_ARCADE) await fundWithFriendbot(run.player);
       await ready();
     } catch (e) {
       console.info(e);

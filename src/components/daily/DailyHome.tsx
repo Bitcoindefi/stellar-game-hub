@@ -70,22 +70,20 @@ export function DailyHome() {
         <PendingRuns />
 
         <section aria-labelledby="tabla-del-dia" className="mt-9">
-          <h2 id="tabla-del-dia" className="heading text-xl">
-            {t.tableTitle}
-          </h2>
-          <div className="mt-3">
-            {day.error ? (
-              <div role="alert" className="border-t border-line py-6">
-                <p className="font-medium">{t.tableError}</p>
-                <p className="mt-1 text-sm text-muted">{t.errors[day.error].body}</p>
-                <button type="button" onClick={day.reload} className="btn btn-secondary btn-sm mt-3">
-                  {t.retry}
-                </button>
-              </div>
-            ) : (
-              <DailyTable today={today} />
-            )}
-          </div>
+          {day.error ? (
+            <div role="alert">
+              <h2 id="tabla-del-dia" className="heading text-xl">
+                {t.tableToday}
+              </h2>
+              <p className="mt-3 font-medium">{t.tableError}</p>
+              <p className="mt-1 text-sm text-muted">{t.errors[day.error].body}</p>
+              <button type="button" onClick={day.reload} className="btn btn-secondary btn-sm mt-3">
+                {t.retry}
+              </button>
+            </div>
+          ) : (
+            <DailyTable today={today} titleId="tabla-del-dia" />
+          )}
         </section>
       </div>
 

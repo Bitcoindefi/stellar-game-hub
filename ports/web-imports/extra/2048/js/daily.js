@@ -243,9 +243,9 @@
     }
 
     /** El hub avisa que el contrato confirmó una partida. Si es la que está en pantalla, el ticket lo dice. */
-    confirm({ day, score }) {
+    confirm({ day, count, score }) {
       const { run } = this;
-      if (!this.official || !run?.end || run.verified || run.day !== day || run.score !== score) return;
+      if (!this.official || !run?.end || run.verified || run.day !== day || run.moves.length !== count || run.score !== score) return;
       run.verified = true;
       if (this.active) this.app.ui.stamp({ stamp: t.verified, lead: t.verifiedLead, body: t.verifiedNext, good: true });
     }

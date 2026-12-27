@@ -9,6 +9,7 @@ import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Link } from "@/components/i18n/Link";
 import { dailyGame } from "@/lib/daily/game";
+import { SimulatedNotice } from "@/components/daily/Simulated";
 import { getGame } from "@/lib/games/catalog";
 import { localize } from "@/lib/games/i18n";
 import { isOtherChain, section } from "@/lib/games/labels";
@@ -173,6 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ConnectButton />
           </div>
         </header>
+        <SimulatedNotice className="sticky top-14 z-20 md:top-16" />
         {/*
           Celular: en Web3, las dos pestañas (Stellar y Otras cadenas) van
           debajo de la barra, porque las de arriba sólo entran en escritorio.

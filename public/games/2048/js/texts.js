@@ -148,7 +148,7 @@
     practiceOutside: "This is practice: it won't be verified. Today's board is played from Stellar Game Hub.",
     practiceNew: "New board",
     practiceOver: "End of practice",
-    practiceOverBody: "This game isn't verified and doesn't enter the ranking.",
+    practiceOverBody: "This game isn't verified and doesn't count for the leaderboard.",
 
     endOver: "Game complete",
     endStopped: "You stopped",

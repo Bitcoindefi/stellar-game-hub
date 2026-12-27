@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import type { Dictionary } from "@/lib/i18n";
+import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 import { HubError } from "@/lib/stellar/errors";
 import { connectWithWalletKit, disconnectWalletKit } from "@/lib/stellar/wallet-kit";
 import { connectCosmosWallet } from "@/lib/stellar/cosmos-wallet";
@@ -22,7 +23,8 @@ import {
  */
 
 export type Session =
-  | { kind: "wallet"; address: string }
+  /** `demo`: el jugador inventado del arcade falso. No hay ninguna cuenta detrás. */
+  | { kind: "wallet"; address: string; demo?: true }
   | { kind: "cosmos"; address: string }
   | { kind: "passkey"; address: string };
 
@@ -44,12 +46,16 @@ type AuthState = {
   connectCosmos: () => Promise<boolean>;
   createPasskey: (name: string) => Promise<boolean>;
   loginPasskey: () => Promise<boolean>;
+  /** Entra con un jugador inventado. null si no está el arcade falso, o sea, siempre en producción. */
+  startDemo: (() => void) | null;
   disconnect: () => Promise<void>;
   setDisplayName: (name: string) => void;
   clearError: () => void;
 };
 
 const SESSION_KEY = "sgh:session:v1";
+/** Tiene la forma de una dirección de Stellar, y se nota que no es de nadie. */
+const DEMO_ADDRESS = `G${"DEMO".repeat(14).slice(0, 55)}`;
 const profileKey = (id: string) => `sgh:profile:${id}`;
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -81,7 +87,10 @@ function errorMessage(e: unknown, t: Dictionary["auth"]) {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const t = useT().auth;
+  const {
+    auth: t,
+    daily: { demoName },
+  } = useT();
   const [session, setSession] = useState<Session | null>(null);
   // null = el jugador no eligió nombre: se muestra uno por defecto en su idioma.
   const [savedName, setSavedName] = useState<string | null>(null);
@@ -157,8 +166,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }),
       loginPasskey: () =>
         run(async () => ({ kind: "passkey", address: await loginWithPasskey() })),
+      startDemo: FAKE_ARCADE
+        ? () => {
+            // Sin guardar nada: al recargar se olvida, igual que lo que recuerda el arcade falso.
+            setSession({ kind: "wallet", address: DEMO_ADDRESS, demo: true });
+            setSavedName(demoName);
+          }
+        : null,
       disconnect: async () => {
-        if (session?.kind === "wallet") await disconnectWalletKit().catch(() => {});
+        if (session?.kind === "wallet" && !session.demo) await disconnectWalletKit().catch(() => {});
         if (session?.kind === "passkey") await logoutPasskey().catch(() => {});
         adopt(null);
       },
@@ -169,7 +185,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       clearError: () => setError(null),
     }),
-    [session, profileId, ready, profile, busy, error, run, adopt],
+    [session, profileId, ready, profile, busy, error, run, adopt, demoName],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

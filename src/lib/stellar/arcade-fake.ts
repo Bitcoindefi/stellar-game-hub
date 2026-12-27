@@ -21,6 +21,7 @@ type Scenario = ArcadeErrorCode | "ok" | "slow" | "unopened" | "unopened-wallet"
 
 const RULES = "CFALSO2048REGLAS";
 const PLAYERS = 14;
+const LEDGER_MS = 5000;
 
 function scenario(): Scenario {
   try {
@@ -66,6 +67,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function fakeArcade(): Arcade {
   const opened = new Set<number>();
+  /** Desde cuándo se pueden leer los tableros de un día que se abrió recién: el contrato espera al ledger siguiente. */
+  const readableAt = new Map<number, number>();
+  const sameLedger = (day: number) => Date.now() < (readableAt.get(day) ?? 0);
   const runs = new Map<string, Run>();
   const profiles = new Map<string, Profile>();
   const key = (day: number, player: string) => `${day}:${player}`;
@@ -121,13 +125,14 @@ export function fakeArcade(): Arcade {
     },
     async boardSeed(_rules, day, player) {
       await online(250);
-      if (scenario().startsWith("unopened") && !opened.has(day)) return null;
+      if (scenario().startsWith("unopened") && (!opened.has(day) || sameLedger(day))) return null;
       fill(day);
       return seedFor(day, player);
     },
     async openDay(payer) {
       await online(4000);
       if (scenario() === "unopened-wallet" && !payer) throw new ArcadeError("nobody_pays");
+      readableAt.set(today(), Date.now() + LEDGER_MS);
       fill(today());
     },
     async top(_rules, day) {
@@ -149,7 +154,8 @@ export function fakeArcade(): Arcade {
     },
     async prepare(signer, submission) {
       await online(400);
-      failAt("no_account", "day_closed", "illegal", "score_mismatch", "auth_unexpected", "busy", "session");
+      if (sameLedger(submission.day)) throw new ArcadeError("day_not_open");
+      failAt("no_account", "day_closed", "illegal", "score_mismatch", "auth_unexpected", "busy", "session", "fee_too_high");
       const expected = record(signer.address, submission, false);
       return {
         expected,
@@ -167,7 +173,7 @@ export function fakeArcade(): Arcade {
     },
     async settle(player, submission) {
       await online(900);
-      if (scenario() === "unconfirmed") return { state: "unknown" };
+      if (scenario() === "unconfirmed") return { state: "missing" };
       return { state: "verified", receipt: { ...record(player, submission, true), hash: seedOf(`tx:${submission.moves}`) } };
     },
   };

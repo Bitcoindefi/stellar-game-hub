@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
+import { DemoPlayer } from "@/components/daily/Simulated";
 import { useAuth } from "./AuthProvider";
 import { shortAddress } from "@/lib/stellar/config";
 import { passkeysSupported } from "@/lib/stellar/passkey";
@@ -28,7 +29,8 @@ function WalletMark() {
   );
 }
 
-export function ConnectButton({ primary = false }: { primary?: boolean } = {}) {
+/** `block`: el botón ocupa todo el ancho. El diálogo que abre va al lado en el DOM, así que no alcanza con estirar a los hijos del contenedor. */
+export function ConnectButton({ primary = false, block = false }: { primary?: boolean; block?: boolean } = {}) {
   const { session, profile, busy } = useAuth();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -44,7 +46,7 @@ export function ConnectButton({ primary = false }: { primary?: boolean } = {}) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} disabled={busy} className={primary ? "btn btn-primary btn-lg" : "btn btn-secondary"}>
+      <button type="button" onClick={() => setOpen(true)} disabled={busy} className={`btn ${primary ? "btn-primary btn-lg" : "btn-secondary"} ${block ? "btn-block" : ""}`}>
         {busy ? t.auth.connecting : t.auth.signIn}
       </button>
       <SignInDialog open={open} onOpenChange={setOpen} />
@@ -73,7 +75,7 @@ const noopSubscribe = () => () => {};
 
 function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { connectWallet, connectCosmos, createPasskey, loginPasskey, busy, error, clearError } = useAuth();
+  const { connectWallet, connectCosmos, createPasskey, loginPasskey, startDemo, busy, error, clearError } = useAuth();
   const t = useT();
   const [name, setName] = useState("");
   const canPasskey = useSyncExternalStore(noopSubscribe, passkeysSupported, () => false);
@@ -119,6 +121,13 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             </svg>
           </button>
         </div>
+
+        {startDemo && (
+          <div className="mb-5 border-b border-line pb-5">
+            <DemoPlayer />
+            <p className="mt-2 text-[0.8125rem] text-muted">{t.daily.demoRealNote}</p>
+          </div>
+        )}
 
         <section>
           <h3 className="heading text-base">{t.auth.passkeyTitle}</h3>
