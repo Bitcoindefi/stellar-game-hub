@@ -42,7 +42,17 @@
                }
  
                await Neverball.prepareApp();
-@@ -1447,6 +1443,8 @@
+@@ -1278,6 +1274,9 @@
+         await Promise.allSettled([
+           // Neverball.installPackage('base-neverball', showProgress),
+           Neverball.installPackage('set-easy', Neverball.showProgress),
++          // Hub: los tres conjuntos base ya están al abrir, no sólo Easy.
++          Neverball.installPackage('set-medium', Neverball.showProgress),
++          Neverball.installPackage('set-hard', Neverball.showProgress),
+           Neverball.installPackage('course-putt', Neverball.showProgress),
+         ]);
+ 
+@@ -1447,6 +1446,8 @@
  
          // Create the user folder and mount IndexedDB on it.
          FS.mkdir('/neverball');
@@ -51,7 +61,7 @@
          FS.mount(this._module.IDBFS, {autoPersist: true}, '/neverball');
  
          // Load persisted filesystem.
-@@ -1771,7 +1769,7 @@
+@@ -1771,7 +1772,7 @@
        },
  
        initInstalledState: function () {
@@ -60,7 +70,7 @@
            document.body.classList.add('is-installed');
          }
        },
-@@ -1955,7 +1953,7 @@
+@@ -1955,7 +1956,7 @@
  
          this.setStatusText('Preparing runtime...');
  
@@ -69,7 +79,7 @@
            const registration = await navigator.serviceWorker.register('./service-worker.js', {
              updateViaCache: 'none',
            });
-@@ -2016,7 +2014,7 @@
+@@ -2016,7 +2017,7 @@
        },
  
        updateVersionText: function () {

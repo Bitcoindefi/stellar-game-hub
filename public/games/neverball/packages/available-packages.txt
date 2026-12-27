@@ -1,0 +1,28 @@
+package course-putt
+filename course-putt-80145b4d39f179458c0327dcbcafaebd.zip
+size 194914
+files holes-putt.txt map-putt/01_easy.sol map-putt/02_uturn.sol map-putt/03_kink.sol map-putt/04_aych.sol map-putt/05_ramp.sol map-putt/06_cone.sol map-putt/07_tele.sol map-putt/08_zig.sol map-putt/09_vturn.sol map-putt/10_diamond.sol map-putt/11_mover.sol map-putt/12_bumpy.sol map-putt/13_choose.sol map-putt/14_walls.sol map-putt/15_hole.sol map-putt/16_pipe.sol map-putt/17_timing.sol map-putt/18_hill.sol
+name The original 18-hole Neverputt course.
+desc The original 18-hole Neverputt course.\nWith a gentle learning curve.\n \nDifficulty: Easy to Medium\nAuthor: rlk\n
+shot course-putt-cd59576ad41a67f69bfa3198d53c429b.jpg
+package set-easy
+filename set-easy-eb54ca82b55745519420c043ae085a21.zip
+size 3349179
+files set-easy.txt map-easy/easy.sol map-easy/peasy.sol map-easy/coins.sol map-easy/fence.sol map-easy/groundbreak.sol map-easy/goals.sol map-easy/goslow.sol map-easy/slightcurve.sol map-easy/slalom.sol map-easy/lollipop.sol map-easy/bumper.sol map-easy/hole.sol map-easy/speedbumps.sol map-easy/roundlaby.sol map-easy/thwomp2.sol map-easy/easyhalfpipe.sol map-easy/roundcoins.sol map-easy/corners.sol map-easy/greed.sol map-easy/wakka.sol map-easy/maze.sol map-easy/curved.sol map-easy/mover.sol map-easy/bumps.sol map-easy/mazebump.sol
+name Neverball Easy
+desc Difficulty: Beginner through Intermediate\n\n25 levels with a smooth learning curve.\nRead level introductions for gameplay tips.\n \n
+shot set-easy-3509960213be9c2b02d985fe20e805a0.jpg
+package set-hard
+filename set-hard-451fd8155851c3e09674f738285a1c78.zip
+size 2414625
+files set-hard.txt map-hard/grid.sol map-hard/risers.sol map-hard/curbs.sol map-hard/hump.sol map-hard/pyramid.sol map-hard/rampup.sol map-hard/check.sol map-hard/tilt.sol map-hard/sync.sol map-hard/nostairs.sol map-hard/frogger.sol map-hard/quads.sol map-hard/teleport.sol map-hard/gaps.sol map-hard/hallways.sol map-hard/spiralin.sol map-hard/spread.sol map-hard/invis.sol map-hard/ring.sol map-hard/flip.sol map-hard/movers.sol map-hard/pipe.sol map-hard/paths.sol map-hard/poker.sol map-hard/airways.sol
+name Neverball Hard
+desc Difficulty: Intermediate through Expert\n\n25 levels with more of a challenge for\nthe experienced player. Try to claim\nBest Times, Most Coins, and Fast Unlock records.\n
+shot set-hard-485b493400c3dbdd932e337e8cd67689.jpg
+package set-medium
+filename set-medium-cce91d04f4caead1c6be5919670cfa16.zip
+size 3661387
+files set-medium.txt map-medium/locks.sol map-medium/multicurves.sol map-medium/accordian.sol map-medium/zigzag.sol map-medium/roundfloors.sol map-medium/four.sol map-medium/hardrise.sol map-medium/easytele.sol map-medium/cross.sol map-medium/sparselines.sol map-medium/qbert.sol map-medium/stairs.sol map-medium/drops.sol map-medium/telemaze.sol map-medium/learngrow.sol map-medium/spiraldn.sol map-medium/timer.sol map-medium/spiralup.sol map-medium/angle.sol map-medium/coneskeleton.sol map-medium/rampdn.sol map-medium/islands.sol map-medium/plinko.sol map-medium/title.sol map-medium/woodmaze.sol
+name Neverball Medium
+desc Difficulty: Beginner through Expert\n\n25 levels which provide a balanced\nchallenge for players. Try to claim\nsome of the records provided.\n
+shot set-medium-64366be273abb98f92969b4df982ef8b.jpg

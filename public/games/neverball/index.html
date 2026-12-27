@@ -1274,6 +1274,9 @@ General Public License for more details.
         await Promise.allSettled([
           // Neverball.installPackage('base-neverball', showProgress),
           Neverball.installPackage('set-easy', Neverball.showProgress),
+          // Hub: los tres conjuntos base ya están al abrir, no sólo Easy.
+          Neverball.installPackage('set-medium', Neverball.showProgress),
+          Neverball.installPackage('set-hard', Neverball.showProgress),
           Neverball.installPackage('course-putt', Neverball.showProgress),
         ]);
 
