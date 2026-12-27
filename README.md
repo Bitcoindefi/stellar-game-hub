@@ -386,7 +386,8 @@ StellarHub.achievement("score-500"); // id declarado en el manifiesto
 
 Un juego con partidas verificadas ([`docs/verified-runs.md`](docs/verified-runs.md))
 recibe además `daily` y `replay` en `onInit` (cada uno, o null) y manda la
-partida entera al terminar. Hoy lo usa 2048:
+partida entera al terminar. Si el tablero no estaba listo, `daily` llega null y
+`onInit` se vuelve a llamar cuando está. Hoy lo usa 2048:
 
 ```js
 StellarHub.onInit(({ daily, replay }) => {

@@ -41,6 +41,8 @@
       this.app = app;
       this.active = false;
       this.state = null;
+      /** Ya se movió algo desde que se abrió el juego. */
+      this.played = false;
       const handlers = {};
       this.emit = (event, data) => handlers[event](data);
       const input = {
@@ -71,7 +73,14 @@
     }
 
     move(direction) {
-      this.emit("move", direction);
+      if (!this.app.ui.sheetOpen) this.emit("move", direction);
+    }
+
+    /** El tablero de hoy llegó tarde y acá ya se está jugando. */
+    offerToday() {
+      const { app } = this;
+      const onStay = () => (this.state.terminated ? this.showEnd(0) : app.ui.closeSheet());
+      app.offerToday({ body: t.readyClassic, stay: t.keepPlaying, onStay });
     }
 
     restart() {
@@ -99,6 +108,7 @@
         app.hub.score(state.score);
         return;
       }
+      this.played = true;
       app.board.play(step);
       app.sound.move(Math.max(0, ...step.merges.map((m) => m.exponent)));
       this.render(state.score - before.score);

@@ -66,6 +66,19 @@
       for (const goal of GOALS) if (exponent >= goal) app.achieve(`tile-${2 ** goal}`);
     },
 
+    /** Llegó el tablero de hoy en medio de otra partida: se avisa, y sigue la que estaba si eso prefiere. */
+    offerToday({ body, stay, onStay }) {
+      app.ui.openSheet({
+        title: t.readyTitle,
+        body,
+        actions: [
+          { label: t.playToday, kind: "primary", onClick: () => modes.daily.playToday() },
+          { label: stay, onClick: onStay },
+        ],
+        escape: onStay,
+      });
+    },
+
     go(name) {
       modes[current].leave();
       current = name;
@@ -139,14 +152,23 @@
   }
 
   // Va al final: si el hub ya contestó, esto se llama en el acto y cambia de pantalla.
+  // Puede llamarse dos veces: sin tablero primero y con el de hoy cuando la red lo sorteó.
+  let first = true;
   hub.onInit((init) => {
+    const opening = first;
+    first = false;
     modes.daily.receive(init);
-    if (init.replay) {
+    if (opening && init.replay) {
       app.watch({ ...readReplay(init.replay), from: init.daily ? "daily" : "classic" });
       return;
     }
-    // El hub manda un tablero sólo cuando se entró al desafío: se abre directo.
-    if (init.daily && current !== "daily") app.go("daily");
+    if (!init.daily || current === "daily") return;
+    // El hub manda un tablero sólo cuando se entró al desafío: se abre directo,
+    // salvo que la persona ya esté jugando o mirando otra cosa. Ahí se ofrece.
+    if (current === "classic") {
+      if (modes.classic.played) modes.classic.offerToday();
+      else app.go("daily");
+    }
   });
 
   document.fonts?.ready.then(() => app.tape.draw());

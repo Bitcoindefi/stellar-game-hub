@@ -48,7 +48,8 @@
     waitingBody: "Lo sortea la red y es distinto para cada persona.",
     practiceMeanwhile: "Practicar mientras tanto",
     readyTitle: "Tu tablero de hoy está listo",
-    readyBody: "La práctica que estás jugando no se guarda.",
+    readyBody: "Si lo abrís ahora, esta práctica se pierde.",
+    readyClassic: "Tu partida del clásico queda guardada para cuando vuelvas.",
     playToday: "Jugar el de hoy",
     keepPracticing: "Seguir practicando",
 
@@ -133,7 +134,8 @@
     waitingBody: "The network draws it, and it's different for each person.",
     practiceMeanwhile: "Practice meanwhile",
     readyTitle: "Your board for today is ready",
-    readyBody: "The practice game you're playing isn't saved.",
+    readyBody: "If you open it now, you lose this practice game.",
+    readyClassic: "Your classic game is saved for when you come back.",
     playToday: "Play today's board",
     keepPracticing: "Keep practicing",
 

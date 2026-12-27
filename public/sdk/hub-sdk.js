@@ -14,7 +14,9 @@
  * Un juego con partidas verificadas (docs/verified-runs.md) recibe además, en
  * onInit, `daily` (el tablero del día de ese jugador) y `replay` (una partida
  * para volver a ver). Cada uno es null si no hay. A un juego que no los usa el
- * hub no se los manda, y recibe lo mismo de siempre.
+ * hub no se los manda, y recibe lo mismo de siempre. Si el tablero del día no
+ * estaba listo (`daily` null), el hub puede mandarlo después: ahí, y sólo ahí,
+ * onInit se llama por segunda vez.
  *
  *   StellarHub.submitRun({ day, moves, count, score })  // la partida entera, al terminar
  *
@@ -61,8 +63,13 @@
     return window.btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
+  /** El primer init vale siempre; otro, sólo si trae el tablero del día que al primero le faltaba. */
+  function counts(data) {
+    return !initData || (initData.daily === null && readDaily(data.daily) !== null);
+  }
+
   function receiveInit(data) {
-    if (!data || data.type !== "sgh:init" || initData) return;
+    if (!data || data.type !== "sgh:init" || !counts(data)) return;
     initData = { player: data.player || { name: "Invitado", address: null }, gameId: data.gameId };
     if ("daily" in data) initData.daily = readDaily(data.daily);
     if ("replay" in data) initData.replay = readReplay(data.replay);
@@ -83,8 +90,8 @@
   window.StellarHub = {
     embedded: embedded,
     onInit: function (fn) {
+      initHandlers.push(fn);
       if (initData) fn(initData);
-      else initHandlers.push(fn);
     },
     score: function (value) {
       send({ type: "sgh:score", value: Number(value) || 0 });

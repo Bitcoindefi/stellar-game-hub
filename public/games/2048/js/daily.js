@@ -178,22 +178,16 @@
 
     /** El tablero de hoy llegó en medio de una práctica: no se la corta sin preguntar. */
     offerToday() {
-      const { ui } = this.app;
-      const stay = () => ui.closeSheet();
-      ui.openSheet({
-        title: t.readyTitle,
-        body: t.readyBody,
-        actions: [
-          { label: t.playToday, kind: "primary", onClick: () => this.playToday() },
-          { label: t.keepPracticing, onClick: stay },
-        ],
-        escape: stay,
-      });
+      const { app } = this;
+      const onStay = () => (this.run.end ? this.showEnd(0) : app.ui.closeSheet());
+      app.offerToday({ body: t.readyBody, stay: t.keepPracticing, onStay });
     }
 
+    /** Abre el tablero de hoy, venga de una práctica o de otro modo. */
     playToday() {
       this.run = null;
-      this.enter();
+      if (this.active) this.enter();
+      else this.app.go("daily");
     }
 
     // --------------------------------------------------------- partida

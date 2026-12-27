@@ -107,6 +107,27 @@ describe("SDK del hub: partidas verificadas", () => {
     }
   });
 
+  it("si el tablero no estaba, un segundo init lo trae; ningún otro repetido cuenta", () => {
+    const { hub, receive } = runSdk(true);
+    const handler = vi.fn();
+    hub.onInit(handler);
+    const send = (extra: object) => receive({ type: "sgh:init", player, gameId: "2048", ...extra });
+    send({ daily: null, replay: null });
+    send({ daily: null, replay });
+    send({ daily: { ...daily, seed: "corta" }, replay: null });
+    expect(handler).toHaveBeenCalledTimes(1);
+    // Un juego que carga lento se suscribe cuando el primero ya llegó: el segundo también es para él.
+    const late = vi.fn();
+    hub.onInit(late);
+    send({ daily, replay: null });
+    expect(late).toHaveBeenCalledTimes(2);
+    expect(late).toHaveBeenLastCalledWith({ player, gameId: "2048", daily, replay: null });
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect(handler).toHaveBeenLastCalledWith({ player, gameId: "2048", daily, replay: null });
+    send({ daily: { ...daily, day: 20815 }, replay: null });
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+
   it("manda la partida con las jugadas en base64url sin relleno", () => {
     const { hub, posted } = runSdk(true);
     hub.submitRun({ day: 20814, moves: Uint8Array.of(0xfb, 0xff, 0xfe, 0x01), count: 13, score: 120 });

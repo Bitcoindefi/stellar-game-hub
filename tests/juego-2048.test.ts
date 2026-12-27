@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { create, encodeMoves, move, replay } from "@/lib/replay/engine-2048";
+import { create, decodeMoves, encodeMoves, move, replay } from "@/lib/replay/engine-2048";
 import { game as ficha } from "@/lib/games/fichas/2048";
 
 /**
@@ -13,6 +13,8 @@ import { game as ficha } from "@/lib/games/fichas/2048";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BUILD = path.join(ROOT, "public/games/2048");
 const EXTRA = path.join(ROOT, "ports/web-imports/extra/2048");
+/** Los vectores de prueba del contrato, si esta copia los tiene. */
+const VECTORS = path.join(ROOT, "contracts/vectors/2048.json");
 const read = (...parts: string[]) => readFileSync(path.join(...parts), "utf8");
 
 const SEED = "9f".repeat(32);
@@ -254,6 +256,22 @@ describe("el desafío diario", () => {
     expect(run.moves).toHaveLength(5);
     expect(run.end).toBe("limit");
   });
+
+  it.skipIf(!existsSync(VECTORS))("la maratón de 8.000 jugadas de los vectores del contrato: avisa, corta en la última y la manda", () => {
+    vi.useFakeTimers();
+    const { legal } = JSON.parse(readFileSync(VECTORS, "utf8")) as { legal: { seed: string; count: number; moves: string; score: number }[] };
+    const run = legal.find((r) => r.count === 8000)!;
+    const all = decodeMoves(Uint8Array.from(Buffer.from(run.moves, "hex")), run.count);
+    const almost = { seed: run.seed, day: DAY, moves: Buffer.from(encodeMoves(all.slice(0, 7995))).toString("base64url"), count: 7995 };
+    const app = open({ init: signedIn({ daily: daily(run.seed) }), saved: { [`daily:${run.seed}`]: JSON.stringify({ day: DAY, best: 0, run: almost }) } });
+    expect(app.text("#note")).toBe("Quedan 5 jugadas: el contrato acepta hasta 8.000.");
+    app.play(all.slice(7995));
+    app.play([0, 1, 2, 3]);
+    vi.advanceTimersByTime(1000);
+    expect(app.text("#sheet-title")).toBe("Llegaste a 8.000 jugadas");
+    expect(app.sent.runs).toHaveLength(1);
+    expect(app.sent.runs[0]).toMatchObject({ count: 8000, score: run.score });
+  });
 });
 
 describe("la práctica", () => {
@@ -313,6 +331,66 @@ describe("la práctica", () => {
     expect(app.text("#moves")).toBe("0");
     app.play(wholeGame(SEED).moves.slice(0, 3));
     expect(app.text("#moves")).toBe("3");
+  });
+
+  describe("cuando el hub contesta primero sin tablero y después con el de hoy", () => {
+    const without = signedIn({ daily: null });
+
+    it("sin nada empezado se abre directo", () => {
+      const fromClassic = open({ init: without });
+      expect(fromClassic.mode()).toBe("classic");
+      fromClassic.answer(signedIn());
+      expect(fromClassic.mode()).toBe("daily");
+      expect(fromClassic.text("#note")).toMatch(/Este tablero es sólo tuyo/);
+
+      const fromPractice = open({ init: without });
+      fromPractice.click("Desafío diario");
+      fromPractice.answer(signedIn());
+      expect(fromPractice.text("#note")).toMatch(/Este tablero es sólo tuyo/);
+      expect(fromPractice.$("#sheet").hidden).toBe(true);
+    });
+
+    it("una práctica empezada sigue igual si la persona quiere", () => {
+      const app = open({ init: without });
+      app.click("Desafío diario");
+      app.play([0, 1, 2, 3, 0, 1]);
+      const moves = app.text("#moves");
+      app.answer(signedIn());
+      expect(app.text("#sheet-title")).toBe("Tu tablero de hoy está listo");
+      app.click("Seguir practicando");
+      expect(app.text("#moves")).toBe(moves);
+      app.play([2, 3, 0, 1]);
+      expect(Number(app.text("#moves"))).toBeGreaterThan(Number(moves));
+      expect(app.sent.runs).toEqual([]);
+    });
+
+    it("un clásico empezado tampoco se corta, y queda guardado si pasa al desafío", () => {
+      const app = open({ init: without });
+      app.play([0, 1, 2, 3, 0, 1, 2, 3]);
+      const saved = app.storage().gameState;
+      app.answer(signedIn());
+      expect(app.mode()).toBe("classic");
+      app.press("Escape");
+      expect(app.$("#sheet").hidden).toBe(true);
+      expect(app.storage().gameState).toBe(saved);
+
+      const other = open({ init: without });
+      other.play([0, 1, 2, 3, 0, 1, 2, 3]);
+      const kept = other.storage().gameState;
+      other.answer(signedIn());
+      other.click("Jugar el de hoy");
+      expect(other.mode()).toBe("daily");
+      expect(other.storage().gameState).toBe(kept);
+    });
+
+    it("una repetición no se interrumpe: el tablero espera en su pestaña", () => {
+      const { moves } = wholeGame(OTHER_SEED);
+      const replayInit = { seed: OTHER_SEED, moves: Buffer.from(encodeMoves(moves)).toString("base64url"), count: moves.length, player: PLAYER };
+      const app = open({ init: signedIn({ daily: null, replay: replayInit }) });
+      app.answer(signedIn());
+      expect(app.mode()).toBe("replay");
+      expect(app.$("[data-mode=daily]").classList.contains("pending")).toBe(true);
+    });
   });
 });
 
