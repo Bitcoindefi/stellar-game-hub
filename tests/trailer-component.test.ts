@@ -136,4 +136,9 @@ describe("tráiler en la página del juego", () => {
     expect(host.querySelector("img")!.getAttribute("src")).toBe(getScreens("kalien").wide[0]);
     expect(button()).toBeNull();
   });
+
+  it("un juego sin tráiler ni captura no deja un hueco", () => {
+    show("un-borrador", "view");
+    expect(host.innerHTML).toBe("");
+  });
 });

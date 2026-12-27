@@ -23,11 +23,12 @@ const IN_VIEW = 0.6;
  * El video se baja recién cuando va a verse. Con movimiento reducido o ahorro
  * de datos ninguno arranca solo: "hover" no hace nada y "view" se comporta
  * como "click". Si el juego no tiene tráiler, o el video falla, queda su
- * captura.
+ * captura, sin botón. Si tampoco tiene captura, no pone nada.
  */
 export function Trailer({ id, mode, className = "" }: { id: string; mode: "hover" | "view" | "click"; className?: string }) {
   const trailer = trailerOf(id);
   if (mode === "hover") return trailer && <HoverTrailer trailer={trailer} className={className} />;
+  if (!trailer && !getScreens(id).wide[0]) return null;
   return <StageTrailer id={id} trailer={trailer} auto={mode === "view"} className={className} />;
 }
 

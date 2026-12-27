@@ -29,6 +29,16 @@
       "en": "Red and blue discs drop into a seven-column board. Red closes four in a row and wins; another game starts and red wins again."
     }
   },
+  "human-vs-bots": {
+    "webm": "/trailers/human-vs-bots/trailer.webm",
+    "mp4": "/trailers/human-vs-bots/trailer.mp4",
+    "poster": "/trailers/human-vs-bots/poster.jpg",
+    "seconds": 16.8,
+    "alt": {
+      "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, una isla de casillas: ciudades con campos sembrados, soldados azules que atacan máquinas en la frontera y el sol que cierra el día.",
+      "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then an island of tiles: cities with ploughed fields, blue soldiers attacking machines at the border and a sun that ends the day."
+    }
+  },
   "panal": {
     "webm": "/trailers/panal/trailer.webm",
     "mp4": "/trailers/panal/trailer.mp4",
