@@ -58,5 +58,15 @@
       "es": "Cinco rompecabezas, uno detrás de otro: colores que inundan un tablero, un nudo de líneas que se desenreda, una red que se conecta, un campo minado que se abre y un cuarto que se ilumina.",
       "en": "Five puzzles in a row: colors flood a board, a knot of lines comes untangled, a network connects, a minefield opens up and a room lights up."
     }
+  },
+  "space-tokens": {
+    "webm": "/trailers/space-tokens/trailer.webm",
+    "mp4": "/trailers/space-tokens/trailer.mp4",
+    "poster": "/trailers/space-tokens/poster.jpg",
+    "seconds": 17.3,
+    "alt": {
+      "es": "Una nave azul cae desde la órbita a un mundo de montañas y bahías, levanta un animal con un rayo, atiende la llamada de un embajador alienígena y vuelve a subir hasta que el planeta es un punto en un mapa de estrellas.",
+      "en": "A blue ship drops from orbit into a world of mountains and bays, lifts an animal with a beam, takes a call from an alien ambassador and climbs again until the planet is a dot on a map of stars."
+    }
   }
 }
