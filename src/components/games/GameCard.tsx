@@ -177,6 +177,7 @@ export function GameCard({
   priority,
   compact,
   sizes,
+  big,
 }: {
   game: GameManifest;
   /** Reemplaza la última línea (la biblioteca muestra partidas y récord). */
@@ -187,6 +188,8 @@ export function GameCard({
   /** Bajo un título de Web3: la etiqueta no repite "Web3". */
   compact?: boolean;
   sizes?: string;
+  /** La pieza grande de un estante: ocupa cuatro lugares. */
+  big?: boolean;
 }) {
   const lang = useLang();
   const t = useT();
@@ -198,16 +201,16 @@ export function GameCard({
     <article className="relative">
       <Link href={`/games/${g.id}`} className="block rounded-(--radius-screen)">
         <span className="ventana ventana-der block aspect-video">
-          <CoverArt game={g} alt="" priority={priority} sizes={sizes} />
-          {trailerOf(g.id) && <Trailer id={g.id} mode="hover" className="absolute inset-0 h-full w-full object-cover" />}
+          <CoverArt game={g} alt="" priority={priority} sizes={sizes ?? (big ? "(min-width: 768px) 640px, 78vw" : undefined)} />
+          {trailerOf(g.id) && <Trailer id={g.id} mode="hover" />}
           {rank !== undefined && (
             <span aria-label={t.common.rank(rank)} className="cifra absolute left-0 top-0 z-[2] grid h-12 min-w-12 place-items-center rounded-br-[22px] bg-bg pr-1 text-2xl text-text">
               {rank}
             </span>
           )}
         </span>
-        <span className="heading mt-3 block pr-2 text-[1.1875rem]">{g.title}</span>
-        {footer === undefined && <span className="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-muted">{g.tagline}</span>}
+        <span className={`heading mt-3 block pr-2 ${big ? "text-[1.1875rem] lg:text-[2rem]" : "text-[1.1875rem]"}`}>{g.title}</span>
+        {footer === undefined && <span className={`mt-1 line-clamp-2 leading-snug text-muted ${big ? "text-[0.9375rem] lg:text-lg lg:leading-snug" : "text-[0.9375rem]"}`}>{g.tagline}</span>}
       </Link>
       {/* Mide lo mismo que la ventana, para apoyar la muesca en su esquina sin meter un link adentro de otro. */}
       <span className="pointer-events-none absolute inset-x-0 top-0 block aspect-video overflow-hidden rounded-t-(--radius-screen)">
@@ -249,6 +252,7 @@ export function GameShelf({
   ranked,
   href,
   compact,
+  lead,
   extra,
 }: {
   title: string;
@@ -259,6 +263,8 @@ export function GameShelf({
   href?: string;
   /** Un estante de Web3: las etiquetas no repiten "Web3". */
   compact?: boolean;
+  /** true: el primero ocupa cuatro lugares. Son cinco piezas en total. */
+  lead?: boolean;
   /** Una pieza más al final de la fila (la ventana vacía de "tu juego acá"). */
   extra?: React.ReactNode;
 }) {
@@ -269,14 +275,14 @@ export function GameShelf({
   const ranks = useMemo(() => rankMap(games), [games]);
   const count = visible.length + (extra ? 1 : 0);
   if (count === 0) return null;
-  const columns = count % 3 === 0 ? "lg:grid-cols-3" : count === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
+  const columns = lead ? "lg:grid-cols-4" : count % 3 === 0 ? "lg:grid-cols-3" : count === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
   return (
     <section className="mt-14 md:mt-20">
       <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
       <ul className={`no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-9 md:overflow-visible md:px-0 ${columns}`}>
-        {visible.map((g) => (
-          <li key={g.id} className="w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none">
-            <GameCard game={g} rank={ranked ? ranks.get(g.id) : undefined} compact={compact} />
+        {visible.map((g, i) => (
+          <li key={g.id} className={`w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none ${lead && i === 0 ? "md:col-span-2 lg:row-span-2" : ""}`}>
+            <GameCard game={g} rank={ranked ? ranks.get(g.id) : undefined} compact={compact} big={lead && i === 0} />
           </li>
         ))}
         {extra && <li className="w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none">{extra}</li>}

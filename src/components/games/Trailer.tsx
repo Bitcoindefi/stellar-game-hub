@@ -23,12 +23,12 @@ const IN_VIEW = 0.6;
  * El video se baja recién cuando va a verse. Con movimiento reducido o ahorro
  * de datos ninguno arranca solo: "hover" no hace nada y "view" se comporta
  * como "click". Si el juego no tiene tráiler, o el video falla, queda su
- * captura.
+ * captura. Con `still={false}` esa imagen la pone el padre, abajo.
  */
-export function Trailer({ id, mode, className = "" }: { id: string; mode: "hover" | "view" | "click"; className?: string }) {
+export function Trailer({ id, mode, still = true, className = "" }: { id: string; mode: "hover" | "view" | "click"; still?: boolean; className?: string }) {
   const trailer = trailerOf(id);
   if (mode === "hover") return trailer && <HoverTrailer trailer={trailer} className={className} />;
-  return <StageTrailer id={id} trailer={trailer} auto={mode === "view"} className={className} />;
+  return <StageTrailer id={id} trailer={trailer} auto={mode === "view"} withStill={still} className={className} />;
 }
 
 /** Los dos formatos, del que menos pesa al que anda en todos lados. */
@@ -98,7 +98,7 @@ function HoverTrailer({ trailer, className }: { trailer: TrailerFiles; className
   );
 }
 
-function StageTrailer({ id, trailer, auto, className }: { id: string; trailer: TrailerFiles | null; auto: boolean; className: string }) {
+function StageTrailer({ id, trailer, auto, withStill, className }: { id: string; trailer: TrailerFiles | null; auto: boolean; withStill: boolean; className: string }) {
   const t = useT().trailers;
   const lang = useLang();
   const calm = useCalm();
@@ -133,12 +133,12 @@ function StageTrailer({ id, trailer, auto, className }: { id: string; trailer: T
     [wanted],
   );
 
-  const still = trailer?.poster ?? getScreens(id).wide[0];
+  const still = withStill ? (trailer?.poster ?? getScreens(id).wide[0]) : null;
   const alt = trailer?.alt[lang] ?? "";
   const on = asked ? asked === "play" : playing;
 
   return (
-    <div ref={frame} className={`relative overflow-hidden bg-surface-2 ${className || "aspect-video w-full"}`}>
+    <div ref={frame} className={`relative overflow-hidden ${withStill ? "bg-surface-2" : ""} ${className || "aspect-video w-full"}`}>
       {still && <FallbackImage key={still} src={still} alt={loaded && !failed ? "" : alt} className="absolute inset-0 h-full w-full object-cover" />}
       {trailer && loaded && !failed && (
         <video

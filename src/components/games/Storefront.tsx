@@ -38,7 +38,7 @@ export function Storefront({ community }: { /** La fila de juegos subidos por la
 
       <GameShelf title={t.quick} games={shelf("quick")} href="/explorar" />
       {community}
-      <GameShelf title={t.long} games={shelf("long")} extra={<YourGameHere />} />
+      <GameShelf title={t.long} games={shelf("long")} lead extra={<YourGameHere />} />
       <GameShelf title={t.classics} games={shelf("classics")} />
       <GameShelf title={t.stellar} subtitle={t.stellarBody} games={onStellar} href="/web3" compact />
 

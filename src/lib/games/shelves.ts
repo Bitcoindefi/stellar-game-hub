@@ -12,7 +12,7 @@ const SHELVES: Record<ShelfKey, string[]> = {
   /** Se entienden en diez segundos y se cierran sin culpa. */
   quick: ["2048", "panal", "cuatro-en-linea", "rompecabezas"],
   /** Crecen mientras los mirás, y cuando no. */
-  long: ["a-dark-room", "evolve", "particle-clicker"],
+  long: ["a-dark-room", "evolve", "particle-clicker", "space-tokens"],
   /** Salieron para escritorio hace años. */
   classics: ["neverball", "hex-a-hop", "pingus", "passage"],
 };

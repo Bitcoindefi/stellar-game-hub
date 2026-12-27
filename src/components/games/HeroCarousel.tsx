@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GameManifest } from "@/lib/games/types";
 import { localize } from "@/lib/games/i18n";
 import { trailerOf } from "@/lib/games/trailers";
@@ -30,6 +30,17 @@ export function HeroCarousel({ games: all, label, className = "" }: { games: Gam
   const t = useT();
   const [index, setIndex] = useState(0);
   const touchX = useRef<number | null>(null);
+  // El video espera a que la página termine: primero se ve todo, después se mueve.
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const start = () => setStarted(true);
+    if (document.readyState === "complete") {
+      const timer = setTimeout(start, 200);
+      return () => clearTimeout(timer);
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, []);
 
   if (games.length === 0) return null;
   // Si una baja achicó la lista, el índice puede haber quedado afuera.
@@ -39,10 +50,8 @@ export function HeroCarousel({ games: all, label, className = "" }: { games: Gam
   return (
     <section aria-label={label ?? t.hero.label} className={`min-w-0 ${className}`}>
       <div className="relative -mx-4 md:mx-0">
-        <Link
-          href={`/games/${active.id}`}
-          aria-label={active.title}
-          className="ventana ventana-izq block aspect-video w-full max-md:rounded-none md:max-h-[calc(100svh-16.5rem)] md:min-h-72"
+        <div
+          className="ventana ventana-izq aspect-video w-full max-md:rounded-none md:max-h-[calc(100svh-16.5rem)] md:min-h-72"
           onTouchStart={(e) => {
             touchX.current = e.touches[0].clientX;
           }}
@@ -54,9 +63,16 @@ export function HeroCarousel({ games: all, label, className = "" }: { games: Gam
             if (Math.abs(dx) > SWIPE_PX) go(dx < 0 ? 1 : -1);
           }}
         >
-          <CoverArt key={active.id} game={active} priority alt="" sizes="(min-width: 1280px) 920px, 100vw" />
-          {trailerOf(active.id) && <Trailer key={`t-${active.id}`} id={active.id} mode="view" className="absolute inset-0 h-full w-full object-cover" />}
-        </Link>
+          <Link href={`/games/${active.id}`} aria-label={active.title} tabIndex={-1} className="block h-full w-full">
+            <CoverArt key={active.id} game={active} priority alt="" sizes="(min-width: 1280px) 920px, 100vw" />
+          </Link>
+          {/* El video deja pasar el clic al link de abajo; su botón de pausa, no. */}
+          {started && trailerOf(active.id) && (
+            <div className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto">
+              <Trailer key={active.id} id={active.id} mode="view" still={false} className="h-full w-full" />
+            </div>
+          )}
+        </div>
         <div className="muesca muesca-izq hidden max-w-[70%] pr-7 pt-4 lg:block">
           <Caption game={active} />
         </div>
