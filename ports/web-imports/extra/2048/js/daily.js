@@ -1,7 +1,7 @@
 /**
  * El desafío diario: el tablero que el hub manda para esta persona y este día,
- * jugado con el motor compartido y anotado jugada por jugada. Sin ese tablero
- * es una práctica con una semilla local, y la pantalla lo dice.
+ * jugado con el motor compartido y anotado jugada por jugada. Sin ese tablero,
+ * o sin una cuenta que lo pueda firmar, es una práctica y la pantalla lo dice.
  */
 (function (window) {
   "use strict";
@@ -26,11 +26,11 @@
       this.best = 0;
       /** El tablero que mandó el hub, o null. */
       this.info = null;
+      /** Hay una cuenta para firmar la partida. Sin ella, el tablero del hub también es de práctica. */
+      this.signedIn = false;
       /** Todavía puede llegar un tablero. */
       this.waiting = app.hub.embedded;
       this.reason = t.practiceOutside;
-      /** La partida que ya se mandó desde que se abrió la página. */
-      this.delivered = null;
       this.clock = 0;
       this.patience = 0;
     }
@@ -41,7 +41,8 @@
     receive({ player, daily }) {
       this.waiting = false;
       this.info = daily || null;
-      this.reason = player.address ? t.practiceNone : t.practiceGuest;
+      this.signedIn = Boolean(player.address);
+      this.reason = this.signedIn ? t.practiceNone : t.practiceGuest;
       if (this.info) this.dropOldDays();
       this.updatePending();
       // Una práctica sin jugadas no vale nada: se abre directo el tablero de hoy.
@@ -49,43 +50,42 @@
       if (this.active) this.enter();
     }
 
+    /** true si la partida en pantalla es la del desafío y no una práctica. */
+    get official() {
+      return this.signedIn && this.run.day !== null;
+    }
+
     get storeKey() {
-      return this.run.day === null ? "practice" : `daily:${this.run.seed}`;
+      return this.official ? `daily:${this.run.seed}` : "practice";
     }
 
     /** Sólo se retoma el tablero de hoy: los de otros días se borran. */
     dropOldDays() {
       const { store } = this.app;
       for (const key of store.keys("daily:")) {
-        if (store.read(key)?.run?.day !== this.info.day) store.remove(key);
+        if (store.read(key)?.day !== this.info.day) store.remove(key);
       }
     }
 
     load() {
-      const { store } = this.app;
-      if (this.info) {
-        const { seed, day } = this.info;
-        const saved = store.read(`daily:${seed}`);
-        const run = Run.restore(saved?.run, seed, day);
-        this.best = run ? Number(saved.best) || 0 : 0;
-        this.run = run ?? new Run(seed, day);
-        return;
-      }
-      const saved = store.read("practice");
-      const run = saved?.run && Run.restore(saved.run, saved.run.seed);
+      const { info, app } = this;
+      this.run = info ? new Run(info.seed, info.day) : new Run(randomSeed());
+      const saved = app.store.read(this.storeKey);
       this.best = Number(saved?.best) || 0;
-      this.run = run && !run.end ? run : new Run(randomSeed());
+      const seed = info ? info.seed : saved?.run?.seed;
+      this.run = Run.restore(saved?.run, seed, this.run.day) ?? this.run;
     }
 
+    /** Guarda la partida en curso. Una terminada no se retoma: queda sólo la mejor marca. */
     save() {
-      this.app.store.write(this.storeKey, { run: this.run.save(), best: this.best });
+      const { run, best } = this;
+      this.app.store.write(this.storeKey, { day: run.day, best, run: run.end ? null : run.save() });
     }
 
     /** Hoy hay un tablero y todavía no se terminó ninguna partida en él. */
     updatePending() {
-      if (!this.info) return this.app.ui.setDailyPending(false);
-      const saved = this.app.store.read(`daily:${this.info.seed}`);
-      this.app.ui.setDailyPending(!(saved?.best > 0));
+      const open = this.info && this.signedIn;
+      this.app.ui.setDailyPending(Boolean(open) && !(this.app.store.read(`daily:${this.info.seed}`)?.best > 0));
     }
 
     // -------------------------------------------------------- pantalla
@@ -100,12 +100,9 @@
       if (!this.run) this.load();
       const { app, run } = this;
       app.ui.closeSheet();
-      if (run.day === null) {
-        app.ui.setActions([{ label: t.practiceNew, onClick: () => this.restart() }]);
-        this.stopButton = null;
-      } else {
-        [this.stopButton] = app.ui.setActions([{ label: t.stop, onClick: () => this.askStop() }]);
-      }
+      const action = run.day === null ? { label: t.practiceNew, onClick: () => this.restart() } : { label: t.stop, onClick: () => this.askStop() };
+      const [button] = app.ui.setActions([action]);
+      this.stopButton = run.day === null ? null : button;
       app.board.show(run.game.board, true);
       app.tape.set(run.moves, run.moves.length);
       app.hub.score(run.score);
@@ -127,7 +124,7 @@
       const { run } = this;
       ui.setScore(run.score, added);
       ui.setMoves(run.moves.length);
-      ui.setBest(run.day === null ? t.best : t.bestToday, Math.max(this.best, run.score));
+      ui.setBest(this.official ? t.bestToday : t.best, Math.max(this.best, run.score));
       ui.setGoals(run.game.maxExponent);
       ui.describeBoard(run.game.board);
       if (this.stopButton) this.stopButton.disabled = run.moves.length === 0 || run.end !== null;
@@ -137,7 +134,7 @@
     renderNote() {
       const { run, info, app } = this;
       if (!run) return;
-      if (run.day === null) {
+      if (!this.official) {
         app.ui.setNote(this.reason);
         return;
       }
@@ -222,7 +219,7 @@
       const stay = () => ui.closeSheet();
       ui.openSheet({
         title: t.stopTitle,
-        body: t.stopBody(format(this.run.score)),
+        body: this.official ? t.stopBody(format(this.run.score)) : t.stopPractice(format(this.run.score)),
         actions: [
           {
             label: t.stopConfirm,
@@ -240,10 +237,9 @@
     finish() {
       const { app, run } = this;
       this.best = Math.max(this.best, run.score);
-      if (run.day !== null) {
-        app.achieve("daily");
-        this.send();
-      }
+      if (this.official) app.achieve("daily");
+      // Una partida no vuelve a pasar por acá: el hub la recibe una sola vez.
+      if (run.day !== null) app.hub.submitRun(run.message());
       this.save();
       this.updatePending();
       this.render(0);
@@ -251,42 +247,27 @@
       this.showEnd(run.end === "stopped" ? 0 : 700);
     }
 
-    /** Manda la partida al hub, una sola vez por partida mientras la página está abierta. */
-    send() {
-      const { app, run } = this;
-      if (this.delivered === run) return;
-      this.delivered = run;
-      run.sent = true;
-      app.hub.submitRun(run.message());
-    }
-
     showEnd(delay) {
       const { app, run } = this;
-      const watch = { label: t.watch, onClick: () => this.watch() };
-      const base = { stamp: t.unverified, score: run.score, facts: t.facts(format(run.moves.length), format(run.maxTile)), moves: run.moves, delay };
-      if (run.day === null) {
-        app.ui.openSheet({
-          ...base,
-          title: t.practiceOver,
-          stamp: t.practiceStamp,
-          body: t.practiceOverBody,
-          actions: [{ label: t.practiceNew, kind: "primary", onClick: () => this.restart() }, watch],
-        });
-        return;
-      }
-      const again = { label: t.sameBoard, onClick: () => this.restart() };
-      const title = { over: t.endOver, stopped: t.endStopped, limit: t.endLimit }[run.end];
-      if (this.delivered === run) {
-        app.ui.openSheet({ ...base, title, lead: t.verifyLead, body: t.verifyNext, actions: [{ ...watch, kind: "primary" }, again] });
-        return;
-      }
-      // Terminada antes de recargar: el hub pudo haberla perdido, así que se ofrece mandarla de nuevo.
-      const verify = () => {
-        this.send();
-        this.save();
-        this.showEnd(0);
-      };
-      app.ui.openSheet({ ...base, title, body: t.verifyAgain, actions: [{ label: t.verify, kind: "primary", onClick: verify }, watch, again] });
+      const result = this.official
+        ? {
+            title: { over: t.endOver, stopped: t.endStopped, limit: t.endLimit }[run.end],
+            stamp: t.unverified,
+            lead: t.verifyLead,
+            body: t.verifyNext,
+          }
+        : { title: t.practiceOver, stamp: t.practiceStamp, body: t.practiceOverBody };
+      app.ui.openSheet({
+        ...result,
+        score: run.score,
+        facts: t.facts(format(run.moves.length), format(run.maxTile)),
+        moves: run.moves,
+        actions: [
+          { label: t.watch, kind: "primary", onClick: () => this.watch() },
+          { label: run.day === null ? t.practiceNew : t.sameBoard, onClick: () => this.restart() },
+        ],
+        delay,
+      });
     }
 
     /** Otra partida: el mismo tablero si es el de hoy, uno nuevo si es una práctica. */

@@ -175,7 +175,7 @@ describe("el desafío diario", () => {
   it("plantarse pregunta antes, cierra la partida y la manda una vez", () => {
     const app = open();
     app.click("Plantarme");
-    expect(app.$("#sheet").hidden).toBe(true); // Sin jugadas no hay nada que verificar.
+    expect(app.$("#sheet").hidden).toBe(true); // Sin jugadas no hay nada que mandar.
     const { moves } = wholeGame(SEED);
     app.play(moves.slice(0, 20));
     app.click("Plantarme");
@@ -220,27 +220,27 @@ describe("el desafío diario", () => {
 
   it("un guardado tocado a mano se descarta", () => {
     const key = `daily:${SEED}`;
-    const run = { seed: SEED, day: DAY, stopped: false, sent: false };
-    for (const bad of ["{", "null", JSON.stringify({ run: { ...run, moves: "A".repeat(14), count: 40 } }), JSON.stringify({ run: { ...run, moves: "*", count: 1 } })]) {
+    const run = { seed: SEED, day: DAY };
+    for (const bad of ["{", "null", "7", JSON.stringify({ day: DAY, run: { ...run, moves: "A".repeat(14), count: 40 } }), JSON.stringify({ day: DAY, run: { ...run, moves: "*", count: 1 } })]) {
       const app = open({ saved: { [key]: bad } });
       expect(app.text("#moves"), bad).toBe("0");
       expect(app.problems, bad).toEqual([]);
     }
   });
 
-  it("una partida ya terminada no se manda sola al recargar: se ofrece", () => {
+  it("terminada, el mismo tablero se juega de nuevo desde cero y la mejor marca del día queda", () => {
     const first = open();
-    first.play(wholeGame(SEED).moves.slice(0, 12));
+    first.play(wholeGame(SEED).moves.slice(0, 30));
     first.click("Plantarme");
     first.click("Sí, me planto");
+    const { score } = first.sent.runs[0];
+    first.click("Jugarlo de nuevo");
+    expect(first.text("#moves")).toBe("0");
+    // También si el hub vuelve a abrir el juego: la partida ya la tiene él, así que no se manda otra vez.
     const second = open({ saved: first.storage() });
-    expect(second.mode()).toBe("daily");
+    expect(second.text("#moves")).toBe("0");
+    expect(second.text("#best")).toBe(String(score));
     expect(second.sent.runs).toHaveLength(0);
-    second.click("Verificar esta partida");
-    expect(second.sent.runs).toHaveLength(1);
-    const [again] = second.sent.runs;
-    expect(again).toMatchObject({ day: DAY, count: 12, score: first.sent.runs[0].score });
-    expect(Array.from(again.moves)).toEqual(Array.from(first.sent.runs[0].moves));
   });
 
   it("a las 8.000 jugadas se termina, que es lo que acepta el contrato", () => {
@@ -260,7 +260,7 @@ describe("la práctica", () => {
   it("sin tablero lo dice con claridad, según por qué falta", () => {
     const cases: [Parameters<typeof open>[0], RegExp][] = [
       [{ init: { player: { name: "Invitado", address: null }, daily: null } }, /práctica: no se verifica\. Entrá al hub con tu cuenta/],
-      [{ init: signedIn({ daily: null }) }, /práctica: no se verifica\. El hub no pudo traer/],
+      [{ init: signedIn({ daily: null }) }, /práctica: no se verifica\. Tu tablero de hoy se abre desde Desafío diario/],
       [{ init: null, embedded: false }, /práctica: no se verifica\. El tablero de hoy se juega desde/],
     ];
     for (const [options, note] of cases) {
@@ -275,7 +275,7 @@ describe("la práctica", () => {
     vi.useFakeTimers();
     const { moves } = wholeGame(SEED);
     const almost = moves.slice(0, -1);
-    const run = { seed: SEED, day: null, moves: Buffer.from(encodeMoves(almost)).toString("base64url"), count: almost.length, stopped: false, sent: false };
+    const run = { seed: SEED, day: null, moves: Buffer.from(encodeMoves(almost)).toString("base64url"), count: almost.length };
     const app = open({ init: signedIn({ daily: null }), saved: { mode: '"daily"', practice: JSON.stringify({ run, best: 0 }) } });
     expect(app.text("#moves")).toBe(String(almost.length));
     app.play(moves.slice(-1));
@@ -284,6 +284,19 @@ describe("la práctica", () => {
     expect(app.text("#sheet-stamp")).toBe("Práctica");
     expect(app.sent.runs).toEqual([]);
     expect(app.sent.achievements).not.toContain("daily");
+  });
+
+  it("con un tablero del hub pero sin cuenta también es práctica, y el hub igual recibe la partida", () => {
+    const app = open({ init: { player: { name: "Invitado", address: null }, daily: daily(), replay: null } });
+    expect(app.mode()).toBe("daily");
+    expect(app.text("#note")).toMatch(/práctica: no se verifica/);
+    app.play(wholeGame(SEED).moves.slice(0, 8));
+    app.click("Plantarme");
+    app.click("Sí, me planto");
+    expect(app.text("#sheet-stamp")).toBe("Práctica");
+    expect(app.text("#sheet-body")).not.toMatch(/firm/i);
+    expect(app.sent.runs).toHaveLength(1);
+    expect(app.sent.achievements).toEqual([]);
   });
 
   it("si el tablero de hoy llega tarde, no corta la práctica sin preguntar", () => {
@@ -324,8 +337,7 @@ describe("el clásico", () => {
   it("retoma la partida que ya estaba guardada con la versión anterior", () => {
     const cells = [[{ position: { x: 0, y: 0 }, value: 1024 }, { position: { x: 0, y: 1 }, value: 1024 }, null, null], [null, null, null, null], [null, null, null, null], [null, null, null, null]];
     const gameState = JSON.stringify({ grid: { size: 4, cells }, score: 20_000, over: false, won: false, keepPlaying: false });
-    const app = open({ saved: { bestScore: "31000", gameState } });
-    // Con una partida empezada no se la saca de pantalla para abrir el desafío.
+    const app = open({ init: signedIn({ daily: null }), saved: { bestScore: "31000", gameState } });
     expect(app.mode()).toBe("classic");
     expect(app.text("#score")).toBe("20.000");
     expect(app.text("#best")).toBe("31.000");

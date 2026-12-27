@@ -55,11 +55,6 @@
       this.manager = new GameManager(4, giving(input), giving(actuator), LocalStorageManager);
     }
 
-    /** true si no hay nada empezado: ahí el hub puede abrir directo el desafío. */
-    get untouched() {
-      return this.state.score === 0;
-    }
-
     enter() {
       this.active = true;
       const { app } = this;

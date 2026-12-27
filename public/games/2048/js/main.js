@@ -145,9 +145,8 @@
       app.watch({ ...readReplay(init.replay), from: init.daily ? "daily" : "classic" });
       return;
     }
-    // Con un tablero nuevo para hoy y nada empezado, se abre directo el desafío.
-    const chosen = store.read("mode");
-    if (init.daily && chosen === null && current === "classic" && modes.classic.untouched) app.go("daily");
+    // El hub manda un tablero sólo cuando se entró al desafío: se abre directo.
+    if (init.daily && current !== "daily") app.go("daily");
   });
 
   document.fonts?.ready.then(() => app.tape.draw());

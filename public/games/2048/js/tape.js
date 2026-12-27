@@ -9,6 +9,7 @@
   const PAPER = "#efdfb8";
   const PRINT = "#cdb987";
   const HOLE = "#0b2023";
+  const RAIL = "#102d30";
   const HEAD = "#17393c";
   const HEAD_MARK = "#6f9893";
   const HEAD_LIT = "#ffc93c";
@@ -101,6 +102,10 @@
         if (vertical) context.fillRect(side, HEAD_SIZE + from, wide, size);
         else context.fillRect(length - HEAD_SIZE - from - size, side, size, wide);
       };
+
+      // El riel por donde va a correr la cinta, para que se entienda aun vacío.
+      context.fillStyle = RAIL;
+      box(0, length - HEAD_SIZE, 0, across);
 
       context.fillStyle = PAPER;
       const paperEnd = this.shown * PITCH + PITCH;

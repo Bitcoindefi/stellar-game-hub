@@ -30,7 +30,7 @@
   }
 
   class Run {
-    /** `day` es null en una práctica: esa partida nunca se manda. */
+    /** `day` es null si el tablero no lo mandó el hub: esa partida nunca sale del juego. */
     constructor(seed, day = null) {
       this.seed = seed;
       this.day = day;
@@ -38,8 +38,6 @@
       this.moves = [];
       /** Por qué terminó: null, "over" (sin movimientos), "stopped" (se plantó) o "limit". */
       this.end = null;
-      /** Si el hub ya la recibió alguna vez. */
-      this.sent = false;
     }
 
     get score() {
@@ -78,14 +76,7 @@
     }
 
     save() {
-      return {
-        seed: this.seed,
-        day: this.day,
-        moves: toBase64url(this.packed()),
-        count: this.moves.length,
-        stopped: this.end === "stopped",
-        sent: this.sent,
-      };
+      return { seed: this.seed, day: this.day, moves: toBase64url(this.packed()), count: this.moves.length };
     }
 
     /**
@@ -99,8 +90,6 @@
         for (const direction of engine.decodeMoves(fromBase64url(saved.moves), saved.count)) {
           if (!run.move(direction)) return null;
         }
-        if (saved.stopped) run.stop();
-        run.sent = saved.sent === true;
         return run;
       } catch {
         return null;
