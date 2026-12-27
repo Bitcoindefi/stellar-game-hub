@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Avatar, ConnectButton } from "@/components/auth/ConnectButton";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
+import { VerifiedProfile } from "@/components/daily/VerifiedProfile";
 import { Link } from "@/components/i18n/Link";
 import { PassportLink } from "@/components/profile/PassportLink";
 import { games } from "@/lib/games/catalog";
@@ -93,6 +94,8 @@ export default function ProfilePage() {
       <div className="mt-4">
         <PassportLink address={session.address} />
       </div>
+
+      <VerifiedProfile address={session.address} />
 
       <section className="mt-10">
         <h2 className="heading mb-3 text-xl">{t.profile.unlockedTitle}</h2>

@@ -8,6 +8,7 @@ import { useRecentGames } from "@/components/games/ContinuePlaying";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Link } from "@/components/i18n/Link";
+import { dailyGame } from "@/lib/daily/game";
 import { getGame } from "@/lib/games/catalog";
 import { localize } from "@/lib/games/i18n";
 import { isOtherChain, section } from "@/lib/games/labels";
@@ -23,7 +24,7 @@ import { HeaderSearch } from "./HeaderSearch";
 function activeHref(path: string, game: GameManifest | undefined): string {
   if (game) return section(game) === "juegos" ? "/" : isOtherChain(game) ? "/web3/otras-cadenas" : "/web3";
   if (path.startsWith("/web3/otras-cadenas")) return "/web3/otras-cadenas";
-  for (const href of ["/web3", "/explorar", "/library", "/ranking", "/profile", "/modelos", "/recursos"]) {
+  for (const href of ["/desafio", "/web3", "/explorar", "/library", "/ranking", "/profile", "/modelos", "/recursos"]) {
     if (path.startsWith(href)) return href;
   }
   return path === "/" ? "/" : "";
@@ -53,6 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       items: [
         { href: "/", label: t.nav.discover, icon: IconStore },
         { href: "/explorar", label: t.nav.browse, icon: IconSearch },
+        ...(dailyGame ? [{ href: "/desafio", label: t.daily.name, icon: IconToday }] : []),
         { href: "/library", label: t.nav.library, icon: IconLibrary },
         { href: "/ranking", label: t.nav.ranking, icon: IconRanking },
       ],
@@ -271,6 +273,16 @@ function IconStore() {
     <svg {...iconProps}>
       <path d="M4 7h16l-1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5L4 7Z" />
       <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+    </svg>
+  );
+}
+
+/** Un calendario con el día marcado. */
+function IconToday() {
+  return (
+    <svg {...iconProps}>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M4 10h16M8 3v4M16 3v4M9.5 15l2 2 3.5-3.5" />
     </svg>
   );
 }

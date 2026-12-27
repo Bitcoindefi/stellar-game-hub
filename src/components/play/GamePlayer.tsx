@@ -7,10 +7,11 @@ import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosu
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
-import { deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl, usesHubSdk } from "@/lib/games/frame-policy";
+import { acceptsRun, deliverInit, frameMessageDecision, framePolicy, freshFrameDoc, playerUrl, usesHubSdk } from "@/lib/games/frame-policy";
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { screenButton } from "@/lib/games/screen-mode";
-import { parseHubMessage } from "@/lib/hub-protocol";
+import { hasVerifiedRuns } from "@/lib/daily/game";
+import { hubInit, parseHubMessage, type DailyInit, type ReplayInit, type RunMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
 
@@ -35,7 +36,16 @@ import { reportScore } from "@/lib/rankings/client";
  * Ranking: cada récord nuevo de un jugador con cuenta se manda a la tabla del
  * juego. Al abrir el juego se manda también el récord que esa cuenta ya tenía
  * guardado en el dispositivo, por si un envío anterior no llegó.
+ *
+ * Desafío diario y repeticiones (components/daily): `session` dice qué tablero
+ * o qué partida se le manda al juego en "sgh:init". Una partida terminada
+ * ("sgh:run") se acepta sólo si este launcher repartió ese tablero (ver
+ * `acceptsRun`), y llega por `onRun`. En una repetición no se anota nada: los
+ * puntajes que se ven son de otra persona.
  */
+
+/** Qué se abre: el juego de siempre (sin `session`), el tablero del día o una repetición. */
+export type PlaySession = { mode: "daily"; daily: DailyInit } | { mode: "replay"; replay: ReplayInit };
 
 type Toast = { id: number; title: string; body: string };
 
@@ -75,7 +85,29 @@ function subscribePortrait(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-export function GamePlayer({ game }: { game: GameManifest }) {
+export function GamePlayer({
+  game,
+  session: played,
+  heading,
+  exitHref = `/games/${game.id}`,
+  exitLabel,
+  onRun,
+  action,
+  children,
+}: {
+  game: GameManifest;
+  /** Fija mientras el launcher está montado: otro tablero va con otra `key`. */
+  session?: PlaySession;
+  /** Reemplaza al título del juego en la barra. */
+  heading?: string;
+  exitHref?: string;
+  exitLabel?: string;
+  onRun?: (run: RunMessage) => void;
+  /** Un botón más en la barra. */
+  action?: React.ReactNode;
+  /** Lo que va encima del juego. */
+  children?: React.ReactNode;
+}) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const { session, profile, profileId, ready } = useAuth();
@@ -98,6 +130,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry),
   // y recibe el idioma de la página (ver playerUrl).
   const src = playerUrl(game, lang);
+  const watching = played?.mode === "replay";
   // El origen del hub decide si un build alojado en otro origen puede llevar
   // allow-same-origin. En el servidor no se sabe: perfil más restrictivo.
   const hubOrigin = useSyncExternalStore(noopSubscribe, readOrigin, noOrigin);
@@ -165,10 +198,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
   // la cuenta; el ref evita el doble conteo si el efecto vuelve a correr.
   const launched = useRef<string | null>(null);
   useEffect(() => {
-    if (!ready || !open || launched.current === game.id) return;
+    if (!ready || !open || watching || launched.current === game.id) return;
     launched.current = game.id;
     recordLaunch(profileId, game.id);
-  }, [ready, open, profileId, game.id]);
+  }, [ready, open, watching, profileId, game.id]);
 
   // El src se asigna recién después de hidratar. Si viniera en el HTML del
   // servidor, el iframe podría terminar de cargar antes de que React conecte
@@ -190,10 +223,10 @@ export function GamePlayer({ game }: { game: GameManifest }) {
 
   // Referencias vivas para el handler, sin re-suscribir en cada render.
   const address = session?.address ?? null;
-  const live = useRef({ profileId, name: profile.displayName, address });
+  const live = useRef({ profileId, name: profile.displayName, address, played, onRun });
   useEffect(() => {
-    live.current = { profileId, name: profile.displayName, address };
-  }, [profileId, profile.displayName, address]);
+    live.current = { profileId, name: profile.displayName, address, played, onRun };
+  }, [profileId, profile.displayName, address, played, onRun]);
 
   // El récord guardado en el dispositivo, al ranking: una vez por cuenta y juego.
   const synced = useRef<string | null>(null);
@@ -213,8 +246,8 @@ export function GamePlayer({ game }: { game: GameManifest }) {
 
     // Anota un puntaje: el récord local y, si hay cuenta, el ranking.
     const save = (value: number) => {
-      const { profileId: pid, name, address } = live.current;
-      if (!recordScore(pid, game.id, value)) return;
+      const { profileId: pid, name, address, played } = live.current;
+      if (played?.mode === "replay" || !recordScore(pid, game.id, value)) return;
       toast(t.toastRecord, t.points(formatScore(Math.floor(value))));
       if (address) {
         synced.current = `${address}:${game.id}`;
@@ -249,12 +282,14 @@ export function GamePlayer({ game }: { game: GameManifest }) {
         return;
       }
       setSdkSeen(true);
-      const { profileId: pid, name, address } = live.current;
+      const { profileId: pid, name, address, played, onRun } = live.current;
+      const daily = played?.mode === "daily" ? played.daily : null;
+      const replay = played?.mode === "replay" ? played.replay : null;
 
       switch (msg.type) {
         case "sgh:ready": {
           frameDoc.current.readyAnswered = true;
-          const init = { type: "sgh:init", player: { name, address }, gameId: game.id };
+          const init = hubInit({ player: { name, address }, gameId: game.id }, hasVerifiedRuns(game), { daily, replay });
           deliverInit(decision.init, init, frameWindow, event.ports);
           break;
         }
@@ -273,9 +308,12 @@ export function GamePlayer({ game }: { game: GameManifest }) {
           break;
         case "sgh:achievement": {
           const a = game.achievements.find((x) => x.id === msg.id);
-          if (a && recordAchievement(pid, game.id, a.id)) toast(t.toastAchievement, a.title);
+          if (a && !replay && recordAchievement(pid, game.id, a.id)) toast(t.toastAchievement, a.title);
           break;
         }
+        case "sgh:run":
+          if (acceptsRun(game, daily, frameDoc.current, msg)) onRun?.(msg);
+          break;
       }
     };
     window.addEventListener("message", onMessage);
@@ -310,24 +348,27 @@ export function GamePlayer({ game }: { game: GameManifest }) {
       }
     >
       <header hidden={isExpanded} className="flex h-12 items-center gap-2 bg-surface px-2 sm:gap-3 sm:px-3">
-        <Link href={`/games/${game.id}`} aria-label={t.exit(game.title)} className="btn btn-ghost btn-sm shrink-0 px-2">
+        <Link href={exitHref} aria-label={exitLabel ?? t.exit(game.title)} className="btn btn-ghost btn-sm shrink-0 px-2">
           <ToolIcon>
             <path d="M15 5l-7 7 7 7" />
           </ToolIcon>
           <span className="hidden sm:inline">{t.exitShort}</span>
         </Link>
-        <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{game.title}</p>
+        <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{heading ?? game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
+          {action}
           {game.sdk && sdkSeen && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
                 <dt className="text-faint">{t.score}</dt>
                 <dd className="score text-sm">{score === null ? "-" : formatScore(score)}</dd>
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-faint">{t.record}</dt>
-                <dd className="score text-sm text-accent">{formatScore(progress?.bestScore ?? 0)}</dd>
-              </div>
+              {!watching && (
+                <div className="flex items-baseline gap-1.5">
+                  <dt className="text-faint">{t.record}</dt>
+                  <dd className="score text-sm text-accent">{formatScore(progress?.bestScore ?? 0)}</dd>
+                </div>
+              )}
             </dl>
           )}
           {!blocked && open && (
@@ -502,6 +543,7 @@ export function GamePlayer({ game }: { game: GameManifest }) {
             />
           </>
         )}
+        {children}
       </div>
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2">

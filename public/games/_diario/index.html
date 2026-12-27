@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba del Desafío diario / Daily Challenge check</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 12px; background: #111; color: #eee; font: 15px/1.4 system-ui, sans-serif; padding: 12px; }
+  #board { width: min(88vw, 62vh, 420px); aspect-ratio: 1; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, 1fr); grid-auto-columns: 1fr; gap: 8px; }
+  #board span { display: grid; place-items: center; background: #2a2a2a; border-radius: 6px; font-weight: 700; font-size: 1.4rem; }
+  #board span.on { background: #edc850; color: #333; }
+  p { margin: 0; color: #aaa; }
+  button { font: inherit; padding: 10px 14px; border: 0; border-radius: 6px; background: #333; color: #eee; }
+</style>
+</head>
+<body>
+<p id="info">Esperando al hub...</p>
+<div id="board"></div>
+<div>
+  <button id="auto" type="button">Jugar solo</button>
+  <button id="end" type="button">Terminar</button>
+  <button id="cheat" type="button">Mandar trampa</button>
+</div>
+<!-- Copia exacta de src/lib/replay/engine-2048.js: lo comprueba tests/daily-dev-game.test.ts. -->
+<script src="engine-2048.js"></script>
+<script>
+/*
+ * Página mínima que habla el protocolo de docs/verified-runs.md sin el SDK:
+ * recibe `daily` o `replay` en "sgh:init" y manda "sgh:run". Sirve para probar
+ * el hub sin el 2048 de verdad. Sólo se sirve con NEXT_PUBLIC_SGH_DEV_GAMES=1.
+ */
+(function () {
+  "use strict";
+  var E = window.SGH2048;
+  var KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+  var game = null, moves = [], daily = null;
+  var info = document.getElementById("info");
+  var board = document.getElementById("board");
+
+  function send(message, transfer) { window.parent.postMessage(message, "*", transfer || []); }
+  function base64url(bytes) {
+    return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function bytesOf(text) {
+    return Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), function (c) { return c.charCodeAt(0); });
+  }
+  function draw() {
+    board.textContent = "";
+    for (var i = 0; i < 16; i++) {
+      var cell = document.createElement("span");
+      if (game && game.board[i]) { cell.className = "on"; cell.textContent = Math.pow(2, game.board[i]); }
+      board.appendChild(cell);
+    }
+    if (game) send({ type: "sgh:score", value: game.score });
+  }
+  function play(direction) {
+    if (!daily || !E.move(game, direction)) return false;
+    moves.push(direction);
+    draw();
+    if (game.over) finish();
+    return true;
+  }
+  function finish(extra) {
+    if (!daily || !moves.length) return;
+    send(Object.assign({ type: "sgh:run", day: daily.day, moves: base64url(E.encodeMoves(moves)), count: moves.length, score: game.score }, extra));
+  }
+  function start(data) {
+    if (game || !data || data.type !== "sgh:init") return;
+    if (data.replay) {
+      game = E.create(data.replay.seed);
+      var list = E.decodeMoves(bytesOf(data.replay.moves), data.replay.count);
+      info.textContent = "Repetición de " + data.replay.player.slice(0, 6);
+      var i = 0;
+      var timer = setInterval(function () {
+        for (var k = 0; k < 6 && i < list.length; k++) E.move(game, list[i++]);
+        draw();
+        if (i >= list.length) clearInterval(timer);
+      }, 60);
+    } else if (data.daily) {
+      daily = data.daily;
+      game = E.create(daily.seed);
+      info.textContent = "Día " + daily.day + ", tablero " + daily.seed.slice(0, 8);
+    } else info.textContent = "Sin modo diario";
+    draw();
+  }
+
+  addEventListener("keydown", function (e) { if (e.key in KEYS) { e.preventDefault(); play(KEYS[e.key]); } });
+  document.getElementById("auto").onclick = function () {
+    for (var n = 0; n < 250 && !game.over; n++) if (![2, 3, 1, 0].some(play)) break;
+  };
+  document.getElementById("end").onclick = function () { finish(); };
+  document.getElementById("cheat").onclick = function () { finish({ moves: base64url(E.encodeMoves(moves.map(function () { return 0; }))), score: 999999 }); };
+  addEventListener("message", function (e) { if (e.source === window.parent) start(e.data); });
+  draw();
+  var channel = new MessageChannel();
+  channel.port1.onmessage = function (e) { start(e.data); };
+  send({ type: "sgh:ready" }, [channel.port2]);
+})();
+</script>
+</body>
+</html>

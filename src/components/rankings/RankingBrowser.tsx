@@ -2,10 +2,15 @@
 
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { DailyTable } from "@/components/daily/DailyTable";
+import { SourceTag } from "@/components/daily/SourceTag";
+import { useNow } from "@/components/daily/useDaily";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "@/components/games/CoverArt";
 import { GameIcon, GameRows } from "@/components/games/GameCard";
+import { dayOf } from "@/lib/daily/days";
+import { dailyGame } from "@/lib/daily/game";
 import { genreLabel } from "@/lib/games/i18n";
 import { gamesInScope, parseScope, rankedGames, rankingGenres, scopeQuery, type RankingScope } from "@/lib/rankings/scope";
 import { Leaderboard } from "./Leaderboard";
@@ -29,12 +34,19 @@ type ScopeItem = { key: string; href: string; label: string; active: boolean; ic
  * se ve sale de la URL (`?genero=`, `?juego=`), así cada uno se puede
  * compartir. Arriba se elige la tabla con etiquetas; abajo va la tabla. Si
  * está vacía, se ofrecen los juegos que suman a esa tabla, listos para jugar.
+ *
+ * Aparte va la tabla del Desafío diario (`?verificado=1`), que es otra cosa: sus
+ * puntajes los calculó un contrato, y los demás los informa el navegador de cada
+ * jugador. Cada tabla dice de qué tipo es, y nunca se mezclan ni se suman.
  */
 export function RankingBrowser() {
   const lang = useLang();
-  const t = useT().ranking;
+  const dict = useT();
+  const t = dict.ranking;
   const { session, ready } = useAuth();
-  const scope = parseScope(new URLSearchParams(useSearchParams().toString()));
+  const params = useSearchParams();
+  const scope = parseScope(new URLSearchParams(params.toString()));
+  const verified = dailyGame !== null && params.has("verificado");
   const game = scope.kind === "game" ? scope.game : null;
 
   const genres = scope.kind === "genre" && !activeGenres.includes(scope.genre) ? [...activeGenres, scope.genre] : activeGenres;
@@ -42,13 +54,13 @@ export function RankingBrowser() {
     key: item.kind === "genre" ? item.genre : "all",
     href: hrefOf(item),
     label: item.kind === "genre" ? genreLabel(item.genre, lang) : t.general,
-    active: item.kind === scope.kind && (item.kind !== "genre" || (scope.kind === "genre" && item.genre === scope.genre)),
+    active: !verified && item.kind === scope.kind && (item.kind !== "genre" || (scope.kind === "genre" && item.genre === scope.genre)),
   }));
   const byGame: ScopeItem[] = rankedGames.map((g) => ({
     key: g.id,
     href: hrefOf({ kind: "game", game: g }),
     label: g.title,
-    active: game?.id === g.id,
+    active: !verified && game?.id === g.id,
     icon: (
       <span className="-ml-1 h-5 w-5 shrink-0 overflow-hidden rounded-[4px] bg-surface-3">
         <CoverArt game={g} shape="tall" alt="" />
@@ -64,6 +76,12 @@ export function RankingBrowser() {
   return (
     <div>
       <nav aria-label={t.choose} className="flex flex-col gap-5">
+        {dailyGame && (
+          <ScopeList
+            label={dict.daily.rankingGroup}
+            items={[{ key: "verificado", href: "/ranking?verificado=1", label: dict.daily.rankingItem(dailyGame.title), active: verified }]}
+          />
+        )}
         <ScopeList label={t.byCategory} items={categories} />
         <div>
           <ScopeList label={t.byGame} items={byGame} />
@@ -71,6 +89,9 @@ export function RankingBrowser() {
         </div>
       </nav>
 
+      {verified ? (
+        <VerifiedRanking />
+      ) : (
       <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
         <div className="flex items-center gap-4">
           {game && <GameIcon game={game} />}
@@ -79,6 +100,9 @@ export function RankingBrowser() {
               {title}
             </h2>
             <p className="mt-0.5 text-sm text-muted">{how}</p>
+            <p className="mt-1.5">
+              <SourceTag verified={false} />
+            </p>
           </div>
           {game && (
             <Link href={`/play/${game.id}`} className="btn btn-get ml-auto shrink-0">
@@ -86,6 +110,15 @@ export function RankingBrowser() {
             </Link>
           )}
         </div>
+
+        {game && game.id === dailyGame?.id && (
+          <p className="mt-4 text-sm text-muted">
+            {dict.daily.rankingAlso}{" "}
+            <Link href="/ranking?verificado=1" className="link">
+              {dict.daily.seeTable}
+            </Link>
+          </p>
+        )}
 
         <div className="mt-4">
           <Leaderboard
@@ -111,7 +144,38 @@ export function RankingBrowser() {
         )}
         <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">{t.disclaimer}</p>
       </section>
+      )}
     </div>
+  );
+}
+
+/** La tabla del día, con puntajes que calculó un contrato. */
+function VerifiedRanking() {
+  const t = useT().daily;
+  const now = useNow();
+  return (
+    <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
+      <div className="flex items-center gap-4">
+        <div className="min-w-0">
+          <h2 id="ranking-title" className="heading text-xl">
+            {t.name}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">{t.rankingHow}</p>
+        </div>
+        <Link href="/desafio/jugar" className="btn btn-get ml-auto shrink-0">
+          {t.playToday}
+        </Link>
+      </div>
+      <div className="mt-4">
+        <DailyTable today={now === null ? null : dayOf(now)} />
+      </div>
+      <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">
+        {t.howPrizes}{" "}
+        <Link href="/desafio" className="link">
+          {t.rankingLink}
+        </Link>
+      </p>
+    </section>
   );
 }
 
