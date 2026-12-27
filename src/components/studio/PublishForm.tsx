@@ -204,6 +204,10 @@ function Form({ updating }: { updating: string | null }) {
                 <TextField label={t.repoUrl} type="url" value={draft.repoUrl} max={TEXT_LIMITS.url} error={flag("repoUrl")} onChange={(v) => set("repoUrl", v)} />
               </div>
               <TextField label={t.credits} hint={t.creditsHint} value={draft.credits} max={TEXT_LIMITS.credits} rows={3} onChange={(v) => set("credits", v)} />
+              {/* En pantallas anchas va al costado, y acompaña mientras se escribe. */}
+              <div className="lg:hidden">
+                <StorePreview game={game} />
+              </div>
             </div>
           </Step>
 
@@ -260,8 +264,8 @@ function Form({ updating }: { updating: string | null }) {
           </Step>
         </div>
 
-        <div className="order-first lg:order-none">
-          <div className="lg:sticky lg:top-20">
+        <div className="hidden lg:block">
+          <div className="sticky top-20">
             <StorePreview game={game} />
           </div>
         </div>

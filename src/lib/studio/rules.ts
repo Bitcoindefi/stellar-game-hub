@@ -65,7 +65,7 @@ export const RULES: Record<Locale, Rules> = {
         items: [
           "Es público: el nombre que pongas como autor, tu cuenta de Stellar, la ficha y los archivos del juego.",
           "No pedimos tu correo, tu nombre real ni ningún documento.",
-          "El juego no recibe datos de quien juega: ni su nombre, ni su cuenta, ni su dirección.",
+          "El hub no le da al juego ningún dato de quien juega: ni su nombre ni su cuenta.",
         ],
       },
       {
@@ -132,7 +132,7 @@ export const RULES: Record<Locale, Rules> = {
         items: [
           "Public: the author name you choose, your Stellar account, the game's page and its files.",
           "We don't ask for your email, your real name or any document.",
-          "The game gets no data about who plays it: not their name, their account or their address.",
+          "The hub gives the game no data about who plays it: neither their name nor their account.",
         ],
       },
       {

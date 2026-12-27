@@ -91,7 +91,7 @@ away, and an outside server that records whatever reaches it.
 |---|---|---|
 | Stealing the session, the wallet or a passkey | Opaque origin on another site, permissions off, no messages accepted | A browser bug |
 | Reading or changing another game's saves | One entry per game, chosen by address | The curated games of the catalog share the games origin with that store and could read it. Their code is reviewed and pinned |
-| Sending data out, trackers, mining pools | CSP with only the game's folder | WebRTC. Few browsers support blocking it yet, and Chromium does not. The game knows nothing worth sending, but it could learn a player's IP address. The automatic check points it out |
+| Sending data out, trackers, mining pools | CSP with only the game's folder | WebRTC. A page can't block it: Chromium 156 doesn't know the `webrtc` directive that the CSP draft proposes. The game knows nothing worth sending, but it could learn a player's IP address. The automatic check points it out |
 | Using the player's processor | Nothing technical | The reviewer plays it, and closing the page ends it |
 | Phishing inside the game | It can't navigate, open windows, submit forms or show browser dialogs. The hub's bar stays above it | It can draw a fake form, but has nowhere to send what is typed. Review and reports |
 | Using the hub to host a fake page | Files don't open as pages, and only `<name>/<hash>` addresses that were approved exist | |
@@ -102,6 +102,7 @@ away, and an outside server that records whatever reaches it.
 | Zip bombs, odd paths, fake types | ZIPs are opened only in the author's browser, with limits on what comes out. The server gets an uncompressed file, and finds files by exact name in the signed list. A closed list of types, `nosniff`, and programs are rejected by their contents | |
 | Injection through the game's page | Closed fields and lengths, `https` links only, no invisible or text-reversing characters, always shown as text | |
 | Filling the storage | Limits counted before the permit is given, including abandoned uploads | Someone with many test accounts can use up the month's 120 uploads. Publishing stops until next month. The rest of the hub does not |
+| Using up the free plan with requests | Reads are remembered for five minutes, repeated calls are slowed down, and files always come from the address the CDN keeps | Someone determined can still do it, as with any page of the hub that runs code. A rate limit rule in Vercel's firewall would help |
 | Bringing down a game with fake reports | Reports are counted and hide nothing | Up to 100 a month are recorded. After that, the takedown form |
 | Turning on the simulated studio in production | It isn't compiled. `pnpm check` looks for it in the finished build | |
 | Something slipping past the review | `pnpm takedown add c-<name>` stops it within a couple of minutes, without a deploy. `pnpm studio off` stops all of them | Images and scripts already in the CDN stay there until its cache is cleared (below) |

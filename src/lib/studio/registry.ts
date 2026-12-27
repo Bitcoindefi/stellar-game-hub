@@ -117,6 +117,7 @@ export type StudioErrorCode =
   | "not_found"
   | "changed"
   | "missing_pack"
+  | "busy"
   | "storage"
   | "network";
 

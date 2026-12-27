@@ -152,19 +152,22 @@ export async function updateRegistry(store: StudioStore, change: (registry: Regi
 
 /* ----------------------------------------------------- lectura con memoria */
 
-const TTL_MS = 60_000;
+/*
+ * Cinco minutos y no uno, como las bajas: cada lectura cuenta para las 10.000 por
+ * mes del plan gratuito. Una baja no espera esto: va por su propia lista.
+ */
+const TTL_MS = 5 * 60_000;
 const RETRY_MS = 10_000;
 let cache: { registry: Registry | null; until: number } | null = null;
 let inflight: Promise<Registry | null> | null = null;
 
-/** Para los tests, y después de un cambio hecho por este mismo servidor. */
-export function forgetRegistry() {
-  cache = null;
-  inflight = null;
+/** Lo leído ya no es lo último: la próxima vez se vuelve a leer. Si Blob no contesta, sigue sirviendo. */
+export function refreshRegistry() {
+  if (cache) cache = { ...cache, until: 0 };
 }
 
 /**
- * El registro para mostrar y servir, con un minuto de memoria por instancia. Si
+ * El registro para mostrar y servir, con unos minutos de memoria por instancia. Si
  * Blob no responde y no hay nada leído, null: a diferencia de las bajas, acá no
  * saber quiere decir no servir. Es código de desconocidos.
  */

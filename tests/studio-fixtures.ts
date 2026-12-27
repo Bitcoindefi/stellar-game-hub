@@ -107,6 +107,6 @@ export function world(start: Partial<Registry> = {}) {
   const memory = memoryStore(start);
   const chain = memoryChain();
   let now = new Date("2026-12-28T12:00:00Z");
-  const deps: ServiceDeps = { store: memory.store, release: chain.release, confirmTx: async (hash) => hash, now: () => now };
+  const deps: ServiceDeps = { store: memory.store, release: chain.release, confirmTx: async (hash) => hash, peek: async () => memory.registry(), now: () => now };
   return { ...memory, chain, deps, wait: (ms: number) => (now = new Date(now.getTime() + ms)), now: () => now };
 }

@@ -173,6 +173,15 @@ describe("qué se puede pedir", () => {
     expect((await get(`${live}js/main.js`, { "if-none-match": asset.headers.get("etag")! })).status).toBe(304);
   });
 
+  it("con una consulta va a la dirección que guarda la CDN: no se puede leer de Blob sin parar", async () => {
+    const { get, live, approve } = await published();
+    await approve();
+    const res = await get(`${live}js/main.js?v=1`);
+    expect([res.status, res.headers.get("location")]).toEqual([308, `${live}js/main.js`]);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect((await get(`${live}index.html?lang=en`)).status, "el idioma llega").toBe(200);
+  });
+
   it("pedidos parciales, para el audio y el video", async () => {
     const { get, live, approve } = await published();
     await approve();

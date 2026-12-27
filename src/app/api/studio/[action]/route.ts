@@ -1,9 +1,10 @@
+import { rateLimit } from "@/lib/daily/limit";
 import { scorePostAllowed } from "@/lib/rankings/origin";
 import { STUDIO_ON } from "@/lib/stellar/studio";
 import { StudioError, type StudioErrorCode } from "@/lib/studio/registry";
 import { reportGame, requestUpload, retireGame, servedGames, studioStatus, submitPack, type ServiceDeps } from "@/lib/studio/service";
 import { confirmedTx, signedRelease } from "@/lib/studio/signed";
-import { forgetRegistry, studioStore } from "@/lib/studio/store";
+import { currentRegistry, refreshRegistry, studioStore } from "@/lib/studio/store";
 
 /**
  * Los juegos de la comunidad (qué hace cada uno, en src/lib/studio/service.ts):
@@ -17,6 +18,14 @@ import { forgetRegistry, studioStore } from "@/lib/studio/store";
  *
  * Los archivos no pasan por acá: van directo del navegador del autor a Blob.
  */
+
+/*
+ * Leer Blob directo cuenta para el plan gratuito, así que cada instancia lo hace
+ * hasta treinta veces seguidas y después una cada veinte segundos. Alcanza de
+ * sobra para la gente; a un pedido en bucle lo frena. Mirar el estado nunca se
+ * frena: pasado el tope sale de la memoria, con unos minutos de atraso.
+ */
+const freshRead = rateLimit(30, 20_000);
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const BODY_CHARS = 40_000;
@@ -36,6 +45,7 @@ const STATUS: Partial<Record<StudioErrorCode, number>> = {
   hub_full: 429,
   author_limit: 429,
   month_limit: 429,
+  busy: 429,
   storage: 503,
   network: 502,
 };
@@ -49,7 +59,16 @@ function refuse(error: StudioErrorCode, detail?: string) {
 async function deps(): Promise<ServiceDeps> {
   const store = STUDIO_ON ? await studioStore() : null;
   if (!store) throw new StudioError("off");
-  return { store, release: signedRelease, confirmTx: confirmedTx, now: () => new Date() };
+  return {
+    store,
+    release: signedRelease,
+    confirmTx: confirmedTx,
+    now: () => new Date(),
+    peek: () => {
+      if (freshRead()) refreshRegistry();
+      return currentRegistry();
+    },
+  };
 }
 
 function failure(e: unknown) {
@@ -69,8 +88,9 @@ export async function POST(request: Request, { params }: RouteContext<"/api/stud
     if (text.length > BODY_CHARS) return refuse("bad_request");
     const body: unknown = JSON.parse(text);
     if (!body || typeof body !== "object" || Array.isArray(body)) return refuse("bad_request");
+    if (action !== "status" && !freshRead()) return refuse("busy");
     const result = await actions[action as keyof typeof actions](body as Record<string, unknown>, await deps());
-    if (action !== "status") forgetRegistry();
+    if (action !== "status") refreshRegistry();
     return Response.json(result, { headers: NO_STORE });
   } catch (e) {
     return e instanceof SyntaxError ? refuse("bad_request") : failure(e);
@@ -80,7 +100,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/stud
 export async function GET(_request: Request, { params }: RouteContext<"/api/studio/[action]">) {
   if ((await params).action !== "games") return refuse("not_found");
   try {
-    return Response.json({ games: await servedGames(await deps()) }, { headers: { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300" } });
+    return Response.json({ games: await servedGames({ ...(await deps()), peek: currentRegistry }) }, { headers: { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300" } });
   } catch (e) {
     return failure(e);
   }

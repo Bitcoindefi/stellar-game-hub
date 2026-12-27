@@ -19,7 +19,7 @@ import { currentRegistry } from "./store";
  */
 function short() {
   // En desarrollo, enseguida: el que está probando la revisión no espera.
-  cacheLife(FAKE_STUDIO ? { stale: 0, revalidate: 1, expire: 600 } : { stale: 60, revalidate: 300, expire: 86_400 });
+  cacheLife({ stale: 300, revalidate: FAKE_STUDIO ? 1 : 300, expire: 86_400 });
 }
 
 async function readPublished(): Promise<GameManifest[]> {

@@ -203,7 +203,7 @@ export const studioEs = {
 
   preview: {
     metaTitle: "Vista privada",
-    bar: "Vista privada: lo ve sólo quien tiene este enlace",
+    heading: (title: string) => `${title}, vista privada`,
     goneTitle: "Este enlace no abre nada",
     goneBody: "Puede ser que ya se haya publicado, que hayas mandado otra versión o que el enlace esté cortado.",
     mine: "Ver mis juegos",

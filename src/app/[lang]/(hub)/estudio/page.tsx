@@ -19,7 +19,7 @@ export default async function StudioPage({ params }: PageProps<"/[lang]/estudio"
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang);
   return (
-    <div className="mx-auto max-w-[64rem]">
+    <div className="mx-auto max-w-[72rem]">
       <h1 className="title text-[2rem]">{t.studio.mine.title}</h1>
       <p className="mt-2 text-muted">{t.studio.mine.lead}</p>
       {STUDIO_ON ? <MyGames /> : <StudioOff t={t} />}

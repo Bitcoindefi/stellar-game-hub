@@ -21,6 +21,7 @@ import {
   type Entry,
   type GameVersion,
   type Note,
+  type Registry,
   type ReportReason,
   type VersionState,
 } from "./registry";
@@ -43,6 +44,8 @@ export type ServiceDeps = {
   release(slug: string): Promise<Release | null>;
   /** La transacción que dice el navegador, si de verdad firmó esa versión. */
   confirmTx(hash: string | null, release: Release): Promise<string | null>;
+  /** El registro para mostrar: puede tener unos minutos. Para cambiarlo siempre se lee de nuevo. */
+  peek(): Promise<Registry | null>;
   now(): Date;
 };
 
@@ -175,7 +178,8 @@ function statusOf(entry: Entry, key: string | null): GameStatus {
 export async function studioStatus(body: Body, deps: ServiceDeps): Promise<{ open: boolean; games: GameStatus[] }> {
   const author = isAddress(body.author) ? body.author : null;
   const keys = (body.keys && typeof body.keys === "object" ? body.keys : {}) as Record<string, unknown>;
-  const { registry } = await deps.store.read();
+  const registry = await deps.peek();
+  if (!registry) throw new StudioError("storage");
   const keyOf = (slug: string) => {
     const key = Object.hasOwn(keys, slug) ? keys[slug] : null;
     return typeof key === "string" && KEY.test(key) ? key : null;
@@ -207,8 +211,10 @@ export async function reportGame(body: Body, deps: ServiceDeps): Promise<{ repor
 /** Lo que sirve el hub ahora, para compararlo con el contrato (pnpm verify:game). */
 export type ServedGame = { slug: string; author: string; version: number; build: string; meta: string; tx: string | null };
 
-export async function servedGames(deps: Pick<ServiceDeps, "store">): Promise<ServedGame[]> {
-  return published((await deps.store.read()).registry).map(({ slug, live }) => ({
+export async function servedGames(deps: Pick<ServiceDeps, "peek">): Promise<ServedGame[]> {
+  const registry = await deps.peek();
+  if (!registry) throw new StudioError("storage");
+  return published(registry).map(({ slug, live }) => ({
     slug,
     author: live!.author,
     version: live!.version,

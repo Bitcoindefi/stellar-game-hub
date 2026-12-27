@@ -68,6 +68,57 @@ describe("compatibilidad de builds alojados con origen opaco", () => {
     expect(d.cookie).toBe("cookielaw=informed");
   });
 
+  describe("un juego de la comunidad guarda en el marco que lo contiene", () => {
+    function framed(name: string) {
+      const { win, doc } = opaqueWindow();
+      const sent: { type: string; data: Record<string, string> }[] = [];
+      const timers: (() => void)[] = [];
+      const listeners: Record<string, () => void> = {};
+      Object.assign(win, {
+        name,
+        parent: { postMessage: (message: (typeof sent)[number]) => sent.push(structuredClone(message)) },
+        setTimeout: (work: () => void) => timers.push(work),
+        clearTimeout: (n: number) => (timers[n - 1] = () => {}),
+        addEventListener: (type: string, work: () => void) => (listeners[type] = work),
+      });
+      run(win, doc);
+      return { win, sent, timers, listeners, ls: win.localStorage as Storage & Record<string, string | undefined> };
+    }
+
+    it("arranca con lo guardado y avisa los cambios, juntos", () => {
+      const { win, ls, sent, timers } = framed('sgh-save:{"mejor":"7","raro":3}');
+      expect(win.__sghHostedShim![0]).toBe("localStorage:frame");
+      expect(ls.getItem("mejor"), "en el acto, sin esperar un mensaje").toBe("7");
+      expect(ls.getItem("raro"), "sólo textos").toBeNull();
+      ls.setItem("mejor", "8");
+      ls.nivel = "2";
+      expect(sent).toEqual([]);
+      expect(timers).toHaveLength(1);
+      timers[0]();
+      expect(sent).toEqual([{ type: "sgh:save", data: { mejor: "8", nivel: "2" } }]);
+      expect(win.name, "si se recarga solo, no pierde nada").toBe('sgh-save:{"mejor":"8","nivel":"2"}');
+    });
+
+    it("lo último no se pierde al cerrar", () => {
+      const { ls, sent, listeners } = framed("sgh-save:{}");
+      ls.setItem("a", "1");
+      listeners.pagehide();
+      expect(sent).toHaveLength(1);
+      listeners.pagehide();
+      expect(sent).toHaveLength(1);
+    });
+
+    it("sin el marco, o con algo roto, queda en memoria y no manda nada", () => {
+      for (const name of ["", "otra-cosa", "sgh-save:{roto"]) {
+        const { win, ls, sent, timers } = framed(name);
+        ls.setItem("a", "1");
+        expect(ls.getItem("a")).toBe("1");
+        expect(win.__sghHostedShim![0], name).toBe("localStorage");
+        expect([timers.length, sent.length]).toEqual([0, 0]);
+      }
+    });
+  });
+
   it("con origen opaco no manda X-Requested-With, que fuerza un preflight CORS", () => {
     const { win, doc } = opaqueWindow();
     run(win, doc);

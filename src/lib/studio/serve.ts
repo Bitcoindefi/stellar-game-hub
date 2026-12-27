@@ -82,8 +82,6 @@ export function gameCsp(origin: string, base: string, ancestors: string[] | null
     ["object-src", "'none'"],
     ["base-uri", own],
     ["form-action", "'none'"],
-    // Lo entienden pocos navegadores todavía; en los demás se ignora.
-    ["webrtc", "'block'"],
     ...(ancestors ? [["frame-ancestors", [origin, ...ancestors].join(" ")] as [string, string]] : []),
   ]);
 }
@@ -239,6 +237,9 @@ export async function serveCommunity(request: Request, deps: ServeDeps): Promise
 
   const etag = `"${placed.sha256}"`;
   const document = DOCUMENTS.has(extensionOf(file));
+  // `main.js?v=123` es el mismo archivo. Se manda a la dirección sin consulta, que es la que guarda la CDN: si
+  // no, cambiando la consulta se podría leer de Blob una y otra vez hasta agotar el plan gratuito.
+  if (!document && url.search) return new Response(null, { status: 308, headers: { ...headers, Location: url.pathname, "Cache-Control": "public, max-age=3600" } });
   const cache = preview
     ? "private, max-age=60"
     : document

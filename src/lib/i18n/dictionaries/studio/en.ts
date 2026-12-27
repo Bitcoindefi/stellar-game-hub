@@ -202,7 +202,7 @@ export const studioEn: typeof studioEs = {
 
   preview: {
     metaTitle: "Private preview",
-    bar: "Private preview: only people with this link can see it",
+    heading: (title) => `${title}, private preview`,
     goneTitle: "This link doesn't open anything",
     goneBody: "It may already be published, you may have sent another version, or the link may be cut off.",
     mine: "See my games",

@@ -55,11 +55,6 @@ export function PreviewPlayer() {
       </main>
     );
   }
-  return (
-    <GamePlayer game={localize(found.game, lang)} exitHref="/estudio" exitLabel={t.mine}>
-      <p role="note" className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-text px-4 py-1.5 text-center text-[0.8125rem] font-medium text-bg">
-        {t.bar}
-      </p>
-    </GamePlayer>
-  );
+  const game = localize(found.game, lang);
+  return <GamePlayer game={game} heading={t.heading(game.title)} exitHref="/estudio" exitLabel={t.mine} />;
 }
