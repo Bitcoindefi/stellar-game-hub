@@ -118,7 +118,7 @@ fn a_move_that_does_nothing() {
     for length in 0..table.moves.len() {
         let mut game = Game::new(&seed);
         assert!(table.moves[..length].iter().all(|d| game.play(*d)));
-        let Some(dead) = (0..4).find(|d| !game.play(*d)) else {
+        let Some(dead) = (0..4).find(|d| !game.clone().play(*d)) else {
             continue;
         };
         // In its place in the middle of the game, with the rest behind.

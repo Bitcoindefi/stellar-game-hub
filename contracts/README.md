@@ -148,12 +148,21 @@ Lifetimes are counted in ledgers, at 5 seconds each.
 
 A whole `submit`, with both contracts compiled and the table full:
 
-COSTS
+| Moves | Instructions | Memory (bytes) | Written (bytes) |
+|---|---|---|---|
+| 200 | 2,532,117 | 2,437,993 | 3,296 |
+| 1,000 | 7,296,437 | 2,439,081 | 3,496 |
+| 2,000 | 13,561,455 | 2,439,353 | 3,744 |
+| 5,000 | 32,666,209 | 2,439,625 | 4,496 |
+| 8,000 | 52,069,876 | 2,439,897 | 5,244 |
 
 The limits of a testnet transaction, for comparison: 400,000,000 instructions,
 41,943,040 bytes of memory and 132,096 bytes written. A test fails if the
 longest run goes over a quarter of the first two. The costs come from the test
-environment, which does not include the check of the player's signature.
+environment, which leaves out the check of the player's signature. To see them
+again: `cargo test -p end-to-end --test budget -- --nocapture`.
+
+`arcade` is 8,815 bytes of wasm, and `rules-2048` 5,455.
 
 ## What it guarantees
 
