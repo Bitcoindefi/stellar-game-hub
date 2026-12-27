@@ -14,7 +14,7 @@ import { DailyTable } from "./DailyTable";
 import { CheckIcon, DashIcon } from "./icons";
 import { PendingRuns } from "./PendingRuns";
 import { Tape, useTape } from "./Tape";
-import { TapeCaption, useFeaturedTape } from "./TapeCaption";
+import { RunCounter, RunCredit, useFeaturedTape } from "./TapeCaption";
 import { useArcadeQuery, useBoard, useNow } from "./useDaily";
 
 /** A qué altura lee el lector: el medio del tablero que tiene al lado. */
@@ -63,20 +63,28 @@ export function DailyHome({ featured }: { /** La partida que se muestra andando 
           <div className="flex min-w-0 flex-1 flex-col gap-x-8 gap-y-5 py-1 xl:flex-row">
             <div className="w-full max-w-[272px] shrink-0">
               <BoardView board={run.board} />
-              <TapeCaption featured={featured} run={run} className="mt-2" />
+              <RunCounter featured={featured} run={run} className="mt-2" />
+              {featured && <RunCredit featured={featured} className="mt-1.5" />}
             </div>
             <div className="min-w-0 flex-1">
               <dl className="flex flex-wrap gap-x-9 gap-y-4 xl:flex-col xl:gap-y-3">
                 <Fact label={t.closesIn} value={now !== null && today !== null ? countdown(closesAt(today) - now) : "--:--:--"} big />
-                <div className="flex gap-x-9">
-                  <Fact label={t.streak} value={streak > 0 ? t.streakDays(streak) : t.streakNone} dim={streak === 0} />
-                  <Fact label={t.bestToday} value={best === null ? t.bestTodayNone : best.toLocaleString(dict.locale)} dim={best === null} />
-                </div>
+                {address && (
+                  <div className="flex gap-x-9">
+                    <Fact label={t.streak} value={streak > 0 ? t.streakDays(streak) : t.streakNone} dim={streak === 0} />
+                    <Fact label={t.bestToday} value={best === null ? t.bestTodayNone : best.toLocaleString(dict.locale)} dim={best === null} />
+                  </div>
+                )}
               </dl>
               <Link href="/desafio/jugar" className="btn btn-primary btn-lg mt-5 max-sm:w-full">
                 {t.playToday}
               </Link>
-              <p className="mt-3 max-w-[34ch] text-sm text-muted">{t.playHint}</p>
+              {!address && (
+                <Link href="/desafio/jugar?practica" className="link mt-1 flex min-h-11 w-fit items-center font-semibold">
+                  {dict.ux.tape.practice}
+                </Link>
+              )}
+              <p className={`max-w-[34ch] text-sm text-muted ${address ? "mt-3" : "mt-1"}`}>{t.playHint}</p>
             </div>
           </div>
         </section>

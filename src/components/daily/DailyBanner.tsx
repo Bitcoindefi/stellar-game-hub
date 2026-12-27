@@ -10,11 +10,11 @@ import { useCachedProfile } from "@/lib/daily/profile-cache";
 import type { FeaturedRun } from "@/lib/daily/featured";
 import { BoardView } from "./BoardView";
 import { Tape, useTape } from "./Tape";
-import { TapeCaption, useFeaturedTape } from "./TapeCaption";
+import { RunCounter, RunCredit, useFeaturedTape } from "./TapeCaption";
 import { useNow } from "./useDaily";
 
-/** A qué altura lee el lector: el medio del tablero que tiene al lado. */
-const READER = 118;
+/** A qué altura lee el lector: el medio del tablero, que con una partida del contrato queda más abajo. */
+const READER = { sample: 118, featured: 236 };
 
 /**
  * El Desafío diario en la portada: qué es y el botón, y abajo una partida que
@@ -26,7 +26,8 @@ const READER = 118;
 export function DailyBanner({ featured, className = "" }: { featured: FeaturedRun | null; className?: string }) {
   const dict = useT();
   const t = dict.daily;
-  const tape = useFeaturedTape(dailyGame ? featured : null);
+  const shown = dailyGame ? featured : null;
+  const tape = useFeaturedTape(shown);
   const { ref, run } = useTape<HTMLElement>(tape);
 
   return (
@@ -43,10 +44,11 @@ export function DailyBanner({ featured, className = "" }: { featured: FeaturedRu
         </Link>
       )}
       <div className="mt-3 flex gap-6">
-        <Tape moves={tape.moves} at={run.count} reader={READER} className="shrink-0" />
+        <Tape moves={tape.moves} at={run.count} reader={shown ? READER.featured : READER.sample} className="shrink-0" />
         <div className="min-w-0 max-w-[236px] flex-1 pb-1">
+          {shown && <RunCredit featured={shown} className="mb-3" />}
           <BoardView board={run.board} />
-          <TapeCaption featured={dailyGame ? featured : null} run={run} className="mt-2" />
+          <RunCounter featured={shown} run={run} className="mt-2" />
         </div>
       </div>
     </section>

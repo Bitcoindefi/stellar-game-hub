@@ -18,31 +18,37 @@ export function useFeaturedTape(featured: FeaturedRun | null): TapeRun {
   return useMemo(() => (featured ? { ...featured, moves: engine.decodeMoves(movesFromText(featured.moves), featured.count) } : sampleTape), [featured]);
 }
 
-/** Qué partida se está viendo, por dónde va y, si es del contrato, dónde verla entera. */
-export function TapeCaption({ featured, run, className = "" }: { featured: FeaturedRun | null; run: { count: number; score: number }; className?: string }) {
+/** De quién es la partida del contrato que se está viendo, y dónde mirarla entera. */
+export function RunCredit({ featured, className = "" }: { featured: FeaturedRun; className?: string }) {
   const dict = useT();
   const t = dict.ux.tape;
   const now = useNow();
-  const ago = featured && now !== null ? dayOf(now) - featured.day : null;
+  const ago = now === null ? null : dayOf(now) - featured.day;
+  const title = ago === 0 ? t.today : ago === 1 ? t.yesterday : t.lastBest;
+  return (
+    <div className={className}>
+      <p className="text-sm leading-snug text-muted">
+        <strong className="block text-base text-text">{title(featured.score.toLocaleString(dict.locale))}</strong>
+        {/* Las uniones invisibles evitan que la dirección se corte en los puntos suspensivos. */}
+        {t.verifiedBy(shortAddress(featured.player).replace("…", "\u2060…\u2060"))}
+      </p>
+      <Link href={replayHref(featured.day, featured.player)} className="btn btn-get mt-2">
+        <IconPlay size={12} />
+        {t.watch}
+      </Link>
+    </div>
+  );
+}
+
+/** Por qué jugada va la cinta y cuántos puntos lleva. Lo importante está escrito aparte. */
+export function RunCounter({ featured, run, className = "" }: { featured: FeaturedRun | null; run: { count: number; score: number }; className?: string }) {
+  const dict = useT();
+  const t = dict.ux.tape;
   const format = (n: number) => n.toLocaleString(dict.locale);
   return (
-    <div className={`text-muted ${className}`}>
-      <p aria-hidden="true" className="flex items-baseline justify-between gap-2 text-[0.8125rem]">
-        <span className="score">{featured ? t.move(format(run.count), format(featured.count)) : t.sample(run.count, sampleTape.count)}</span>
-        <span className="cifra text-lg text-text">{format(run.score)}</span>
-      </p>
-      {featured && (
-        <>
-          <p className="mt-1 text-sm leading-snug">
-            <strong className="block text-[0.9375rem] text-text">{(ago === 0 ? t.today : ago === 1 ? t.yesterday : t.lastBest)(format(featured.score))}</strong>
-            {t.verifiedBy(shortAddress(featured.player))}
-          </p>
-          <Link href={replayHref(featured.day, featured.player)} className="btn btn-get mt-2.5">
-            <IconPlay size={12} />
-            {t.watch}
-          </Link>
-        </>
-      )}
-    </div>
+    <p aria-hidden="true" className={`flex items-baseline justify-between gap-2 text-[0.8125rem] text-muted ${className}`}>
+      <span className="score">{featured ? t.move(format(run.count), format(featured.count)) : t.sample(run.count, sampleTape.count)}</span>
+      <span className="cifra text-lg text-text">{format(run.score)}</span>
+    </p>
   );
 }

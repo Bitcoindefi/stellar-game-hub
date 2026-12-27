@@ -152,7 +152,7 @@ function Form({ updating }: { updating: string | null }) {
       <>
         <h1 className="sr-only">{t.title}</h1>
         <p className="mt-2 max-w-[62ch] text-[1.0625rem] text-muted">{t.lead}</p>
-        {open === false && <StudioOff t={dict} paused />}
+        {open === false ? <StudioOff t={dict} paused /> : <div aria-hidden="true" className="ventana mt-8 h-52 max-w-[52rem] bg-hueco" />}
       </>
     );
   }

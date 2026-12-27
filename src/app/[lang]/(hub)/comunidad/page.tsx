@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { YourGameHere } from "@/components/games/YourGameHere";
 import { Link } from "@/components/i18n/Link";
 import { CommunityList } from "@/components/studio/CommunityList";
 import { StudioOff } from "@/components/studio/StudioOff";
@@ -39,9 +40,12 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/comun
           {games.length === 0 ? (
             <div className="mt-8">
               <p className="heading text-2xl">{t.studio.row.empty}</p>
-              <ul aria-hidden="true" className="mt-5 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <li key={i} className="ventana aspect-video bg-hueco" />
+              <ul className="mt-5 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+                <li className="max-sm:col-span-2">
+                  <YourGameHere />
+                </li>
+                {[0, 1, 2].map((i) => (
+                  <li key={i} aria-hidden="true" className={`ventana aspect-video bg-hueco ${i === 2 ? "max-lg:hidden" : ""} ${i === 1 ? "sm:max-lg:hidden" : ""}`} />
                 ))}
               </ul>
             </div>

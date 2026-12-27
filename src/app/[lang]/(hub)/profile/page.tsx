@@ -69,7 +69,7 @@ export default function ProfilePage() {
         <ul className="grid gap-x-10 gap-y-7 md:col-span-2 md:mt-6 md:grid-cols-3">
           {t.profile.perks.map((perk, i) => (
             <li key={perk.title}>
-              <div aria-hidden="true" className="mb-4 flex h-16 items-center gap-2.5">
+              <div aria-hidden="true" className="mb-4 flex h-16 items-end gap-2.5">
                 {HOLES[i]}
               </div>
               <h2 className="heading text-[1.25rem]">{perk.title}</h2>

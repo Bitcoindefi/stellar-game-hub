@@ -30,6 +30,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   /** La ficha de un juego: sin pestañas, y en el celular con "volver" en lugar de la marca. */
   const onGame = openGame !== undefined || communityGameIn(path) !== null;
   const tabs = key && tab && !onGame ? TABS[key] : undefined;
+  /** Con más de tres, un poco más chicas: tienen que entrar todas sin deslizar. */
+  const many = (tabs?.length ?? 0) > 3;
   const back = onGame && tab ? { href: tab, label: TABS.games!.find((x) => x.href === tab)?.label(t) ?? t.ux.nav.games } : null;
 
   return (
@@ -78,13 +80,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {tabs && (
         // Las pestañas son el título de la página, a tamaño de título: la elegida en tinta y las otras apenas marcadas.
         <nav aria-label={t.ux.nav[key!]} className="mx-auto w-full max-w-[92rem] px-4 pt-4 md:px-8 md:pt-6">
-          <ul className="no-scrollbar -mx-4 flex gap-x-6 overflow-x-auto px-4 md:mx-0 md:gap-x-10 md:px-0">
+          <ul className={`no-scrollbar -mx-4 flex gap-x-6 overflow-x-auto px-4 md:mx-0 md:px-0 ${many ? "md:gap-x-8" : "md:gap-x-10"}`}>
             {tabs.map((item) => (
               <li key={item.href} className="shrink-0">
                 <Link
                   href={item.href}
                   aria-current={tab === item.href ? "page" : undefined}
-                  className="title inline-flex min-h-11 items-center whitespace-nowrap text-[2.25rem] text-line-strong hover:text-text aria-[current=page]:text-text md:text-[clamp(2.5rem,4.6vw,4rem)]"
+                  className={`title inline-flex min-h-11 items-center whitespace-nowrap text-[2.25rem] text-line-strong hover:text-text aria-[current=page]:text-text ${many ? "md:text-[clamp(1.75rem,3.75vw,3.5rem)]" : "md:text-[clamp(2.5rem,4.6vw,4rem)]"}`}
                 >
                   {item.label(t)}
                 </Link>
