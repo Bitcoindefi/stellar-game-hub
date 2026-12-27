@@ -9,6 +9,16 @@
       "en": "A 2048 board fills with tiles until two 1024s merge into a 2048. Every move is punched into a paper tape, and the tape plays the whole game back on its own."
     }
   },
+  "cuatro-en-linea": {
+    "webm": "/trailers/cuatro-en-linea/trailer.webm",
+    "mp4": "/trailers/cuatro-en-linea/trailer.mp4",
+    "poster": "/trailers/cuatro-en-linea/poster.jpg",
+    "seconds": 14,
+    "alt": {
+      "es": "Fichas rojas y azules caen en un tablero de siete columnas. Las rojas cierran cuatro en línea y ganan; empieza otra partida y vuelven a ganar.",
+      "en": "Red and blue discs drop into a seven-column board. Red closes four in a row and wins; another game starts and red wins again."
+    }
+  },
   "panal": {
     "webm": "/trailers/panal/trailer.webm",
     "mp4": "/trailers/panal/trailer.mp4",
@@ -17,6 +27,26 @@
     "alt": {
       "es": "Bloques de colores caen hacia un hexágono desde seis lados. El hexágono gira para juntar tres o más del mismo color, que se borran en cadena mientras el puntaje sube.",
       "en": "Colored blocks fall toward a hexagon from six sides. The hexagon spins to match three or more of the same color, which clear in chains as the score climbs."
+    }
+  },
+  "particle-clicker": {
+    "webm": "/trailers/particle-clicker/trailer.webm",
+    "mp4": "/trailers/particle-clicker/trailer.mp4",
+    "poster": "/trailers/particle-clicker/poster.jpg",
+    "seconds": 14.8,
+    "alt": {
+      "es": "Un detector de partículas dibujado en anillos estalla en trazos con cada toque, mientras suben los datos, la reputación y los fondos del laboratorio. Una ficha cuenta el descubrimiento de una partícula.",
+      "en": "A particle detector drawn as rings bursts into tracks with every tap, while the lab's data, reputation and funding climb. A card tells how a particle was discovered."
+    }
+  },
+  "passage": {
+    "webm": "/trailers/passage/trailer.webm",
+    "mp4": "/trailers/passage/trailer.mp4",
+    "poster": "/trailers/passage/poster.jpg",
+    "seconds": 16.2,
+    "alt": {
+      "es": "Una figura de pocos píxeles camina por una franja de paisaje, se encuentra con alguien y siguen juntas. Los lugares cambian, el pelo se aclara y la caminata se acerca al otro borde de la pantalla.",
+      "en": "A figure made of a few pixels walks along a strip of landscape, meets someone and they go on together. The places change, their hair fades and the walk nears the other edge of the screen."
     }
   },
   "rompecabezas": {
