@@ -37,12 +37,13 @@ SRC = HUB_SRC / "neverball"
 WORK = HUB_SRC / "_neverball-levels"
 IMAGE_SIZE = Path(__file__).resolve().parent / "extra" / "neverball" / "image_size.c"
 
-# Lo que instala el lanzador antes de abrir el juego.
-READY = ["set-easy", "set-medium", "set-hard", "course-putt"]
-# Lo que se baja desde el menú "Addons" del juego, sólo si alguien lo pide.
-ADDONS = ["set-mym", "set-mym2", "set-fwp", "set-tones"]
-# set-misc queda afuera: son niveles de prueba que el juego no muestra (ver
-# "Skip Misc set" en ball/set.c) y a varios les falta el autor.
+# Los conjuntos que trae el hub: los instala el lanzador antes de abrir el juego.
+PACKAGES = ["course-putt", "set-easy", "set-hard", "set-medium"]
+# Quedan afuera del mismo commit:
+#   - set-mym, set-mym2, set-fwp y set-tones, por peso: 90 niveles, 25 MB ya
+#     comprimidos. Con esta receta compilan bien: alcanza con sumarlos acá;
+#   - set-misc: son niveles de prueba que el juego no muestra (ver "Skip Misc
+#     set" en ball/set.c) y a varios les falta el autor.
 
 MAPC_SRCS = [
     "mapclib", "mapc", "array", "base_config", "binary", "common", "dir", "fs_common",
@@ -58,6 +59,10 @@ CFLAGS = [
 # cambia en el binario por la ruta relativa, rellenada con ceros.
 BASE_URL = b"https://play.neverball.org/packages/"
 LOCAL_URL = b"packages/"
+
+# Los bolos (data/obj/pin.obj) nombran un material que el original no tiene:
+# mapc avisa y el motor los pinta lisos. Es así en el juego de siempre.
+PLAIN_MTRL = "default"
 
 ZIP_DATE = (2003, 5, 1, 0, 0, 0)  # la que usa mk/package.mk
 
@@ -121,7 +126,7 @@ def check_files(package: str, sols: dict[str, bytes], have: set[str]):
     missing = set()
     for name, sol in sols.items():
         materials, files = sol_files(sol)
-        for m in materials:
+        for m in materials - {PLAIN_MTRL}:
             if not any(f"{folder}{m}{ext}" in have for folder in ("textures/", "") for ext in (".png", ".jpg")):
                 missing.add(f"{name}: material {m}")
         missing |= {f"{name}: {f}" for f in files if f not in have}
@@ -161,7 +166,7 @@ def add_packages(out: Path, commit: str):
     dest = out / "packages"
     dest.mkdir()
     listing = []
-    for package in sorted(READY + ADDONS):
+    for package in PACKAGES:
         kind, _, name = package.partition("-")
         listed = f"set-{name}.txt" if kind == "set" else f"holes-{name}.txt"
         text = (data / listed).read_text(encoding="utf-8")

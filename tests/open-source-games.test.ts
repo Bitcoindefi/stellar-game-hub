@@ -182,12 +182,8 @@ describe("juegos open source alojados", () => {
     expect(levels).toEqual({
       "course-putt": 18,
       "set-easy": 25,
-      "set-fwp": 20,
       "set-hard": 25,
       "set-medium": 25,
-      "set-mym": 25,
-      "set-mym2": 25,
-      "set-tones": 20,
     });
     for (const p of packages) {
       const zip = readFileSync(path.join(dir, "packages", p.filename));
@@ -207,10 +203,8 @@ describe("juegos open source alojados", () => {
     // Lo que promete la ficha.
     const game = openSourceGames.find((g) => g.id === "neverball")!;
     const ready = levels["set-easy"] + levels["set-medium"] + levels["set-hard"];
-    const more = levels["set-mym"] + levels["set-mym2"] + levels["set-fwp"] + levels["set-tones"];
     for (const text of [game.description, localize(game, "en").description]) {
       expect(text).toContain(String(ready));
-      expect(text).toContain(String(more));
       expect(text).toContain(String(levels["course-putt"]));
     }
   });
