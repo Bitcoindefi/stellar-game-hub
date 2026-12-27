@@ -12,15 +12,15 @@ let opening: Promise<void> | null = null;
 /**
  * El contrato entrega los tableros recién en el ledger siguiente al del sorteo,
  * para que nadie pueda elegir con qué semilla se queda: unos 5 segundos. Se
- * vuelve a leer hasta 12 antes de darlo por fallado.
+ * vuelve a leer hasta doce veces antes de darlo por fallado.
  */
-const READ_TRIES = 9;
+const READ_TRIES = 12;
 const READ_EVERY_MS = 1500;
 
 /**
  * Lee el tablero de hoy de una cuenta. Si nadie jugó todavía, abre el día sin
  * que haya que firmar nada; con `payer`, lo abre y lo paga esa wallet. Dos
- * personas a la vez no es problema: el contrato devuelve la semilla que ya está.
+ * personas a la vez no es problema: el contrato sortea una sola vez.
  */
 export async function dealBoard(gameId: string, player: string, { onOpening, payer }: { onOpening?: () => void; payer?: Signer } = {}): Promise<Board> {
   const arcade = await getArcade();

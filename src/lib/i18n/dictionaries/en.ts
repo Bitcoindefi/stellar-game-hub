@@ -419,7 +419,7 @@ export const en: Dictionary = {
     profileBody: "What the contract knows about you in the Daily Challenge.",
     profileBest: "Verified best",
     profileRuns: "Verified games",
-    profileEmpty: "We couldn't find any verified games for this account. If you haven't played for over 120 days, your history is archived and comes back with the next game you verify.",
+    profileEmpty: "We couldn't find any verified games for this account. If you haven't played for over 30 days, your history is archived and comes back with the next game you verify.",
     badges: "Verified achievements",
     badgeEarned: (tile) => `You reached ${tile}`,
     badgeMissing: (tile) => `You haven't reached ${tile} yet`,
@@ -458,7 +458,7 @@ export const en: Dictionary = {
       failed: { title: "The verification didn't go through", body: "The network didn't record the game. You can try again." },
       fee_too_high: {
         title: "The fee isn't normal",
-        body: "The network asks for more than 5 XLM to record this game, when it usually costs less than 1. We didn't ask you to sign: try again later.",
+        body: "The network asks for more than 2 XLM to record this game, when it usually costs less than 0.1. We didn't ask you to sign: try again later.",
       },
       illegal: {
         title: "The contract didn't accept the game",

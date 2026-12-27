@@ -719,6 +719,7 @@ name = "end-to-end"
 version = "1.0.0"
 dependencies = [
  "serde_json",
+ "soroban-env-host",
  "soroban-sdk",
  "verified-run",
 ]

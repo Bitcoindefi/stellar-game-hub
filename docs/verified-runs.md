@@ -43,7 +43,7 @@ must depend only on its arguments.
 ### Arcade interface
 
 ```rust
-fn open_day(env: Env) -> BytesN<32>;
+fn open_day(env: Env);
 fn day(env: Env) -> u32;
 fn board_seed(env: Env, rules: Address, day: u32, player: Address) -> Option<BytesN<32>>;
 fn submit(env: Env, player: Address, rules: Address, day: u32, moves: Bytes, count: u32) -> Verified;
@@ -59,9 +59,12 @@ pub struct Profile { pub best: u64, pub runs: u32, pub streak: u32, pub last_day
 
 - `day` is the ledger time in seconds divided by 86,400 (UTC).
 - `open_day` draws the seed of the day with the network's randomness the first
-  time anyone calls it, and returns the stored seed after that. It needs no
-  signature. The value seen when simulating the first call is not the final
-  one: read `board_seed` once the transaction is confirmed.
+  time anyone calls it, and does nothing after that. It needs no signature and
+  returns nothing.
+- The seed cannot be known in the ledger that draws it: until the next one,
+  about 5 seconds later, `board_seed` returns `None` and `submit` fails with
+  `DayNotOpen`. Otherwise a contract could open the day, look at the seed, fail
+  if it did not like it, and try again.
 - `submit` needs the player's authorization and nothing else. It accepts the
   current day, and the previous day during the first hour of the new one, so a
   game that started before midnight can finish.

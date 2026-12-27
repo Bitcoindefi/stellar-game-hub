@@ -63,8 +63,15 @@ impl Hub {
             rules: RulesClient::new(&env, &rules),
             env,
         };
-        hub.arcade.open_day();
+        hub.open_day();
         hub
+    }
+
+    /// Opens the day and waits for the next ledger, when the boards can be read.
+    pub fn open_day(&self) {
+        self.arcade.open_day();
+        let ledger = self.env.ledger();
+        ledger.set_sequence_number(ledger.sequence() + 1);
     }
 
     pub fn player(&self) -> Address {
@@ -102,4 +109,72 @@ pub fn play_corner(seed: &BytesN<32>, limit: usize) -> (Vec<u8>, Game) {
         moves.push(direction);
     }
     (moves, game)
+}
+
+/// The bigger the tile, the closer it should be to the corner, along a snake.
+const SNAKE: [usize; 16] = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12];
+
+fn worth(game: &Game) -> f64 {
+    let board = game.board();
+    let free = board.iter().filter(|exponent| **exponent == 0).count();
+    let mut weight = 1.0;
+    let mut total = free as f64 * 32.0;
+    for cell in SNAKE {
+        if board[cell] != 0 {
+            total += (1u32 << board[cell]) as f64 * weight;
+        }
+        weight *= 0.5;
+    }
+    total
+}
+
+/// The best direction looking `depth` moves ahead, and what it leads to. It
+/// knows which tiles are coming, because the seed is public.
+fn best(game: &Game, depth: u32) -> (f64, Option<u8>) {
+    if depth == 0 {
+        return (worth(game), None);
+    }
+    let mut chosen = (-1.0, None);
+    for direction in 0..4 {
+        let mut next = game.clone();
+        if next.play(direction) {
+            let (value, _) = best(&next, depth - 1);
+            if value > chosen.0 {
+                chosen = (value, Some(direction));
+            }
+        }
+    }
+    chosen
+}
+
+/// A game of `limit` moves, or shorter if it is lost before.
+fn look_ahead(seed: &BytesN<32>, limit: usize) -> Vec<u8> {
+    let mut game = Game::new(&seed.to_array());
+    let mut moves = Vec::new();
+    while moves.len() < limit && !game.is_over() {
+        let free = game.board().iter().filter(|cell| **cell == 0).count();
+        let depth = match free {
+            0..=2 => 8,
+            3..=5 => 6,
+            _ => 4,
+        };
+        // Close to the end every path may be a dead end: any move will do.
+        let direction = best(&game, depth).1.or_else(|| best(&game, 1).1).unwrap();
+        assert!(game.play(direction));
+        moves.push(direction);
+    }
+    moves
+}
+
+/// A new player with a game of exactly `limit` moves on their board of that day.
+pub fn play_long(hub: &Hub, day: u32, limit: usize) -> (Address, Vec<u8>) {
+    (0..20)
+        .map(|_| hub.player())
+        .map(|player| {
+            let seed = hub.arcade.board_seed(&hub.rules.address, &day, &player);
+            let moves = look_ahead(&seed.unwrap(), limit);
+            (player, moves)
+        })
+        .find(|(_, moves)| moves.len() == limit)
+        .expect("no board of 20 lasted long enough")
 }

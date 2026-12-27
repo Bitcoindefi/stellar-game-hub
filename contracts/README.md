@@ -91,8 +91,10 @@ What a rules contract has to get right:
 - **Reject moves that change nothing**, and moves after the end of the game.
 - **Put a limit on the moves**, and measure the longest run. A transaction has
   400 million instructions. `arcade` takes 16,384 bytes of moves at most.
-- **Keep it alive.** A contract that nobody uses gets archived. `rules-2048`
-  extends its own life in `replay`, and the first run of each day pays for it.
+- **Keep it alive, and small.** A contract that nobody uses gets archived, so
+  `rules-2048` extends its own life in `replay`. The rent of the code grows with
+  its number of instructions, so look at the size of the wasm. In `rules-2048`,
+  `opt-level = "s"` and one `#[inline(never)]` cut it by 40 %.
 - **Write the same rules twice.** The game that people play is usually not in
   Rust. Generate runs with it and replay them in the contract, as
   [`vectors/generate.mjs`](vectors/generate.mjs) does. Watch out for floating
@@ -109,8 +111,8 @@ top(rules, day)                               the 20 best of the day
 ```
 
 [`end-to-end/tests/your_game.rs`](end-to-end/tests/your_game.rs) does exactly
-this with Lights Out. Read `board_seed` once `open_day` is confirmed: the seed
-that its simulation shows is not the final one.
+this with Lights Out. `board_seed` returns nothing until the ledger after the one
+that opened the day, about 5 seconds later.
 
 ## Reference
 
@@ -118,7 +120,7 @@ that its simulation shows is not the final one.
 
 | Code | Name | Meaning |
 |---|---|---|
-| 1 | `DayNotOpen` | Nobody called `open_day` that day. |
+| 1 | `DayNotOpen` | The day has no seed: nobody called `open_day`, or it was in this same ledger. |
 | 2 | `DayClosed` | The day is over, and so is the first hour of the next one. |
 | 3 | `DayInFuture` | The day has not started. |
 | 4 | `RunTooLong` | More than 16,384 bytes of moves. |
@@ -139,32 +141,72 @@ older than yesterday, that streak is over.
 
 | Data | Kind | Life |
 |---|---|---|
-| Tables and runs of a day | temporary | 30 days after the last change, then deleted for good |
+| Tables and runs of a day | temporary | 30 days after the first run, then deleted for good |
 | Seed of a day | temporary | 32 days |
-| Profiles | persistent | 120 days after the last run, then archived until the next one |
-| The contracts | persistent | 30 days after the last use, then archived until the next one |
+| Profiles | persistent | 23 to 30 days after the last run, then archived |
+| The contracts | persistent | 90 days after `deploy-testnet.sh`, and never less than 6 after a day of use, then archived |
+
+Archived is not deleted. The next transaction that needs the entry brings it back
+as it was, and pays for it: no badge is ever lost.
 
 Lifetimes are counted in ledgers, at 5 seconds each.
 
-### What it costs
+### What it costs to run
 
 A whole `submit`, with both contracts compiled and the table full:
 
 | Moves | Instructions | Memory (bytes) | Written (bytes) |
 |---|---|---|---|
-| 200 | 2,532,117 | 2,437,993 | 3,296 |
-| 1,000 | 7,296,437 | 2,439,081 | 3,496 |
-| 2,000 | 13,561,455 | 2,439,353 | 3,744 |
-| 5,000 | 32,666,209 | 2,439,625 | 4,496 |
-| 8,000 | 52,069,876 | 2,439,897 | 5,244 |
+| 200 | 2,678,108 | 2,440,039 | 3,168 |
+| 1,000 | 7,953,918 | 2,441,127 | 3,368 |
+| 2,000 | 14,882,028 | 2,441,399 | 3,616 |
+| 5,000 | 35,995,790 | 2,441,671 | 4,368 |
+| 8,000 | 57,434,161 | 2,441,943 | 5,116 |
 
 The limits of a testnet transaction, for comparison: 400,000,000 instructions,
 41,943,040 bytes of memory and 132,096 bytes written. A test fails if the
-longest run goes over a quarter of the first two. The costs come from the test
-environment, which leaves out the check of the player's signature. To see them
-again: `cargo test -p end-to-end --test budget -- --nocapture`.
+longest run goes over a quarter of the first two.
 
-`arcade` is 8,815 bytes of wasm, and `rules-2048` 5,455.
+`arcade` is 8,701 bytes of wasm, and `rules-2048` 3,820.
+
+### What it costs in XLM
+
+Instructions are almost free. What costs is storage: the network charges rent for
+the size of what is stored and for how long.
+
+| Run | Testnet, 1,000 moves | Testnet, 8,000 | Mainnet ceiling, 1,000 | Mainnet ceiling, 8,000 |
+|---|---|---|---|---|
+| New player, first run of the day | 0.028 | 0.066 | 0.315 | 0.757 |
+| New player, the table already has others | 0.025 | 0.063 | 0.279 | 0.722 |
+| Known player, first run of the day | 0.018 | 0.057 | 0.200 | 0.643 |
+| Better run on the same day, twice as long | 0.004 | 0.024 | 0.033 | 0.254 |
+| Run that is not better | 0.001 | 0.003 | 0.002 | 0.007 |
+
+For the first case, with 1,000 moves on testnet, that is 0.0111 XLM for the run,
+0.0096 for the profile, 0.0055 for the table and 0.0014 for everything else,
+instructions included.
+
+Not in that table:
+
+- Opening a day costs 0.005 XLM.
+- Keeping the contracts alive costs 0.12 XLM a day: 0.08 for `arcade` and 0.04 for
+  `rules-2048`. `deploy-testnet.sh` pays for the first 90 days. If nobody buys more
+  time, from then on whoever opens the day and the first run of that day pay it.
+
+These are estimates. The tests send the transactions to the compiled contracts,
+look at how every ledger entry changed, and apply the formulas of the network
+(`soroban-env-host`) to those changes. The testnet prices were read from the
+network on December 27, 2026, when rent was at its minimum. The mainnet ones are
+the ones `soroban-sdk` 28.0.0 uses for its own estimates, with rent deliberately
+above the real price, so they are a ceiling. The size of the transaction is an
+estimate too, and what a passkey account does to check a signature is left out.
+A test fails if a run costs more than it should.
+
+To see all the numbers again:
+
+```sh
+cargo test -p end-to-end --test budget --test fee -- --nocapture
+```
 
 ## What it guarantees
 
@@ -187,10 +229,13 @@ again: `cargo test -p end-to-end --test budget -- --nocapture`.
 - **That one person is one player.** Accounts are free: someone can create many
   and use the one with the best board.
 - **That the seed of the day is beyond influence.** It comes from the network's
-  randomness, which a validator can bias. A contract can also call `open_day`,
-  look at the seed and make the transaction fail until it likes the result, if
-  nobody else opens the day first. None of this gives more than playing with
-  many accounts already does.
+  randomness, which depends on the set of transactions of a ledger. A validator
+  that puts that set together can bias it, and so could someone who guessed the
+  whole set in time, which takes a nearly empty network. What does not work is
+  drawing again until the seed is a good one: `open_day` returns nothing, and no
+  function gives the seed away in the ledger that drew it, when a contract could
+  still undo the draw. [`end-to-end/tests/seed.rs`](end-to-end/tests/seed.rs)
+  tries it.
 - **That a rules contract is honest.** Its author decides what a run is worth,
   and may have kept the power to upgrade it. Look at the code behind the address.
   The one in `rules-2048` cannot be upgraded.
@@ -229,7 +274,17 @@ scripts/deploy-testnet.sh <identity>
 ```
 
 `<identity>` is the name of a funded testnet key in the Stellar CLI. The script
-builds and deploys both contracts, checks their hashes on the network, writes the
+makes sure that it is talking to testnet, whatever the environment says. It builds and deploys both contracts, checks their hashes on the network, writes the
 addresses to `arcade.testnet.json` and opens the day. It stops before doing
 anything if that file already has addresses, or if there are uncommitted changes
 in `contracts/`.
+
+After a deployment:
+
+1. Commit `src/lib/stellar/arcade.testnet.json`.
+2. Publish the site. A push to `main` does it, and until then the live hub does
+   not know about the new contracts.
+3. Play and verify the first run in the Daily Challenge, and copy the hash of its
+   transaction.
+4. Run `pnpm verify:run <hash>`, which replays it on your computer and compares it
+   with what the contract stored.

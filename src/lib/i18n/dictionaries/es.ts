@@ -430,7 +430,7 @@ export const es = {
     profileBody: "Lo que el contrato sabe de vos en el Desafío diario.",
     profileBest: "Récord verificado",
     profileRuns: "Partidas verificadas",
-    profileEmpty: "No encontramos partidas verificadas de esta cuenta. Si hace más de 120 días que no jugás, tu historial está archivado y vuelve con la próxima que verifiques.",
+    profileEmpty: "No encontramos partidas verificadas de esta cuenta. Si hace más de 30 días que no jugás, tu historial está archivado y vuelve con la próxima que verifiques.",
     badges: "Logros verificados",
     badgeEarned: (tile: string) => `Llegaste a ${tile}`,
     badgeMissing: (tile: string) => `Todavía no llegaste a ${tile}`,
@@ -471,7 +471,7 @@ export const es = {
       failed: { title: "La verificación no salió", body: "La red no registró la partida. Podés volver a intentarlo." },
       fee_too_high: {
         title: "La comisión no es normal",
-        body: "La red pide más de 5 XLM por registrar esta partida, cuando suele costar menos de 1. No te pedimos la firma: probá más tarde.",
+        body: "La red pide más de 2 XLM por registrar esta partida, cuando suele costar menos de 0,1. No te pedimos la firma: probá más tarde.",
       },
       illegal: {
         title: "El contrato no aceptó la partida",

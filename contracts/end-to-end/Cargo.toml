@@ -13,5 +13,6 @@ doctest = false
 
 [dev-dependencies]
 serde_json = { workspace = true }
+soroban-env-host = { workspace = true }
 soroban-sdk = { workspace = true, features = ["testutils"] }
 verified-run = { workspace = true }

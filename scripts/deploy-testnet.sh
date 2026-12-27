@@ -36,15 +36,21 @@ for programa in stellar cargo git; do
   command -v "$programa" >/dev/null || falla "falta $programa"
 done
 
-# Estas variables le ganan a --network: con una olvidada en la terminal, el
-# despliegue iría a otra red.
-unset STELLAR_RPC_URL STELLAR_NETWORK_PASSPHRASE STELLAR_NETWORK STELLAR_ACCOUNT \
-  STELLAR_SIGN_WITH_KEY STELLAR_CONTRACT_ID STELLAR_SEND
-red=(--network testnet)
+# La CLI obedece variables de entorno, también las viejas que empiezan con
+# SOROBAN_, y le ganan a --network: con una olvidada en la terminal, el despliegue
+# iría a otra red. Se sacan todas, menos las que dicen dónde guarda sus archivos.
+for variable in $(compgen -e | grep -E '^(STELLAR|SOROBAN)_' | grep -Ev '_HOME$' || true); do
+  unset "$variable"
+done
+# Y la red va escrita en cada llamada, sin pasar por un nombre que la
+# configuración de la CLI pueda tener apuntando a otro lado.
+passphrase="Test SDF Network ; September 2015"
+red=(--rpc-url https://soroban-testnet.stellar.org --network-passphrase "$passphrase")
 
 # Se compara contra la lista de nombres, sin repetir lo que se escribió: si
 # alguien pega la clave en lugar del nombre, no tiene que quedar en la pantalla.
-stellar keys ls 2>/dev/null | grep -Fxq -- "$identidad" \
+identidades="$(stellar keys ls 2>/dev/null)"
+grep -Fxq -- "$identidad" <<< "$identidades" \
   || falla "esa identidad no está en \`stellar keys ls\`"
 
 if [ "$reemplazar" = no ] && grep -Eq '"arcade": "C[A-Z2-7]{55}"' "$salida"; then
@@ -54,6 +60,10 @@ fi
 # Lo que se despliega tiene que poder compararse con un commit del repo.
 [ -z "$(git -C "$raiz" status --porcelain -- contracts)" ] \
   || falla "hay cambios sin commitear en contracts/"
+
+contesta="$(stellar network info --output json "${red[@]}" 2>/dev/null || true)"
+grep -Fq "\"passphrase\":\"$passphrase\"" <<< "$contesta" \
+  || falla "el RPC no contesta, o no es el de testnet. No se desplegó nada"
 
 echo "Cuenta que despliega: $(stellar keys address "$identidad")"
 echo "Commit: $(git -C "$raiz" rev-parse HEAD)"
@@ -126,3 +136,14 @@ for codigo in "$arcade_hash" "$rules_2048_hash"; do
     --source-account "$identidad" "${red[@]}" >/dev/null \
     || echo "Aviso: no se pudo extender la vida del código $codigo" >&2
 done
+
+cat <<PASOS
+
+Lo que sigue:
+  1. git add ${salida#"$raiz"/} && git commit -m "Contratos desplegados en testnet"
+  2. Publicar el sitio: un push a main lo despliega. Hasta entonces el hub en vivo
+     no conoce estos contratos.
+  3. Jugar la primera partida en /es/desafio, verificarla y copiar el hash de la
+     transacción.
+  4. pnpm verify:run <hash>: la vuelve a jugar acá y la compara con el contrato.
+PASOS

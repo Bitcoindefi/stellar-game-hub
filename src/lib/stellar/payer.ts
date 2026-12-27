@@ -35,12 +35,13 @@ export type Relay = (payload: Payload) => Promise<RelayResult>;
 export const FEE = "1000";
 
 /**
- * Lo más que se acepta pagar por una transacción, en stroops: 5 XLM. El costo lo
+ * Lo más que se acepta pagar por una transacción, en stroops: 2 XLM. El costo lo
  * dice el servidor que simula, así que sin un tope podría poner cualquier número
- * en lo que firma la wallet. La primera partida de una cuenta ronda 1 XLM,
- * porque paga el alquiler de lo que se guarda; las demás cuestan mucho menos.
+ * en lo que firma la wallet. Una partida cuesta entre 0,03 y 0,07 XLM en testnet,
+ * y 0,76 con los precios más altos (contracts/README.md): el tope deja margen
+ * para que la red se encarezca y sigue siendo poco.
  */
-export const MAX_FEE = 50_000_000;
+export const MAX_FEE = 20_000_000;
 
 /** Una transacción simulada, armada y con su costo dentro del tope. */
 export function assembled(...[tx, simulation]: Parameters<typeof rpc.assembleTransaction>) {

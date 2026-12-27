@@ -514,11 +514,11 @@ describe("el tope de comisión", () => {
     return net;
   };
 
-  it("una primera partida, que ronda 1 XLM, pasa", async () => {
-    expect(await code(client(costing(12_000_000)).prepare(byWallet, submission))).toBe("sin error");
+  it("una partida pasa hasta con los precios más altos que se calcularon, 0,76 XLM", async () => {
+    expect(await code(client(costing(7_600_000)).prepare(byWallet, submission))).toBe("sin error");
   });
 
-  it("si la red pide más de 5 XLM no se llega a firmar, tampoco para abrir el día", async () => {
+  it("si la red pide más de 2 XLM no se llega a firmar, tampoco para abrir el día", async () => {
     const sign = signing();
     const arcade = client(costing(MAX_FEE), sign);
     expect(await code(arcade.prepare(byWallet, submission))).toBe("fee_too_high");
