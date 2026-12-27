@@ -1,0 +1,26 @@
+import type { Locale } from "@/lib/i18n/config";
+import manifest from "./trailers.json";
+
+/**
+ * Los tráilers de la tienda: pocos segundos de cada juego, jugados y grabados
+ * de verdad por `pnpm trailers` (scripts/record-trailers.ts), que también
+ * escribe `trailers.json`. Los archivos están en `public/trailers/<id>/`.
+ */
+export type Trailer = {
+  /** VP9, para casi todos. */
+  webm: string;
+  /** H.264, para el que no reproduzca webm. */
+  mp4: string;
+  /** El primer cuadro del video. */
+  poster: string;
+  seconds: number;
+  /** Qué se ve, para quien no lo puede ver. */
+  alt: Record<Locale, string>;
+};
+
+const trailers = manifest as Record<string, Trailer | undefined>;
+
+/** El tráiler de un juego, o null si todavía no tiene. */
+export function trailerOf(id: string): Trailer | null {
+  return Object.hasOwn(trailers, id) ? (trailers[id] ?? null) : null;
+}

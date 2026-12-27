@@ -1,0 +1,12 @@
+{
+  "2048": {
+    "webm": "/trailers/2048/trailer.webm",
+    "mp4": "/trailers/2048/trailer.mp4",
+    "poster": "/trailers/2048/poster.jpg",
+    "seconds": 15.4,
+    "alt": {
+      "es": "Un tablero de 2048 se llena de fichas hasta que dos de 1024 se funden en una de 2048. Cada jugada queda perforada en una cinta de papel, y con esa cinta la partida se vuelve a jugar sola.",
+      "en": "A 2048 board fills with tiles until two 1024s merge into a 2048. Every move is punched into a paper tape, and the tape plays the whole game back on its own."
+    }
+  }
+}

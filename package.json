@@ -9,6 +9,7 @@
     "lint": "eslint",
     "capture:screens": "tsx scripts/capture-screens.ts",
     "screens:manifest": "tsx scripts/build-screens-manifest.ts",
+    "trailers": "tsx scripts/record-trailers.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:fake-arcade",

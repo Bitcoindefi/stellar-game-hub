@@ -251,6 +251,11 @@ export const en: Dictionary = {
     unlockedOn: (date) => `Unlocked on ${date}`,
   },
 
+  trailers: {
+    play: "Watch the trailer",
+    pause: "Pause the trailer",
+  },
+
   play: {
     report: "Report",
     reportLabel: "Report this game or request its removal",
