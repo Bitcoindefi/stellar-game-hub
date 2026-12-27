@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Compila los contratos, los despliega en testnet, abre el día y anota las
-# direcciones en src/lib/stellar/arcade.testnet.json, que es de donde las lee el
-# hub.
+# Compila los contratos, los despliega en testnet, anota las direcciones en
+# src/lib/stellar/arcade.testnet.json, que es de donde las lee el hub, y abre el
+# día.
 #
 #   scripts/deploy-testnet.sh <identidad> [--reemplazar]
 #
@@ -94,10 +94,6 @@ rules_2048="$direccion" rules_2048_hash="$hash"
 desplegar arcade
 arcade="$direccion" arcade_hash="$hash"
 
-echo "Abriendo el día..."
-stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
-  --send=yes -- open_day
-
 cat > "$salida.nuevo" <<JSON
 {
   "network": "testnet",
@@ -108,7 +104,14 @@ cat > "$salida.nuevo" <<JSON
 }
 JSON
 mv "$salida.nuevo" "$salida"
-echo "Listo: ${salida#"$raiz"/}"
+echo "Direcciones anotadas en ${salida#"$raiz"/}"
+
+# Va después de anotar: si falla, los contratos ya desplegados no se pierden y
+# cualquiera puede abrir el día más tarde.
+echo "Abriendo el día..."
+stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
+  --send=yes -- open_day \
+  || falla "no se pudo abrir el día. Los contratos quedaron desplegados: falta llamar a open_day en $arcade"
 
 # Un contrato recién desplegado se archiva a los 7 días sin uso. Se estiran a 90
 # para que sigan a mano aunque nadie juegue. Si esto falla, el despliegue vale

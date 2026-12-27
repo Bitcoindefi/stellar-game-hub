@@ -3,7 +3,8 @@
 
 mod common;
 
-use common::{Hub, TODAY};
+use common::{pack, play_corner, Hub, TODAY};
+use soroban_sdk::testutils::Deployer as _;
 
 /// The example draws each board by pressing the cells that the first 25 bits of
 /// the seed say, so pressing them again is a solution.
@@ -41,4 +42,21 @@ fn a_new_game_gets_its_own_table() {
         &(presses.len() as u32),
     );
     assert!(copied.is_err());
+}
+
+/// 30 days of 17,280 ledgers, for the instance and the code of both contracts.
+#[test]
+fn a_run_keeps_the_contracts_alive() {
+    let hub = Hub::with("rules_2048");
+    hub.env.mock_all_auths();
+    let ana = hub.player();
+    let (moves, _) = play_corner(&hub.seed(&ana), 20);
+    let rules = &hub.rules.address;
+    hub.arcade
+        .submit(&ana, rules, &TODAY, &hub.bytes(&pack(&moves)), &20);
+    for contract in [rules, &hub.arcade.address] {
+        let deployer = hub.env.deployer();
+        assert_eq!(deployer.get_contract_instance_ttl(contract), 518_400);
+        assert_eq!(deployer.get_contract_code_ttl(contract), 518_400);
+    }
 }

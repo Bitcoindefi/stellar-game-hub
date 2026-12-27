@@ -15,6 +15,7 @@ const DAY_CLOSED: u32 = 2;
 const DAY_IN_FUTURE: u32 = 3;
 const RUN_TOO_LONG: u32 = 4;
 const RUN_REJECTED: u32 = 5;
+const BROKEN_RULES: u32 = 6;
 
 /// A hub, a player and the whole game that the player just finished.
 struct Table {
@@ -254,6 +255,18 @@ fn a_player_who_did_not_sign() {
     table.assert_untouched(ana);
     // The same run, signed.
     assert!(submit_signed_by(ana));
+}
+
+#[test]
+fn rules_that_are_not_rules() {
+    let table = Table::new();
+    let (hub, ana) = (&table.hub, &table.ana);
+    let bytes = hub.bytes(&pack(&table.moves));
+    // An address without a contract, and the arcade itself.
+    for rules in [&hub.player(), &hub.arcade.address] {
+        let answer = hub.arcade.try_submit(ana, rules, &TODAY, &bytes, &1);
+        assert_eq!(answer.unwrap_err().unwrap().get_code(), BROKEN_RULES);
+    }
 }
 
 /// The compiled contract against the rules compiled for this machine, on runs

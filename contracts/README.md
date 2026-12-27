@@ -91,6 +91,8 @@ What a rules contract has to get right:
 - **Reject moves that change nothing**, and moves after the end of the game.
 - **Put a limit on the moves**, and measure the longest run. A transaction has
   400 million instructions. `arcade` takes 16,384 bytes of moves at most.
+- **Keep it alive.** A contract that nobody uses gets archived. `rules-2048`
+  extends its own life in `replay`, and the first run of each day pays for it.
 - **Write the same rules twice.** The game that people play is usually not in
   Rust. Generate runs with it and replay them in the contract, as
   [`vectors/generate.mjs`](vectors/generate.mjs) does. Watch out for floating
@@ -227,6 +229,7 @@ scripts/deploy-testnet.sh <identity>
 ```
 
 `<identity>` is the name of a funded testnet key in the Stellar CLI. The script
-builds and deploys both contracts, checks their hashes on the network, opens the
-day and writes the addresses to `arcade.testnet.json`. It stops if there are
-addresses in that file already, or uncommitted changes in `contracts/`.
+builds and deploys both contracts, checks their hashes on the network, writes the
+addresses to `arcade.testnet.json` and opens the day. It stops before doing
+anything if that file already has addresses, or if there are uncommitted changes
+in `contracts/`.
