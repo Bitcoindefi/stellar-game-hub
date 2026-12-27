@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n";
 import { LANG_COOKIE, localePath, pickLocale, type Locale } from "@/lib/i18n/config";
 import { decideRoute, hubUrl } from "@/lib/routing";
 import { SITE_URL } from "@/lib/site";
+import { isPublished } from "@/lib/studio/published";
 import { removedGameIds } from "@/lib/takedowns/store";
 
 /**
@@ -35,6 +36,10 @@ import { removedGameIds } from "@/lib/takedowns/store";
  *    prerender parcial llega cuando el shell ya salió con status 200. Acá se
  *    corta antes: se reescribe a una ruta que no existe y Next responde su
  *    página 404 con status 404.
+ *
+ * 6. Juegos de la comunidad (`c-<nombre>`, ver src/lib/studio): no están en el
+ *    catálogo sino en un registro que cambia sin deploy. Su ficha y su launcher
+ *    son otras páginas, y acá se llega a ellas con la dirección de siempre.
  */
 const known = new Set(games.map((g) => g.id));
 const gamesHost = ORIGINS.gamesOrigin ? new URL(ORIGINS.gamesOrigin).host : null;
@@ -65,6 +70,7 @@ export async function proxy(request: NextRequest) {
     devGames: DEV_GAMES_ENABLED,
     known,
     isRemoved: async (id) => (await removedGameIds()).has(id),
+    isPublished,
   });
 
   switch (decision.kind) {
@@ -80,6 +86,8 @@ export async function proxy(request: NextRequest) {
       return goneResponse(decision.lang);
     case "unknown-game":
       return NextResponse.rewrite(new URL(`/${decision.lang}/_juego-inexistente`, request.url));
+    case "community":
+      return NextResponse.rewrite(new URL(`/${decision.lang}/comunidad/${decision.slug}${decision.page === "play" ? "/jugar" : ""}${search}`, request.url));
     case "pick-locale": {
       const locale = pickLocale({
         cookie: request.cookies.get(LANG_COOKIE)?.value,

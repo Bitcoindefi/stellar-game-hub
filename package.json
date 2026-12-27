@@ -18,7 +18,10 @@
     "check:games": "tsx scripts/check-games.ts",
     "check:ranking": "tsx scripts/check-ranking.ts",
     "takedown": "tsx scripts/takedown.ts",
-    "verify:run": "tsx scripts/verify-run.ts"
+    "verify:run": "tsx scripts/verify-run.ts",
+    "studio": "tsx scripts/studio.ts",
+    "verify:game": "tsx scripts/verify-game.ts",
+    "check:sandbox": "tsx scripts/check-sandbox.ts"
   },
   "dependencies": {
     "@cosmosapp/pay_sdk": "^2.5.0",

@@ -17,6 +17,9 @@ cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 - **Desafío diario** (`/desafio`): un tablero de 2048 por día y por cuenta. Al
   terminar, un contrato de Stellar vuelve a jugar la partida y calcula el
   puntaje (ver "Desafío diario").
+- **Juegos de la comunidad** (`/comunidad`, `/publicar`, `/estudio`): cualquiera
+  con una cuenta del hub sube su juego web y lo firma en Stellar. Se publica
+  cuando lo aprueba el dueño (ver "Juegos de la comunidad").
 - **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
   reinicio y pantalla completa.
 - **Cuenta**: entrás con una passkey (smart account, sin extensiones), con la
@@ -515,20 +518,21 @@ sesión del jugador.
   cualquiera de ellos puede leer y pisar el `localStorage` y el `IndexedDB`
   de los otros. No pueden ver nada del hub. Si hace falta aislarlos, la
   salida es un origen por juego (por ejemplo, un subdominio por juego en un
-  dominio aparte del hub), y eso queda para más adelante.
+  dominio aparte del hub), y eso queda para más adelante. Los juegos de la
+  comunidad no entran en esto: corren con origen opaco y no ven nada de nadie.
 
 Tiene que ser otro **sitio**, no sólo otro subdominio del mismo sitio.
 `vercel.app` está en la Public Suffix List, así que cada `*.vercel.app` es un
 sitio distinto: `sgh-juegos.vercel.app` y `stellargame.vercel.app` no
 comparten nada. Dos formas de armarlo (`sgh-juegos.vercel.app` se comporta
-como la primera: fuera de `/games/` y `/sdk/` redirige al hub):
+como la primera: fuera de `/games/`, `/community/` y `/sdk/` redirige al hub):
 
 1. **Un alias del mismo proyecto** (lo más simple). En Vercel, Settings ->
    Domains del proyecto del hub, sumar un dominio `*.vercel.app` libre (acá,
    `sgh-juegos.vercel.app`) y poner
    `NEXT_PUBLIC_GAMES_ORIGIN=https://sgh-juegos.vercel.app` en Production. Es
-   el mismo deploy con otro nombre. En ese dominio se sirven sólo `/games/`
-   y `/sdk/`: cualquier otra ruta, también `/api/*`, `/_next/*`, `sw.js`,
+   el mismo deploy con otro nombre. En ese dominio se sirven sólo `/games/`,
+   `/community/` y `/sdk/`: cualquier otra ruta, también `/api/*`, `/_next/*`, `sw.js`,
    `robots.txt` y el sitemap, redirige al hub con un 308. Lo hace
    `redirects()` de [`next.config.ts`](next.config.ts) con una regla por host
    (ver [`src/lib/routing.ts`](src/lib/routing.ts)), que corre antes del
@@ -641,6 +645,70 @@ mal. Sólo existe en desarrollo: un build de producción no lo incluye, y
 `pnpm check` termina revisándolo en los archivos ya compilados. Si 2048 no está
 habilitado, se juega con una página de prueba que habla el mismo protocolo
 (`public/games/_diario/`).
+
+## Juegos de la comunidad
+
+En `/publicar` un autor arrastra la carpeta de su juego (o un ZIP, o un HTML),
+completa la ficha viendo cómo queda, acepta las
+[reglas](src/lib/studio/rules.ts) y firma una vez. En `/estudio` ve en qué está
+cada uno, manda versiones nuevas y lo retira. Qué se firma, cómo se encierra el
+código, las amenazas y las cuentas del plan gratuito están en
+[`docs/community-games.md`](docs/community-games.md). El contrato, en
+[`docs/studio.md`](docs/studio.md).
+
+- **Quién es el autor** lo dice el contrato `studio`: el servidor lee de ahí la
+  huella del build y la de la ficha, y no acepta otra cosa. No hay usuarios ni
+  sesiones nuevas.
+- **Nada aparece en la tienda sin aprobación.** Mientras tanto lo ve sólo su autor,
+  con un enlace privado.
+- **Los archivos salen sólo del origen de juegos**, en `/community/<nombre>/<huella>/`,
+  con origen opaco y una CSP obligatoria. En el dominio del hub, 404.
+- Su id es `c-<nombre>`: `/es/games/c-<nombre>`, `/es/play/c-<nombre>`. El proxy
+  los lleva a sus páginas ([`routing.ts`](src/lib/routing.ts)).
+- **Apagada** mientras `studio` esté en `null` en
+  [`arcade.testnet.json`](src/lib/stellar/arcade.testnet.json) o falte
+  `NEXT_PUBLIC_GAMES_ORIGIN`. Y aunque esté prendida, arranca sin recibir juegos
+  hasta que el dueño la abre.
+
+### Revisar y publicar
+
+Con el mismo token que `pnpm takedown`. No hace falta un deploy: los cambios
+llegan en unos minutos.
+
+```sh
+export TAKEDOWN_BLOB_TOKEN=...
+pnpm studio open                       # empezar a recibir (close: dejar de recibir)
+pnpm studio list                       # qué espera, qué está publicado y las denuncias
+pnpm studio show <nombre>              # la ficha, los avisos del chequeo y el enlace para jugarlo
+pnpm studio check <nombre>             # un robot lo abre 20 segundos: errores, pedidos frenados, capturas
+pnpm studio approve <nombre> <huella>  # la huella del build que probaste
+pnpm studio reject <nombre> <huella> "motivo que va a leer el autor"
+pnpm studio off                        # apagar todos los de la comunidad (on: volver a prenderlos)
+pnpm takedown add c-<nombre> "aviso #7"  # dar de baja uno
+```
+
+`approve` pide la huella para que se publique lo que se probó y no una versión
+que el autor mandó después, y vuelve a leer el contrato antes de guardar.
+
+Para comprobar desde afuera que se sirve lo que firmó el autor:
+`pnpm verify:game <nombre>`.
+
+### Probarlo sin contrato
+
+El mismo modo simulado del Desafío diario, con el mismo cartel. Los paquetes y el
+contrato de mentira quedan en `.studio-local/`, y la revisión anda con `--local`:
+
+```sh
+NEXT_PUBLIC_SGH_FAKE_ARCADE=1 NEXT_PUBLIC_GAMES_ORIGIN=http://juegos.localhost:3000 pnpm dev
+# abrir http://localhost:3000/es/publicar y entrar como jugador de prueba
+pnpm studio --local list
+```
+
+En `/estudio` hay además un botón que simula la aprobación. Nada de esto entra en
+un build de producción: lo revisa `pnpm check`.
+
+`pnpm check:sandbox` prueba el encierro en un navegador de verdad, con un juego
+hostil que intenta robar y salir. Necesita Chromium (o `CAPTURE_EXECUTABLE`).
 
 ## Rankings
 

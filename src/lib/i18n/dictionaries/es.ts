@@ -1,3 +1,5 @@
+import { studioEs } from "./studio/es";
+
 /**
  * Textos de la interfaz en español (rioplatense, como el resto del proyecto).
  * Es el diccionario de referencia: `en.ts` tiene que tener las mismas claves.
@@ -952,6 +954,9 @@ export const es = {
     body: "No hay internet. Los juegos se cargan de la red cada vez que los abrís, también los que aloja el hub, así que necesitan conexión. Tu biblioteca y tu progreso siguen guardados en este dispositivo.",
     library: "Ver tu biblioteca",
   },
+
+  /* studio */
+  studio: studioEs,
 
   notFound: {
     metaTitle: "No encontramos esa página",

@@ -28,8 +28,32 @@ export type Achievement = {
  *  - "port": un juego open source que portamos a web nosotros.
  *  - "third-party": de otro estudio o autor, que corre desde su propio sitio.
  *  - "community": lo mandó su creador al hub.
+ *  - "community-build": lo subió su autor en /publicar, firmado con su cuenta.
+ *    No está en el catálogo: sale del registro (src/lib/studio) y corre con el
+ *    sandbox más estricto.
  */
-export type GameOrigin = "original" | "port" | "third-party" | "community";
+export type GameOrigin = "original" | "port" | "third-party" | "community" | "community-build";
+
+/** Lo que se sabe de un juego subido por su autor (`origin: "community-build"`). */
+export type CommunityInfo = {
+  slug: string;
+  /** La cuenta de Stellar que lo firmó. */
+  author: string;
+  /** Las huellas firmadas, en hexadecimal: la del build y la de la ficha. */
+  build: string;
+  meta: string;
+  version: number;
+  /** La transacción de la firma, si se pudo comprobar. */
+  tx: string | null;
+  players: "one" | "local" | "turns";
+  /** De dónde salen los gráficos, la música o el código de otros. */
+  credits: string | null;
+  /** Rutas o URLs, la primera es la portada. */
+  images: string[];
+  video: { url: string; type: string } | null;
+  /** Los textos en cada idioma que escribió el autor (ver `localize`). */
+  texts: Partial<Record<"es" | "en", Pick<GameText, "tagline" | "description" | "controls">>>;
+};
 
 export type ChainNetwork = "testnet" | "mainnet" | "sin confirmar";
 
@@ -195,6 +219,8 @@ export type GameManifest = {
   embeddable?: boolean;
   /** ISO. Si no se conoce, se omite y el juego va al final de "Nuevos". */
   releasedAt?: string;
+  /** Sólo en un juego de la comunidad: quién lo firmó y qué firmó. */
+  community?: CommunityInfo;
 };
 
 /** Los textos en inglés de un juego (ver i18n.ts). Los de la ficha van en español. */

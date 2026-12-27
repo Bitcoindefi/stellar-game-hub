@@ -1,4 +1,5 @@
 import type { Dictionary } from "./es";
+import { studioEn } from "./studio/en";
 
 /** Interface copy in English. Same keys as `es.ts`; TypeScript enforces it. */
 export const en: Dictionary = {
@@ -937,6 +938,9 @@ export const en: Dictionary = {
     body: "There's no internet connection. Games load from the network every time you open them, including the ones the hub hosts, so they need a connection. Your library and progress are still saved on this device.",
     library: "See your library",
   },
+
+  /* studio */
+  studio: studioEn,
 
   notFound: {
     metaTitle: "We couldn't find that page",

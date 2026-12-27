@@ -23,6 +23,7 @@ import { getGame } from "../src/lib/games/catalog";
 import { parseTakedownArgs, takedownToken, USAGE, type TakedownCommand } from "../src/lib/takedowns/cli";
 import { addNotice, addTakedown, DENYLIST_PATH, liftTakedown, type Denylist, type DenylistChange } from "../src/lib/takedowns/model";
 import { readDenylistBlob } from "../src/lib/takedowns/store";
+import { communitySlug } from "../src/lib/studio/ids";
 
 const ATTEMPTS = 4;
 
@@ -115,7 +116,8 @@ async function main() {
     show((await readDenylistBlob(token)).list);
     return;
   }
-  if (command.kind === "add" && !command.force && !getGame(command.id)) {
+  // Un juego de la comunidad (c-<nombre>) no está en el catálogo, pero se da de baja igual.
+  if (command.kind === "add" && !command.force && !getGame(command.id) && !communitySlug(command.id)) {
     console.error(`${command.id} no está en el catálogo. Si igual hay que darlo de baja, agregá --force.`);
     process.exit(2);
   }

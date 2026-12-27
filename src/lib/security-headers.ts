@@ -75,6 +75,8 @@ function connectSources(): string[] {
     stellar.friendbotUrl,
     passkeyConfig.relayerUrl,
     COSMOS_WALLET,
+    // Al mandar una versión nueva, la ficha vuelve a leer sus propias imágenes.
+    ORIGINS.gamesOrigin ?? undefined,
   ].map(origin);
   const fixed = [
     "https://*.stellar.org",
@@ -215,7 +217,7 @@ export function gamesSandboxRules(config: OriginConfig = ORIGINS) {
   ];
 }
 
-/** Lo que va en todas las respuestas. */
+/** Lo que va en todas las respuestas, menos en los archivos de la comunidad: esos traen los suyos, más estrictos (ver src/lib/studio/serve.ts), y Next no los reemplaza, los suma. */
 export const BASE_HEADERS: Header[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -225,10 +227,11 @@ export const BASE_HEADERS: Header[] = [
 /** Reglas para `headers()` de next.config.ts. */
 export function securityHeaderRules(opts: CspOptions = {}, config: OriginConfig = ORIGINS) {
   return [
-    { source: "/:path*", headers: BASE_HEADERS },
-    // Las páginas del hub: todo menos los builds alojados y el SDK.
+    { source: "/((?!community/).*)", headers: BASE_HEADERS },
+    // Las páginas del hub: todo menos los builds y el SDK. Los juegos de la
+    // comunidad llevan su propia CSP, obligatoria (ver src/lib/studio/serve.ts).
     {
-      source: "/((?!games/|sdk/).*)",
+      source: "/((?!games/|community/|sdk/).*)",
       headers: [
         { key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games, config), opts) },
         { key: "Reporting-Endpoints", value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` },

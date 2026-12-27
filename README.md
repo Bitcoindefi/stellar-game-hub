@@ -136,7 +136,30 @@ interface, a complete example game in one file
 contract has to get right. The contracts work for any game today. The hub's own
 screens, including the replay, only know 2048.
 
-**To the store.** A game keeps running on its own site and needs one entry:
+**To the store, from your browser.** Drop your game's folder in `/publicar`, fill
+in its page and sign it with your hub account. The signature goes to the
+[`studio` contract](docs/studio.md), someone at the hub plays the game, and then it
+is published. It runs with an opaque origin and can't reach your session, your
+wallet or other games. What is signed, how the code is contained and what can still
+go wrong are in [`docs/community-games.md`](docs/community-games.md). Check that a
+game is the one its author signed, without trusting this site:
+
+```sh
+pnpm verify:game <name>
+```
+
+The contract is on testnet. The owner opens and closes uploads with one command,
+and while they are closed `/publicar` says so. Nothing appears in the store until the
+owner approves it. Try all of it on your machine, review included, with the simulated
+mode:
+
+```sh
+NEXT_PUBLIC_SGH_FAKE_ARCADE=1 NEXT_PUBLIC_GAMES_ORIGIN=http://juegos.localhost:3000 pnpm dev
+# then open http://localhost:3000/en/publicar
+```
+
+**To the store, with a pull request.** A game keeps running on its own site and
+needs one entry:
 
 1. Add its manifest to
    [`src/lib/games/ecosystem.ts`](src/lib/games/ecosystem.ts): URL, title,
@@ -181,6 +204,7 @@ the browser. It had no contract of its own. This was built during the hackathon:
 | `pnpm verify:run` | [`scripts/verify-run.ts`](scripts/verify-run.ts) |
 | 8 open source games and 3 web ports, with a reproducible importer | [`ports/`](ports) |
 | Games and Web3 split into two sections, with a notice before playing | [`src/lib/games`](src/lib/games) |
+| Community games: publishing, review, isolation and `pnpm verify:game` | [`src/lib/studio`](src/lib/studio), [`src/components/studio`](src/components/studio) |
 | Isolation of hosted games, and removals without a new deploy | [`src/lib/games/frame-policy.ts`](src/lib/games/frame-policy.ts) |
 
 ## Not finished
@@ -193,6 +217,8 @@ the browser. It had no contract of its own. This was built during the hackathon:
   hub has a relayer, fees are paid by a throwaway account that the browser
   creates and funds with Friendbot. That only works on testnet.
 - Whoever has many accounts gets many boards, and can keep the luckiest one.
+- Nobody has uploaded a community game to the live site: that part has run only in
+  the simulated mode, and its rules are a draft.
 - The contracts have not been audited. Nothing here has been tested on many
   phones, or in Safari or Firefox.
 
