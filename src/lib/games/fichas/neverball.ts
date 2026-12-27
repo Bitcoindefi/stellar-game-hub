@@ -7,7 +7,7 @@ export const game: GameManifest = {
   title: "Neverball",
   tagline: "Incliná el piso y llevá la bola hasta la meta.",
   description:
-    "No movés la bola: inclinás el nivel entero. Juntá monedas para abrir la salida y llegá antes de que se acabe el tiempo, sin caerte por los bordes. Trae 75 niveles en 3D, en tres conjuntos: Easy, Medium y Hard. También está Neverputt, un minigolf de 18 hoyos. Es el build web oficial del proyecto Neverball, con los niveles compilados por el hub.",
+    "No movés la bola: inclinás el nivel entero. Juntá monedas para abrir la salida y llegá antes de que se acabe el tiempo, sin caerte por los bordes. Trae 75 niveles en 3D, en tres conjuntos: Easy, Medium y Hard. Cada conjunto arranca en su primer nivel, y los demás se abren a medida que ganás. También está Neverputt, un minigolf de 18 hoyos. Es el build web oficial del proyecto Neverball, con los niveles compilados por el hub.",
   genres: ["Arcade", "Puzzle"],
   entry: "/games/neverball/index.html",
   controls: "Mouse para inclinar el piso; en el celular, deslizá el dedo. Clic o toque en los menús, Escape para pausar.",
@@ -45,7 +45,7 @@ export const en: GameText = {
   codeLicenseNote:
     "Neverball is GPL-2.0-or-later, but share/ease.c is GPLv3: the build the hub serves includes it, so it is distributed under the GPLv3.",
   description:
-    "You don't move the ball: you tilt the whole level. Collect coins to open the exit and get there before time runs out, without falling off the edges. It comes with 75 3D levels, in three sets: Easy, Medium and Hard. There's also Neverputt, an 18-hole minigolf course. It's the official web build of the Neverball project, with the levels compiled by the hub.",
+    "You don't move the ball: you tilt the whole level. Collect coins to open the exit and get there before time runs out, without falling off the edges. It comes with 75 3D levels, in three sets: Easy, Medium and Hard. Each set starts at its first level, and the rest open as you win. There's also Neverputt, an 18-hole minigolf course. It's the official web build of the Neverball project, with the levels compiled by the hub.",
   controls: "Mouse to tilt the floor; on a phone, swipe. Click or tap in the menus, Escape to pause.",
 };
 
