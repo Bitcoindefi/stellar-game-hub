@@ -23,8 +23,9 @@ const IN_VIEW = 0.6;
  * El video se baja recién cuando va a verse. Con movimiento reducido o ahorro
  * de datos ninguno arranca solo: "hover" no hace nada y "view" se comporta
  * como "click". Si el juego no tiene tráiler, o el video falla, queda su
- * captura. Con `still={false}` esa imagen la pone el padre, abajo. `files` es
- * para un video que no está en trailers.json, como el de la comunidad.
+ * captura, sin botón. Si tampoco tiene captura, no pone nada. Con
+ * `still={false}` esa imagen la pone el padre, abajo. `files` es para un video
+ * que no está en trailers.json, como el de la comunidad.
  */
 export function Trailer({
   id,
@@ -41,6 +42,7 @@ export function Trailer({
 }) {
   const trailer = files ?? trailerOf(id);
   if (mode === "hover") return trailer && <HoverTrailer trailer={trailer} className={className} />;
+  if (!trailer && !(still && getScreens(id).wide[0])) return null;
   return <StageTrailer id={id} trailer={trailer} auto={mode === "view"} withStill={still} className={className} />;
 }
 
@@ -163,6 +165,7 @@ function StageTrailer({ id, trailer, auto, withStill, className }: { id: string;
           aria-label={alt}
           onPlaying={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"
         >
           <Sources trailer={trailer} onError={() => setFailed(true)} />
