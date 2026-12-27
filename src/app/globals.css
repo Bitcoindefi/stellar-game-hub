@@ -312,8 +312,8 @@ dialog::backdrop {
       border-color var(--tap-fast) var(--ease-out),
       color var(--tap-fast) var(--ease-out);
   }
-  a.tag:hover,
-  button.tag:hover {
+  a.tag:not([aria-current="page"]):hover,
+  button.tag:not([aria-pressed="true"]):hover {
     border-color: var(--line-strong);
     color: var(--text);
   }

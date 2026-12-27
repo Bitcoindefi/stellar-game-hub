@@ -19,7 +19,8 @@
  * onInit se llama por segunda vez.
  *
  *   StellarHub.submitRun({ day, moves, count, score })  // la partida entera, al terminar
- *   StellarHub.onVerified(({ day, count, score }) => ...)  // el contrato confirmó esa partida
+ *   StellarHub.onVerified(({ day, count, score, simulated }) => ...)  // el contrato confirmó esa partida
+ *                                       // (con simulated en true, no: es el modo de desarrollo del hub)
  *
  * Los datos del jugador llegan de dos formas, según cómo corre el juego:
  *  - Con origen propio, el hub los manda por postMessage sólo a ese origen.
@@ -83,7 +84,7 @@
   function receive(data) {
     if (!data) return;
     if (data.type === "sgh:verified" && Number.isInteger(data.day) && Number.isInteger(data.count) && Number.isFinite(data.score)) {
-      call(verifiedHandlers, { day: data.day, count: data.count, score: data.score });
+      call(verifiedHandlers, { day: data.day, count: data.count, score: data.score, simulated: data.simulated === true });
       return;
     }
     if (data.type !== "sgh:init" || !counts(data)) return;

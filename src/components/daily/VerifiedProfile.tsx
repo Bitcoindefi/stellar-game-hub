@@ -6,6 +6,7 @@ import { Link } from "@/components/i18n/Link";
 import { dayOf, liveStreak } from "@/lib/daily/days";
 import { BADGE_TILES, dailyGame } from "@/lib/daily/game";
 import { rememberProfile } from "@/lib/daily/profile-cache";
+import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 import { useArcadeQuery, useNow } from "./useDaily";
 
 /** Lo que el contrato sabe del jugador: récord, racha y logros. Apagado el Desafío diario, no aparece. */
@@ -23,9 +24,9 @@ export function VerifiedProfile({ address }: { address: string }) {
   return (
     <section aria-labelledby="perfil-verificado" className="mt-10">
       <h2 id="perfil-verificado" className="heading text-xl">
-        {t.profileTitle}
+        {FAKE_ARCADE ? t.simProfileTitle : t.profileTitle}
       </h2>
-      <p className="mt-1 text-sm text-muted">{t.profileBody}</p>
+      <p className="mt-1 text-sm text-muted">{FAKE_ARCADE ? t.simProfileBody : t.profileBody}</p>
 
       {error ? (
         <div role="alert" className="mt-4">

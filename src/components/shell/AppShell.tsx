@@ -76,11 +76,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ],
     },
   ];
-  const mobile = [
+  // `short`: la etiqueta de abajo del ícono, si el nombre entero no entra.
+  const mobile: { href: string; label: string; short?: string; icon: () => React.ReactNode; on: boolean }[] = [
     { href: "/", label: t.nav.discover, icon: IconStore, on: active === "/" || active === "/desafio" },
     { href: "/explorar", label: t.nav.browse, icon: IconSearch, on: active === "/explorar" },
     { href: "/library", label: t.nav.library, icon: IconLibrary, on: active === "/library" },
-    { href: "/ranking", label: t.nav.ranking, icon: IconRanking, on: active === "/ranking" },
+    { href: "/ranking", label: t.nav.ranking, short: t.nav.rankingShort, icon: IconRanking, on: active === "/ranking" },
     { href: "/web3", label: t.nav.groupWeb3, icon: IconChain, on: inWeb3 },
     { href: "/profile", label: t.nav.profile, icon: IconProfile, on: active === "/profile" },
   ];
@@ -212,15 +213,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav aria-label={t.nav.sections} className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-bg md:hidden">
-        {mobile.map(({ href, label, icon: Icon, on }) => (
+        {mobile.map(({ href, label, short, icon: Icon, on }) => (
           <Link
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
+            aria-label={short ? label : undefined}
             className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.625rem] ${on ? "text-text" : "text-faint"}`}
           >
             <Icon />
-            <span className="max-w-full truncate px-0.5">{label}</span>
+            <span className="max-w-full truncate px-0.5">{short ?? label}</span>
           </Link>
         ))}
       </nav>

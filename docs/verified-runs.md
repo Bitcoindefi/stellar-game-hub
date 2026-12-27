@@ -132,7 +132,8 @@ replay: { seed: string; moves: string; count: number; player: string } | null
 // moves: the packed bytes in base64url, without padding
 
 // Hub to game, once the contract confirmed that run. Only for showing it.
-{ type: "sgh:verified", day: number, count: number, score: number }
+{ type: "sgh:verified", day: number, count: number, score: number, simulated?: true }
+// simulated: only in development, with the fake arcade. No contract confirmed it.
 ```
 
 The hub never trusts the score in `sgh:run`. It replays the run before asking

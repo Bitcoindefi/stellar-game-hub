@@ -164,7 +164,7 @@ function DealtGame({
   const panel = useRef<HTMLElement>(null);
   const confirmed = run?.state === "verified" ? (run.receipt?.score ?? run.score) : null;
   const count = run?.count ?? 0;
-  const verified = useMemo(() => (confirmed === null ? null : { type: "sgh:verified" as const, day, count, score: confirmed }), [confirmed, count, day]);
+  const verified = useMemo(() => (confirmed === null ? null : { type: "sgh:verified" as const, day, count, score: confirmed, ...(FAKE_ARCADE ? { simulated: true as const } : {}) }), [confirmed, count, day]);
   // Hay una firma o un envío en curso: el panel no cambia de partida hasta que termine.
   const busy = useRef(false);
   const onBusy = useCallback((value: boolean) => {

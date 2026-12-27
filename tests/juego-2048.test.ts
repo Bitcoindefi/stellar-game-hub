@@ -72,7 +72,7 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
 
   const sent = { runs: [] as RunMessage[], achievements: [] as string[], over: [] as number[], records: [] as number[], live: [] as number[] };
   let answer: (init: Init) => void = () => {};
-  let confirm: (run: { day: number; count: number; score: number }) => void = () => {};
+  let confirm: (run: { day: number; count: number; score: number; simulated?: boolean }) => void = () => {};
   Object.assign(window, {
     // Sin animaciones, así todo pasa en el momento.
     matchMedia: () => ({ matches: true }),
@@ -112,7 +112,7 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
     text: (selector: string) => $(selector).textContent!.trim(),
     play: (moves: number[]) => moves.forEach((d) => press(KEYS[d])),
     answer: (late: Init) => answer(late),
-    confirm: (day: number, count: number, score: number) => confirm({ day, count, score }),
+    confirm: (day: number, count: number, score: number, simulated = false) => confirm({ day, count, score, simulated }),
     mode: () => $("#app").dataset.mode,
     storage: () => Object.fromEntries(Object.entries({ ...window.localStorage }).map(([k, v]) => [k, String(v)])),
   };
@@ -496,6 +496,18 @@ describe("cuando el contrato confirma la partida", () => {
       expect(page.text("#sheet-stamp")).toBe("Verificada");
       expect(page.text("#sheet-lead")).toBe("El contrato dice lo mismo.");
       expect(page.problems).toEqual([]);
+    });
+  });
+
+  it("en el modo simulado del hub no dice que la confirmó un contrato", () => {
+    const { moves, score } = wholeGame(SEED);
+    const page = open();
+    page.play(moves);
+    vi.useRealTimers();
+    return vi.waitFor(() => expect(page.text("#sheet-stamp")).toBe("Para verificar"), 3000).then(() => {
+      page.confirm(DAY, moves.length, score, true);
+      expect(page.text("#sheet-stamp")).toBe("Simulada");
+      expect(page.text("#sheet-lead")).toBe("Acá no hubo ningún contrato.");
     });
   });
 });

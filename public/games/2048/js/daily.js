@@ -242,12 +242,19 @@
       this.showEnd(run.end === "stopped" ? 0 : 700);
     }
 
+    /** Lo que dice el ticket de una partida confirmada. En el modo de desarrollo del hub no hay contrato, y se dice. */
+    confirmedText() {
+      return this.run.verified === "simulated"
+        ? { stamp: t.simulated, lead: t.simulatedLead, body: t.simulatedNext, good: true }
+        : { stamp: t.verified, lead: t.verifiedLead, body: t.verifiedNext, good: true };
+    }
+
     /** El hub avisa que el contrato confirmó una partida. Si es la que está en pantalla, el ticket lo dice. */
-    confirm({ day, count, score }) {
+    confirm({ day, count, score, simulated }) {
       const { run } = this;
       if (!this.official || !run?.end || run.verified || run.day !== day || run.moves.length !== count || run.score !== score) return;
-      run.verified = true;
-      if (this.active) this.app.ui.stamp({ stamp: t.verified, lead: t.verifiedLead, body: t.verifiedNext, good: true });
+      run.verified = simulated ? "simulated" : "contract";
+      if (this.active) this.app.ui.stamp(this.confirmedText());
     }
 
     showEnd(delay) {
@@ -255,10 +262,7 @@
       const result = this.official
         ? {
             title: { over: t.endOver, stopped: t.endStopped, limit: t.endLimit }[run.end],
-            stamp: run.verified ? t.verified : t.toVerify,
-            lead: run.verified ? t.verifiedLead : t.verifyLead,
-            body: run.verified ? t.verifiedNext : t.verifyNext,
-            good: run.verified,
+            ...(run.verified ? this.confirmedText() : { stamp: t.toVerify, lead: t.verifyLead, body: t.verifyNext, good: false }),
           }
         : { title: t.practiceOver, stamp: t.practiceStamp, body: t.practiceOverBody };
       app.ui.openSheet({

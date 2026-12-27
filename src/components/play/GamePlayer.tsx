@@ -577,19 +577,18 @@ export function GamePlayer({
           </>
         )}
         {children}
-      </div>
-
-      {/* Con el panel abierto, los avisos van sobre el juego: en un celular, arriba. Nunca tapan los botones del panel. */}
-      <div
-        aria-live="polite"
-        className={`pointer-events-none fixed inset-x-4 z-50 flex flex-col items-end gap-2 ${aside ? "max-sm:top-16 sm:bottom-4 sm:right-[24rem]" : "bottom-4"}`}
-      >
-        {toasts.map((item) => (
-          <div key={item.id} className="animate-toast rounded-(--radius-screen) border border-line bg-surface-2 px-4 py-3">
-            <p className="text-[0.8125rem] text-muted">{item.title}</p>
-            <p className="font-medium">{item.body}</p>
-          </div>
-        ))}
+        {/* Con el panel abierto, los avisos van arriba y sobre el juego: no tapan ni los botones del panel ni el resultado. */}
+        <div
+          aria-live="polite"
+          className={`pointer-events-none absolute inset-x-4 z-50 flex flex-col items-end gap-2 ${aside ? "top-4 sm:right-[24rem]" : "bottom-4"}`}
+        >
+          {toasts.map((item) => (
+            <div key={item.id} className="animate-toast rounded-(--radius-screen) border border-line bg-surface-2 px-4 py-3">
+              <p className="text-[0.8125rem] text-muted">{item.title}</p>
+              <p className="font-medium">{item.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

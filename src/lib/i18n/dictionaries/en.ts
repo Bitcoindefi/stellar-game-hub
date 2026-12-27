@@ -33,6 +33,7 @@ export const en: Dictionary = {
     models: "3D models",
     resources: "Resources",
     ranking: "Leaderboards",
+    rankingShort: "Scores",
     groupGames: "Games",
     groupWeb3: "Web3",
     stellar: "Stellar",
@@ -425,6 +426,10 @@ export const en: Dictionary = {
 
     simulated: "Simulated: there is no contract behind this and nothing is sent to Stellar.",
     simulatedTag: "Simulated, no contract",
+    simReadyBody: "This browser worked out your score. On testnet a contract would work it out, playing your moves again one by one.",
+    simProfileTitle: "Simulated verification",
+    simProfileBody: "What the Daily Challenge simulator remembers until you reload the page.",
+    simRankingHow: "A simulator made this leaderboard in your browser. The players are made up.",
     simVerify: "Simulate the verification",
     simSign: "In the simulation nothing is signed and nothing is paid.",
     simSigningTitle: "Simulating the signature",

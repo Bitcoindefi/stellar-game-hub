@@ -34,10 +34,11 @@ export type RunMessage = { type: "sgh:run"; day: number; moves: string; count: n
 /**
  * El hub le avisa al juego que el contrato confirmó la partida que mandó, con
  * el puntaje que calculó. `count` son sus jugadas: con el puntaje solo, dos
- * partidas del mismo día se podrían confundir. Es sólo para mostrarlo: el juego
- * no decide nada con esto.
+ * partidas del mismo día se podrían confundir. `simulated` va sólo con el arcade
+ * falso: ahí no la confirmó ningún contrato, y el juego lo tiene que decir. Es
+ * sólo para mostrarlo: el juego no decide nada con esto.
  */
-export type VerifiedMessage = { type: "sgh:verified"; day: number; count: number; score: number };
+export type VerifiedMessage = { type: "sgh:verified"; day: number; count: number; score: number; simulated?: true };
 
 /** El tablero del día de un jugador, adentro de "sgh:init". */
 export type DailyInit = { day: number; seed: string; closesAt: number };

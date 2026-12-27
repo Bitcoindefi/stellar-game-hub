@@ -12,6 +12,7 @@ import { GameIcon, GameRows } from "@/components/games/GameCard";
 import { dayOf } from "@/lib/daily/days";
 import { dailyGame } from "@/lib/daily/game";
 import { genreLabel } from "@/lib/games/i18n";
+import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 import { gamesInScope, parseScope, rankedGames, rankingGenres, scopeQuery, type RankingScope } from "@/lib/rankings/scope";
 import { Leaderboard } from "./Leaderboard";
 
@@ -78,7 +79,7 @@ export function RankingBrowser() {
       <nav aria-label={t.choose} className="flex flex-col gap-5">
         {dailyGame && (
           <ScopeList
-            label={dict.daily.rankingGroup}
+            label={FAKE_ARCADE ? dict.daily.simulatedTag : dict.daily.rankingGroup}
             items={[{ key: "verificado", href: "/ranking?verificado=1", label: dict.daily.rankingItem(dailyGame.title), active: verified }]}
           />
         )}
@@ -163,7 +164,7 @@ function VerifiedRanking() {
           <h2 id="ranking-title" className="heading text-xl">
             {t.name}
           </h2>
-          <p className="mt-0.5 text-sm text-muted">{t.rankingHow}</p>
+          <p className="mt-0.5 text-sm text-muted">{FAKE_ARCADE ? t.simRankingHow : t.rankingHow}</p>
         </div>
         <Link href="/desafio/jugar" aria-label={t.playToday} className="btn btn-get ml-auto shrink-0">
           {play}

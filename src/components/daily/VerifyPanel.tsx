@@ -166,6 +166,7 @@ function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title:
   const place = state.step === "verified" ? (state.receipt.bestToday ? t.verifiedBest : t.verifiedNotBest) : "";
   if (FAKE_ARCADE) {
     // Sin contrato detrás, los textos no pueden decir que lo hay.
+    if (state.step === "preparing" || state.step === "ready") return { title: t.readyTitle, body: t.simReadyBody };
     if (state.step === "signing") return { title: t.simSigningTitle, body: t.simSign };
     if (state.step === "replaying") return { title: t.simReplayingTitle, body: t.simReplayingBody };
     if (state.step === "verified") return { title: t.simVerifiedTitle, body: `${t.simVerifiedBody} ${place}` };

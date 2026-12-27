@@ -35,6 +35,8 @@ export const es = {
     models: "Modelos 3D",
     resources: "Recursos",
     ranking: "Ranking",
+    /** En la barra de abajo del celular, donde entran unas diez letras. */
+    rankingShort: "Ranking",
     groupGames: "Juegos",
     groupWeb3: "Web3",
     stellar: "Stellar",
@@ -437,6 +439,10 @@ export const es = {
     // Con el arcade falso (desarrollo): nada de esto puede sonar a que hay un contrato.
     simulated: "Simulado: acá no hay un contrato detrás y no se manda nada a Stellar.",
     simulatedTag: "Simulado, sin contrato",
+    simReadyBody: "Tu puntaje lo calculó este navegador. En testnet lo calcularía un contrato, volviendo a jugar tus jugadas una por una.",
+    simProfileTitle: "Verificación simulada",
+    simProfileBody: "Lo que recuerda el simulador del Desafío diario hasta que recargues la página.",
+    simRankingHow: "Un simulador armó esta tabla en tu navegador. Los jugadores son inventados.",
     simVerify: "Simular la verificación",
     simSign: "En la simulación no se firma ni se paga nada.",
     simSigningTitle: "Simulando la firma",
