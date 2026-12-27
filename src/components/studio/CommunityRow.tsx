@@ -31,9 +31,7 @@ export function CommunityRow({ games }: { games: GameManifest[] }) {
   return (
     <section className="mt-14 md:mt-20">
       <SectionHeader title={t.title} subtitle={t.subtitle} href="/comunidad" hrefLabel={t.all} />
-      <div>
-        <CommunityList games={games.slice(0, 6)} />
-      </div>
+      <CommunityList games={games.slice(0, 6)} />
       <p className="mt-4 text-sm">
         <Link href="/publicar" className="link">
           {t.publish}
