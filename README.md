@@ -63,7 +63,17 @@ have not been audited.
 
 ## On Stellar testnet
 
-<!-- DESPLIEGUE -->
+**Not deployed yet.** The contracts are finished and tested, but they are not on
+testnet, so the Daily Challenge is switched off on the live site. The addresses
+will be in
+[`src/lib/stellar/arcade.testnet.json`](src/lib/stellar/arcade.testnet.json).
+
+To see every screen before that, run the hub against an in-memory stand-in for
+the contract. It never ships in production builds:
+
+```sh
+NEXT_PUBLIC_SGH_FAKE_ARCADE=1 pnpm dev
+```
 
 Check any run without trusting this site. This downloads the transaction,
 replays the game on your computer and compares the result with what the contract
@@ -146,9 +156,9 @@ was built during the hackathon:
 - One game has verified scores: 2048. The other rankings are still reported by
   the browser, and the site says so.
 - Testnet only. If the network is reset, tables and badges are lost.
-- Fees are paid by a public testnet relayer or, when it refuses, by a throwaway
-  account that the browser creates and funds with Friendbot. Mainnet would need a
-  relayer of our own.
+- The public testnet relayer only accepts requests from its own site. Until the
+  hub has a relayer, fees are paid by a throwaway account that the browser
+  creates and funds with Friendbot. That only works on testnet.
 - Contracts have not been audited.
 - Neither the contracts nor the passkey flow have been tested on many phones.
 
