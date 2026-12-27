@@ -55,6 +55,7 @@
 
     practiceGuest: "Es una práctica: no se verifica. Entrá al hub con tu cuenta para jugar tu tablero de hoy.",
     practiceNone: "Es una práctica: no se verifica. Tu tablero de hoy se abre desde Desafío diario, en el hub.",
+    practiceReady: "Es una práctica: no se verifica. Tu tablero de hoy ya está listo.",
     practiceOutside: "Es una práctica: no se verifica. El tablero de hoy se juega desde Stellar Game Hub.",
     practiceNew: "Tablero nuevo",
     practiceOver: "Fin de la práctica",
@@ -141,6 +142,7 @@
 
     practiceGuest: "This is practice: it won't be verified. Sign in to the hub to play your board for today.",
     practiceNone: "This is practice: it won't be verified. Open Daily Challenge in the hub to get today's board.",
+    practiceReady: "This is practice: it won't be verified. Your board for today is ready.",
     practiceOutside: "This is practice: it won't be verified. Today's board is played from Stellar Game Hub.",
     practiceNew: "New board",
     practiceOver: "End of practice",

@@ -362,6 +362,11 @@ describe("la práctica", () => {
       app.play([2, 3, 0, 1]);
       expect(Number(app.text("#moves"))).toBeGreaterThan(Number(moves));
       expect(app.sent.runs).toEqual([]);
+      // Y puede pasar al de hoy cuando quiera.
+      expect(app.text("#note")).toMatch(/Tu tablero de hoy ya está listo/);
+      app.click("Jugar el de hoy");
+      expect(app.text("#moves")).toBe("0");
+      expect(app.text("#note")).toMatch(/Este tablero es sólo tuyo/);
     });
 
     it("un clásico empezado tampoco se corta, y queda guardado si pasa al desafío", () => {

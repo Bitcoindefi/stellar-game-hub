@@ -413,6 +413,7 @@ dd {
   width: 7px;
   height: 5px;
   background: var(--stock);
+  opacity: 0;
 }
 
 /* Los colores de la cartulina. Del 2 al 64, la escala cálida del original. */
@@ -668,11 +669,10 @@ dd {
   outline: none;
 }
 
-/* El sello de tinta del ticket. */
+/* El sello de tinta del ticket. Flota: un título o un puntaje largo le hace lugar. */
 .stamp {
-  position: absolute;
-  top: 34px;
-  right: 20px;
+  float: right;
+  margin: -6px 0 4px 14px;
   padding: 5px 9px 4px;
   border: 3px solid #b3321c;
   border-radius: 4px;
@@ -801,9 +801,7 @@ dd {
   }
 
   .stamp {
-    top: 48px;
-    right: 34px;
-    font-size: 21px;
+    font-size: 19px;
   }
 
   .sheet-score {
@@ -867,8 +865,6 @@ dd {
   }
 
   .stamp {
-    top: 26px;
-    right: 16px;
     font-size: 14px;
   }
 
@@ -889,6 +885,16 @@ dd {
 
   .sheet-actions {
     margin-top: 8px;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 300px) {
+  .ticket {
+    padding-top: 20px;
+  }
+
+  .sheet-facts {
+    display: none;
   }
 }
 

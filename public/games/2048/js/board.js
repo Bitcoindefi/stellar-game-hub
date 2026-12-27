@@ -178,7 +178,7 @@
             { transform: `translate(${x * 0.6}%, ${-up * 2}%) rotate(${turn / 2}deg)`, opacity: 1, offset: 0.35, easing: "cubic-bezier(0.5, 0, 0.8, 0.5)" },
             { transform: `translate(${x}%, ${420 + Math.random() * 200}%) rotate(${turn}deg)`, opacity: 0 },
           ],
-          { duration: 620 + Math.random() * 200, delay, fill: "backwards" },
+          { duration: 620 + Math.random() * 200, delay },
         );
         flight.onfinish = () => holder.remove();
       }

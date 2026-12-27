@@ -61,6 +61,7 @@
       app.ui.closeSheet();
       app.ui.setActions([exit]);
       app.ui.setNote(source.title);
+      byId("player").hidden = !playback;
       if (!playback) {
         app.board.show(new Uint8Array(16));
         app.tape.set([], 0);

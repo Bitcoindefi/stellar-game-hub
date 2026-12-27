@@ -19,6 +19,9 @@
   const HEAD_SIZE = 26;
   const ADVANCE_MS = 130;
 
+  /** Lo más angosta que puede ser una marca de la tira, en px. */
+  const MIN_MARK = 1.1;
+
   /** En qué pista va cada dirección (0 arriba, 1 derecha, 2 abajo, 3 izquierda). */
   const TRACK = { vertical: [1, 3, 2, 0], horizontal: [0, 2, 3, 1] };
 
@@ -151,12 +154,27 @@
     if (!context || !canvas.clientWidth || moves.length === 0) return;
     const { width, height } = fit(canvas, context);
     const each = width / moves.length;
-    const mark = Math.max(each * 0.72, 0.8);
     const lane = height / 4;
-    for (let i = 0; i < moves.length; i++) {
-      context.fillStyle = i < at ? colors.on : colors.off;
-      context.fillRect(i * each, TRACK.horizontal[moves[i]] * lane + lane * 0.14, Math.min(mark, 14), lane * 0.72);
+    const mark = (index, track, size) => {
+      context.fillStyle = index < at ? colors.on : colors.off;
+      context.fillRect(index * each, track * lane + lane * 0.14, size, lane * 0.72);
+    };
+    if (each >= MIN_MARK) {
+      moves.forEach((move, i) => mark(i, TRACK.horizontal[move], Math.min(each * 0.72, 14)));
+      return;
     }
+    // No entran una por una: cada columna junta varias, y es más fuerte la pista que más se usó.
+    const group = Math.ceil(MIN_MARK / each);
+    for (let i = 0; i < moves.length; i += group) {
+      const uses = [0, 0, 0, 0];
+      const slice = moves.slice(i, i + group);
+      for (const move of slice) uses[TRACK.horizontal[move]]++;
+      uses.forEach((n, track) => {
+        context.globalAlpha = n / slice.length;
+        mark(i, track, group * each * 0.8);
+      });
+    }
+    context.globalAlpha = 1;
   }
 
   window.SGHTape = { Tape, drawStrip };

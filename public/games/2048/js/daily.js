@@ -42,7 +42,7 @@
       this.waiting = false;
       this.info = daily || null;
       this.signedIn = Boolean(player.address);
-      this.reason = this.signedIn ? t.practiceNone : t.practiceGuest;
+      this.reason = !this.signedIn ? t.practiceGuest : this.info ? t.practiceReady : t.practiceNone;
       if (this.info) this.dropOldDays();
       this.updatePending();
       // Una práctica sin jugadas no vale nada: se abre directo el tablero de hoy.
@@ -100,7 +100,8 @@
       if (!this.run) this.load();
       const { app, run } = this;
       app.ui.closeSheet();
-      const action = run.day === null ? { label: t.practiceNew, onClick: () => this.restart() } : { label: t.stop, onClick: () => this.askStop() };
+      const action =
+        run.day === null ? { label: this.info ? t.playToday : t.practiceNew, onClick: () => this.restart() } : { label: t.stop, onClick: () => this.askStop() };
       const [button] = app.ui.setActions([action]);
       this.stopButton = run.day === null ? null : button;
       app.board.show(run.game.board, true);
@@ -139,7 +140,7 @@
         return;
       }
       const left = MAX_MOVES - run.moves.length;
-      app.ui.setNote(left <= LIMIT_WARNING ? t.nearLimit(format(left)) : `${t.dailyNote} ${this.closing(info.closesAt)}`);
+      app.ui.setNote(left <= LIMIT_WARNING && !run.end ? t.nearLimit(format(left)) : `${t.dailyNote} ${this.closing(info.closesAt)}`);
     }
 
     closing(closesAt) {
@@ -258,7 +259,7 @@
         moves: run.moves,
         actions: [
           { label: t.watch, kind: "primary", onClick: () => this.watch() },
-          { label: run.day === null ? t.practiceNew : t.sameBoard, onClick: () => this.restart() },
+          { label: run.day !== null ? t.sameBoard : this.info ? t.playToday : t.practiceNew, onClick: () => this.restart() },
         ],
         delay,
       });
