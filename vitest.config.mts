@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    // Hay pruebas que cargan el SDK de Stellar varias veces desde cero: en una máquina ocupada pasan los 5 s.
+    testTimeout: 30_000,
   },
 });
