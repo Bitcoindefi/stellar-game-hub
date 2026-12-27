@@ -1,4 +1,3 @@
-import type { HubInit, VerifiedMessage } from "../hub-protocol";
 import { SITE_URL } from "../site";
 import { isStellarWeb3 } from "./labels";
 import { isExternal, type FramePermission, type GameManifest } from "./types";
@@ -412,13 +411,13 @@ type InitTarget = { postMessage(message: unknown, targetOrigin: string): void };
 type InitPort = { postMessage(message: unknown): void };
 
 /** Manda "sgh:init" por la ruta elegida. Devuelve true si salió. */
-export function deliverInit(route: InitRoute, init: HubInit | VerifiedMessage, frameWindow: InitTarget | null | undefined, ports: readonly InitPort[]) {
+export function deliverInit(route: InitRoute, message: { type: string }, frameWindow: InitTarget | null | undefined, ports: readonly InitPort[]) {
   if (route?.via === "origin" && frameWindow) {
-    frameWindow.postMessage(init, route.targetOrigin);
+    frameWindow.postMessage(message, route.targetOrigin);
     return true;
   }
   if (route?.via === "port" && ports[0]) {
-    ports[0].postMessage(init);
+    ports[0].postMessage(message);
     return true;
   }
   return false;
