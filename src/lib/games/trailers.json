@@ -69,6 +69,16 @@
       "en": "A figure made of a few pixels walks along a strip of landscape, meets someone and they go on together. The places change, their hair fades and the walk nears the other edge of the screen."
     }
   },
+  "pingus": {
+    "webm": "/trailers/pingus/trailer.webm",
+    "mp4": "/trailers/pingus/trailer.mp4",
+    "poster": "/trailers/pingus/poster.jpg",
+    "seconds": 16.6,
+    "alt": {
+      "es": "Pingüinos cavan un piso de hielo hasta la salida. Otros se tiran de un acantilado con una hélice en la cabeza, caminan entre calabazas y, al final, explotan todos juntos en la selva.",
+      "en": "Penguins dig through a floor of ice to reach the exit. Others jump off a cliff with a propeller on their heads, walk among pumpkins and, in the end, all blow up together in the jungle."
+    }
+  },
   "rompecabezas": {
     "webm": "/trailers/rompecabezas/trailer.webm",
     "mp4": "/trailers/rompecabezas/trailer.mp4",
