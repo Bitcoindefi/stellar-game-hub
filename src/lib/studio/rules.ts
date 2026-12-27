@@ -54,7 +54,7 @@ export const RULES: Record<Locale, Rules> = {
       {
         title: "Cómo se saca",
         items: [
-          "Vos, cuando quieras, desde Mis juegos: firmás, y deja de servirse en unos minutos. Borramos sus archivos.",
+          "Vos, cuando quieras, desde Mis juegos: firmás, y en unos minutos ya no se puede jugar. Borramos sus archivos. Alguna copia puede quedar hasta un mes en la caché de la red que los reparte.",
           "Nosotros, si rompe estas reglas, si alguien muestra que usa algo suyo sin permiso o si la ley nos obliga. Si el caso es grave, primero lo sacamos y después lo hablamos.",
           "Si creés que lo sacamos por error, respondé por el canal de bajas y avisos. Lo volvemos a mirar.",
           "El registro en Stellar no se borra: queda la huella de lo que firmaste, el nombre y tu cuenta. Los archivos, no.",
@@ -121,7 +121,7 @@ export const RULES: Record<Locale, Rules> = {
       {
         title: "How it's taken down",
         items: [
-          "By you, whenever you want, from My games: you sign, and it stops being served within minutes. We delete its files.",
+          "By you, whenever you want, from My games: you sign, and within minutes it can no longer be played. We delete its files. Some copies can stay for up to a month in the cache of the network that delivers them.",
           "By us, if it breaks these rules, if someone shows that it uses something of theirs without permission, or if the law requires it. In a serious case we take it down first and talk about it afterwards.",
           "If you think we took it down by mistake, reply through the takedowns and notices channel. We'll look again.",
           "The record on Stellar can't be erased: the fingerprint of what you signed, the name and your account stay there. The files don't.",
