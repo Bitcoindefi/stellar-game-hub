@@ -8,5 +8,15 @@
       "es": "Un tablero de 2048 se llena de fichas hasta que dos de 1024 se funden en una de 2048. Cada jugada queda perforada en una cinta de papel, y con esa cinta la partida se vuelve a jugar sola.",
       "en": "A 2048 board fills with tiles until two 1024s merge into a 2048. Every move is punched into a paper tape, and the tape plays the whole game back on its own."
     }
+  },
+  "panal": {
+    "webm": "/trailers/panal/trailer.webm",
+    "mp4": "/trailers/panal/trailer.mp4",
+    "poster": "/trailers/panal/poster.jpg",
+    "seconds": 14.6,
+    "alt": {
+      "es": "Bloques de colores caen hacia un hexágono desde seis lados. El hexágono gira para juntar tres o más del mismo color, que se borran en cadena mientras el puntaje sube.",
+      "en": "Colored blocks fall toward a hexagon from six sides. The hexagon spins to match three or more of the same color, which clear in chains as the score climbs."
+    }
   }
 }
