@@ -11,6 +11,13 @@
  *   StellarHub.submit(120)                   // guarda récord sin terminar la partida
  *   StellarHub.achievement("score-500")      // id declarado en el manifiesto
  *
+ * Un juego con partidas verificadas (docs/verified-runs.md) recibe además, en
+ * onInit, `daily` (el tablero del día de ese jugador) y `replay` (una partida
+ * para volver a ver). Cada uno es null si no hay. A un juego que no los usa el
+ * hub no se los manda, y recibe lo mismo de siempre.
+ *
+ *   StellarHub.submitRun({ day, moves, count, score })  // la partida entera, al terminar
+ *
  * Los datos del jugador llegan de dos formas, según cómo corre el juego:
  *  - Con origen propio, el hub los manda por postMessage sólo a ese origen.
  *  - Con origen opaco (build alojado sin allow-same-origin) no hay origen que
@@ -30,9 +37,35 @@
     else window.parent.postMessage(msg, "*");
   }
 
+  /** Lo común a `daily` y `replay`: la semilla, 32 bytes en hexadecimal. */
+  function hasSeed(value) {
+    return !!value && typeof value === "object" && typeof value.seed === "string" && /^[0-9a-f]{64}$/i.test(value.seed);
+  }
+
+  /** El tablero del día, o null si falta o no tiene la forma acordada. */
+  function readDaily(value) {
+    if (!hasSeed(value) || !Number.isInteger(value.day) || !Number.isFinite(value.closesAt)) return null;
+    return { day: value.day, seed: value.seed, closesAt: value.closesAt };
+  }
+
+  /** La partida para volver a ver, o null. Las jugadas las valida el juego al reproducirlas. */
+  function readReplay(value) {
+    if (!hasSeed(value) || typeof value.moves !== "string" || !Number.isInteger(value.count)) return null;
+    return { seed: value.seed, moves: value.moves, count: value.count, player: String(value.player || "") };
+  }
+
+  /** Bytes a base64url sin relleno, como viajan las jugadas. */
+  function base64url(bytes) {
+    var text = "";
+    for (var i = 0; i < bytes.length; i++) text += String.fromCharCode(bytes[i]);
+    return window.btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
   function receiveInit(data) {
     if (!data || data.type !== "sgh:init" || initData) return;
     initData = { player: data.player || { name: "Invitado", address: null }, gameId: data.gameId };
+    if ("daily" in data) initData.daily = readDaily(data.daily);
+    if ("replay" in data) initData.replay = readReplay(data.replay);
     initHandlers.forEach(function (fn) {
       try {
         fn(initData);
@@ -64,6 +97,19 @@
     },
     achievement: function (id) {
       send({ type: "sgh:achievement", id: String(id) });
+    },
+    /**
+     * Manda la partida del día para que el hub la verifique. `moves` son los
+     * bytes ya empaquetados (Uint8Array) o su texto en base64url.
+     */
+    submitRun: function (run) {
+      send({
+        type: "sgh:run",
+        day: Number(run.day),
+        moves: typeof run.moves === "string" ? run.moves : base64url(run.moves),
+        count: Number(run.count),
+        score: Number(run.score) || 0,
+      });
     },
   };
 

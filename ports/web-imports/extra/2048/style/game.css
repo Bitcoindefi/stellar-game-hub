@@ -1,0 +1,771 @@
+/*
+ * 2048 en Stellar Game Hub: tarjetas perforadas.
+ *
+ * Una partida del desafío diario es una lista de jugadas que otro vuelve a
+ * leer, como una pila de tarjetas o una cinta de papel. De ahí sale todo: cada
+ * ficha es una tarjeta con la esquina cortada y su exponente perforado en
+ * binario, y la partida entera queda en una cinta al lado del tablero.
+ * Colores planos, sin degradados ni sombras, como el resto del hub. Los números
+ * siguen en Clear Sans, la letra del 2048 original.
+ */
+@import url("fonts/clear-sans.css");
+
+:root {
+  --desk: #0d2426;
+  --tray: #17393c;
+  --slot: #102d30;
+  --line: #2b5356;
+  --paper: #efdfb8;
+  --ink: #14292b;
+  --soft: #a9c4bf;
+  --gold: #ffc93c;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font: 400 15px/1.4 "Clear Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  /* El dedo mueve fichas: la página no se desplaza. Con dos dedos se puede agrandar. */
+  touch-action: pinch-zoom;
+  overscroll-behavior: none;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ------------------------------------------------------------ disposición */
+
+/* Vertical: el celular. */
+.app {
+  --board: min(100vw - 24px, 100vh - 286px);
+  --board: min(100vw - 24px, 100dvh - 286px);
+  /* 4 fichas y 5 separaciones de un décimo de ficha. */
+  --cell: calc(var(--board) / 4.5);
+  --gap: calc(var(--board) / 45);
+
+  display: grid;
+  grid-template:
+    "brand modes" auto
+    "scores scores" auto
+    "stage stage" auto
+    "tape tape" 44px
+    "note note" minmax(40px, auto)
+    "controls controls" auto / auto minmax(0, 1fr);
+  gap: 10px 14px;
+  align-content: center;
+  width: var(--board);
+  min-width: min(100vw - 24px, 296px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 10px 0;
+}
+
+.brand { grid-area: brand; }
+.modes { grid-area: modes; }
+.scores { grid-area: scores; }
+.stage { grid-area: stage; }
+.tape { grid-area: tape; }
+.note { grid-area: note; }
+.controls { grid-area: controls; }
+
+/* Horizontal: datos a la izquierda, tablero, y la cinta parada al costado. */
+@media (min-aspect-ratio: 11/10) {
+  .app {
+    --tape: clamp(56px, 13vh, 96px);
+    --side: clamp(190px, 26vw, 316px);
+    --between: clamp(10px, 2.4vw, 36px);
+    --board: min(100vh - 32px, 100vw - var(--side) - var(--tape) - var(--between) * 2 - 28px);
+    --board: min(100dvh - 32px, 100vw - var(--side) - var(--tape) - var(--between) * 2 - 28px);
+
+    grid-template:
+      "brand stage tape" auto
+      "modes stage tape" auto
+      "scores stage tape" auto
+      "note stage tape" 1fr
+      "controls stage tape" auto / var(--side) var(--board) var(--tape);
+    gap: clamp(8px, 2.6vh, 20px) var(--between);
+    align-content: center;
+    justify-content: center;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 16px 0;
+  }
+
+  .app[data-mode="classic"] {
+    grid-template-columns: var(--side) var(--board);
+  }
+
+  .app[data-mode="classic"] .tape {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- cabezal */
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  margin-top: 5px;
+  color: var(--soft);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.brand a {
+  color: inherit;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+}
+
+.brand a:hover {
+  color: var(--paper);
+  text-decoration-color: currentColor;
+}
+
+.brand a[data-text="license"] {
+  display: block;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  align-self: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.modes button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modes button:hover {
+  color: var(--paper);
+}
+
+.modes button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Hoy hay un tablero sin jugar. */
+.modes .pending[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+}
+
+.scores {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.scores div {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+dd {
+  position: relative;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.scores div:first-child dd {
+  color: var(--gold);
+}
+
+.gain {
+  position: absolute;
+  bottom: 60%;
+  left: 0;
+  color: var(--paper);
+  font-size: 0.7em;
+  pointer-events: none;
+}
+
+.note {
+  color: var(--soft);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------- tablero */
+
+.stage {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  justify-self: center;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--gap) * 0.9);
+  background: var(--tray);
+}
+
+.slots {
+  position: absolute;
+  inset: var(--gap);
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.slots i,
+.card {
+  border-radius: calc(var(--cell) * 0.05);
+  clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%, 0 17%);
+}
+
+.slots i {
+  background: var(--slot);
+}
+
+.tiles,
+.chads {
+  position: absolute;
+  inset: var(--gap);
+  pointer-events: none;
+}
+
+.tile,
+.chad {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cell);
+  height: var(--cell);
+}
+
+.tile {
+  will-change: transform;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 11%;
+  background: var(--stock);
+  color: var(--print);
+}
+
+.number {
+  font-size: calc(var(--cell) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+[data-digits="3"] .number { font-size: calc(var(--cell) * 0.42); }
+[data-digits="4"] .number { font-size: calc(var(--cell) * 0.34); }
+[data-digits="5"] .number { font-size: calc(var(--cell) * 0.275); }
+[data-digits="6"] .number { font-size: calc(var(--cell) * 0.23); }
+
+/* El exponente en binario. Perforado se ve la bandeja; sin perforar, sólo la marca impresa. */
+.punches {
+  position: absolute;
+  bottom: 9%;
+  display: flex;
+  gap: calc(var(--cell) * 0.05);
+}
+
+.punches i {
+  width: calc(var(--cell) * 0.1);
+  height: calc(var(--cell) * 0.055);
+  border: 1px solid var(--mark);
+}
+
+.punches i.on {
+  border-color: var(--slot);
+  background: var(--slot);
+}
+
+.chad i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 5px;
+  background: var(--stock);
+}
+
+/* Los colores de la cartulina. Del 2 al 64, la escala cálida del original. */
+[data-exponent="1"] { --stock: #f3e8cd; --print: #14292b; --mark: #cfc09a; }
+[data-exponent="2"] { --stock: #ecd49b; --print: #14292b; --mark: #c4a863; }
+[data-exponent="3"] { --stock: #f3b65b; --print: #14292b; --mark: #c98b2f; }
+[data-exponent="4"] { --stock: #f0944a; --print: #14292b; --mark: #c26a24; }
+[data-exponent="5"] { --stock: #e66f3c; --print: #14292b; --mark: #b54a1c; }
+[data-exponent="6"] { --stock: #c23a22; --print: #fff3d6; --mark: #e8775f; }
+[data-exponent="7"] { --stock: #f4a3a0; --print: #14292b; --mark: #cb6f6c; }
+[data-exponent="8"] { --stock: #b0305f; --print: #fff3d6; --mark: #dd719a; }
+[data-exponent="9"] { --stock: #8fd0b5; --print: #14292b; --mark: #5a9f83; }
+[data-exponent="10"] { --stock: #5fb0d9; --print: #14292b; --mark: #317fa6; }
+[data-exponent="11"] { --stock: #ffc93c; --print: #14292b; --mark: #c79514; }
+[data-exponent="12"] { --stock: #ffffff; --print: #c23a22; --mark: #d9b3aa; }
+[data-exponent="13"] { --stock: #14181a; --print: #ffc93c; --mark: #6d5a24; }
+[data-exponent="14"] { --stock: #14181a; --print: #ffffff; --mark: #5c6668; }
+
+[data-exponent="13"] .punches .on,
+[data-exponent="14"] .punches .on {
+  border-color: var(--print);
+  background: var(--print);
+}
+
+/* ----------------------------------------------------------------- cinta */
+
+.tape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.app[data-mode="classic"] .tape {
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------- botones */
+
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.actions,
+.sheet-actions {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.button,
+.icon,
+.speed {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--tray);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.button {
+  flex: 1;
+  padding: 6px 12px;
+}
+
+.button:hover:not(:disabled),
+.icon:hover,
+.speed:hover {
+  background: #1f4a4e;
+}
+
+.button:active:not(:disabled),
+.icon:active,
+.speed:active {
+  background: var(--slot);
+}
+
+.button:disabled {
+  color: #7fa09b;
+  cursor: default;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+.icon svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.icon:not(.on) .when-on,
+.icon.on .when-off,
+.icon:not(.on) .when-playing,
+.icon.on .when-paused {
+  display: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ repetición */
+
+.player {
+  display: none;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.app[data-mode="replay"] .player {
+  display: flex;
+}
+
+.app[data-mode="replay"] .controls {
+  flex-wrap: wrap;
+}
+
+.speed {
+  flex: none;
+  width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+
+.strip {
+  display: block;
+  width: 100%;
+  height: 28px;
+}
+
+.progress .strip {
+  position: absolute;
+  top: 8px;
+}
+
+.progress input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.progress input::-webkit-slider-runnable-track {
+  height: 44px;
+  background: none;
+}
+
+.progress input::-webkit-slider-thumb {
+  width: 6px;
+  height: 44px;
+  border: 0;
+  background: var(--gold);
+  appearance: none;
+}
+
+.progress input::-moz-range-track {
+  height: 44px;
+  background: none;
+}
+
+.progress input::-moz-range-thumb {
+  width: 6px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gold);
+}
+
+/* ------------------------------------------- la hoja: final y preguntas */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.ticket {
+  max-height: 100%;
+  padding: 20px;
+  overflow: auto;
+  border-radius: calc(var(--gap) * 0.9);
+  background: var(--paper);
+  clip-path: polygon(34px 0, 100% 0, 100% 100%, 0 100%, 0 34px);
+  color: var(--ink);
+  animation: feed 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes feed {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.ticket h2 {
+  padding-left: 22px;
+  font-size: 19px;
+  line-height: 1.2;
+  outline: none;
+}
+
+.sheet:not(.result) :is(.sheet-score, .sheet-facts, .strip),
+.sheet-facts:empty {
+  display: none;
+}
+
+.sheet-score {
+  margin-top: 2px;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.sheet-facts {
+  font-size: 14px;
+}
+
+.ticket .strip {
+  margin-top: 12px;
+}
+
+.sheet-body {
+  margin-top: 12px;
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+.sheet-actions {
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.sheet-actions:empty {
+  display: none;
+}
+
+.ticket .button {
+  flex: 1 1 40%;
+  border-color: var(--ink);
+  background: none;
+  color: var(--ink);
+}
+
+.ticket .button:hover {
+  background: #e0cc99;
+}
+
+.ticket .button.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ticket .button.primary:hover {
+  background: var(--tray);
+}
+
+.ticket :focus-visible {
+  outline-color: #c23a22;
+}
+
+/* ------------------------------------------------------- horizontal: panel */
+
+@media (min-aspect-ratio: 11/10) {
+  h1 {
+    font-size: clamp(38px, 14vh, 92px);
+  }
+
+  .brand p {
+    font-size: 13px;
+  }
+
+  .modes {
+    align-self: start;
+  }
+
+  .scores {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scores div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .scores div:first-child dd {
+    font-size: clamp(26px, 8vh, 52px);
+  }
+
+  .note {
+    font-size: 15px;
+  }
+
+  .controls {
+    align-items: end;
+    flex-wrap: wrap;
+  }
+
+  .ticket {
+    padding: 28px;
+  }
+}
+
+/* Un celular acostado: poco alto. Todo más junto. */
+@media (min-aspect-ratio: 11/10) and (max-height: 480px) {
+  .app {
+    padding: 10px 0;
+    --board: min(100vh - 20px, 100vw - var(--side) - var(--tape) - var(--between) * 2 - 20px);
+    --board: min(100dvh - 20px, 100vw - var(--side) - var(--tape) - var(--between) * 2 - 20px);
+  }
+
+  .brand {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .brand p {
+    margin: 0;
+    font-size: 11px;
+  }
+
+  .scores {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 10px;
+  }
+
+  .scores div:first-child {
+    grid-column: auto;
+  }
+
+  .scores dd,
+  .scores div:first-child dd {
+    font-size: 20px;
+  }
+
+  .note {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .ticket {
+    padding: 14px 16px;
+  }
+
+  .sheet-score {
+    font-size: 40px;
+  }
+
+  .ticket .strip {
+    height: 18px;
+    margin-top: 6px;
+  }
+
+  .sheet-body {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .sheet-actions {
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    animation: none;
+  }
+}
