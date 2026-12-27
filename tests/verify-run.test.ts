@@ -27,6 +27,8 @@ const viaAccount = () =>
 
 const sent = (change: Partial<SentRun> = {}): SentRun => ({ player: ACCOUNT, rules: RULES, day: DAY, moves: played.moves, count: played.count, ...change });
 
+const hashOf = (tx: { hash(): Uint8Array }) => Buffer.from(tx.hash()).toString("hex");
+
 /** Un contrato que guarda esa partida como la mejor del día, o ninguna. */
 const arcadeWith = (best: { score: number; moves: string; count: number } | null, seed: string | null = SEED) => ({
   boardSeed: async () => seed,
@@ -36,39 +38,56 @@ const arcadeWith = (best: { score: number; moves: string; count: number } | null
 describe("la partida que viaja en una transacción", () => {
   it("con wallet: la llamada directa a submit", () => {
     const tx = transaction(ARCADE, "submit", submitArgs(wallet.publicKey(), submission));
-    expect(runInTransaction(tx.toXdr(), ARCADE)).toEqual(sent({ player: wallet.publicKey() }));
+    expect(runInTransaction(tx.toXdr(), hashOf(tx), ARCADE)).toEqual(sent({ player: wallet.publicKey() }));
   });
   it("con passkey: adentro de execute, y también si la comisión la paga otra cuenta", () => {
     const tx = viaAccount();
-    expect(runInTransaction(tx.toXdr(), ARCADE)).toEqual(sent());
+    expect(runInTransaction(tx.toXdr(), hashOf(tx), ARCADE)).toEqual(sent());
     tx.sign(wallet);
     const paid = TransactionBuilder.buildFeeBumpTransaction(Keypair.random(), "400", tx, stellar.networkPassphrase);
-    expect(runInTransaction(paid.toXdr(), ARCADE)).toEqual(sent());
+    expect(runInTransaction(paid.toXdr(), hashOf(paid), ARCADE)).toEqual(sent());
   });
   it("otro contrato u otra función no cuentan", () => {
-    expect(runInTransaction(viaAccount().toXdr(), contract(9))).toBeNull();
-    expect(runInTransaction(transaction(ARCADE, "open_day", []).toXdr(), ARCADE)).toBeNull();
+    const tx = viaAccount();
+    expect(runInTransaction(tx.toXdr(), hashOf(tx), contract(9))).toBeNull();
+    const open = transaction(ARCADE, "open_day", []);
+    expect(runInTransaction(open.toXdr(), hashOf(open), ARCADE)).toBeNull();
+  });
+  it("un servidor que contesta otra transacción no pasa", () => {
+    expect(() => runInTransaction(viaAccount().toXdr(), "ab".repeat(32), ARCADE)).toThrow(/different transaction/);
+  });
+  it("con textos en lugar de direcciones no hay partida que mostrar", () => {
+    const [player, , ...rest] = submitArgs(ACCOUNT, submission);
+    const tx = transaction(ARCADE, "submit", [player, nativeToScVal("\u001b[2J OK. The contract stored this run"), ...rest]);
+    expect(runInTransaction(tx.toXdr(), hashOf(tx), ARCADE)).toBeNull();
   });
 });
 
 describe("la comparación con el contrato", () => {
   const same = { score: played.score, moves: played.moves, count: played.count };
   it("coincide cuando el contrato guardó esa partida con ese puntaje", async () => {
-    expect(await checkRun(arcadeWith(same), sent())).toMatchObject({ outcome: "match", stored: played.score, local: { score: played.score } });
+    expect(await checkRun(arcadeWith(same), sent(), null)).toMatchObject({ outcome: "match", stored: played.score, local: { score: played.score } });
   });
   it("avisa si el contrato guardó otro puntaje para las mismas jugadas", async () => {
-    expect((await checkRun(arcadeWith({ ...same, score: played.score + 4 }), sent())).outcome).toBe("mismatch");
+    expect((await checkRun(arcadeWith({ ...same, score: played.score + 4 }), sent(), null)).outcome).toBe("mismatch");
   });
   it("una partida superada sigue siendo legal; una mejor que la guardada no puede pasar", async () => {
     const better = autoplay(SEED, 200);
-    expect((await checkRun(arcadeWith(better), sent())).outcome).toBe("improved");
-    expect((await checkRun(arcadeWith(same), sent({ moves: better.moves, count: better.count }))).outcome).toBe("mismatch");
+    const longer = sent({ moves: better.moves, count: better.count });
+    expect((await checkRun(arcadeWith(better), sent(), played.score)).outcome).toBe("improved");
+    expect((await checkRun(arcadeWith(better), sent(), played.score + 4)).outcome).toBe("mismatch");
+    expect((await checkRun(arcadeWith(same), longer, better.score)).outcome).toBe("mismatch");
+  });
+  it("sin el evento del contrato no da por recibida una partida que el contrato no guarda", async () => {
+    const better = autoplay(SEED, 120);
+    expect((await checkRun(arcadeWith(better), sent(), null)).outcome).toBe("unconfirmed");
+    expect((await checkRun(arcadeWith(same), sent({ moves: better.moves, count: better.count }), null)).outcome).toBe("unconfirmed");
   });
   it("en otro tablero la partida no es legal", async () => {
-    expect((await checkRun(arcadeWith(same, "3c".repeat(32)), sent())).outcome).toBe("illegal");
+    expect((await checkRun(arcadeWith(same, "3c".repeat(32)), sent(), null)).outcome).toBe("illegal");
   });
   it("sin semilla o sin partida, no se puede comprobar", async () => {
-    expect((await checkRun(arcadeWith(null, null), sent())).outcome).toBe("expired");
-    expect((await checkRun(arcadeWith(null), sent())).outcome).toBe("expired");
+    expect((await checkRun(arcadeWith(null, null), sent(), null)).outcome).toBe("expired");
+    expect((await checkRun(arcadeWith(null), sent(), null)).outcome).toBe("expired");
   });
 });
