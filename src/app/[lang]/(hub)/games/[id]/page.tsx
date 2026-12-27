@@ -182,11 +182,13 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
           )}
 
           {usesCamera(game) && (
-            <section aria-labelledby="camara" className="infobox mb-6 px-5 py-4">
-              <h2 id="camara" className="heading text-lg">
-                {t.game.camera}
-              </h2>
-              <p className="mt-1.5 text-sm text-muted">{t.game.cameraText}</p>
+            <section aria-labelledby="camara" className="infobox mb-6">
+              <div className="px-5 py-4">
+                <h2 id="camara" className="heading text-lg">
+                  {t.game.camera}
+                </h2>
+                <p className="mt-1.5 text-sm text-muted">{t.game.cameraText}</p>
+              </div>
             </section>
           )}
 

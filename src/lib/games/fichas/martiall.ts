@@ -18,7 +18,6 @@ export const game: GameManifest = {
   entry: "https://martiall.vercel.app/#pelea",
   controls: "Tu cuerpo. Apoyá el teléfono o la computadora a la altura del pecho y parate a dos metros. Cada golpe va cuando su dibujo entra en el círculo.",
   orientation: "any",
-  touch: "yes",
   author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
   // El repo no declara una licencia propia.
   license: "Ver repo",
