@@ -400,7 +400,6 @@ cargar un script de otro dominio puede hablar el protocolo directo
 | `{ type: "sgh:gameover", score }` | Fin de partida: guarda el récord. |
 | `{ type: "sgh:record", score }` | Guarda el récord sin terminar (juegos sin "game over"). |
 | `{ type: "sgh:achievement", id }` | Un logro declarado en el manifiesto. |
-| `{ type: "sgh:run", day, moves, count, score }` | La partida del día, entera (ver [`docs/verified-runs.md`](docs/verified-runs.md)). Sólo se acepta de un build alojado con `sdk` y `hostedSdk`, y del tablero que el launcher repartió. |
 
 Así están conectados los tres juegos propios: Space Tokens (`src/hub.ts`),
 Human vs Bots (`demo/human-vs-bots/hub-bridge.js`) y Katsociety (`js/hub.js`),
@@ -522,7 +521,9 @@ lo que hace el hub:
    que ese tablero no es de su cuenta y no se va a poder verificar.
 2. **Vuelve a jugar la partida** con el motor compartido
    ([`engine-2048.js`](src/lib/replay/engine-2048.js)) antes de pedir nada. El
-   puntaje que dice el juego no se usa.
+   puntaje que dice el juego no se usa, y la partida (`sgh:run`) se acepta sólo de
+   un build alojado con `sdk` y `hostedSdk`, para el tablero que este mismo
+   launcher repartió.
 3. **La guarda en el dispositivo** ([`runs.ts`](src/lib/daily/runs.ts)) hasta que
    se verifica o vence su día, aunque se cancele la firma o se corte la red.
 4. **La verifica con una sola firma.** Antes de pedirla compara, byte a byte,
