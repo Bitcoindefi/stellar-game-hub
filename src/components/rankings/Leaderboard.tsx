@@ -59,11 +59,24 @@ export function Leaderboard({
     );
   }
   if (data.entries.length === 0) {
+    const nothing = data.games.length === 0;
     return (
-      <div className="py-6">
-        <p className="font-medium">{data.games.length === 0 ? t.noGamesTitle : t.emptyTitle}</p>
-        <p className="mt-1 text-sm text-muted">{data.games.length === 0 ? t.noGamesBody : (emptyHint ?? t.emptyBody)}</p>
-        {data.games.length > 0 && emptyAction}
+      <div>
+        <div className="panel p-5 md:p-6">
+          <p className="heading text-[1.375rem]">{nothing ? t.noGamesTitle : dict.ux.empty.boardTitle}</p>
+          <p className="mt-1.5 max-w-[52ch] text-muted">{nothing ? t.noGamesBody : (emptyHint ?? dict.ux.empty.boardBody)}</p>
+          {/* Los puestos, sin nadie. */}
+          <ul aria-hidden="true" className="mt-5 flex flex-col gap-2.5">
+            {[44, 36, 40].map((width, i) => (
+              <li key={width} className="flex items-center gap-4">
+                <span className="cifra w-6 text-center text-xl">{i + 1}</span>
+                <span className="h-6 rounded-full bg-hueco shadow-[inset_0_3px_0_var(--canto)]" style={{ width: `${width}%` }} />
+                <span className="ml-auto h-6 w-16 rounded-full bg-hueco shadow-[inset_0_3px_0_var(--canto)]" />
+              </li>
+            ))}
+          </ul>
+        </div>
+        {!nothing && emptyAction}
       </div>
     );
   }
@@ -77,24 +90,29 @@ export function Leaderboard({
   const shown = mine && !rows.includes(mine) ? [...rows, mine] : rows;
 
   return (
-    <ol className="border-t border-line">
+    <ol className="flex flex-col gap-1">
       {shown.map((entry) => {
         const isMe = entry.player === me;
+        const podium = entry.rank <= 3;
         return (
-          <li key={entry.player} className="flex items-center gap-3 border-b border-line py-3" aria-current={isMe ? "true" : undefined}>
-            <span aria-label={dict.common.rank(entry.rank)} className="score w-8 shrink-0 text-center text-muted">
+          <li
+            key={entry.player}
+            className={`flex items-center gap-4 rounded-(--radius-control) px-3 py-2.5 ${isMe ? "bg-accent text-accent-ink" : podium ? "bg-surface" : ""}`}
+            aria-current={isMe ? "true" : undefined}
+          >
+            <span aria-label={dict.common.rank(entry.rank)} className={`cifra w-8 shrink-0 text-center ${podium ? "text-2xl" : "text-lg"}`}>
               {entry.rank}
             </span>
             <span className="min-w-0 flex-1">
-              <span className={`block truncate font-medium ${isMe ? "text-accent" : ""}`}>
+              <span className="block truncate font-semibold">
                 {entry.name}
-                {isMe && <span className="ml-2 text-[0.8125rem] font-normal text-muted">{t.you}</span>}
+                {isMe && <span className="ml-2 text-[0.8125rem] font-normal">{t.you}</span>}
               </span>
-              <span className="block truncate text-[0.8125rem] text-faint">
+              <span className={`block truncate text-[0.8125rem] ${isMe ? "" : "text-muted"}`}>
                 {"games" in entry ? t.inGames(entry.games) : shortAddress(entry.player)}
               </span>
             </span>
-            <span className="score shrink-0 text-right">
+            <span className={`cifra shrink-0 text-right ${podium ? "text-2xl" : "text-lg"}`}>
               {"points" in entry ? t.points(format(entry.points)) : format(entry.score)}
             </span>
           </li>

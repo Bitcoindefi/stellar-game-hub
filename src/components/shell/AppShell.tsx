@@ -73,11 +73,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SimulatedNotice className="sticky top-14 z-20 md:top-16" />
 
       {tabs && (
-        <nav aria-label={t.ux.nav[key!]} className="mx-auto w-full max-w-[92rem] px-4 pt-3 md:px-8 md:pt-5">
-          <ul className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
+        // Las pestañas son el título de la página, a tamaño de título: la elegida en tinta y las otras apenas marcadas.
+        <nav aria-label={t.ux.nav[key!]} className="mx-auto w-full max-w-[92rem] px-4 pt-4 md:px-8 md:pt-6">
+          <ul className="no-scrollbar -mx-4 flex gap-x-6 overflow-x-auto px-4 md:mx-0 md:gap-x-10 md:px-0">
             {tabs.map((item) => (
               <li key={item.href} className="shrink-0">
-                <Link href={item.href} aria-current={tab === item.href ? "page" : undefined} className="tab bg-hueco">
+                <Link
+                  href={item.href}
+                  aria-current={tab === item.href ? "page" : undefined}
+                  className="title inline-flex min-h-11 items-center whitespace-nowrap text-[2.25rem] text-line-strong hover:text-text aria-[current=page]:text-text md:text-[clamp(2.5rem,4.6vw,4rem)]"
+                >
                   {item.label(t)}
                 </Link>
               </li>

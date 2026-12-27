@@ -33,13 +33,13 @@ export default async function OtherChainsPage({ params }: PageProps<"/[lang]/web
   const updated = directory.generatedAt ? new Date(directory.generatedAt).toLocaleDateString(getDictionary(lang).locale, { dateStyle: "long" }) : null;
 
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
+    <div>
+      <h1 className="sr-only">{t.title}</h1>
       <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
-      <p className="infobox mt-4 max-w-[68ch] px-4 py-3 text-sm text-muted">{t.warning}</p>
+      <p className="mt-3 max-w-[72ch] text-[0.9375rem] text-muted">{t.warning}</p>
 
       <section className="mt-9">
-        <h2 className="heading text-xl">{t.picksTitle}</h2>
+        <h2 className="heading text-[1.625rem]">{t.picksTitle}</h2>
         <p className="mt-1 text-sm text-muted">{t.picksSubtitle}</p>
         <div className="mt-3 lg:hidden">
           <GameRows games={otherChainGames} compact />
@@ -56,7 +56,7 @@ export default async function OtherChainsPage({ params }: PageProps<"/[lang]/web
       </section>
 
       <section className="mt-12" aria-labelledby="directorio">
-        <h2 id="directorio" className="heading text-xl">
+        <h2 id="directorio" className="heading text-[1.625rem]">
           {t.directoryTitle}
         </h2>
         <p className="mt-1 max-w-[68ch] text-sm text-muted">{t.directorySubtitle}</p>

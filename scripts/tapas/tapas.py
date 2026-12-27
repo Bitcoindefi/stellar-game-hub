@@ -66,6 +66,7 @@ def regular(cx, cy, r, lados, giro=0):
 
 
 _letras = None
+sys.dont_write_bytecode = True
 
 
 def cifras(texto, xc, yc, alto, color, aire=26):
@@ -410,10 +411,268 @@ def t_pingus():
     return s
 
 
+def dibujo(filas, colores, x, y, lado, espejo=False):
+    """Un dibujo en píxeles: una letra por cuadradito, "." es vacío."""
+    s = []
+    for j, fila in enumerate(filas):
+        fila = fila[::-1] if espejo else fila
+        i = 0
+        while i < len(fila):
+            k = i
+            while k < len(fila) and fila[k] == fila[i]:
+                k += 1
+            if fila[i] != ".":
+                s.append(rect(x + i * lado, y + j * lado, (k - i) * lado, lado, colores[fila[i]]))
+            i = k
+    return grupo(s, shape_rendering="crispEdges")
+
+
+# Los que siguen corren desde su propio sitio, y su captura es una página con
+# botones de conectar. La tapa muestra a qué se juega.
+def t_chickenz():
+    s = [rect(0, 0, W, H, "#f2b3cb")] + [poli([(x, 0), (x + 70, 0), (x - 830, H), (x - 900, H)], "#eba0bd") for x in range(0, 2600, 150)]
+    pollo = ["....rr......", "...rrrr.....", "...wwww.....", "..wwwkwoo...", "..wwwwwoo...", "..wwwwr.....", "wwwwwwww....", "wwwgggww....", "wwwwgwww....", ".wwwwww.....", "..wwww......", "..o..o......", "..oo.oo....."]
+    col = {"r": "#d8322f", "w": "#fffaf0", "k": "#23202b", "o": "#f5a21c", "g": "#e8d9c4"}
+    col2 = {**col, "w": "#f7c531", "g": "#e0a81a"}
+    for x, y, w in ((180, 640, 560), (930, 480, 520), (640, 800, 420), (60, 300, 300), (1240, 250, 330)):
+        s += [rect(x, y, w, 44, "#8a4a2f"), rect(x, y, w, 14, "#5fae3c")]
+    s += [dibujo(pollo, col, 380, 640 - 13 * 24, 24), dibujo(pollo, col2, 1060, 480 - 13 * 24, 24, True)]
+    s += [rect(730, 420, 72, 24, "#23202b"), rect(830, 420, 24, 24, "#23202b"), rect(730, 396, 24, 24, "#d8322f")]
+    return s
+
+
+def t_zkarcade():
+    s = [rect(0, 0, W, H, "#17141c")]
+    L, G = 150, 14
+    pal = {".": "#2a2533", "v": "#3aa655", "a": "#e8b92e", "x": "#4a4358"}
+    for j, f in enumerate([".x.a..x..", "xv.a.....", ".vvvvv...", "...x.....", "..x......"]):
+        for i, c in enumerate(f):
+            s.append(rect(CX - 4.5 * (L + G) + i * (L + G), CY - 2.5 * (L + G) + j * (L + G), L, L, pal[c], 16))
+    # Un barco cruza la misma grilla.
+    s += [camino("M700 604H1420L1340 742H790Z", "#e5342d"), rect(880, 520, 300, 92, "#f6efe6", 10), rect(940, 440, 60, 90, "#e5342d"), rect(1050, 460, 60, 70, "#e5342d"), linea([(1250, 604), (1360, 540)], "#f6efe6", 24, "butt")]
+    s += [circ(940 + i * 78, 566, 17, "#17141c") for i in range(4)]
+    return s
+
+
+def t_kalien():
+    s = [rect(0, 0, W, H, "#04120f")]
+    r = azar(5)
+    for _ in range(50):
+        s.append(circ(next(r) * W, next(r) * H, 2.4, "#1f5c4c"))
+    for x, y, R, k in ((330, 250, 150, 3), (1290, 610, 190, 8), (1210, 160, 84, 5), (420, 730, 92, 11)):
+        g = azar(k * 131)
+        pts = [polar(x, y, R * (0.72 + next(g) * 0.36), i * 36) for i in range(10)]
+        s.append(poli(pts, "#0a2b24", stroke="#41e0b0", stroke_width=9, stroke_linejoin="round"))
+    s += [poli([(800, 300), (912, 590), (800, 522), (688, 590)], "#0a2b24", stroke="#b8ff5a", stroke_width=13, stroke_linejoin="round"), poli([(764, 580), (800, 680), (836, 580)], "none", stroke="#ff9d3c", stroke_width=11, stroke_linejoin="round")]
+    s += [circ(800, y, 10, "#b8ff5a") for y in (230, 160, 90)]
+    return s
+
+
+def t_splicers():
+    s = [rect(0, 0, W, H, "#1b1230")]
+    n_ = 26
+    a, b = [], []
+    for i in range(n_ + 1):
+        x, f = 60 + i * 57, i * 0.52
+        a.append((x, CY + 210 * math.sin(f)))
+        b.append((x, CY - 210 * math.sin(f)))
+    col = ["#ff5d8f", "#ffd23f", "#3dd6c4", "#8f6bff"]
+    for i in range(n_ + 1):
+        if abs(a[i][1] - b[i][1]) > 50:
+            m = (a[i][1] + b[i][1]) / 2
+            s += [linea([a[i], (a[i][0], m)], col[i % 4], 18, "butt"), linea([(b[i][0], m), b[i]], col[(i + 2) % 4], 18, "butt")]
+    s += [linea(a, "#8f6bff", 26), linea(b, "#3dd6c4", 26)]
+    # El bicho que sale de la mezcla.
+    s += [camino("M620 640C590 420 660 250 800 250C940 250 1010 420 980 640C950 612 920 612 890 640C860 668 830 668 800 640C770 612 740 612 710 640C680 668 650 668 620 640Z", "#a6e22e"), poli([(664, 300), (620, 170), (730, 256)], "#a6e22e"), poli([(936, 300), (980, 170), (870, 256)], "#a6e22e")]
+    for x, y, R in ((730, 400, 44), (870, 400, 44), (800, 330, 34)):
+        s += [circ(x, y, R, "#ffffff"), circ(x + 8, y + 6, R * 0.46, "#1b1230")]
+    s += [camino("M716 498H884C880 556 846 580 800 580C754 580 720 556 716 498Z", "#1b1230"), poli([(740, 498), (770, 498), (755, 530)], "#ffffff"), poli([(830, 498), (860, 498), (845, 530)], "#ffffff")]
+    return s
+
+
+def t_zk_mastermind():
+    s = [rect(0, 0, W, H, "#f6d44b"), rect(330, -40, 940, 980, "#3a2418", 40)]
+    col = {"r": "#e8412f", "a": "#2f6fe0", "v": "#2fa35c", "y": "#f7c531", "m": "#a14be0", "n": "#f08a2c"}
+    for j, (f, neg, bl) in enumerate((("ravy", 1, 1), ("mvan", 2, 0), ("yvam", 2, 2))):
+        y = 700 - j * 190
+        s.append(rect(370, y - 80, 860, 160, "#4d3222", 24))
+        for i, c in enumerate(f):
+            s += [circ(480 + i * 150, y + 6, 58, "#2a1910"), circ(480 + i * 150, y, 58, col[c]), circ(462 + i * 150, y - 20, 13, "#ffffff")]
+        for k in range(4):
+            s.append(circ(1096 + (k % 2) * 62, y - 31 + (k // 2) * 62, 20, "#15100c" if k < neg else "#fff6e2" if k < neg + bl else "#36231a"))
+    # El código, tapado.
+    s += [rect(370, 60, 860, 178, "#0f0f0f", 24)]
+    s += [cifras("?", 480 + i * 150, 149, 100, "#f6d44b") for i in range(4)] + [rect(1084, 138, 86, 66, "#f6d44b", 12), camino("M1100 140V118A27 27 0 0 1 1154 118V140", "none", stroke="#f6d44b", stroke_width=15)]
+    return s
+
+
+def t_lantern_chess():
+    s = [rect(0, 0, W, H, "#0c1230")]
+    L = 200
+    def casilla(i, j):
+        return 100 + i * L, 50 + j * L
+    for i in range(-1, 8):
+        for j in range(-1, 5):
+            x, y = casilla(i, j)
+            s.append(rect(x, y, L, L, "#121a42" if (i + j) % 2 else "#0e1536"))
+    luz = [(3, 1), (4, 1), (2, 2), (3, 2), (4, 2), (5, 2), (3, 3), (4, 3), (2, 1), (5, 1), (2, 3), (5, 3)]
+    s.append('<clipPath id="l"><circle cx="800" cy="480" r="350"/></clipPath>')
+    s.append(grupo([rect(*casilla(i, j), L, L, "#f6d98a" if (i + j) % 2 else "#d9a441") for i in range(1, 7) for j in range(0, 5)], clip_path="url(#l)"))
+    # Un caballo con la luz; alrededor, piezas que apenas se adivinan.
+    s.append(camino("M690 690H920V650C920 610 890 596 884 560C900 470 960 430 930 330C904 262 836 236 776 244L748 206L734 262C690 286 664 330 640 392C628 424 652 448 684 440L742 424C726 480 700 520 704 566C704 600 690 616 690 650Z", "#14100a"))
+    s += [circ(768, 326, 14, "#f6d98a"), rect(660, 686, 290, 54, "#14100a", 14)]
+    for x, y in ((300, 210), (1240, 300), (1300, 690), (270, 640)):
+        s += [circ(x, y, 40, "#27326b"), poli([(x - 26, y + 26), (x + 26, y + 26), (x + 50, y + 124), (x - 50, y + 124)], "#27326b"), rect(x - 62, y + 116, 124, 30, "#27326b", 10)]
+    return s
+
+
+def palo(tipo, x, y, e, color):
+    d = {
+        "c": "M0 46C-60 6 -58 -46 -26 -46C-10 -46 0 -34 0 -22C0 -34 10 -46 26 -46C58 -46 60 6 0 46Z",
+        "d": "M0 -56 42 0 0 56 -42 0Z",
+        "p": "M0 -54C46 -14 60 4 50 26C42 44 18 42 8 26C10 40 16 50 24 56H-24C-16 50 -10 40 -8 26C-18 42 -42 44 -50 26C-60 4 -46 -14 0 -54Z",
+        "t": "M0 -54A24 24 0 0 1 20 -16A25 25 0 1 1 8 22C10 38 16 50 24 56H-24C-16 50 -10 38 -8 22A25 25 0 1 1 -20 -16A24 24 0 0 1 0 -54Z",
+    }[tipo]
+    return camino(d, color, transform=f"translate({n(x)} {n(y)}) scale({n(e)})")
+
+
+def t_zk_seep():
+    s = [rect(0, 0, W, H, "#11603f"), camino("M-40 940C300 760 1300 760 1640 940Z", "#0c4a30")]
+    for k, (g, dorso) in enumerate(((-34, 1), (-17, 1), (0, 0), (17, 1), (34, 1))):
+        hijos = [rect(-128, -190, 256, 380, "#fbf6e6" if not dorso else "#c8372d", 26)]
+        if dorso:
+            hijos += [rect(-104, -166, 208, 332, "#e9b949", 16), rect(-92, -154, 184, 308, "#c8372d", 12)] + [poli([(x, y - 26), (x + 20, y), (x, y + 26), (x - 20, y)], "#e9b949") for x in (-46, 0, 46) for y in (-100, -33, 33, 100)]
+        else:
+            hijos += [palo("p", 0, 6, 1.7, "#15151b"), palo("p", -92, -146, 0.5, "#15151b"), palo("p", 92, 146, 0.5, "#15151b")]
+        s.append((k != 2, grupo(hijos, transform=f"rotate({g} 800 1180) translate(800 430)")))
+    cartas = [c[1] for c in s[2:] if c[0]] + [c[1] for c in s[2:] if not c[0]]
+    return s[:2] + cartas + [palo("d", 170, 170, 1.5, "#0c4a30"), palo("c", 1430, 170, 1.5, "#0c4a30"), palo("t", 120, 640, 1.2, "#0c4a30"), palo("p", 1490, 620, 1.2, "#0c4a30")]
+
+
+def t_zk_scotland_yard():
+    s = [rect(0, 0, W, H, "#101317")]
+    pts = [(110, 140), (380, 90), (650, 200), (960, 110), (1250, 180), (1500, 90), (210, 400), (500, 430), (800, 450), (1110, 400), (1420, 420), (120, 720), (400, 760), (690, 720), (980, 760), (1260, 690), (1500, 780)]
+    lin = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (0, 6), (6, 7), (7, 8), (8, 9), (9, 10), (6, 11), (11, 12), (12, 13), (13, 14), (14, 15), (15, 16), (2, 7), (3, 9), (4, 10), (7, 12), (8, 13), (8, 14), (9, 15), (2, 8), (5, 10), (10, 16)]
+    for k, (a, b) in enumerate(lin):
+        s.append(linea([pts[a], pts[b]], ["#2b7f96", "#8a5a34", "#3a424d"][k % 3], 14))
+    rastro = [0, 6, 7, 8]
+    s.append(linea([pts[i] for i in rastro], "#e8a45c", 12, stroke_dasharray="2 34"))
+    for i, (x, y) in enumerate(pts):
+        if i != 8:
+            s += [circ(x, y, 34, "#101317"), circ(x, y, 27, "#46c3dd" if i in (3, 13, 15) else "#d8cbb8")]
+    # El que se escapa: sombrero, solapas y nada en el medio.
+    s += ['<clipPath id="q"><circle cx="800" cy="450" r="206"/></clipPath>', circ(800, 450, 228, "#101317"), circ(800, 450, 214, "#e8a45c"), camino("M590 700C600 570 690 528 740 520L800 580L860 520C910 528 1000 570 1010 700Z", "#101317", clip_path="url(#q)"), camino("M668 398H932C940 420 900 436 800 436C700 436 660 420 668 398Z", "#101317"), camino("M706 396C704 330 722 284 758 286C780 288 790 300 800 300C810 300 820 288 842 286C878 284 896 330 894 396Z", "#101317"), rect(706, 372, 188, 22, "#c0392b"), circ(764, 478, 13, "#101317"), circ(836, 478, 13, "#101317")]
+    return s
+
+
+def t_zkombat():
+    s = [rect(0, 0, W, H, "#0d3c44"), poli([(0, 0), (900, 0), (700, H), (0, H)], "#d8412f")]
+    for k in range(16):
+        a = k * 22.5 + 8
+        s.append(poli([polar(800, 450, 150, a - 5), polar(800, 450, 420 if k % 2 else 320, a), polar(800, 450, 150, a + 5)], "#ffd23f"))
+    s.append(poli([polar(800, 450, 190 if i % 2 else 130, i * 18) for i in range(20)], "#fff6d8"))
+
+    def puno(m, piel, venda):
+        h = [rect(-620, -96, 420, 192, venda), rect(-560, -96, 40, 192, piel), rect(-460, -96, 40, 192, piel), rect(-230, -150, 210, 300, piel, 60)]
+        h += [rect(-116, -150 + i * 76, 120, 70, piel, 34, stroke="#3a1610", stroke_width=9) for i in range(4)]
+        h += [rect(-222, 20, 156, 80, piel, 38, stroke="#3a1610", stroke_width=9)]
+        return grupo(h, transform=f"translate({800 - m * 22} 450) scale({m} 1)")
+
+    return s + [puno(1, "#f0b48a", "#fff6d8"), puno(-1, "#b8754a", "#46d3c4")]
+
+
+def t_alpha_duel():
+    s = [rect(0, 0, W, H, "#fbe9c6"), poli([(880, 0), (W, 0), (W, H), (720, H)], "#c93fb0")]
+    for x, y, g, letra, papel, tinta in ((500, 450, -9, "A", "#c93fb0", "#fff6e2"), (1100, 450, 9, "Z", "#ffd23f", "#3a1236")):
+        s.append(grupo([rect(-200, -190, 400, 420, "#3a1236", 44), rect(-200, -214, 400, 420, papel, 44), cifras(letra, 0, -6, 250, tinta)], transform=f"translate({x} {y}) rotate({g})"))
+    for x, y, g, c in ((160, 190, -14, "#f3d79f"), (210, 740, 12, "#f3d79f"), (1420, 170, 14, "#b0329a"), (1390, 760, -12, "#b0329a")):
+        s.append(rect(-70, -70, 140, 140, c, 20, transform=f"translate({x} {y}) rotate({g})"))
+    s.append(poli([(836, 170), (720, 480), (800, 480), (752, 740), (900, 400), (814, 400), (880, 170)], "#ffffff"))
+    return s
+
+
+def t_battle_zero():
+    s = [rect(0, 0, W, H, "#1a4fc4")]
+    L = 180
+    s += [linea([(x, 0), (x, H)], "#2f66dd", 6) for x in range(80, W, L)] + [linea([(0, y), (W, y)], "#2f66dd", 6) for y in range(0, H, L)]
+    def barco(x, y, largo, g, torres):
+        h = [camino(f"M{-largo/2} -50H{largo/2-90}C{largo/2-30} -44 {largo/2} -20 {largo/2} 0C{largo/2} 20 {largo/2-30} 44 {largo/2-90} 50H{-largo/2}C{-largo/2-22} 30 {-largo/2-22} -30 {-largo/2} -50Z", "#dfe6f2")]
+        for t in torres:
+            h += [circ(t, 0, 28, "#7d8aa8"), rect(t, -8, 62, 16, "#7d8aa8", 6)]
+        h.append(rect(-largo / 2 + 34, -26, 60, 52, "#7d8aa8", 8))
+        return grupo(h, transform=f"translate({x} {y}) rotate({g})")
+    s += [barco(710, 450, 700, 0, (-90, 40, 150)), barco(260, 270, 330, 90, (0,)), barco(1060, 720, 340, 0, (0,))]
+    for x, y, c in ((800, 450, "#f04a32"), (620, 450, "#f04a32"), (440, 630, "#ffffff"), (980, 270, "#ffffff"), (620, 90, "#ffffff")):
+        s += [circ(x, y, 46, c), circ(x, y, 20, "#1a4fc4" if c == "#ffffff" else "#ffd23f")]
+    # El tablero del otro, tapado.
+    s.append(camino("M1120 0C1070 90 1160 150 1110 250C1060 350 1170 420 1120 520C1080 610 1190 690 1140 790C1120 840 1150 870 1140 900H1600V0Z", "#0a1c4a"))
+    s += [cifras("?", x, y, 120, "#1f3f96") for x, y in ((1280, 200), (1470, 360), (1290, 540), (1460, 720))]
+    return s
+
+
+def t_stellar_explorer():
+    s = [rect(0, 0, W, H, "#1c1038")]
+    r = azar(21)
+    for _ in range(60):
+        s.append(circ(next(r) * W, next(r) * 560, 1.5 + next(r) * 4, "#8a78c9"))
+    s += [circ(1230, 230, 130, "#f3c969"), circ(1190, 200, 24, "#dba94a"), circ(1280, 270, 34, "#dba94a"), f'<ellipse cx="1230" cy="236" rx="230" ry="34" fill="none" stroke="#f7e3b0" stroke-width="13" transform="rotate(-14 1230 236)"/>', camino("M1106 214A130 130 0 0 1 1354 214L1300 200L1170 236Z", "#f3c969")]
+    s += [camino("M0 640C240 560 520 610 800 600C1100 590 1380 540 1600 620V900H0Z", "#d8593a"), camino("M0 760C300 690 700 770 1000 740C1260 716 1440 720 1600 770V900H0Z", "#a93a2b")]
+    s += [f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{a * 0.3}" fill="#a93a2b"/>' for x, y, a in ((280, 662, 90), (1330, 650, 120), (520, 700, 50))]
+    # La sonda.
+    s += [linea(q, "#cfd6e6", 20) for q in (((700, 520), (610, 660)), ((900, 520), (990, 660)), ((800, 540), (800, 680)))] + [rect(570, 654, 84, 20, "#cfd6e6", 10), rect(948, 654, 84, 20, "#cfd6e6", 10), rect(758, 676, 84, 20, "#cfd6e6", 10)]
+    s += [poli([(690, 350), (910, 350), (950, 450), (910, 540), (690, 540), (650, 450)], "#f4f6fb"), rect(690, 500, 220, 40, "#f3c969"), circ(800, 440, 56, "#1c1038"), circ(800, 440, 40, "#46c3dd"), circ(786, 426, 11, "#ffffff"), linea([(800, 350), (800, 250)], "#cfd6e6", 14), camino("M710 262C730 200 870 200 890 262C850 286 750 286 710 262Z", "#f4f6fb"), circ(800, 196, 16, "#d8593a")]
+    for m in (1, -1):
+        s.append(grupo([rect(0, -36, 190, 72, "#2f6fe0", 6)] + [linea([(x, -36), (x, 36)], "#1c1038", 5) for x in (48, 95, 142)], transform=f"translate({800 + m * 156} 450) scale({m} 1)"))
+    return s
+
+
+def t_zero_trust():
+    s = [rect(0, 0, W, H, "#120d05")]
+    r = azar(17)
+    for i in range(24):
+        for j in range(12):
+            if next(r) > 0.45:
+                s.append(rect(28 + i * 66, 24 + j * 74, 12 + next(r) * 34, 12, "#33230a", 6))
+    s += [camino("M800 90L1080 190V430C1080 620 960 750 800 820C640 750 520 620 520 430V190Z", "#f2a516"), camino("M800 150L1024 230V430C1024 588 926 694 800 754C674 694 576 588 576 430V230Z", "#120d05")]
+    s += [rect(690, 400, 220, 180, "#f2a516", 24), camino("M734 402V340A66 66 0 0 1 866 340V402", "none", stroke="#f2a516", stroke_width=34), circ(800, 474, 26, "#120d05"), rect(790, 480, 20, 60, "#120d05", 8)]
+    for x, y, g in ((330, 220, 25), (250, 560, -5), (420, 760, -35), (1290, 200, 155), (1370, 520, 185), (1200, 770, 215)):
+        s.append(camino("M70 0L-60 -58L-30 0L-60 58Z", "#e8412f", transform=f"translate({x} {y}) rotate({g})"))
+    return s
+
+
+def t_fren_pet():
+    s = [rect(0, 0, W, H, "#bfe8cf"), circ(1230, 190, 100, "#f6fff2"), camino("M0 620C260 470 520 560 760 600C1080 650 1320 470 1600 580V900H0Z", "#7cc79a"), rect(0, 720, W, 180, "#3f8f66")]
+    gato = ["k..........k", "kk........kk", "kwk......kwk", "kwwkkkkkkwwk", "kwwwwwwwwwwk", "kwwkwwwwkwwk", "kwwkwwwwkwwk", "kpwwwkkwwwpk", "kwwwkwwkwwwk", ".kwwwwwwwwk.", "..kwwwwwwk..", ".kwwwwwwwwk.", ".kwkwwwwkwk.", ".kwkwwwwkwk.", "..kwwkkwwk..", "..kkk..kkk.."]
+    s.append(dibujo(gato, {"k": "#173d2b", "w": "#f6fff2", "p": "#f59bb0"}, 800 - 6 * 36, 732 - 16 * 36, 36))
+    cor = [".rr.rr.", "rrrrrrr", "rrrrrrr", ".rrrrr.", "..rrr..", "...r..."]
+    return s + [dibujo(cor, {"r": "#e84a5f"}, 1080, 250, 18), dibujo(cor, {"r": "#e84a5f"}, 420, 340, 12)]
+
+
+def t_pixels():
+    s = [rect(0, 0, W, H, "#7ab648")]
+    r = azar(3)
+    for _ in range(60):
+        s.append(rect(int(next(r) * 50) * 32, int(next(r) * 28) * 32, 32, 16, "#8fca58"))
+    planta = ["..v..v..", ".vvvvvv.", "..vvvv..", ".aaaaaa.", "aaaaaaaa", "aaanaaaa", "aaaaaana", ".aaaaaa."]
+    brote = ["........", "........", "..v..v..", "..vvvv..", "...vv...", "...vv...", "........", "........"]
+    for j in range(3):
+        for i in range(7):
+            x, y = 128 + i * 192, 96 + j * 256
+            s += [rect(x, y, 192, 192, "#8a5530"), rect(x + 12, y + 12, 168, 168, "#6e4022")] + [rect(x + 24, y + 40 + k * 44, 144, 12, "#5a3219") for k in range(3)]
+            if not (i == 3 and j == 1):
+                s.append(dibujo(planta if (i * 2 + j) % 3 else brote, {"v": "#2f7d32", "a": "#f0762b", "n": "#c9551a"}, x + 32, y + 32, 16))
+    quien = [".mmmmmm.", "mmmmmmmm", "..pppp..", "..pkpk..", "..pppp..", ".aaaaaa.", "paaaaaap", ".aaaaaa.", ".jj..jj.", ".kk..kk."]
+    return s + [dibujo(quien, {"m": "#f2cf63", "p": "#f3c39b", "k": "#2b1d14", "a": "#c8372d", "j": "#2f5fb0"}, 800 - 4 * 30, 450 - 6 * 30, 30)]
+
+
 TAPAS = {
     "2048": t_2048, "panal": t_panal, "a-dark-room": t_a_dark_room, "evolve": t_evolve, "particle-clicker": t_particle_clicker,
     "cuatro-en-linea": t_cuatro_en_linea, "rompecabezas": t_rompecabezas, "neverball": t_neverball, "hex-a-hop": t_hex_a_hop,
     "passage": t_passage, "pingus": t_pingus,
+    "chickenz": t_chickenz, "zkarcade": t_zkarcade, "kalien": t_kalien, "splicers": t_splicers, "zk-mastermind": t_zk_mastermind,
+    "lantern-chess": t_lantern_chess, "zk-seep": t_zk_seep, "zk-scotland-yard": t_zk_scotland_yard, "zkombat": t_zkombat,
+    "alpha-duel": t_alpha_duel, "battle-zero": t_battle_zero, "stellar-explorer": t_stellar_explorer, "zero-trust": t_zero_trust,
+    "fren-pet": t_fren_pet, "pixels": t_pixels,
 }
 
 

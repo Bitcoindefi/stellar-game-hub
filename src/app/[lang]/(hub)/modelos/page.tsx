@@ -29,8 +29,8 @@ export default async function ModelsPage({ params }: PageProps<"/[lang]/modelos"
   const t = getDictionary(lang).models;
 
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
+    <div>
+      <h1 className="sr-only">{t.title}</h1>
       <p className="mt-2 max-w-[68ch] text-muted">
         {t.intro}{" "}
         <a href="#licencia" className="link">

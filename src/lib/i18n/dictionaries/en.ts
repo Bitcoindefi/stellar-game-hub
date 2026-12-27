@@ -66,6 +66,17 @@ export const en: Dictionary = {
         { title: "Every game in its own box", body: "It opens inside the page but can't see your session or your wallet. That's why anybody's game can be here." },
       ],
     },
+    game: {
+      gistTitle: "What you'll do",
+      smallPrint: "Small print",
+    },
+    empty: {
+      boardTitle: "First place is open",
+      boardBody: "There isn't a single score yet. Play with your account and it's yours until somebody beats it.",
+      libraryTitle: "You haven't opened one yet",
+      libraryBody: "Any game you open stays here, with your sessions and your best score, one tap away.",
+      profileTitle: "Your finger is the key",
+    },
     tape: {
       sample: (n, total) => `Test run: ${n} of ${total}`,
       offTitle: "2048, on tape",

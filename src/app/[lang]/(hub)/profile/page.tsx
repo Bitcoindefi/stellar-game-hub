@@ -8,6 +8,7 @@ import { SourceTag } from "@/components/daily/SourceTag";
 import { VerifiedProfile } from "@/components/daily/VerifiedProfile";
 import { Link } from "@/components/i18n/Link";
 import { PassportLink } from "@/components/profile/PassportLink";
+import { Fingerprint } from "@/components/shell/Fingerprint";
 import { dailyGame } from "@/lib/daily/game";
 import { games } from "@/lib/games/catalog";
 import { localize } from "@/lib/games/i18n";
@@ -29,15 +30,15 @@ export default function ProfilePage() {
 
   if (!session) {
     return (
-      <div className="mx-auto mt-2 max-w-3xl">
-        <section className="panel px-6 py-10 text-center sm:px-10">
-          <h1 className="heading text-2xl">{t.profile.guestTitle}</h1>
-          <p className="mx-auto mt-2 max-w-md text-muted">{t.profile.guestBody}</p>
-          <div className="mt-6 flex justify-center">
+      <div className="grid items-center gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:pt-6">
+        <section>
+          <h1 className="title text-[2.75rem] md:text-[4.5rem]">{t.ux.empty.profileTitle}</h1>
+          <p className="mt-4 max-w-[52ch] text-[1.0625rem] text-muted">{t.profile.guestBody}</p>
+          <div className="mt-6 flex">
             <ConnectButton primary />
           </div>
           {totalPlays > 0 && (
-            <p className="mt-6 text-sm text-muted">
+            <p className="mt-6 text-muted">
               {t.profile.guestPlays(totalPlays)}{" "}
               <Link href="/library" className="link">
                 {t.profile.guestLibrary}
@@ -45,16 +46,14 @@ export default function ProfilePage() {
             </p>
           )}
         </section>
-        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+        <Fingerprint className="mx-auto max-w-56 md:max-w-none" />
+        <ul className="grid gap-x-10 gap-y-7 md:col-span-2 md:mt-6 md:grid-cols-3">
           {t.profile.perks.map((perk, i) => (
-            <li key={perk.title} className="panel p-5">
-              <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-(--radius-control) bg-surface-3 text-text">
-                <PerkIcon index={i} />
-              </span>
-              <p className="heading mt-3 text-[0.9375rem]">{perk.title}</p>
-              <p className="mt-1 text-sm text-muted">{perk.body}</p>
+            <li key={perk.title}>
+              <h2 className="heading text-[1.25rem]">{perk.title}</h2>
+              <p className="mt-1.5 max-w-[42ch] text-muted">{perk.body}</p>
               {i === 0 && (
-                <Link href="/ranking" className="link mt-2 inline-block text-sm">
+                <Link href="/ranking" className="link mt-2 inline-flex min-h-11 items-center font-semibold">
                   {t.profile.perkRankingLink}
                 </Link>
               )}
@@ -69,7 +68,7 @@ export default function ProfilePage() {
   const kind = demo ? t.daily.demoKind : { wallet: t.profile.kindWallet, cosmos: t.profile.kindCosmos, passkey: t.profile.kindPasskey }[session.kind];
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="max-w-5xl">
       <h1 className="sr-only">{t.profile.title}</h1>
       <section className="panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
         <Avatar seed={session.address} size={64} />
@@ -113,7 +112,7 @@ export default function ProfilePage() {
 
       <section className="mt-10">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-          <h2 className="heading text-xl">{t.profile.unlockedTitle}</h2>
+          <h2 className="heading text-[1.625rem]">{t.profile.unlockedTitle}</h2>
           {dailyGame && <SourceTag verified={false} />}
         </div>
         {unlocked.length === 0 ? (
@@ -121,14 +120,10 @@ export default function ProfilePage() {
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {unlocked.map(({ game, a }) => (
-              <li key={`${game.id}:${a.id}`} className="flex items-center gap-3 rounded-(--radius-screen) bg-surface p-3">
-                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-(--radius-control) bg-accent text-accent-ink">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8L12 2.5Z" />
-                  </svg>
-                </span>
+              <li key={`${game.id}:${a.id}`} className="panel flex items-center gap-3.5 p-3.5">
+                <span aria-hidden="true" className="h-9 w-9 shrink-0 rounded-full bg-accent" />
                 <span>
-                  <span className="block font-medium">{a.title}</span>
+                  <span className="block font-semibold">{a.title}</span>
                   <span className="block text-sm text-muted">{game.title}</span>
                 </span>
               </li>
@@ -140,35 +135,11 @@ export default function ProfilePage() {
   );
 }
 
-/** Íconos de lo que suma entrar: ranking, logros y otros dispositivos. */
-function PerkIcon({ index }: { index: number }) {
-  const props = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (index === 0)
-    return (
-      <svg {...props}>
-        <path d="M5 21V10M12 21V4M19 21v-7" />
-      </svg>
-    );
-  if (index === 1)
-    return (
-      <svg {...props}>
-        <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8L12 2.5Z" />
-      </svg>
-    );
-  return (
-    <svg {...props}>
-      <rect x="2" y="4" width="14" height="10" rx="1.5" />
-      <path d="M6 18h6" />
-      <rect x="17" y="8" width="5" height="12" rx="1" />
-    </svg>
-  );
-}
-
 function Stat({ label, value, children }: { label: string; value: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="panel p-5">
       <p className="text-sm text-muted">{label}</p>
-      <p className="score mt-1.5 text-2xl leading-none">{value}</p>
+      <p className="cifra mt-2 text-[1.75rem]">{value}</p>
       {children}
     </div>
   );

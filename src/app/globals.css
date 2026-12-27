@@ -412,6 +412,18 @@ dialog::backdrop {
     bottom: 0;
   }
 
+  /* La muesca con texto: en pantallas angostas no entra en la ventana y va debajo. */
+  @media (max-width: 63.99rem) {
+    .muesca-texto {
+      position: static;
+      padding: 1.125rem 1rem 0;
+    }
+    .muesca-texto::before,
+    .muesca-texto::after {
+      display: none;
+    }
+  }
+
   /*
    * Campos de texto: una ranura. `.input-search` es la búsqueda, con lugar
    * para la lupa.

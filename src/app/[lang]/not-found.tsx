@@ -11,14 +11,17 @@ import { Link } from "@/components/i18n/Link";
 export default function NotFound() {
   const t = useT();
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 py-16 text-center">
+    <main className="cartulina flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center">
       <title>{`${t.notFound.metaTitle} | ${t.site.name}`}</title>
       <Link href="/" aria-label={t.nav.home}>
         <Logo />
       </Link>
-      <p className="score mt-10 text-sm text-muted">404</p>
-      <h1 className="heading mt-2 text-2xl">{t.notFound.title}</h1>
-      <p className="mt-2 text-muted">{t.notFound.body}</p>
+      {/* Una ventana sin juego. */}
+      <p className="ventana mt-10 grid aspect-video w-full max-w-sm place-items-center">
+        <span className="cifra absolute inset-0 grid place-items-center bg-[#0f0f0f] text-[5.5rem] text-[#b7ace8]">404</span>
+      </p>
+      <h1 className="title mt-8 text-[2.5rem]">{t.notFound.title}</h1>
+      <p className="mt-3 max-w-md text-muted">{t.notFound.body}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
         <Link href="/" className="btn btn-primary">
           {t.notFound.store}

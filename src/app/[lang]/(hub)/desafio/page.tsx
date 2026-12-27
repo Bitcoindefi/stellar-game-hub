@@ -18,9 +18,9 @@ export default async function DailyPage({ params }: PageProps<"/[lang]/desafio">
   const t = getDictionary(lang).daily;
 
   return (
-    <div className="mx-auto max-w-[72rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
-      <p className="mt-2 max-w-[62ch] text-muted">{t.pitch}</p>
+    <div>
+      <h1 className="title text-[2.75rem] md:text-[4rem]">{t.title}</h1>
+      <p className="mt-2.5 max-w-[62ch] text-[1.0625rem] leading-snug text-muted">{t.pitch}</p>
       <DailyHome />
     </div>
   );

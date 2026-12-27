@@ -43,11 +43,11 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
 
   return (
     <div className="mx-auto max-w-[70rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
+      <h1 className="title text-[2.75rem] md:text-[4rem]">{t.title}</h1>
       <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
 
       <section aria-labelledby="alojados" className="mt-9">
-        <h2 id="alojados" className="heading text-xl">
+        <h2 id="alojados" className="heading text-[1.625rem]">
           {t.hostedTitle}
         </h2>
         <p className="mt-1.5 max-w-[68ch] text-sm text-muted">{t.hostedIntro}</p>
@@ -108,7 +108,7 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
       </section>
 
       <section aria-labelledby="otros-sitios" className="mt-10">
-        <h2 id="otros-sitios" className="heading text-xl">
+        <h2 id="otros-sitios" className="heading text-[1.625rem]">
           {t.externalTitle}
         </h2>
         <p className="mt-1.5 max-w-[68ch] text-sm text-muted">{t.externalIntro}</p>
@@ -125,7 +125,7 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
 
       <section aria-labelledby="el-hub" className="mt-10 grid gap-6 md:grid-cols-2">
         <div>
-          <h2 id="el-hub" className="heading text-xl">
+          <h2 id="el-hub" className="heading text-[1.625rem]">
             {t.hubTitle}
           </h2>
           <p className="mt-1.5 max-w-[60ch] text-sm text-muted">
@@ -134,7 +134,7 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
           </p>
         </div>
         <div>
-          <h2 className="heading text-xl">{t.reportTitle}</h2>
+          <h2 className="heading text-[1.625rem]">{t.reportTitle}</h2>
           <p className="mt-1.5 max-w-[60ch] text-sm text-muted">
             {t.reportBody}{" "}
             <Link href="/legal/takedown" className="link">

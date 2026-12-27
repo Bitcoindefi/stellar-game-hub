@@ -37,11 +37,11 @@ export default async function ResourcesPage({ params }: PageProps<"/[lang]/recur
   const groups = groupedResources();
 
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
+    <div>
+      <h1 className="sr-only">{t.title}</h1>
       <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="text-faint">{t.count(RESOURCE_COUNT)}</span>
+        <span className="text-muted">{t.count(RESOURCE_COUNT)}</span>
         <a href={GUIDE_URL} target="_blank" rel="noopener" className="link">
           {t.guideCta}
         </a>
@@ -52,7 +52,7 @@ export default async function ResourcesPage({ params }: PageProps<"/[lang]/recur
           const label = t.categories[category];
           return (
             <section key={category}>
-              <h2 className="heading text-lg">{label.title}</h2>
+              <h2 className="heading text-[1.375rem]">{label.title}</h2>
               <p className="mt-1 max-w-[68ch] text-sm text-muted">{label.body}</p>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((r) => (
@@ -65,11 +65,11 @@ export default async function ResourcesPage({ params }: PageProps<"/[lang]/recur
                       className="group flex h-full items-start justify-between gap-3 rounded-(--radius-panel) bg-surface p-4 transition-colors duration-[var(--tap-fast)] ease-(--ease-out) hover:bg-surface-2"
                     >
                       <span className="min-w-0">
-                        <span className="heading block truncate text-[0.9375rem] text-text">{r.name}</span>
-                        <span className="mt-0.5 block truncate text-xs text-faint">{resourceHost(r.url)}</span>
+                        <span className="heading block truncate text-base text-text">{r.name}</span>
+                        <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">{resourceHost(r.url)}</span>
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
-                        {r.badge && <span className="tag h-6 px-2 text-[0.6875rem]">{t.badges[r.badge]}</span>}
+                        {r.badge && <span className="text-[0.8125rem] font-semibold text-muted">{t.badges[r.badge]}</span>}
                         <ExternalIcon />
                       </span>
                     </a>

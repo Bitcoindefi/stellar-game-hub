@@ -32,16 +32,16 @@ export function PendingRuns() {
   if (now === null || shown.length === 0) return null;
 
   return (
-    <section aria-labelledby="partidas-guardadas" className="mt-9">
-      <h2 id="partidas-guardadas" className="heading text-xl">
+    <section aria-labelledby="partidas-guardadas" className="mt-12">
+      <h2 id="partidas-guardadas" className="heading text-[1.625rem]">
         {t.pendingTitle}
       </h2>
       <p className="mt-1 text-sm text-muted">{t.pendingBody}</p>
-      <ul className="mt-3 border-t border-line">
+      <ul className="mt-3 flex flex-col gap-2">
         {shown.map((r) => {
           const open = r.id === chosen;
           return (
-            <li key={r.id} className="border-b border-line py-3">
+            <li key={r.id} className="panel px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="min-w-0 flex-1">
                   <span className="score block">
@@ -58,7 +58,7 @@ export function PendingRuns() {
                 </button>
               </div>
               {open && (
-                <div className="panel mt-3 max-w-md p-5">
+                <div className="mt-3 max-w-md border-t border-line pt-4">
                   <VerifyPanel key={r.id} run={r} inline />
                 </div>
               )}

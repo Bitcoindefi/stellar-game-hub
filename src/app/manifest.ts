@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: "#0b0b0c",
-    theme_color: "#0b0b0c",
+    background_color: "#b7ace8",
+    theme_color: "#b7ace8",
     categories: ["games", "entertainment"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],
     shortcuts: [
-      { name: "Browse games", short_name: "Browse", url: "/explorar" },
+      { name: "Games", short_name: "Games", url: "/explorar" },
       { name: "Library", short_name: "Library", url: "/library" },
     ],
   };

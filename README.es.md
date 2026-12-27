@@ -7,9 +7,9 @@ canvas, WebGL) adentro de la tienda, sin instalar nada, y ata tu perfil, tus
 récords y tus logros a una cuenta del hub. Stellar es la capa de identidad: la
 cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 
-- **Juegos**: Descubrir, Explorar, Biblioteca y Ranking. Destacados con
-  capturas reales, "Seguir jugando" y filas que no se repiten entre sí.
-  Explorar busca por nombre, género o autor (sin distinguir tildes) y filtra
+- **Juegos**: la portada, con un juego andando, el Desafío diario, "Seguir
+  jugando" y estantes por el rato que tenés; Juegos, Ranking y Biblioteca.
+  Juegos busca por nombre, género o autor (sin distinguir tildes) y filtra
   por género y por "con ranking". El filtro queda en la URL.
 - **Web3**: aparte, los juegos que tocan una cadena: `/web3` (Stellar, con el
   podio de ZK Gaming y filtros de wallet, red y gasto) y `/web3/otras-cadenas`.
@@ -36,37 +36,76 @@ En vivo: **https://stellargame.vercel.app**. Cada push a `main` despliega a
 producción en Vercel.
 
 Stack: Next.js 16 (App Router, Cache Components), React 19, Tailwind 4 y
-TypeScript. Usa la tipografía del sistema de cada dispositivo, así que no
-carga fuentes y el build no depende de ningún servicio externo.
+TypeScript. La letra de los títulos es propia y sale del mismo dominio, así que
+el build no depende de ningún servicio externo.
 
 ## Diseño
 
-El hub se ve y se usa como un launcher, y tiene que sentirse como una app:
-fondo negro plano, la tipografía del sistema de cada dispositivo, superficies
-sólidas (sin degradados, transparencias ni blur) y controles rectangulares.
+**El hub es una cartulina perforada.** En el Desafío diario cada jugada es un
+agujero en una cinta, y un contrato lee esa cinta. La interfaz sale de ahí: un
+material (cartulina lila) y una herramienta (un sacabocado). Los juegos se ven
+por ventanas troqueladas; lo que falta (un logro, un puesto sin nadie) es un
+agujero vacío; lo que se juega o se ganó es una ficha amarilla.
 
-- **Celular**: pantalla "Descubrir" con el destacado y listas de filas (ícono,
-  título, autor y el botón `JUGAR`); la ficha de un juego abre con la captura
-  a todo el ancho, el ícono y el título, y el botón de jugar ocupando el ancho.
-- **Escritorio**: barra lateral con acceso rápido a lo último que jugaste,
-  destacados con la lista al costado y carriles de cards verticales.
+- **Letra.** [Sacabocado](scripts/letra/sacabocado.py), dibujada por un programa
+  para el hub: bloques macizos a los que una sola mecha les saca lo que sobra.
+  Pesa menos de 3 KB. Va en títulos, botones, navegación y cifras, siempre en
+  mayúsculas; el texto corrido usa la fuente de cada sistema.
+- **Color.** Lila es el hub, negro es lo dicho o elegido, amarillo es una ficha
+  (jugar, tu fila en una tabla, la cinta de una partida). Los demás colores los
+  ponen los juegos. El launcher (`/play/...`) usa los mismos nombres con valores
+  oscuros: ahí manda el juego.
+- **Materiales.** Todo plano: sin degradados, sombras difusas ni bordes gruesos.
+  El único volumen es el canto de la cartulina en cada corte.
+- **Movimiento.** Corto y seco. La cinta avanza de a una jugada y es una partida
+  de verdad: una de las que el contrato vuelve a jugar en sus pruebas
+  ([`src/lib/daily/sample.ts`](src/lib/daily/sample.ts)). Los destacados no pasan
+  solos. Con movimiento reducido no se mueve nada.
+- **Navegación.** Una sola lista, en
+  [`src/components/shell/nav.ts`](src/components/shell/nav.ts): va arriba en
+  computadora y abajo en el celular, con los mismos nombres y en el mismo orden.
+  La portada es la marca.
+- **Estantes.** La portada ordena por el rato que tenés, no por género
+  ([`src/lib/games/shelves.ts`](src/lib/games/shelves.ts)). Un juego que nadie
+  ubicó cae en el último, así nunca falta.
 
 Los controles se definen **una sola vez** en
 [`src/app/globals.css`](src/app/globals.css) y se usan por nombre:
 
 | Clase | Para qué |
 |---|---|
-| `btn` + `btn-primary` | La acción principal de la pantalla: sólido, color de acento. |
-| `btn` + `btn-secondary` | Acciones al lado de la principal: gris sólido. |
-| `btn` + `btn-get` | El botón chico de las filas: borde fino y mayúsculas. |
+| `btn` + `btn-primary` | La acción principal de la pantalla: jugar. Amarilla. |
+| `btn` + `btn-secondary` | Acciones al lado de la principal: tinta plena. |
+| `btn` + `btn-get` | El botón chico de un título o una fila: una ranura. |
 | `btn` + `btn-ghost` | Acciones de barra. Tamaños `btn-sm`, `btn-lg`; `btn-icon`, `btn-block`. |
-| `input`, `input-search`, `field-label` | Campo de texto con borde, la búsqueda y la etiqueta de un campo. |
-| `tag` | Etiquetas de filtro; `aria-pressed="true"` las marca. |
-| `tab` | Pestañas de la barra superior; `aria-current="page"` la activa. |
-| `link`, `panel`, `infobox` | Links dentro de texto, cajas sólidas y cajas de datos con borde. |
-| `title`, `heading`, `score` | Título de pantalla, título de sección y números. |
+| `ficha` | El redondel amarillo que lleva cada juego: se aprieta y se juega. |
+| `ventana` | Un hueco en la cartulina por el que se ve un juego. |
+| `muesca` + `muesca-der`, `muesca-izq` | El pedazo de cartulina que entra en la esquina de una ventana. |
+| `input`, `input-search`, `field-label` | Campo de texto, la búsqueda y la etiqueta de un campo. |
+| `tag` | Etiquetas de filtro; `aria-pressed="true"` las llena de tinta. |
+| `tab` | Entradas de la navegación; `aria-current="page"` la activa. |
+| `link`, `panel`, `infobox` | Links dentro de texto, láminas más claras y cajas de datos. |
+| `title`, `heading`, `cifra`, `score` | Título de pantalla, título de sección, número grande y número chico. |
 
 Un botón nuevo es una de esas variantes, no clases sueltas.
+
+### Tapas
+
+La imagen de un juego en la tienda es su tapa
+([`src/lib/games/covers.ts`](src/lib/games/covers.ts), en `public/covers/`):
+
+- **Dibujada** por [`scripts/tapas/tapas.py`](scripts/tapas/tapas.py), para los
+  juegos cuya pantalla no dice nada de lejos. Una función por juego, una idea
+  por tapa, formas planas y ninguna palabra, así sirve en los dos idiomas.
+- **Una captura limpia**, sin la interfaz del juego encima, para los propios.
+
+```sh
+python3 -I scripts/tapas/tapas.py panal     # rehace public/covers/panal.svg
+python3 -I scripts/letra/sacabocado.py      # rehace la letra (pide fonttools y brotli)
+```
+
+Un juego sin tapa usa su captura, y sin captura, una armada con los dos colores
+y el glifo de su manifiesto.
 
 ## Idiomas
 
@@ -152,14 +191,17 @@ catálogo. Una ficha nueva se suma en uno de ellos, una vez:
 
 ### Capturas de los juegos
 
-Las imágenes de la tienda son capturas reales de cada juego, guardadas en
-`public/screens/<id>/`: `wide-1.jpg`, `wide-2.jpg`... (1280x720, la primera es
-la portada) y `tall.jpg` (vista de celular).
+La página de cada juego muestra capturas reales, guardadas en
+`public/screens/<id>/`: `wide-1.jpg`, `wide-2.jpg`... (1280x720) y `tall.jpg`
+(vista de celular). La imagen de la tienda es su tapa (ver "Tapas"). Si las
+capturas muestran texto en español, las de la página en inglés van en
+`public/screens/en/<id>/`.
 
 ```sh
 pnpm exec playwright install chromium   # una sola vez
 pnpm capture:screens                    # todos los juegos
 pnpm capture:screens runa kalien        # sólo esos
+CAPTURE_LANG=en pnpm capture:screens 2048   # en inglés, a public/screens/en/2048/
 pnpm screens:manifest                   # regenera src/lib/games/screens.json
 ```
 

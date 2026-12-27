@@ -46,8 +46,8 @@ export function Web3Disclosure({ game, t, className = "" }: { game: GameManifest
   return (
     <dl className={`divide-y divide-line text-sm ${className}`}>
       {rows.map((row) => (
-        <div key={row.label} className="grid gap-x-4 gap-y-0.5 px-4 py-2.5 sm:grid-cols-[7.5rem_1fr]">
-          <dt className="text-faint">{row.label}</dt>
+        <div key={row.label} className="px-5 py-2.5">
+          <dt className="font-semibold">{row.label}</dt>
           <dd className="text-muted">{row.text}</dd>
         </div>
       ))}
@@ -65,7 +65,7 @@ export function RealMoneyNotice({ game, t, className = "" }: { game: GameManifes
   const notice = realMoneyNotice(game);
   if (!notice) return null;
   return (
-    <p role="note" className={`rounded-(--radius-panel) border border-line px-4 py-3 text-sm ${className}`}>
+    <p role="note" className={`rounded-(--radius-control) bg-on px-4 py-3 text-sm text-on-ink ${className}`}>
       <span className="font-semibold">{t.game.realMoneyText(notice.randomRewards)}</span>
     </p>
   );

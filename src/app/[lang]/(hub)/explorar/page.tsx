@@ -25,8 +25,8 @@ export default async function ExplorePage({ params }: PageProps<"/[lang]/explora
   const t = getDictionary(lang).explore;
 
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
+    <div>
+      <h1 className="sr-only">{t.title}</h1>
       <div className="mt-5">
         {/*
           El catálogo lee los filtros de la URL, que sólo existen en el pedido.
@@ -37,7 +37,7 @@ export default async function ExplorePage({ params }: PageProps<"/[lang]/explora
           <CatalogBrowser />
         </Suspense>
       </div>
-      <p className="mt-10 border-t border-line pt-5 text-sm text-muted">
+      <p className="mt-14 text-muted">
         {t.othersHint}{" "}
         <Link href="/web3" className="link">
           {t.othersLink}
@@ -56,7 +56,7 @@ function FullCatalog({ label }: { label: string }) {
         <GameRows games={games} />
       </div>
       <div className="mt-4 hidden sm:block">
-        <GameGrid dense>
+        <GameGrid>
           {games.map((g) => (
             <li key={g.id}>
               <GameCard game={g} />

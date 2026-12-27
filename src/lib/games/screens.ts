@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { GameManifest } from "./types";
 import manifest from "./screens.json";
 
@@ -12,6 +13,8 @@ export type GameScreens = {
   wide: string[];
   /** Captura vertical (celular), si hay. */
   tall: string | null;
+  /** Las mismas con el juego en inglés, si las otras muestran texto en español. */
+  en?: { wide: string[]; tall: string | null };
 };
 
 const screens = manifest as Record<string, GameScreens | undefined>;
@@ -26,8 +29,9 @@ export function primaryImage(game: GameManifest): string | null {
   return getScreens(game.id).wide[0] ?? game.cover.image ?? null;
 }
 
-/** Todo lo que se puede mostrar en la galería de la página del juego. */
-export function galleryImages(game: GameManifest): string[] {
-  const { wide, tall } = getScreens(game.id);
+/** Todo lo que se puede mostrar en la galería de la página del juego, en el idioma de la página. */
+export function galleryImages(game: GameManifest, lang: Locale = "es"): string[] {
+  const screens = getScreens(game.id);
+  const { wide, tall } = lang === "en" && screens.en ? screens.en : screens;
   return [...wide, ...(tall ? [tall] : [])];
 }

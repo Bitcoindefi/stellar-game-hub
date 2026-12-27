@@ -25,6 +25,21 @@ const COVERS: Record<string, "svg" | "webp"> = {
   "hex-a-hop": "svg",
   passage: "svg",
   pingus: "svg",
+  chickenz: "svg",
+  zkarcade: "svg",
+  kalien: "svg",
+  splicers: "svg",
+  "zk-mastermind": "svg",
+  "lantern-chess": "svg",
+  "zk-seep": "svg",
+  "zk-scotland-yard": "svg",
+  zkombat: "svg",
+  "alpha-duel": "svg",
+  "battle-zero": "svg",
+  "stellar-explorer": "svg",
+  "zero-trust": "svg",
+  "fren-pet": "svg",
+  pixels: "svg",
 };
 
 export type Cover = { src: string; srcSet?: string };

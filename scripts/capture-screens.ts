@@ -21,6 +21,9 @@
  *   python3 -m http.server 4441 --bind 127.0.0.1 --directory public &
  *   CAPTURE_BASE_URL=http://127.0.0.1:4441 pnpm capture:screens 2048
  *
+ * Con CAPTURE_LANG=en abre el juego en inglés y guarda en public/screens/en/<id>/,
+ * para los juegos cuyas capturas muestran texto en español.
+ *
  * Nunca conecta wallets ni firma nada: sólo mira.
  */
 import { chromium, type Browser, type Page } from "playwright";
@@ -34,7 +37,10 @@ import { isExternal, type CaptureSettings, type CaptureStep, type GameManifest }
 import { frameBlocked } from "./frame-headers";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const OUT = path.join(ROOT, "public", "screens");
+/** El idioma en que se piden los juegos. El inglés va aparte y es opcional (ver screens.ts). */
+const EN = process.env.CAPTURE_LANG === "en";
+const LOCALE = EN ? "en-US" : "es-AR";
+const OUT = path.join(ROOT, "public", "screens", ...(EN ? ["en"] : []));
 const CONCURRENCY = Number(process.env.CAPTURE_CONCURRENCY ?? 4);
 const SETTLE_MS = Number(process.env.CAPTURE_SETTLE_MS ?? 9000);
 const NAV_TIMEOUT = 60_000;
@@ -43,9 +49,9 @@ const BASE_URL = process.env.CAPTURE_BASE_URL;
 
 /** La URL que abre la captura: la del manifiesto, o la del build alojado en BASE_URL. */
 function captureUrl(game: GameManifest) {
-  if (isExternal(game)) return game.entry;
+  if (isExternal(game)) return EN && game.takesLang ? `${game.entry}?lang=en` : game.entry;
   if (!BASE_URL) throw new Error(`${game.id} es un build alojado: pasá CAPTURE_BASE_URL (un servidor local de public/)`);
-  return new URL(game.entry, BASE_URL).href;
+  return new URL(EN ? `${game.entry}?lang=en` : game.entry, BASE_URL).href;
 }
 
 /** Botones de "entrar al juego" que no piden wallet. Se prueba en orden. */
@@ -197,7 +203,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
   // --- escritorio 16:9
   const wide = await browser.newContext({
     viewport: { width: 1280, height: 720 },
-    locale: "es-AR",
+    locale: LOCALE,
     colorScheme: "dark",
     reducedMotion: "no-preference",
   });
@@ -247,7 +253,7 @@ async function captureGame(browser: Browser, game: GameManifest): Promise<Report
     deviceScaleFactor: 1.5,
     isMobile: true,
     hasTouch: true,
-    locale: "es-AR",
+    locale: LOCALE,
     colorScheme: "dark",
   });
   try {

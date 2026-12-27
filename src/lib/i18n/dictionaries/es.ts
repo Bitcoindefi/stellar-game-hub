@@ -70,6 +70,17 @@ export const es = {
         { title: "Cada juego en su caja", body: "Se abre en la página pero no ve tu sesión ni tu wallet. Por eso puede haber juegos de cualquiera." },
       ],
     },
+    game: {
+      gistTitle: "Qué vas a hacer",
+      smallPrint: "Letra chica",
+    },
+    empty: {
+      boardTitle: "El primer puesto está libre",
+      boardBody: "Todavía no hay ningún puntaje. Jugá con tu cuenta y es tuyo hasta que alguien te gane.",
+      libraryTitle: "Todavía no abriste ninguno",
+      libraryBody: "El juego que abras queda acá, con tus partidas y tu récord, a un toque de volver.",
+      profileTitle: "Tu dedo es la llave",
+    },
     tape: {
       sample: (n: number, total: number) => `Partida de prueba: ${n} de ${total}`,
       offTitle: "2048, en una cinta",

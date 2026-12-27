@@ -23,7 +23,7 @@ export function VerifiedProfile({ address }: { address: string }) {
 
   return (
     <section aria-labelledby="perfil-verificado" className="mt-10">
-      <h2 id="perfil-verificado" className="heading text-xl">
+      <h2 id="perfil-verificado" className="heading text-[1.625rem]">
         {FAKE_ARCADE ? t.simProfileTitle : t.profileTitle}
       </h2>
       <p className="mt-1 text-sm text-muted">{FAKE_ARCADE ? t.simProfileBody : t.profileBody}</p>
@@ -53,14 +53,14 @@ export function VerifiedProfile({ address }: { address: string }) {
             <Stat label={t.streak} value={streak > 0 ? t.streakDays(streak) : t.streakNone} />
             <Stat label={t.profileRuns} value={format(profile.runs)} />
           </dl>
-          <h3 className="heading mt-6 text-[0.9375rem]">{t.badges}</h3>
+          <h3 className="heading mt-6 text-lg">{t.badges}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {BADGE_TILES.map((tile, bit) => {
               const earned = Boolean(profile.badges & (1 << bit));
               return (
                 <li
                   key={tile}
-                  className={`score grid h-14 w-14 place-items-center rounded-(--radius-screen) text-sm ${earned ? "bg-[#edc22e] text-[#4b443b]" : "border border-line text-faint"}`}
+                  className={`cifra grid h-16 w-16 place-items-center rounded-(--radius-control) text-base ${earned ? "bg-accent text-accent-ink" : "bg-hueco text-muted shadow-[inset_0_3px_0_var(--canto)]"}`}
                 >
                   <span className="sr-only">{earned ? t.badgeEarned(format(tile)) : t.badgeMissing(format(tile))}</span>
                   <span aria-hidden="true">{tile}</span>
@@ -78,7 +78,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="panel p-4 sm:p-5">
       <dt className="text-[0.8125rem] text-muted sm:text-sm">{label}</dt>
-      <dd className="score mt-1.5 text-lg leading-none sm:text-2xl">{value}</dd>
+      <dd className="cifra mt-2 text-lg sm:text-[1.75rem]">{value}</dd>
     </div>
   );
 }

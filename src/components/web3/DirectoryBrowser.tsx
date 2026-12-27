@@ -68,7 +68,7 @@ export function DirectoryBrowser() {
       {results.length === 0 ? (
         <p className="py-8 text-sm text-muted">{t.empty}</p>
       ) : (
-        <ul className="mt-2 grid gap-x-10 border-t border-line md:grid-cols-2 2xl:grid-cols-3">
+        <ul className="mt-2 grid gap-x-10 md:grid-cols-2 2xl:grid-cols-3">
           {results.slice(0, shown).map((g) => (
             <li key={g.url} className="border-b border-line">
               <a href={g.url} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-3 py-3 outline-offset-4">

@@ -23,8 +23,8 @@ export default async function RankingPage({ params }: PageProps<"/[lang]/ranking
   const t = getDictionary(lang).ranking;
 
   return (
-    <div className="mx-auto max-w-[72rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
+    <div>
+      <h1 className="title text-[2.75rem] md:text-[4rem]">{t.title}</h1>
       <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
       <div className="mt-6">
         {/* Qué ranking se ve sale de la URL, que sólo existe en el pedido. */}

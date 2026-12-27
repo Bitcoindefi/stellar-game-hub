@@ -1,14 +1,14 @@
 "use client";
 
-import { GameCard, GameGrid, GameRows, SectionHeader } from "@/components/games/GameCard";
+import { GameCard, GameGrid, GameRows, GameShelf } from "@/components/games/GameCard";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
-import { Link } from "@/components/i18n/Link";
-import { games, generalGames } from "@/lib/games/catalog";
+import { games } from "@/lib/games/catalog";
+import { shelf } from "@/lib/games/shelves";
 import { usePlayerProgress } from "@/lib/progress";
 
-/** Lo primero para abrir con la biblioteca vacía: juegos de la sección "Juegos". */
-const starters = generalGames.slice(0, 6);
+/** Lo primero para abrir con la biblioteca vacía: los que se entienden en diez segundos. */
+const starters = shelf("quick");
 
 /** "hoy", "ayer", "hace 3 días": cuándo fue la última partida. */
 function when(format: Intl.RelativeTimeFormat, timestamp: number, now: number) {
@@ -30,30 +30,32 @@ export default function LibraryPage() {
   const now = Math.max(0, ...played.map((g) => progress[g.id]!.lastPlayedAt));
 
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.library.title}</h1>
-      <p className="mt-2 text-sm text-muted">{session ? t.library.signedIn : t.library.guest}</p>
+    <div>
+      <h1 className="title text-[2.75rem] md:text-[4rem]">{t.library.title}</h1>
+      <p className="mt-2.5 text-[1.0625rem] text-muted">{session ? t.library.signedIn : t.library.guest}</p>
 
       {played.length === 0 ? (
         <>
-          <div className="panel mt-6 px-6 py-10 text-center">
-            <p className="heading text-lg">{t.library.emptyTitle}</p>
-            <p className="mx-auto mt-1.5 max-w-sm text-muted">{t.library.emptyBody}</p>
-            <Link href="/explorar" className="btn btn-secondary mt-6">
-              {t.library.emptyCta}
-            </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-6 md:mt-8">
+            {/* Tres lugares vacíos: lo que se abre queda acá. */}
+            <span aria-hidden="true" className="flex shrink-0 gap-2.5">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="h-20 w-28 rounded-(--radius-screen) bg-hueco shadow-[inset_0_4px_0_var(--canto)] max-sm:h-16 max-sm:w-[5.5rem]" />
+              ))}
+            </span>
+            <div>
+              <p className="heading text-[1.625rem]">{t.ux.empty.libraryTitle}</p>
+              <p className="mt-1.5 max-w-[46ch] text-muted">{t.ux.empty.libraryBody}</p>
+            </div>
           </div>
-          <section className="mt-9">
-            <SectionHeader title={t.home.startTitle} subtitle={t.home.startSubtitle} href="/explorar" hrefLabel={t.common.viewAll} />
-            <GameRows games={starters} columns />
-          </section>
+          <GameShelf title={t.home.startTitle} subtitle={t.home.startSubtitle} games={starters} href="/explorar" />
         </>
       ) : (
         <>
           <div className="mt-3 sm:hidden">
             <GameRows games={played} detail={(g) => `${t.common.plays(progress[g.id]!.plays)}, ${when(format, progress[g.id]!.lastPlayedAt, now)}`} />
           </div>
-          <div className="mt-6 hidden sm:block">
+          <div className="mt-8 hidden sm:block">
           <GameGrid>
             {played.map((g) => {
               const p = progress[g.id]!;

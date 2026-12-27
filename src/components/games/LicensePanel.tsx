@@ -19,8 +19,8 @@ export function LicensePanel({ game, t }: { game: GameManifest; t: Dictionary })
     <div className="infobox text-sm">
       {info ? (
         <>
-          <p className="px-4 pt-3 text-muted">{game.origin === "port" ? p.port : p.hosted}</p>
-          <dl className="divide-y divide-line px-4">
+          <p className="px-5 pb-3 pt-4 text-muted">{game.origin === "port" ? p.port : p.hosted}</p>
+          <dl className="divide-y divide-line px-5">
             <Item label={p.holder}>{info.holder}</Item>
             <Item label={p.codeLicense}>
               {info.codeLicense} (<Ext href={info.licenseTextUrl}>{p.fullText}</Ext>)
@@ -53,9 +53,9 @@ export function LicensePanel({ game, t }: { game: GameManifest; t: Dictionary })
           </dl>
         </>
       ) : (
-        <p className="px-4 pb-3 pt-3 text-muted">{p.external}</p>
+        <p className="px-5 pb-3 pt-4 text-muted">{p.external}</p>
       )}
-      <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-3">
+      <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-5 py-3">
         <Link href={`/legal/takedown?juego=${encodeURIComponent(game.id)}`} className="link">
           {p.report}
         </Link>

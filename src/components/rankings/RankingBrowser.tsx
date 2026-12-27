@@ -63,7 +63,7 @@ export function RankingBrowser() {
     label: g.title,
     active: !verified && game?.id === g.id,
     icon: (
-      <span className="-ml-1 h-5 w-5 shrink-0 overflow-hidden rounded-[4px] bg-surface-3">
+      <span className="-ml-1.5 h-6 w-6 shrink-0 overflow-hidden rounded-[6px]">
         <CoverArt game={g} shape="tall" alt="" />
       </span>
     ),
@@ -75,8 +75,8 @@ export function RankingBrowser() {
   const playable = game ? [] : gamesInScope(scope);
 
   return (
-    <div>
-      <nav aria-label={t.choose} className="flex flex-col gap-5">
+    <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <nav aria-label={t.choose} className="flex min-w-0 flex-col gap-5">
         {dailyGame && (
           <ScopeList
             label={FAKE_ARCADE ? dict.daily.simulatedTag : dict.daily.rankingGroup}
@@ -86,18 +86,18 @@ export function RankingBrowser() {
         <ScopeList label={t.byCategory} items={categories} />
         <div>
           <ScopeList label={t.byGame} items={byGame} />
-          <p className="mt-2 text-[0.8125rem] text-faint">{t.onlyReporting}</p>
+          <p className="mt-2.5 text-sm text-muted">{t.onlyReporting}</p>
         </div>
       </nav>
 
       {verified ? (
         <VerifiedRanking />
       ) : (
-        <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
+        <section aria-labelledby="ranking-title" className="max-w-3xl">
           <div className="flex items-center gap-4">
             {game && <GameIcon game={game} />}
             <div className="min-w-0">
-              <h2 id="ranking-title" className="heading text-xl">
+              <h2 id="ranking-title" className="heading text-[1.625rem]">
                 {title}
               </h2>
               <p className="mt-0.5 text-sm text-muted">{how}</p>
@@ -106,7 +106,7 @@ export function RankingBrowser() {
               </p>
             </div>
             {game && (
-              <Link href={`/play/${game.id}`} className="btn btn-get ml-auto shrink-0">
+              <Link href={`/play/${game.id}`} className="btn btn-primary ml-auto shrink-0">
                 {t.play}
               </Link>
             )}
@@ -126,8 +126,8 @@ export function RankingBrowser() {
               query={scopeQuery(scope)}
               emptyAction={
                 playable.length > 0 ? (
-                  <div className="mt-6">
-                    <p className="field-label">{t.firstScore}</p>
+                  <div className="mt-8">
+                    <h3 className="heading mb-1 text-lg">{t.firstScore}</h3>
                     <GameRows games={playable} />
                   </div>
                 ) : undefined
@@ -143,7 +143,7 @@ export function RankingBrowser() {
               </Link>
             </p>
           )}
-          <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">{t.disclaimer}</p>
+          <p className="mt-5 max-w-[68ch] text-sm text-muted">{t.disclaimer}</p>
         </section>
       )}
     </div>
@@ -158,22 +158,22 @@ function VerifiedRanking() {
   } = useT();
   const now = useNow();
   return (
-    <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
+    <section aria-labelledby="ranking-title" className="max-w-3xl">
       <div className="flex items-center gap-4">
         <div className="min-w-0">
-          <h2 id="ranking-title" className="heading text-xl">
+          <h2 id="ranking-title" className="heading text-[1.625rem]">
             {t.name}
           </h2>
           <p className="mt-0.5 text-sm text-muted">{FAKE_ARCADE ? t.simRankingHow : t.rankingHow}</p>
         </div>
-        <Link href="/desafio/jugar" aria-label={t.playToday} className="btn btn-get ml-auto shrink-0">
+        <Link href="/desafio/jugar" aria-label={t.playToday} className="btn btn-primary ml-auto shrink-0">
           {play}
         </Link>
       </div>
       <div className="mt-4">
         <DailyTable today={now === null ? null : dayOf(now)} />
       </div>
-      <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">
+      <p className="mt-5 max-w-[68ch] text-sm text-muted">
         {t.howPrizes}{" "}
         <Link href="/desafio" className="link">
           {t.rankingLink}

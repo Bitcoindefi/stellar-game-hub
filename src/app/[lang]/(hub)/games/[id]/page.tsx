@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GameIcon, GameShelf } from "@/components/games/GameCard";
+import { GameShelf, GameTagLine } from "@/components/games/GameCard";
+import { GameStage } from "@/components/games/GameStage";
 import { GameProgressPanel } from "@/components/games/GameProgressPanel";
 import { dailyGame } from "@/lib/daily/game";
 import { LicensePanel } from "@/components/games/LicensePanel";
 import { Leaderboard } from "@/components/rankings/Leaderboard";
-import { CoverArt } from "@/components/games/CoverArt";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
 import { RealMoneyNotice, Web3Disclosure } from "@/components/games/Web3Disclosure";
 import { Link } from "@/components/i18n/Link";
+import { IconPlay } from "@/components/shell/icons";
 import { games, getGame, relatedGames } from "@/lib/games/catalog";
+import { gistOf } from "@/lib/games/gist";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { isOtherChain, isStellarWeb3, needsAgeGate } from "@/lib/games/labels";
 import { hostedSaves as hostedSavesOf } from "@/lib/games/frame-policy";
@@ -56,8 +58,8 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
 
   const t = getDictionary(lang);
   const game = localize(base, lang);
-  const images = galleryImages(game);
-  const related = relatedGames(base, 5);
+  const images = galleryImages(game, lang);
+  const related = relatedGames(base, 4);
   const blocked = game.embeddable === false;
   // Un build alojado guarda sólo si se carga desde el origen de juegos.
   const hostedSaves = hostedSavesOf(game);
@@ -65,163 +67,71 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
   const chain = game.chain;
   const otherChain = isOtherChain(game);
   const chainFeatures = chain?.features ?? [];
-  // Adónde vuelve la ruta de arriba y adónde llevan los géneros: cada juego
-  // queda en su sección. Los de otras cadenas no tienen filtro por género.
-  const sectionLink = !chain ? { href: "/", label: t.nav.store } : otherChain ? { href: "/web3/otras-cadenas", label: t.nav.otherChains } : { href: "/web3", label: t.nav.stellarWeb3 };
-  const genreHref = (genre: string) =>
-    !chain ? `/explorar?genero=${encodeURIComponent(genre)}` : isStellarWeb3(game) ? `/web3?genero=${encodeURIComponent(genre)}` : null;
-  const firstGenreHref = genreHref(game.genres[0]);
+  // Cada juego dice en qué sección está.
+  const sectionLabel = !chain ? t.ux.tabs.all : otherChain ? t.nav.otherChains : t.nav.stellarWeb3;
+
+  const gist = gistOf(game.id, lang);
+  const caption = (
+    <>
+      <p className="text-sm font-semibold text-muted">
+        {sectionLabel}
+        {" · "}
+        {genreLabel(game.genres[0], lang)}
+      </p>
+      <h1 className="title mt-1 text-[clamp(2.25rem,9.5vw,3rem)] lg:text-[3.5rem]">{game.title}</h1>
+      <p className="mt-1.5 max-w-[52ch] text-[1.0625rem] leading-snug text-muted">{game.tagline}</p>
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link href={`/play/${game.id}`} className="btn btn-primary btn-lg min-w-44 max-sm:w-full">
+          <IconPlay size={18} />
+          {blocked ? t.play.openGame(game.title) : t.common.play}
+        </Link>
+        <GameTagLine game={game} compact wrap className="text-sm font-semibold" />
+      </div>
+    </>
+  );
 
   return (
-    <div className="mx-auto max-w-[80rem]">
+    <>
       <JsonLd game={game} lang={lang} />
 
-      <nav aria-label={t.game.breadcrumb} className="mb-4 hidden items-center gap-2 text-sm text-muted md:flex">
-        <Link href={sectionLink.href} className="hover:text-text">
-          {sectionLink.label}
-        </Link>
-        <span aria-hidden="true" className="text-faint">
-          /
-        </span>
-        {firstGenreHref ? (
-          <Link href={firstGenreHref} className="hover:text-text">
-            {genreLabel(game.genres[0], lang)}
-          </Link>
-        ) : (
-          <span>{genreLabel(game.genres[0], lang)}</span>
-        )}
-      </nav>
+      <GameStage game={game} sizes="(min-width: 1472px) 1408px, 100vw" className="md:max-h-[calc(100svh-7.5rem)] md:min-h-80">
+        {caption}
+      </GameStage>
 
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        {/* Celular: la captura principal a todo el ancho. Pantallas anchas: la galería. */}
+      <div className="mt-10 grid gap-x-14 gap-y-12 md:mt-16 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="min-w-0">
-          <div className="-mx-4 -mt-2 aspect-video bg-surface-2 md:mx-0 md:mt-0 md:overflow-hidden md:rounded-(--radius-screen) lg:hidden">
-            <CoverArt game={game} priority />
-          </div>
-          <div className="hidden lg:block">
-            {images.length > 0 ? (
-              <ScreenGallery title={game.title} images={images} />
-            ) : (
-              <div className="aspect-video overflow-hidden rounded-(--radius-screen)">
-                <CoverArt game={game} priority />
-              </div>
-            )}
-          </div>
-        </div>
-
-        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="lg:sticky lg:top-20">
-            <div className="flex items-center gap-4">
-              <GameIcon game={game} size="lg" />
-              <div className="min-w-0">
-                <h1 className="text-2xl font-semibold leading-tight">{game.title}</h1>
-                <p className="mt-1 truncate text-sm text-muted">{t.game.by(game.author.name)}</p>
-                {game.origin === "port" && <p className="mt-1 text-xs font-semibold text-muted">{t.chip.port}</p>}
-              </div>
-            </div>
-
-            <p className="mt-5 text-sm font-semibold">
-              {chain ? { none: t.common.free, optional: t.game.priceFree, required: t.game.pricePaid }[chain.spend] : t.common.free}
-            </p>
-            <Link href={`/play/${game.id}`} className="btn btn-primary btn-lg btn-block mt-2">
-              {blocked ? t.play.openGame(game.title) : t.common.playNow}
-            </Link>
-
-            {/*
-              Web3: el recuadro fijo "Antes de jugar", al lado del botón. Un
-              juego de "Juegos" no habla de cadenas; si reporta puntajes, dice
-              que los récords quedan en el perfil del hub.
-            */}
-            {chain ? (
-              <section aria-labelledby="antes-de-jugar" className="infobox mt-5">
-                <h2 id="antes-de-jugar" className="heading flex items-center gap-2 px-4 pb-1 pt-3 text-[0.9375rem]">
-                  {t.game.beforeTitle}
-                  {needsAgeGate(game) && (
-                    <span title={t.chip.adultLabel} className="rounded-[4px] border border-line px-1 text-[0.6875rem] font-semibold leading-4">
-                      {t.chip.adult}
+          <section aria-labelledby="que-haces">
+            <h2 id="que-haces" className="heading text-[1.625rem] md:text-[2rem]">
+              {gist ? t.ux.game.gistTitle : t.game.overview}
+            </h2>
+            {gist && (
+              <ol className="mt-5 flex flex-col gap-3">
+                {gist.map((line, i) => (
+                  <li key={line} className="flex items-baseline gap-4">
+                    <span aria-hidden="true" className="cifra grid h-9 w-9 shrink-0 translate-y-0.5 place-items-center rounded-full bg-on pt-px text-base text-on-ink">
+                      {i + 1}
                     </span>
-                  )}
-                </h2>
-                <RealMoneyNotice game={game} t={t} className="mx-4 mb-1 mt-2" />
-                <Web3Disclosure game={game} t={t} />
-              </section>
-            ) : (
-              game.sdk && <p className="infobox mt-5 px-4 py-3 text-sm text-muted">{t.game.sdkNote}</p>
-            )}
-
-            <GameProgressPanel game={game} mode="stats" />
-
-            {game.id === dailyGame?.id && (
-              <div className="infobox mt-5 px-4 py-3 text-sm">
-                <p className="heading">{t.daily.name}</p>
-                <p className="mt-1 text-muted">{t.daily.gameEntry}</p>
-                <Link href="/desafio" className="link mt-2 inline-block">
-                  {t.daily.rankingLink}
-                </Link>
-              </div>
-            )}
-
-            <div className="mt-6 hidden lg:block">
-              <Credits game={game} t={t} lang={lang} />
-            </div>
-          </div>
-        </aside>
-
-        <div className="min-w-0">
-          <section>
-            <h2 className="heading text-xl">{t.game.overview}</h2>
-            <p className="mt-4 text-base">{game.tagline}</p>
-            <p className="mt-4 max-w-[70ch] leading-relaxed text-muted">{game.description}</p>
-          </section>
-
-          {images.length > 1 && (
-            <section className="mt-9 lg:hidden">
-              <h2 className="heading mb-4 text-xl">{t.game.screenshots}</h2>
-              <ScreenGallery title={game.title} images={images} />
-            </section>
-          )}
-
-          {chainFeatures.length > 0 && (
-            <section className="mt-9">
-              <h2 className="heading text-xl">{isStellarWeb3(game) ? t.game.stellarTitle : t.game.web3Title}</h2>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {chainFeatures.map((feature) => (
-                  <li key={feature} className="tag">
-                    {feature}
+                    <span className="text-xl font-semibold leading-snug md:text-2xl md:leading-snug">{line}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
+            )}
+            <p className={`max-w-[68ch] leading-relaxed text-muted ${gist ? "mt-7" : "mt-4 text-lg"}`}>{game.description}</p>
+          </section>
+
+          {images.length > 0 && (
+            <section aria-labelledby="capturas" className="mt-12 md:mt-16">
+              <h2 id="capturas" className="heading mb-4 text-[1.625rem]">
+                {t.game.screenshots}
+              </h2>
+              <ScreenGallery title={game.title} images={images} />
             </section>
           )}
 
-          <section className="mt-9">
-            <h2 className="heading text-xl">{t.game.playTitle}</h2>
-            <dl className="mt-4 divide-y divide-line border-y border-line">
-              <Fact label={t.game.how}>
-                {otherChain ? t.game.howExternalSite : blocked ? t.game.howBlocked : isExternal(game) ? t.game.howExternal : t.game.howLocal}
-              </Fact>
-              <Fact label={t.game.controls}>{game.controls}</Fact>
-              <Fact label={t.game.screen}>
-                {
-                  { any: t.game.orientationAny, landscape: t.game.orientationLandscape, portrait: t.game.orientationPortrait }[
-                    game.orientation
-                  ]
-                }
-              </Fact>
-              {game.touch && (
-                <Fact label={t.game.touch}>
-                  {{ yes: t.game.touchYes, partial: t.game.touchPartial, no: t.game.touchNo }[game.touch]}
-                </Fact>
-              )}
-              {hostedSaves !== null && <Fact label={t.game.saves}>{hostedSaves ? t.game.savesKept : t.game.savesLost}</Fact>}
-              {!game.sdk && !otherChain && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
-            </dl>
-          </section>
-
           {game.sdk && (
-            <section className="mt-9">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <h2 className="heading text-xl">{t.ranking.title}</h2>
+            <section className="mt-12 md:mt-16">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="heading text-[1.625rem]">{t.ranking.title}</h2>
                 <Link href={`/ranking?juego=${game.id}`} className="btn btn-get shrink-0">
                   {t.common.viewAll}
                 </Link>
@@ -231,46 +141,110 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
           )}
 
           {game.achievements.length > 0 && (
-            <section className="mt-9">
-              <h2 className="heading mb-4 text-xl">{t.game.achievements}</h2>
+            <section className="mt-12 md:mt-16">
+              <h2 className="heading mb-4 text-[1.625rem]">{t.game.achievements}</h2>
               <GameProgressPanel game={game} mode="achievements" />
             </section>
           )}
-
-          <section aria-labelledby="licencia-y-codigo" className="mt-9">
-            <h2 id="licencia-y-codigo" className="heading mb-4 text-xl">
-              {t.licensePanel.title}
-            </h2>
-            <LicensePanel game={game} t={t} />
-          </section>
-
-          <section className="mt-9 lg:hidden">
-            <h2 className="heading mb-4 text-xl">{t.game.credits}</h2>
-            <Credits game={game} t={t} lang={lang} />
-          </section>
         </div>
+
+        <aside className="min-w-0">
+          <GameProgressPanel game={game} mode="stats" />
+
+          {/*
+            Web3: el recuadro fijo "Antes de jugar", lo primero debajo del
+            botón. Un juego de "Juegos" no habla de cadenas; si reporta
+            puntajes, dice que los récords quedan en el perfil del hub.
+          */}
+          {chain && (
+            <section aria-labelledby="antes-de-jugar" className="infobox mb-6">
+              <h2 id="antes-de-jugar" className="heading flex items-center gap-2 px-5 pb-1.5 pt-4 text-lg">
+                {t.game.beforeTitle}
+                {needsAgeGate(game) && (
+                  <span title={t.chip.adultLabel} className="score rounded-full bg-on px-1.5 font-sans text-[0.6875rem] leading-[1.35rem] text-on-ink">
+                    {t.chip.adult}
+                  </span>
+                )}
+              </h2>
+              <RealMoneyNotice game={game} t={t} className="mx-5 mb-2 mt-1" />
+              <Web3Disclosure game={game} t={t} />
+              {chainFeatures.length > 0 && (
+                <div className="px-5 py-4">
+                  <h3 className="text-sm font-semibold">{isStellarWeb3(game) ? t.game.stellarTitle : t.game.web3Title}</h3>
+                  <ul className="mt-1.5 list-disc pl-4 text-sm text-muted">
+                    {chainFeatures.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
+          {game.id === dailyGame?.id && (
+            <div className="mb-6 rounded-(--radius-panel) bg-accent p-5 text-accent-ink">
+              <p className="heading text-lg">{t.daily.name}</p>
+              <p className="mt-1 text-[0.9375rem]">{t.daily.gameEntry}</p>
+              <Link href="/desafio" className="btn btn-secondary mt-4">
+                {t.daily.rankingLink}
+              </Link>
+            </div>
+          )}
+
+          <h2 className="heading text-lg">{t.game.playTitle}</h2>
+          <dl className="mt-1">
+            <Fact label={t.game.controls}>{game.controls}</Fact>
+            {game.touch && <Fact label={t.game.touch}>{{ yes: t.game.touchYes, partial: t.game.touchPartial, no: t.game.touchNo }[game.touch]}</Fact>}
+            <Fact label={t.game.screen}>
+              {{ any: t.game.orientationAny, landscape: t.game.orientationLandscape, portrait: t.game.orientationPortrait }[game.orientation]}
+            </Fact>
+            <Fact label={t.game.how}>
+              {otherChain ? t.game.howExternalSite : blocked ? t.game.howBlocked : isExternal(game) ? t.game.howExternal : t.game.howLocal}
+            </Fact>
+            {hostedSaves !== null && <Fact label={t.game.saves}>{hostedSaves ? t.game.savesKept : t.game.savesLost}</Fact>}
+            {!chain && game.sdk && <Fact label={t.game.scores}>{t.game.sdkNote}</Fact>}
+            {!game.sdk && !otherChain && <Fact label={t.game.scores}>{isExternal(game) ? t.game.scoresExternal : t.game.scoresLocal}</Fact>}
+          </dl>
+        </aside>
       </div>
 
       <GameShelf title={t.game.related(game.title)} games={related} />
-    </div>
+
+      {/* La letra chica, toda junta y al final: de quién es, con qué licencia y dónde está el código. */}
+      <section aria-labelledby="letra-chica" className="mt-16 md:mt-24">
+        <h2 id="letra-chica" className="heading mb-4 text-[1.625rem]">
+          {t.ux.game.smallPrint}
+        </h2>
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <Credits game={game} t={t} lang={lang} />
+          <section aria-labelledby="licencia-y-codigo">
+            <h3 id="licencia-y-codigo" className="sr-only">
+              {t.licensePanel.title}
+            </h3>
+            <LicensePanel game={game} t={t} />
+          </section>
+        </div>
+      </section>
+    </>
   );
 }
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-x-6 gap-y-0.5 py-3.5 sm:grid-cols-[10rem_1fr]">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="max-w-[62ch]">{children}</dd>
+    <div className="border-b border-line py-3 last:border-0">
+      <dt className="text-sm font-semibold">{label}</dt>
+      <dd className="mt-0.5 text-[0.9375rem] leading-snug text-muted">{children}</dd>
     </div>
   );
 }
 
-/** La tabla de datos del costado: géneros, autor, origen, licencia y links. */
+/** Los datos del juego: géneros, autor, de dónde sale, licencia y links. */
 function Credits({ game, t, lang }: { game: GameManifest; t: Dictionary; lang: Locale }) {
   const genreHref = (genre: string) =>
     !game.chain ? `/explorar?genero=${encodeURIComponent(genre)}` : isStellarWeb3(game) ? `/web3?genero=${encodeURIComponent(genre)}` : null;
   return (
-    <dl className="divide-y divide-line border-y border-line text-sm">
+    <dl className="infobox px-5 py-1 text-sm">
+      <Row label={t.game.author}>{game.author.url ? <Ext href={game.author.url}>{game.author.name}</Ext> : game.author.name}</Row>
       <Row label={t.game.genres}>
         <span className="flex flex-wrap justify-end gap-x-1">
           {game.genres.map((genre, i) => (
@@ -288,7 +262,6 @@ function Credits({ game, t, lang }: { game: GameManifest; t: Dictionary; lang: L
         </span>
       </Row>
       {game.chain && <Row label={t.game.chain}>{game.chain.name}</Row>}
-      <Row label={t.game.author}>{game.author.url ? <Ext href={game.author.url}>{game.author.name}</Ext> : game.author.name}</Row>
       {game.source && <Row label={t.game.source}>{game.source}</Row>}
       <Row label={t.game.license}>{game.licenseUrl ? <Ext href={game.licenseUrl}>{game.license}</Ext> : game.license}</Row>
       {(game.websiteUrl || game.repoUrl) && (
@@ -316,9 +289,9 @@ function Credits({ game, t, lang }: { game: GameManifest; t: Dictionary; lang: L
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-3.5">
+    <div className="flex items-baseline justify-between gap-4 py-3">
       <dt className="shrink-0 text-muted">{label}</dt>
-      <dd className="min-w-0 text-right">{children}</dd>
+      <dd className="min-w-0 text-right font-medium">{children}</dd>
     </div>
   );
 }

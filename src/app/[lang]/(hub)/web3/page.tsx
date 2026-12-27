@@ -36,17 +36,19 @@ export default async function Web3Page({ params }: PageProps<"/[lang]/web3">) {
   const t = dict.web3;
 
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.title}</h1>
-      <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
-      <p className="infobox mb-6 mt-4 max-w-[68ch] px-4 py-3 text-sm text-muted">{t.warning}</p>
+    <div>
+      <h1 className="sr-only">{t.title}</h1>
+      <div className="mb-8 mt-3 grid gap-x-10 gap-y-3 text-muted lg:grid-cols-2">
+        <p className="max-w-[62ch] text-[1.0625rem]">{t.intro}</p>
+        <p className="max-w-[72ch] text-[0.9375rem]">{t.warning}</p>
+      </div>
 
       <HeroCarousel games={featured} label={t.featuredLabel} />
 
       <GameShelf title={dict.home.podiumTitle} subtitle={dict.home.podiumSubtitle} games={zkGamingWinners} ranked compact />
 
-      <section className="mt-12">
-        <h2 className="heading mb-4 text-xl">{t.catalogTitle}</h2>
+      <section className="mt-14 md:mt-20">
+        <h2 className="heading mb-5 text-[1.625rem] md:text-[2rem]">{t.catalogTitle}</h2>
         {/*
           El catálogo lee los filtros de la URL, que sólo existen en el pedido.
           Mientras tanto (y para quien no corre JavaScript, como un buscador)
@@ -57,7 +59,7 @@ export default async function Web3Page({ params }: PageProps<"/[lang]/web3">) {
         </Suspense>
       </section>
 
-      <p className="mt-10 border-t border-line pt-5 text-sm text-muted">
+      <p className="mt-14 text-muted">
         {t.othersHint}{" "}
         <Link href="/web3/otras-cadenas" className="link">
           {t.othersLink}
@@ -75,7 +77,7 @@ function FullCatalog({ label }: { label: string }) {
         <GameRows games={games} compact />
       </div>
       <div className="mt-4 hidden sm:block">
-        <GameGrid dense>
+        <GameGrid>
           {games.map((g) => (
             <li key={g.id}>
               <GameCard game={g} compact />

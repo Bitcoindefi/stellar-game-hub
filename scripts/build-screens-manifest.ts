@@ -1,6 +1,6 @@
 /**
  * Regenera src/lib/games/screens.json a partir de lo que hay en
- * public/screens/<id>/. Correlo después de sumar, borrar o reordenar capturas:
+ * public/screens/<id>/ y, en inglés, en public/screens/en/<id>/. Correlo después de sumar, borrar o reordenar capturas:
  *
  *   pnpm screens:manifest
  *
@@ -14,21 +14,32 @@ import { games } from "../src/lib/games/catalog";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DIR = path.join(ROOT, "public", "screens");
 
-async function main() {
-  const known = new Set(games.map((g) => g.id));
-  const out: Record<string, { wide: string[]; tall: string | null }> = {};
-  const folders = (await readdir(DIR, { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory());
+type Screens = { wide: string[]; tall: string | null };
+
+/** Las capturas de cada juego en una carpeta; `base` es su ruta pública. */
+async function collect(dir: string, base: string, known: Set<string>) {
+  const out: Record<string, Screens> = {};
+  const folders = (await readdir(dir, { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory() && d.name !== "en");
 
   for (const folder of folders.sort((a, b) => a.name.localeCompare(b.name))) {
     if (!known.has(folder.name)) {
-      console.warn(`public/screens/${folder.name}: no hay un juego con ese id, se ignora.`);
+      console.warn(`public${base}/${folder.name}: no hay un juego con ese id, se ignora.`);
       continue;
     }
-    const files = (await readdir(path.join(DIR, folder.name))).sort();
-    const url = (f: string) => `/screens/${folder.name}/${f}`;
+    const files = (await readdir(path.join(dir, folder.name))).sort();
+    const url = (f: string) => `${base}/${folder.name}/${f}`;
     const wide = files.filter((f) => /^wide-.*\.(jpe?g|webp|png)$/.test(f)).map(url);
     const tall = files.find((f) => /^tall\.(jpe?g|webp|png)$/.test(f));
     if (wide.length || tall) out[folder.name] = { wide, tall: tall ? url(tall) : null };
+  }
+  return out;
+}
+
+async function main() {
+  const known = new Set(games.map((g) => g.id));
+  const out: Record<string, Screens & { en?: Screens }> = await collect(DIR, "/screens", known);
+  for (const [id, en] of Object.entries(await collect(path.join(DIR, "en"), "/screens/en", known))) {
+    if (out[id]) out[id].en = en;
   }
 
   await writeFile(path.join(ROOT, "src", "lib", "games", "screens.json"), JSON.stringify(out, null, 2) + "\n");

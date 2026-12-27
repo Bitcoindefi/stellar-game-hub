@@ -54,20 +54,22 @@ export function ConnectButton({ primary = false, block = false }: { primary?: bo
   );
 }
 
-export function Avatar({ seed, size = 28 }: { seed: string; size?: number }) {
-  // Color estable por dirección, sin depender de servicios externos.
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 360;
+/**
+ * La tarjeta del jugador: un redondel con agujeros que salen de su dirección,
+ * siempre los mismos para la misma cuenta y sin depender de ningún servicio.
+ */
+export function Avatar({ seed, size = 32 }: { seed: string; size?: number }) {
+  let h = 7;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  // Nueve lugares y uno siempre lleno, para que ninguna tarjeta quede lisa.
+  const gold = h % 9;
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block shrink-0 rounded-full"
-      style={{
-        width: size,
-        height: size,
-        background: `conic-gradient(from ${h}deg, hsl(${h} 80% 60%), #fdda24, hsl(${(h + 120) % 360} 70% 45%), hsl(${h} 80% 60%))`,
-      }}
-    />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className="shrink-0">
+      <circle cx="16" cy="16" r="16" fill="#0f0f0f" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <circle key={i} cx={9 + (i % 3) * 7} cy={9 + Math.floor(i / 3) * 7} r={i === gold || (h >>> (i + 5)) & 1 ? 2.8 : 0.9} fill={i === gold ? "#fdda24" : "#b7ace8"} />
+      ))}
+    </svg>
   );
 }
 
@@ -107,12 +109,12 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
       ref={ref}
       onClose={close}
       onClick={(e) => e.target === ref.current && close()}
-      className="m-auto w-[min(420px,calc(100vw-32px))] rounded-(--radius-panel) bg-surface p-0 text-text shadow-2xl shadow-black"
+      className="m-auto w-[min(420px,calc(100vw-32px))] rounded-(--radius-panel) bg-bg p-0 text-text"
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="heading text-xl">{t.auth.dialogTitle}</h2>
+            <h2 className="heading text-2xl">{t.auth.dialogTitle}</h2>
             <p className="mt-1.5 text-sm text-muted">{t.auth.dialogBody}</p>
           </div>
           <button type="button" onClick={close} aria-label={t.common.close} className="btn btn-ghost btn-sm btn-icon -mr-2 -mt-1 shrink-0">
@@ -194,7 +196,7 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
 
         {busy && <p className="mt-4 text-sm text-muted">{t.auth.waiting}</p>}
         {error && (
-          <p role="alert" className="mt-4 rounded-(--radius-control) border border-danger px-3 py-2.5 text-sm text-danger">
+          <p role="alert" className="mt-4 rounded-(--radius-control) bg-surface-2 px-3 py-2.5 text-sm font-semibold text-danger">
             {error}
           </p>
         )}
@@ -221,11 +223,11 @@ function ProviderButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-full items-center gap-3 rounded-(--radius-screen) bg-surface-2 px-4 py-3 text-left hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+      className="flex w-full items-center gap-3 rounded-(--radius-screen) bg-surface px-4 py-3 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {icon}
       <span className="min-w-0">
-        <span className="block text-[0.9375rem] font-medium">{title}</span>
+        <span className="block text-[0.9375rem] font-semibold">{title}</span>
         <span className="mt-0.5 block text-[0.8125rem] text-muted">{body}</span>
       </span>
     </button>

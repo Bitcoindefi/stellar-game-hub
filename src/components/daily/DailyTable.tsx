@@ -30,7 +30,7 @@ export function DailyTable({ today, titleId }: { today: number | null; /** Con i
   return (
     <div>
       {titleId && (
-        <h2 id={titleId} className="heading mb-3 text-xl">
+        <h2 id={titleId} className="heading mb-3 text-[1.625rem]">
           {back ? t.tableYesterday : t.tableToday}
         </h2>
       )}
@@ -46,7 +46,7 @@ export function DailyTable({ today, titleId }: { today: number | null; /** Con i
       </div>
 
       {error ? (
-        <div role="alert" className="border-t border-line py-6">
+        <div role="alert" className="panel p-5">
           <p className="font-medium">{t.tableError}</p>
           <p className="mt-1 text-sm text-muted">{t.errors[error].body}</p>
           <button type="button" onClick={reload} className="btn btn-secondary btn-sm mt-3">
@@ -54,39 +54,39 @@ export function DailyTable({ today, titleId }: { today: number | null; /** Con i
           </button>
         </div>
       ) : loading || !rows ? (
-        <p role="status" className="border-t border-line py-6 text-sm text-muted">
+        <p role="status" className="panel p-5 text-sm text-muted">
           {t.tableLoading}
         </p>
       ) : rows.length === 0 ? (
-        <div className="border-t border-line py-6">
-          <p className="font-medium">{back ? t.tableEmptyYesterday : t.tableEmpty}</p>
+        <div className="panel p-5">
+          <p className="heading text-lg">{back ? t.tableEmptyYesterday : t.tableEmpty}</p>
           {!back && <p className="mt-1 text-sm text-muted">{t.tableEmptyBody}</p>}
         </div>
       ) : (
-        <ol className="border-t border-line">
+        <ol className="flex flex-col gap-1">
           {rows.map((row, i) => {
             const mine = row.player === me;
             const address = shortAddress(row.player);
             return (
-              <li key={row.player} aria-current={mine ? "true" : undefined} className="flex items-center gap-3 border-b border-line py-3">
-                <span aria-label={dict.common.rank(i + 1)} className="score w-7 shrink-0 text-center text-muted">
+              <li key={row.player} aria-current={mine ? "true" : undefined} className={`flex items-center gap-3 rounded-(--radius-control) px-3 py-2 ${mine ? "bg-accent text-accent-ink" : i < 3 ? "bg-surface" : ""}`}>
+                <span aria-label={dict.common.rank(i + 1)} className={`cifra w-7 shrink-0 text-center ${i < 3 ? "text-2xl" : "text-lg"}`}>
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate font-medium ${mine ? "text-accent" : ""}`}>
+                  <span className="block truncate font-semibold">
                     {mine ? profile.displayName : address}
-                    {mine && <span className="ml-2 text-[0.8125rem] font-normal text-muted">{t.you}</span>}
+                    {mine && <span className="ml-2 text-[0.8125rem] font-normal">{t.you}</span>}
                   </span>
-                  <span className="block truncate text-[0.8125rem] text-faint">
+                  <span className="block truncate text-[0.8125rem]">
                     {mine && `${address} · `}
                     {t.moves(format(row.count))}
                   </span>
                 </span>
-                <span className="score shrink-0 text-right">{format(row.score)}</span>
+                <span className={`cifra shrink-0 text-right ${i < 3 ? "text-2xl" : "text-lg"}`}>{format(row.score)}</span>
                 <Link
                   href={replayHref(day as number, row.player)}
                   aria-label={t.watchLabel(mine ? profile.displayName : address, format(row.score))}
-                  className="btn btn-get shrink-0 max-sm:h-10 max-sm:w-10 max-sm:p-0"
+                  className="btn btn-secondary btn-sm shrink-0 max-sm:w-9 max-sm:p-0"
                 >
                   <PlayIcon size={12} />
                   <span className="max-sm:hidden">{t.watch}</span>

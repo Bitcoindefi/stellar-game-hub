@@ -5,7 +5,15 @@
       "/screens/2048/wide-2.jpg",
       "/screens/2048/wide-3.jpg"
     ],
-    "tall": "/screens/2048/tall.jpg"
+    "tall": "/screens/2048/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/2048/wide-1.jpg",
+        "/screens/en/2048/wide-2.jpg",
+        "/screens/en/2048/wide-3.jpg"
+      ],
+      "tall": "/screens/en/2048/tall.jpg"
+    }
   },
   "a-dark-room": {
     "wide": [
@@ -92,7 +100,15 @@
       "/screens/human-vs-bots/wide-2.jpg",
       "/screens/human-vs-bots/wide-3.jpg"
     ],
-    "tall": "/screens/human-vs-bots/tall.jpg"
+    "tall": "/screens/human-vs-bots/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/human-vs-bots/wide-1.jpg",
+        "/screens/en/human-vs-bots/wide-2.jpg",
+        "/screens/en/human-vs-bots/wide-3.jpg"
+      ],
+      "tall": "/screens/en/human-vs-bots/tall.jpg"
+    }
   },
   "kale-grab-rush": {
     "wide": [
@@ -160,7 +176,14 @@
       "/screens/pingus/wide-1.jpg",
       "/screens/pingus/wide-2.jpg"
     ],
-    "tall": "/screens/pingus/tall.jpg"
+    "tall": "/screens/pingus/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/pingus/wide-1.jpg",
+        "/screens/en/pingus/wide-2.jpg"
+      ],
+      "tall": "/screens/en/pingus/tall.jpg"
+    }
   },
   "rompecabezas": {
     "wide": [
