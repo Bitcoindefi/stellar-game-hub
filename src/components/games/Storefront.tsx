@@ -18,7 +18,7 @@ import { GameShelf } from "./GameCard";
 import { HeroCarousel } from "./HeroCarousel";
 import { YourGameHere } from "./YourGameHere";
 
-/** Los de Stellar que se juegan en testnet y se entienden solos, y después el podio de ZK Gaming. */
+/** Los dos nuestros, que se juegan en testnet y van en grande, y después el podio de ZK Gaming. */
 const onStellar = [getGame("runa"), getGame("katsociety"), ...zkGamingWinners].filter((g): g is GameManifest => g !== undefined).slice(0, 6);
 
 /**
@@ -51,11 +51,11 @@ export function Storefront({
       <ContinuePlaying />
 
       <GameShelf title={t.quick} games={shelf("quick")} href="/explorar" />
+      <GameShelf title={t.stellar} subtitle={t.stellarBody} games={onStellar} href="/web3" compact lead="pair" />
       {community}
       {/* Con la fila de la comunidad, el lugar para el tuyo está ahí. */}
-      <GameShelf title={t.long} games={STUDIO_ON ? [...shelf("long"), getGame("human-vs-bots")!] : shelf("long")} lead extra={STUDIO_ON ? undefined : <YourGameHere />} />
+      <GameShelf title={t.long} games={STUDIO_ON ? [...shelf("long"), getGame("human-vs-bots")!] : shelf("long")} lead="one" extra={STUDIO_ON ? undefined : <YourGameHere />} />
       <GameShelf title={t.classics} games={shelf("classics")} />
-      <GameShelf title={t.stellar} subtitle={t.stellarBody} games={onStellar} href="/web3" compact />
 
       <WholeGame />
       <TwoDoors />

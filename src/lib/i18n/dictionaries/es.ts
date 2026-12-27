@@ -97,6 +97,14 @@ export const es = {
       libraryBody: "El juego que abras queda acá, con tus partidas y tu récord, a un toque de volver.",
       profileTitle: "Tu dedo es la llave",
     },
+    trailer: {
+      watch: "Tráiler",
+      stop: "Parar",
+      watchOf: (game: string) => `Ver el tráiler de ${game}`,
+      stopOf: (game: string) => `Parar el tráiler de ${game}`,
+      withSound: "Con sonido",
+      titled: (game: string) => `${game}: tráiler`,
+    },
     tape: {
       pitch: "Jugá al 2048. Después, un contrato de Stellar vuelve a jugar tu partida entera y saca él mismo el puntaje. Cualquiera la puede mirar.",
       table: "Ver la tabla",

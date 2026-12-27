@@ -92,6 +92,14 @@ export const en: Dictionary = {
       libraryBody: "Any game you open stays here, with your sessions and your best score, one tap away.",
       profileTitle: "Your finger is the key",
     },
+    trailer: {
+      watch: "Trailer",
+      stop: "Stop",
+      watchOf: (game) => `Watch the ${game} trailer`,
+      stopOf: (game) => `Stop the ${game} trailer`,
+      withSound: "With sound",
+      titled: (game) => `${game}: trailer`,
+    },
     tape: {
       pitch: "Play 2048. Then a Stellar contract plays your whole game again and works out the score itself. Anyone can watch it.",
       table: "Leaderboard",

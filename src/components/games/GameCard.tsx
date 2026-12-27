@@ -11,6 +11,7 @@ import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { IconPlay } from "@/components/shell/icons";
 import { CoverArt } from "./CoverArt";
+import { TapTrailer } from "./TapTrailer";
 import { Trailer } from "./Trailer";
 
 /**
@@ -168,7 +169,8 @@ export function GameRows({
 /**
  * Un juego en la tienda: su ventana, con la ficha en la muesca de la esquina, y
  * abajo el título y qué es. La ventana lleva a la página del juego; la ficha,
- * derecho a jugar. Al pasar el mouse, la ventana muestra el tráiler si hay.
+ * derecho a jugar. Si hay tráiler, la ventana lo muestra al pasar el mouse o
+ * llegar con el teclado; donde no hay mouse, con un botón en la otra esquina.
  */
 export function GameCard({
   game,
@@ -178,6 +180,7 @@ export function GameCard({
   compact,
   sizes,
   big,
+  wide,
 }: {
   game: GameManifest;
   /** Reemplaza la última línea (la biblioteca muestra partidas y récord). */
@@ -190,6 +193,8 @@ export function GameCard({
   sizes?: string;
   /** La pieza grande de un estante: ocupa cuatro lugares y su ventana llega hasta donde llegan los otros. */
   big?: boolean;
+  /** Ocupa dos lugares de ancho: el título acompaña. */
+  wide?: boolean;
 }) {
   const lang = useLang();
   const t = useT();
@@ -202,7 +207,7 @@ export function GameCard({
     <article className={`relative ${big ? "lg:grid lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]" : ""}`}>
       <Link href={`/games/${g.id}`} className={`block rounded-(--radius-screen) ${big ? "lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:grid lg:grid-rows-subgrid" : ""}`}>
         <span className={`ventana ventana-der block aspect-video ${big ? "lg:aspect-auto" : ""}`}>
-          <CoverArt game={g} alt="" priority={priority} sizes={sizes ?? (big ? "(min-width: 768px) 640px, 78vw" : undefined)} />
+          <CoverArt game={g} alt="" priority={priority} sizes={sizes ?? (big || wide ? "(min-width: 768px) 640px, 78vw" : undefined)} />
           {trailer && <Trailer id={g.id} files={trailer} mode="hover" />}
           {rank !== undefined && (
             <span aria-label={t.common.rank(rank)} className="cifra absolute left-0 top-0 z-[2] grid h-12 min-w-12 place-items-center rounded-br-[22px] bg-bg pr-1 text-2xl text-text">
@@ -211,14 +216,15 @@ export function GameCard({
           )}
         </span>
         <span className="block">
-          <span className={`heading mt-3 block pr-2 ${big ? "text-[1.1875rem] lg:text-[2rem]" : "text-[1.1875rem]"}`}>{g.title}</span>
-          {footer === undefined && <span className={`mt-1 line-clamp-2 leading-snug text-muted ${big ? "text-[0.9375rem] lg:text-lg lg:leading-snug" : "text-[0.9375rem]"}`}>{g.tagline}</span>}
+          <span className={`heading mt-3 block pr-2 ${big || wide ? "text-[1.1875rem] lg:text-[2rem]" : "text-[1.1875rem]"}`}>{g.title}</span>
+          {footer === undefined && <span className={`mt-1 line-clamp-2 leading-snug text-muted ${big || wide ? "text-[0.9375rem] lg:text-lg lg:leading-snug" : "text-[0.9375rem]"}`}>{g.tagline}</span>}
         </span>
       </Link>
       {/* Mide lo mismo que la ventana, para apoyar la muesca en su esquina sin meter un link adentro de otro. */}
       <span
         className={`pointer-events-none absolute inset-x-0 top-0 block aspect-video overflow-hidden rounded-t-(--radius-screen) ${big ? "lg:relative lg:col-start-1 lg:row-start-1 lg:aspect-auto" : ""}`}
       >
+        {trailer && <TapTrailer trailer={trailer} title={g.title} />}
         <span className="muesca muesca-der pointer-events-auto">
           <PlayToken game={g} />
         </span>
@@ -268,8 +274,8 @@ export function GameShelf({
   href?: string;
   /** Un estante de Web3: las etiquetas no repiten "Web3". */
   compact?: boolean;
-  /** true: el primero ocupa cuatro lugares. Son cinco piezas en total. */
-  lead?: boolean;
+  /** "one": el primero ocupa cuatro lugares, y son cinco piezas en total. "pair": los dos primeros, dos lugares cada uno. */
+  lead?: "one" | "pair";
   /** Una pieza más al final de la fila (la ventana vacía de "tu juego acá"). */
   extra?: React.ReactNode;
 }) {
@@ -286,8 +292,8 @@ export function GameShelf({
       <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
       <ul className={`no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-9 md:overflow-visible md:px-0 ${columns}`}>
         {visible.map((g, i) => (
-          <li key={g.id} className={`w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none ${lead && i === 0 ? "md:col-span-2 lg:row-span-2" : ""}`}>
-            <GameCard game={g} rank={ranked ? ranks.get(g.id) : undefined} compact={compact} big={lead && i === 0} />
+          <li key={g.id} className={`w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none ${lead === "one" && i === 0 ? "md:col-span-2 lg:row-span-2" : lead === "pair" && i < 2 ? "lg:col-span-2" : ""}`}>
+            <GameCard game={g} rank={ranked ? ranks.get(g.id) : undefined} compact={compact} big={lead === "one" && i === 0} wide={lead === "pair" && i < 2} />
           </li>
         ))}
         {extra && <li className="w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none">{extra}</li>}

@@ -94,7 +94,7 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
     <>
       <JsonLd game={game} lang={lang} />
 
-      <GameStage game={game} sizes="(min-width: 1472px) 1408px, 100vw" className="md:max-h-[calc(100svh-7.5rem)] md:min-h-80">
+      <GameStage game={game} sound sizes="(min-width: 1472px) 1408px, 100vw" className="md:max-h-[calc(100svh-7.5rem)] md:min-h-80">
         {caption}
       </GameStage>
 
