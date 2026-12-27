@@ -137,6 +137,9 @@ and 10 GB from the origin to the CDN. **Going over a Blob limit turns Blob off f
 These are estimates from the published limits, not measurements: nothing has been
 uploaded to production.
 
+On testnet, signing a new game cost 0.015 XLM and was confirmed in under nine seconds
+(27 December 2026, disposable account).
+
 ## What it doesn't do
 
 - No scores, achievements or leaderboards for community games.
@@ -146,16 +149,18 @@ uploaded to production.
 
 ## What the owner has to do
 
+The `studio` contract is already on testnet, so the pages are on as soon as this is
+deployed, with uploads closed. If its address in `src/lib/stellar/arcade.testnet.json`
+were `null`, everything here would be off.
+
 None of this has been done yet.
 
 1. Approve the rules (`src/lib/studio/rules.ts`) and set `RULES_DRAFT` to `false`.
-2. Have the address of the `studio` contract in
-   `src/lib/stellar/arcade.testnet.json`. While it is `null`, everything here is off.
-3. Check that production has `BLOB_READ_WRITE_TOKEN` and `NEXT_PUBLIC_GAMES_ORIGIN`.
+2. Check that production has `BLOB_READ_WRITE_TOKEN` and `NEXT_PUBLIC_GAMES_ORIGIN`.
    It already uses both. There is nothing new to create in Vercel.
-4. Open it: `TAKEDOWN_BLOB_TOKEN=... pnpm studio open`. It starts closed, and until
+3. Open it: `TAKEDOWN_BLOB_TOKEN=... pnpm studio open`. It starts closed, and until
    then `/publicar` says that no games are being taken.
-5. Upload a game, and try partial reads: a sound or a video that can be moved
+4. Upload a game, and try partial reads: a sound or a video that can be moved
    forward. That is the only thing that could not be tested without the real
    storage.
 

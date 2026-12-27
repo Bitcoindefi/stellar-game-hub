@@ -17,7 +17,7 @@ function parse(csp: string): Record<string, string[]> {
 describe("headers de seguridad", () => {
   it("todas las respuestas llevan nosniff, Referrer-Policy y Permissions-Policy", () => {
     const [all] = securityHeaderRules();
-    expect(all.source).toBe("/:path*");
+    expect(all.source).toBe("/((?!community/).*)");
     const keys = all.headers.map((h) => h.key);
     expect(keys).toEqual(["X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]);
     expect(BASE_HEADERS[0].value).toBe("nosniff");

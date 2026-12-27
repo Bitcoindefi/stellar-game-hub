@@ -17,7 +17,7 @@ export function CommunityRow({ games }: { games: GameManifest[] }) {
   if (!STUDIO_ON) return null;
   if (games.length === 0) {
     return (
-      <section className="mt-9">
+      <section className="mt-14 md:mt-20">
         <SectionHeader title={t.title} />
         <p className="mt-2 text-muted">
           {t.empty}{" "}
@@ -29,9 +29,9 @@ export function CommunityRow({ games }: { games: GameManifest[] }) {
     );
   }
   return (
-    <section className="mt-9">
+    <section className="mt-14 md:mt-20">
       <SectionHeader title={t.title} subtitle={t.subtitle} href="/comunidad" hrefLabel={t.all} />
-      <div className="lg:mt-5">
+      <div>
         <CommunityList games={games.slice(0, 6)} />
       </div>
       <p className="mt-4 text-sm">

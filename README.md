@@ -133,8 +133,10 @@ game is the one its author signed, without trusting this site:
 pnpm verify:game <name>
 ```
 
-Uploading is **switched off on the live site** until the contract is deployed. Try
-all of it on your machine, review included, with the simulated mode:
+The contract is on testnet. The owner opens and closes uploads with one command,
+and while they are closed `/publicar` says so. Nothing appears in the store until the
+owner approves it. Try all of it on your machine, review included, with the simulated
+mode:
 
 ```sh
 NEXT_PUBLIC_SGH_FAKE_ARCADE=1 NEXT_PUBLIC_GAMES_ORIGIN=http://juegos.localhost:3000 pnpm dev

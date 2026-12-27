@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Release } from "@/lib/stellar/studio";
 import { parseStudioArgs } from "@/lib/studio/cli";
-import { composeListing, draftFrom, draftManifest, emptyDraft } from "@/lib/studio/draft";
+import { composeListing, draftFrom, draftManifest, emptyDraft, type Draft } from "@/lib/studio/draft";
 import { checkListing, listingText } from "@/lib/studio/listing";
 import { RULES } from "@/lib/studio/rules";
 import { checkGame } from "@/lib/studio/verify";
@@ -118,7 +118,8 @@ describe("el formulario", () => {
     expect(made.missing).toEqual([]);
     expect(checkListing(JSON.parse(listingText(made.listing!)))).toMatchObject({ title: "Estrellas 2", authorUrl: "https://sitio.com/", slug: "estrellas" });
     expect(draftFrom(before).accepted, "las reglas se aceptan de nuevo").toBe(false);
-    for (const [field, over] of [["authorUrl", { authorUrl: "sitio.com" }], ["text", { langs: [] }], ["slug", { slug: "A" }]] as const) {
+    const wrong: Record<string, Partial<Draft>> = { authorUrl: { authorUrl: "sitio.com" }, text: { langs: [] }, slug: { slug: "A" } };
+    for (const [field, over] of Object.entries(wrong)) {
       expect(composeListing({ ...draft, ...over }, { images: before.images, video: null }, before.key).missing, field).toEqual([field]);
     }
   });
