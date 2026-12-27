@@ -78,7 +78,12 @@ desplegar() {
   direccion="$(stellar contract deploy --wasm "$archivo" --optimize=false \
     --source-account "$identidad" "${red[@]}" | tail -n 1)"
   [[ "$direccion" =~ ^C[A-Z2-7]{55}$ ]] || falla "la CLI no devolvió la dirección de $1"
-  en_la_red="$(huella --id "$direccion" "${red[@]}" || true)"
+  # El nodo que contesta puede venir un ledger o dos atrás del que lo recibió.
+  for _ in 1 2 3 4 5; do
+    en_la_red="$(huella --id "$direccion" "${red[@]}" || true)"
+    [ -z "$en_la_red" ] || break
+    sleep 5
+  done
   [ "$en_la_red" = "$hash" ] \
     || falla "la huella de $direccion en la red es '${en_la_red:-ninguna}' y no $hash"
   echo "  $direccion"

@@ -1,13 +1,14 @@
 //! Rules contracts that break, lie or attack. The worst they can do is spoil
 //! their own table.
 
-use super::{Hub, StdVec, TODAY};
+use super::{std, Hub, StdVec, TODAY};
 use crate::Error;
 use soroban_sdk::{
     contract, contractimpl, contracttype,
     testutils::{Address as _, MockAuth, MockAuthInvoke},
     vec, Address, Bytes, BytesN, Env, IntoVal, Map, Symbol, Val,
 };
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use verified_run::{ArcadeClient, Outcome, Profile, Rules};
 
 #[contracttype]
@@ -112,20 +113,23 @@ fn an_illegal_run_and_broken_rules_are_told_apart() {
         Error::RunRejected
     );
     assert_eq!(attack(&hub, &ana, Attack::Crash).1, Error::BrokenRules);
-    // Not a contract, the arcade itself, and the account of a person.
-    for rules in [
-        Address::generate(&hub.env),
-        hub.arcade.address.clone(),
-        Address::from_str(
-            &hub.env,
-            "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ",
-        ),
-    ] {
+    // An address with no contract, and the arcade itself.
+    for rules in [Address::generate(&hub.env), hub.arcade.address.clone()] {
         assert_eq!(
             hub.rejection(&ana, &rules, TODAY, &hub.moves(1, 0)),
             Error::BrokenRules
         );
     }
+    // The account of a person can never be a contract, and the network does not
+    // even let the arcade answer.
+    let person = Address::from_str(
+        &hub.env,
+        "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ",
+    );
+    let answer = hub
+        .arcade
+        .try_submit(&ana, &person, &TODAY, &hub.moves(1, 0), &1);
+    assert!(answer.is_err());
 }
 
 #[test]
@@ -196,13 +200,20 @@ fn a_rules_contract_that_spends_everything_leaves_nothing_behind() {
     hub.submit(&ana, TODAY, 5);
     let rules = hub.env.register(Hostile, (Attack::SpendEverything,));
     let moves = Bytes::from_slice(&hub.env, &[7; 16_000]);
-    // Running out of budget ends the whole transaction: the arcade does not get
-    // to answer.
-    assert!(hub
-        .arcade
-        .try_submit(&ana, &rules, &TODAY, &moves, &1)
-        .is_err());
-    hub.env.cost_estimate().budget().reset_default();
+    // The limits are those of testnet. The first line only tells the test
+    // environment not to complain on its own when they are reached.
+    let cost = hub.env.cost_estimate();
+    cost.disable_resource_limits();
+    cost.budget().reset_limits(400_000_000, 41_943_040);
+    // Running out of budget ends the whole transaction, which in a test is a
+    // panic: the arcade does not get to answer.
+    let submit = || {
+        hub.arcade
+            .try_submit(&ana, &rules, &TODAY, &moves, &1)
+            .is_ok()
+    };
+    assert!(catch_unwind(AssertUnwindSafe(submit)).is_err());
+    cost.budget().reset_default();
     assert!(hub.arcade.top(&rules, &TODAY).is_empty());
     assert_eq!(hub.arcade.profile(&rules, &ana), None);
     assert_eq!(hub.table(TODAY), [(ana, 5)]);

@@ -161,40 +161,31 @@ fn a_board_seed_can_be_worked_out_off_chain() {
     let hub = Hub::unsigned();
     let env = &hub.env;
     let day_seed = hub.arcade.open_day().to_array();
-    let account = Address::from_str(
-        env,
-        "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ",
-    );
-
-    // The XDR of an address, written by hand. ScVal type 18 is an address; then
-    // comes 0 for an account, with another 0 for the type of key, or 1 for a
-    // contract; and then 32 bytes.
-    let xdr = |address: &Address| {
-        use soroban_sdk::address_payload::AddressPayload;
-        let mut xdr = StdVec::from([0, 0, 0, 18]);
-        match address.to_payload().unwrap() {
-            AddressPayload::AccountIdPublicKeyEd25519(key) => {
-                xdr.extend([0, 0, 0, 0, 0, 0, 0, 0]);
-                xdr.extend(key.to_array());
-            }
-            AddressPayload::ContractIdHash(hash) => {
-                xdr.extend([0, 0, 0, 1]);
-                xdr.extend(hash.to_array());
-            }
-        }
-        xdr
-    };
-    for player in [account, hub.player()] {
-        let mut preimage = day_seed.to_vec();
-        preimage.extend(xdr(&hub.rules));
-        preimage.extend(xdr(&player));
-        let expected = env
-            .crypto()
-            .sha256(&Bytes::from_slice(env, &preimage))
-            .to_bytes();
+    // The XDR of an address, by hand: 18 is the type of an address in a `ScVal`.
+    // Then comes a 1 and 32 bytes for a contract; or, for an account, a 0,
+    // another 0 for the type of its key, and 32 bytes.
+    let contract = |byte| [&[0, 0, 0, 18, 0, 0, 0, 1][..], &[byte; 32]].concat();
+    let account = |byte| [&[0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0][..], &[byte; 32]].concat();
+    let rules = "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526";
+    for (player, xdr) in [
+        (
+            "GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA",
+            account(2),
+        ),
+        (
+            "CABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGCK3",
+            contract(3),
+        ),
+    ] {
+        let preimage = [day_seed.to_vec(), contract(1), xdr].concat();
+        let expected = env.crypto().sha256(&Bytes::from_slice(env, &preimage));
         assert_eq!(
-            hub.arcade.board_seed(&hub.rules, &TODAY, &player),
-            Some(expected)
+            hub.arcade.board_seed(
+                &Address::from_str(env, rules),
+                &TODAY,
+                &Address::from_str(env, player)
+            ),
+            Some(expected.to_bytes())
         );
     }
 }

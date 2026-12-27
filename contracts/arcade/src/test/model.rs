@@ -60,7 +60,7 @@ fn play(seed: u64, players: usize, calls: usize) {
     let hub = Hub::new();
     let players: StdVec<Address> = (0..players).map(|_| hub.player()).collect();
     let mut runs = StdVec::<Accepted>::new();
-    let (mut today, mut second) = (TODAY, 0);
+    let (mut today, mut second) = (TODAY, 43_200);
 
     for _ in 0..calls {
         // Time goes by, and it lingers around midnight.
