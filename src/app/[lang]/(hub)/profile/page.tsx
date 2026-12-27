@@ -4,8 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Avatar, ConnectButton } from "@/components/auth/ConnectButton";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
+import { SourceTag } from "@/components/daily/SourceTag";
+import { VerifiedProfile } from "@/components/daily/VerifiedProfile";
 import { Link } from "@/components/i18n/Link";
 import { PassportLink } from "@/components/profile/PassportLink";
+import { dailyGame } from "@/lib/daily/game";
 import { games } from "@/lib/games/catalog";
 import { usePlayerProgress } from "@/lib/progress";
 import { explorerAccountUrl } from "@/lib/stellar/config";
@@ -90,12 +93,17 @@ export default function ProfilePage() {
         )}
       </section>
 
-      <div className="mt-4">
+      <VerifiedProfile address={session.address} />
+
+      <div className="mt-10">
         <PassportLink address={session.address} />
       </div>
 
       <section className="mt-10">
-        <h2 className="heading mb-3 text-xl">{t.profile.unlockedTitle}</h2>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <h2 className="heading text-xl">{t.profile.unlockedTitle}</h2>
+          {dailyGame && <SourceTag verified={false} />}
+        </div>
         {unlocked.length === 0 ? (
           <p className="max-w-[60ch] text-muted">{t.profile.unlockedEmpty}</p>
         ) : (

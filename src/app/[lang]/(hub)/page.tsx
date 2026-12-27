@@ -1,4 +1,5 @@
 import { BrandEmblem } from "@/components/BrandEmblem";
+import { DailyBanner } from "@/components/daily/DailyBanner";
 import { ContinuePlaying } from "@/components/games/ContinuePlaying";
 import { GameRows, GameShelf, SectionHeader } from "@/components/games/GameCard";
 import { HeroCarousel } from "@/components/games/HeroCarousel";
@@ -68,6 +69,8 @@ export default async function StorePage({ params }: PageProps<"/[lang]">) {
     <div className="mx-auto max-w-[90rem]">
       <h1 className="title text-[2rem]">{t.nav.discover}</h1>
       <p className="mb-5 mt-1.5 max-w-[60ch] text-muted">{t.home.intro}</p>
+
+      <DailyBanner />
 
       <HeroCarousel games={heroOf(generalGames)} />
 

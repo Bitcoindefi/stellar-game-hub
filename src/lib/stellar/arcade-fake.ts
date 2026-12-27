@@ -1,0 +1,174 @@
+import { dayOf } from "@/lib/daily/days";
+import { movesToText, replayRun } from "@/lib/daily/moves";
+import * as engine from "@/lib/replay/engine-2048";
+import { ArcadeError, type Arcade, type ArcadeErrorCode, type Profile, type Receipt, type Row, type Run, type Submission, type Verified } from "./arcade";
+
+/**
+ * Un arcade de mentira, en memoria, para ver todos los estados sin contrato ni
+ * red. Juega las partidas con el mismo motor y sigue las reglas de
+ * docs/verified-runs.md, pero no hay firma ni transacción, y al recargar se
+ * olvida de todo.
+ *
+ * Existe sólo en desarrollo: ver `FAKE_ARCADE` en arcade.ts. El texto de abajo
+ * es la marca que busca scripts/check-fake-arcade.ts en el build de producción.
+ */
+export const FAKE_MARK = "SGH_ARCADE_FALSO";
+
+/** Con localStorage["sgh:arcade-falso"] se elige qué sale mal. */
+export const FAKE_SCENARIO_KEY = "sgh:arcade-falso";
+
+type Scenario = ArcadeErrorCode | "ok" | "slow" | "unopened" | "unopened-wallet" | "empty" | "offline";
+
+const RULES = "CFALSO2048REGLAS";
+const PLAYERS = 14;
+
+function scenario(): Scenario {
+  try {
+    return (window.localStorage.getItem(FAKE_SCENARIO_KEY) as Scenario | null) ?? "ok";
+  } catch {
+    return "ok";
+  }
+}
+
+/** 32 bytes en hexadecimal a partir de un texto. No es criptografía: alcanza para repartir tableros distintos. */
+function seedOf(text: string): string {
+  let out = "";
+  for (let part = 0; part < 8; part++) {
+    let h = 0x811c9dc5 ^ (part * 0x9e3779b1);
+    for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+    out += ((h ^ (h >>> 13)) >>> 0).toString(16).padStart(8, "0");
+  }
+  return out;
+}
+
+/** Una partida de un jugador inventado: empuja hacia una esquina hasta trabarse. */
+export function autoplay(seed: string, limit: number): Omit<Run, "over"> & { over: boolean } {
+  const game = engine.create(seed);
+  const moves: number[] = [];
+  while (moves.length < limit && !game.over) {
+    const order = moves.length % 7 === 0 ? [3, 2, 1, 0] : [2, 3, 1, 0];
+    const next = order.find((direction) => engine.move(game, direction));
+    if (next === undefined) break;
+    moves.push(next);
+  }
+  return { score: game.score, count: moves.length, moves: movesToText(engine.encodeMoves(moves)), over: game.over };
+}
+
+/** Una dirección con la forma de una de Stellar, que no es de nadie. */
+const fakeAddress = (n: number) => {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const seed = seedOf(`jugador ${n}`);
+  return `G${Array.from({ length: 55 }, (_, i) => letters[(parseInt(seed[i % 64], 16) * 2 + i * n) % 32]).join("")}`;
+};
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function fakeArcade(): Arcade {
+  const opened = new Set<number>();
+  const runs = new Map<string, Run>();
+  const profiles = new Map<string, Profile>();
+  const key = (day: number, player: string) => `${day}:${player}`;
+  const seedFor = (day: number, player: string) => seedOf(`${FAKE_MARK}:${day}:${player}`);
+  const today = () => dayOf(Date.now());
+
+  function fill(day: number) {
+    if (opened.has(day)) return;
+    opened.add(day);
+    if (scenario() === "empty") return;
+    for (let n = 1; n <= PLAYERS; n++) {
+      const player = fakeAddress(n);
+      const { score, count, moves, over } = autoplay(seedFor(day, player), 60 + n * 45);
+      runs.set(key(day, player), { score, count, moves, over });
+    }
+  }
+
+  function record(player: string, { day, moves, count }: Submission, commit: boolean): Verified {
+    const played = replayRun(seedFor(day, player), moves, count);
+    if (!played) throw new ArcadeError("illegal");
+    const before = profiles.get(player) ?? { best: 0, runs: 0, streak: 0, lastDay: day - 1, badges: 0 };
+    const best = runs.get(key(day, player));
+    const bestToday = !best || played.score > best.score;
+    const streak = before.lastDay === day ? before.streak : before.lastDay === day - 1 ? before.streak + 1 : 1;
+    if (commit) {
+      if (bestToday) runs.set(key(day, player), { score: played.score, count, moves, over: played.over });
+      profiles.set(player, {
+        best: Math.max(before.best, played.score),
+        runs: before.runs + 1,
+        streak,
+        lastDay: day,
+        badges: before.badges | played.badges,
+      });
+    }
+    return { score: played.score, bestToday, streak, newBadges: played.badges & ~before.badges };
+  }
+
+  const online = async (ms: number) => {
+    await wait(ms);
+    if (scenario() === "offline") throw new ArcadeError("network");
+  };
+  const failAt = (...codes: ArcadeErrorCode[]) => {
+    const now = scenario() as ArcadeErrorCode;
+    if (codes.includes(now)) throw new ArcadeError(now, "escenario del arcade falso", now === "unconfirmed" ? "0".repeat(64) : null);
+  };
+
+  return {
+    id: FAKE_MARK,
+    rulesOf: () => RULES,
+    async day() {
+      await online(120);
+      return today();
+    },
+    async boardSeed(_rules, day, player) {
+      await online(250);
+      if (scenario().startsWith("unopened") && !opened.has(day)) return null;
+      fill(day);
+      return seedFor(day, player);
+    },
+    async openDay(payer) {
+      await online(4000);
+      if (scenario() === "unopened-wallet" && !payer) throw new ArcadeError("nobody_pays");
+      fill(today());
+    },
+    async top(_rules, day) {
+      await online(500);
+      if (!scenario().startsWith("unopened")) fill(day);
+      const rows: Row[] = [...runs]
+        .filter(([k]) => k.startsWith(`${day}:`))
+        .map(([k, run]) => ({ player: k.slice(k.indexOf(":") + 1), score: run.score, count: run.count }));
+      return rows.sort((a, b) => b.score - a.score).slice(0, 20);
+    },
+    async run(_rules, day, player) {
+      await online(300);
+      fill(day);
+      return runs.get(key(day, player)) ?? null;
+    },
+    async profile(_rules, player) {
+      await online(300);
+      return profiles.get(player) ?? null;
+    },
+    async prepare(signer, submission) {
+      await online(400);
+      failAt("no_account", "day_closed", "illegal", "score_mismatch", "auth_unexpected", "busy", "session");
+      const expected = record(signer.address, submission, false);
+      return {
+        expected,
+        async send(onStage): Promise<Receipt> {
+          onStage({ stage: "signing" });
+          await wait(scenario() === "slow" ? 60_000 : 1800);
+          failAt("cancelled", "wallet_changed", "nobody_pays");
+          const hash = seedOf(`tx:${Date.now()}`);
+          onStage({ stage: "replaying", hash });
+          await wait(5200);
+          failAt("unconfirmed", "failed");
+          return { ...record(signer.address, submission, true), hash };
+        },
+      };
+    },
+    async settle(player, submission) {
+      await online(900);
+      if (scenario() === "unconfirmed") return { state: "unknown" };
+      return { state: "verified", receipt: { ...record(player, submission, true), hash: seedOf(`tx:${submission.moves}`) } };
+    },
+  };
+}

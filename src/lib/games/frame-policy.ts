@@ -119,6 +119,32 @@ export function usesHubSdk(game: GameManifest, config: OriginConfig = ORIGINS) {
   return game.origin === "original" || !isHosted(game, config) || game.hostedSdk === true;
 }
 
+/**
+ * true si a este juego se le puede repartir una partida diaria: un build que
+ * sirve el hub, con el SDK habilitado a mano en su ficha (`sdk` y `hostedSdk`).
+ * Un juego de otro sitio, no: ahí el hub no controla qué código la juega. Falta
+ * además que tenga contrato de reglas (ver lib/daily/game.ts).
+ */
+export function canPlayDaily(game: GameManifest, config: OriginConfig = ORIGINS) {
+  return game.sdk && game.hostedSdk === true && isHosted(game, config);
+}
+
+/**
+ * Si se acepta una partida ("sgh:run"). Sólo la del tablero que este mismo
+ * launcher repartió: el juego tiene que estar habilitado, haberse abierto en
+ * modo diario, haber recibido ya ese tablero, y hablar del mismo día. En una
+ * repetición no hay tablero repartido, así que nunca se acepta nada.
+ */
+export function acceptsRun(
+  game: GameManifest,
+  dealt: { day: number } | null,
+  doc: FrameDocState,
+  run: { day: number },
+  config: OriginConfig = ORIGINS,
+) {
+  return canPlayDaily(game, config) && dealt !== null && doc.readyAnswered && dealt.day === run.day;
+}
+
 function originOf(url: string): string | null {
   try {
     const origin = new URL(url).origin;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GameIcon, GameShelf } from "@/components/games/GameCard";
 import { GameProgressPanel } from "@/components/games/GameProgressPanel";
+import { dailyGame } from "@/lib/daily/game";
 import { LicensePanel } from "@/components/games/LicensePanel";
 import { Leaderboard } from "@/components/rankings/Leaderboard";
 import { CoverArt } from "@/components/games/CoverArt";
@@ -149,6 +150,16 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
             )}
 
             <GameProgressPanel game={game} mode="stats" />
+
+            {game.id === dailyGame?.id && (
+              <div className="infobox mt-5 px-4 py-3 text-sm">
+                <p className="heading">{t.daily.name}</p>
+                <p className="mt-1 text-muted">{t.daily.gameEntry}</p>
+                <Link href="/desafio" className="link mt-2 inline-block">
+                  {t.daily.rankingLink}
+                </Link>
+              </div>
+            )}
 
             <div className="mt-6 hidden lg:block">
               <Credits game={game} t={t} lang={lang} />

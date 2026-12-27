@@ -12,6 +12,9 @@ cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 - **Web3**: aparte, los juegos que tocan una cadena: `/web3` (Stellar, con el
   podio de ZK Gaming y filtros de wallet, red y gasto) y `/web3/otras-cadenas`.
   Cada ficha dice qué pide antes de jugar (ver "Juegos y Web3").
+- **Desafío diario** (`/desafio`): un tablero de 2048 por día y por cuenta. Al
+  terminar, un contrato de Stellar vuelve a jugar la partida y calcula el
+  puntaje (ver "Desafío diario").
 - **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
   reinicio y pantalla completa.
 - **Cuenta**: entrás con una passkey (smart account, sin extensiones), con la
@@ -525,6 +528,75 @@ igual. Esa página nunca entra al catálogo de producción, y sin la variable
 el proxy responde 404 a todo `/games/_*`: el archivo está en `public/`, pero
 no se sirve en el origen del hub.
 
+## Desafío diario
+
+Un tablero de 2048 por día. Las reglas, los contratos y los mensajes entre el
+juego y el hub están en [`docs/verified-runs.md`](docs/verified-runs.md); acá va
+lo que hace el hub:
+
+1. **Reparte el tablero.** `/desafio/jugar` lee del contrato la semilla de esa
+   cuenta y ese día, y se la pasa al juego. Si nadie jugó todavía, el hub abre el
+   día solo, apenas entra alguien con cuenta: no hace falta firmar, y mientras
+   tanto se puede practicar. Un invitado también puede practicar, pero se le avisa
+   antes que ese tablero no es de su cuenta y no se va a poder verificar.
+2. **Vuelve a jugar la partida** con el motor compartido
+   ([`engine-2048.js`](src/lib/replay/engine-2048.js)) antes de pedir nada. El
+   puntaje que dice el juego no se usa, y la partida (`sgh:run`) se acepta sólo de
+   un build alojado con `sdk` y `hostedSdk`, para el tablero que este mismo
+   launcher repartió.
+3. **La guarda en el dispositivo** ([`runs.ts`](src/lib/daily/runs.ts)) hasta que
+   se verifica o vence su día, aunque se cancele la firma o se corte la red.
+4. **La verifica con una sola firma.** Antes de pedirla compara, byte a byte,
+   que la autorización sea sólo para `submit` con esa partida y sin llamadas
+   adentro ([`arcade-auth.ts`](src/lib/stellar/arcade-auth.ts)).
+5. **Muestra lo que dice el contrato**: el puntaje sale del evento que publicó la
+   transacción, y la tabla, las repeticiones y el perfil se leen sin firmar.
+
+Las direcciones van en
+[`src/lib/stellar/arcade.testnet.json`](src/lib/stellar/arcade.testnet.json). Con
+`null` la función está apagada: no aparece en la tienda ni en el menú, y
+`/desafio` lo dice.
+
+### Quién paga la comisión
+
+- **Con wallet** (`G...`): el jugador firma la transacción y paga con sus monedas
+  de testnet. Si la cuenta todavía no existe, se le ofrece activarla con
+  Friendbot.
+- **Con passkey** (`C...`): el jugador no paga. Firma `execute` de su propia
+  cuenta, que llama a `submit`: es la única forma que acepta el relayer público.
+  Su [código](https://github.com/stellar/smart-account-kit/tree/main/relayer-proxy)
+  admite sólo llamadas a la smart account, hasta 0,1 XLM de recursos, 10 pedidos
+  por minuto por IP, y sólo desde los sitios de su lista.
+- **Si el relayer no la acepta**, paga una cuenta descartable: se crea en la
+  memoria de la página, la fondea Friendbot y desaparece al cerrarla. No se guarda
+  ninguna clave y no se vuelve a pedir la firma
+  ([`payer.ts`](src/lib/stellar/payer.ts)). La misma salida vale para crear la
+  cuenta con passkey.
+
+Abrir el día no necesita la autorización de nadie, y el relayer público rechaza los
+pedidos sin autorizaciones: lo paga siempre la cuenta descartable. Si Friendbot no
+responde, a quien entró con una wallet se le ofrece pagarlo con una firma.
+
+En mainnet no hay Friendbot: ahí hace falta un relayer propio, con
+`NEXT_PUBLIC_SAK_RELAYER_URL`.
+
+### Probarlo sin contratos
+
+Un arcade falso, en memoria, muestra todos los estados sin red:
+
+```sh
+NEXT_PUBLIC_SGH_FAKE_ARCADE=1 NEXT_PUBLIC_SGH_DEV_GAMES=1 pnpm dev
+# abrir http://localhost:3000/es/desafio
+```
+
+En la consola, `localStorage["sgh:arcade-falso"] = "cancelled"` (o cualquier otro
+código de `ARCADE_ERRORS`, `"unopened"`, `"unopened-wallet"`, `"empty"` u
+`"offline"`) elige qué sale
+mal. Sólo existe en desarrollo: un build de producción no lo incluye, y
+`pnpm check` termina revisándolo en los archivos ya compilados. Si 2048 no está
+habilitado, se juega con una página de prueba que habla el mismo protocolo
+(`public/games/_diario/`).
+
 ## Rankings
 
 Cada juego con `sdk: true` tiene una tabla con el mejor puntaje de cada
@@ -544,7 +616,10 @@ es la forma de comparar puntajes de juegos distintos.
 - **Límites:** los puntajes los reporta el navegador del jugador, así que
   esto es un ranking de testnet, sin premios. Se valida que el juego use el
   SDK, que el puntaje entre en el `maxScore` del manifiesto y que la dirección
-  sea una cuenta de Stellar. La versión verificable es la de la fase 2.
+  sea una cuenta de Stellar.
+- **Verificados aparte:** `/ranking?verificado=1` muestra la tabla del
+  [Desafío diario](#desafío-diario), que calcula un contrato. Cada tabla dice de
+  qué tipo es, y los puntajes verificados no se suman con los informados.
 
 ## Créditos, licencias y bajas
 
@@ -658,10 +733,10 @@ habilitada.
 
 ## Qué falta (fase 2)
 
-- Récords y logros **on-chain**: hoy viven en `localStorage` por cuenta, con la
-  misma forma de datos que va a tener el contrato de Soroban.
-- Puntajes verificables: hoy el ranking confía en lo que reporta el navegador.
-  Falta que el jugador firme cada marca, o que la escriba el contrato.
+- Récords y logros **on-chain** para todos los juegos: hoy están en el contrato
+  los del Desafío diario de 2048. Los demás viven en `localStorage` por cuenta, y
+  su ranking confía en lo que reporta el navegador. Cada juego que se sume
+  necesita su propio contrato de reglas.
 - Conectar Runa al ranking (su sitio se publica a mano, fuera de Git).
 - Jugar offline: el service worker guarda la tienda, pero los juegos corren
   desde sus propios sitios y necesitan conexión.

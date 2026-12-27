@@ -1,3 +1,5 @@
+import { isMoveCount, isPackedMoves } from "./daily/moves";
+
 /**
  * Mensajes que un juego le manda al hub por postMessage (ver
  * public/sdk/hub-sdk.js). El hub contesta "sgh:ready" con
@@ -19,7 +21,43 @@ export type HubMessage =
    * el iframe de un build alojado no puede abrir pestañas. Sólo http(s), sin
    * usuario ni contraseña en la URL.
    */
-  | { type: "sgh:open"; url: string };
+  | { type: "sgh:open"; url: string }
+  | RunMessage;
+
+/**
+ * La partida del día, entera: `moves` son las jugadas empaquetadas en base64url
+ * sin relleno (docs/verified-runs.md). `score` es sólo lo que el juego dice: el
+ * hub la vuelve a jugar antes de creerle.
+ */
+export type RunMessage = { type: "sgh:run"; day: number; moves: string; count: number; score: number };
+
+/** El tablero del día de un jugador, adentro de "sgh:init". */
+export type DailyInit = { day: number; seed: string; closesAt: number };
+
+/** Una partida para volver a ver, adentro de "sgh:init". */
+export type ReplayInit = { seed: string; moves: string; count: number; player: string };
+
+export type HubInit = {
+  type: "sgh:init";
+  player: { name: string; address: string | null };
+  gameId: string;
+  /** Sólo para un juego con partidas verificadas; null si no se abrió en ese modo. */
+  daily?: DailyInit | null;
+  replay?: ReplayInit | null;
+};
+
+/**
+ * El "sgh:init" de un juego. `verified` dice si el juego tiene partidas
+ * verificadas: a los demás no se les manda ni la clave, y reciben lo de siempre.
+ */
+export function hubInit(
+  base: Pick<HubInit, "player" | "gameId">,
+  verified: boolean,
+  { daily = null, replay = null }: { daily?: DailyInit | null; replay?: ReplayInit | null } = {},
+): HubInit {
+  const init: HubInit = { type: "sgh:init", player: base.player, gameId: base.gameId };
+  return verified ? { ...init, daily, replay } : init;
+}
 
 /** Un puntaje válido: número finito y no negativo. */
 function isScore(n: unknown): n is number {
@@ -56,6 +94,12 @@ export function parseHubMessage(data: unknown): HubMessage | null {
     case "sgh:open": {
       const url = openableUrl(m.url);
       return url ? { type: "sgh:open", url } : null;
+    }
+    case "sgh:run": {
+      const { day, moves, count, score } = m;
+      if (!Number.isInteger(day) || (day as number) < 0 || !isMoveCount(count) || !isPackedMoves(moves, count)) return null;
+      if (!isScore(score) || !Number.isInteger(score)) return null;
+      return { type: "sgh:run", day: day as number, moves, count, score };
     }
     default:
       return null;

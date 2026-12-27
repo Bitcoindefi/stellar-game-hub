@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
+import { dailyGame } from "@/lib/daily/game";
 import { games } from "@/lib/games/catalog";
 import { primaryImage } from "@/lib/games/screens";
 import { LOCALES, localePath } from "@/lib/i18n/config";
@@ -18,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/", priority: 1, changeFrequency: "weekly" },
     { path: "/explorar", priority: 0.8, changeFrequency: "weekly" },
     { path: "/ranking", priority: 0.6, changeFrequency: "weekly" },
+    ...(dailyGame ? [{ path: "/desafio", priority: 0.8, changeFrequency: "weekly" as const }] : []),
     { path: "/web3", priority: 0.6, changeFrequency: "weekly" },
     { path: "/web3/otras-cadenas", priority: 0.5, changeFrequency: "weekly" },
     { path: "/modelos", priority: 0.5, changeFrequency: "weekly" },
