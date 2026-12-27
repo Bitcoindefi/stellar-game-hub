@@ -24,8 +24,8 @@ press play and watch your run move by move.
 **How it is built.** `arcade` draws a seed once a day with the network's
 randomness and derives a different board for each player, so copying a public run
 does not help. It then calls a rules contract, `rules-2048`, that replays the
-moves. A run of 1,000 moves costs an estimated 0.03 XLM or less at testnet
-prices, nearly all of it storage rent. Neither contract has an administrator.
+moves. Our first run on testnet, from a new player with a passkey account, was
+charged 0.043 XLM. Neither contract has an administrator.
 
 **For game developers.** There is nothing to register. Write one Rust function
 with the rules of your game, deploy it, and `arcade` gives it daily boards, a
@@ -48,8 +48,9 @@ isolation. The README links the exact starting commit.
 
 - Live: https://stellargame.vercel.app/en/desafio
 - Code: https://github.com/Bitcoindefi/stellar-game-hub
-- Contracts on testnet: not deployed yet
-- Verified run: not yet
+- `arcade` on testnet: https://stellar.expert/explorer/testnet/contract/CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM
+- `rules-2048` on testnet: https://stellar.expert/explorer/testnet/contract/CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P
+- A verified run: https://stellar.expert/explorer/testnet/tx/c745dc45ba04e1fc9c14a2e11a4f77435084ce00a39c5b69c4b1e2c684a66ad4
 
 ## Optional video, 90 seconds
 

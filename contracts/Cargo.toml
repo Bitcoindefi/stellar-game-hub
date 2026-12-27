@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["verified-run", "rules-2048", "arcade", "examples/lights-out", "end-to-end"]
+members = ["verified-run", "rules-2048", "arcade", "studio", "examples/lights-out", "end-to-end"]
 
 [workspace.package]
 version = "1.0.0"

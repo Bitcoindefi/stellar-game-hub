@@ -51,10 +51,12 @@ sequenceDiagram
   shared board anyone could copy the best run.
 - **Anyone can watch a run again.** The moves live in the contract for 30 days,
   and the hub plays them back in the real game.
-- **It is cheap.** A run of 1,000 moves costs an estimated 0.03 XLM or less at
-  testnet prices, nearly all of it storage rent. The longest run allowed, 8,000
-  moves, costs about 0.07 XLM and uses 14% of the instructions of a transaction.
-  The method is in [`contracts/README.md`](contracts/README.md).
+- **It is cheap.** The contracts' part of a run of 1,000 moves costs an estimated
+  0.03 XLM or less at testnet prices, nearly all of it storage rent. The longest
+  run allowed, 8,000 moves, costs about 0.07 XLM and uses 14% of the instructions
+  of a transaction. The method is in [`contracts/README.md`](contracts/README.md).
+  Our first run on testnet, a new player with a passkey account, was charged
+  0.043 XLM in total.
 
 ### What it proves, and what it does not
 
@@ -100,17 +102,30 @@ that the JavaScript engine must agree on too.
 
 ## On Stellar testnet
 
-**Not deployed yet.** The contracts are finished and tested on this machine, but
-they are not on testnet, so the Daily Challenge is switched off on the live
-site. The addresses will be in
-[`src/lib/stellar/arcade.testnet.json`](src/lib/stellar/arcade.testnet.json).
+Deployed on December 27, 2026:
 
-Check any run without trusting this site. This downloads the transaction,
-replays the game on your computer and compares the result with what the contract
-stored:
+| Contract | Address |
+|---|---|
+| `arcade` | [`CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM`](https://stellar.expert/explorer/testnet/contract/CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM) |
+| `rules-2048` | [`CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P`](https://stellar.expert/explorer/testnet/contract/CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P) |
+| `studio` ([spec](docs/studio.md)) | [`CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J`](https://stellar.expert/explorer/testnet/contract/CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J) |
+
+The addresses and the SHA-256 of each wasm are in
+[`src/lib/stellar/arcade.testnet.json`](src/lib/stellar/arcade.testnet.json).
+[`contracts/README.md`](contracts/README.md#check-that-a-deployed-contract-is-this-code)
+explains how to check that they were built from this code.
+
+The first verified run is
+[`c745dc45…84a66ad4`](https://stellar.expert/explorer/testnet/tx/c745dc45ba04e1fc9c14a2e11a4f77435084ce00a39c5b69c4b1e2c684a66ad4):
+81 moves, 584 points. It is a test run of ours: a script played it in the hub,
+with a simulated fingerprint reader.
+
+Check that run, or any other, without trusting this site. This downloads the
+transaction, replays the game on your computer and compares the result with what
+the contract stored:
 
 ```sh
-pnpm verify:run <transaction hash>
+pnpm verify:run c745dc45ba04e1fc9c14a2e11a4f77435084ce00a39c5b69c4b1e2c684a66ad4
 ```
 
 ## Add your game
@@ -170,9 +185,7 @@ the browser. It had no contract of its own. This was built during the hackathon:
 
 ## Not finished
 
-- The whole path, from a real passkey to a run stored on testnet, has not run
-  yet: it needs the contracts deployed. Until then it is covered by tests and by
-  the simulated mode.
+- The `studio` contract is deployed, but no screen of the hub uses it yet.
 - One game has verified scores: 2048. The other rankings are still reported by
   the browser, and the site says so.
 - Testnet only. If the network is reset, leaderboards and badges are lost.
