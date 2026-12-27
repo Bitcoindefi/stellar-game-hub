@@ -39,17 +39,26 @@
       </div>
       <section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-title" hidden>
         <div class="ticket">
+          <p class="stamp" id="sheet-stamp"></p>
           <h2 id="sheet-title" tabindex="-1"></h2>
           <p class="sheet-score" id="sheet-score"></p>
           <p class="sheet-facts" id="sheet-facts"></p>
           <canvas class="strip" id="sheet-strip" aria-hidden="true"></canvas>
-          <p class="sheet-body" id="sheet-body"></p>
+          <p class="sheet-body"><strong id="sheet-lead"></strong> <span id="sheet-body"></span></p>
           <div class="sheet-actions" id="sheet-actions"></div>
         </div>
       </section>
     </main>
 
     <canvas class="tape" id="tape" role="img" data-label="tape"></canvas>
+
+    <div class="goals" id="goals" role="img">
+      <span data-exponent="9">512</span>
+      <span data-exponent="10">1024</span>
+      <span data-exponent="11">2048</span>
+      <span data-exponent="12">4096</span>
+      <span data-exponent="13">8192</span>
+    </div>
 
     <div class="controls">
       <div class="player" id="player">

@@ -159,7 +159,7 @@
     /** Los papelitos que saltan al perforar una ficha grande. */
     throwChads(cell, exponent, delay) {
       if (this.reduced() || !this.chads.animate) return;
-      const count = Math.min(exponent, 12);
+      const count = exponent >= 11 ? 28 : exponent;
       for (let i = 0; i < count; i++) {
         const holder = document.createElement("div");
         const chad = document.createElement("i");

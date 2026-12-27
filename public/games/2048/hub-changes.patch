@@ -13,7 +13,7 @@
    <link rel="shortcut icon" href="favicon.ico">
    <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
    <link rel="apple-touch-startup-image" href="meta/apple-touch-startup-image-640x1096.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)"> <!-- iPhone 5+ -->
-@@ -14,86 +15,92 @@
+@@ -14,86 +15,101 @@
  
    <meta name="HandheldFriendly" content="True">
    <meta name="MobileOptimized" content="320">
@@ -71,11 +71,12 @@
 +      </div>
 +      <section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-title" hidden>
 +        <div class="ticket">
++          <p class="stamp" id="sheet-stamp"></p>
 +          <h2 id="sheet-title" tabindex="-1"></h2>
 +          <p class="sheet-score" id="sheet-score"></p>
 +          <p class="sheet-facts" id="sheet-facts"></p>
 +          <canvas class="strip" id="sheet-strip" aria-hidden="true"></canvas>
-+          <p class="sheet-body" id="sheet-body"></p>
++          <p class="sheet-body"><strong id="sheet-lead"></strong> <span id="sheet-body"></span></p>
 +          <div class="sheet-actions" id="sheet-actions"></div>
 +        </div>
 +      </section>
@@ -83,20 +84,13 @@
 +
 +    <canvas class="tape" id="tape" role="img" data-label="tape"></canvas>
 +
-+    <div class="controls">
-+      <div class="player" id="player">
-+        <button type="button" class="icon" id="player-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-paused" d="M7 4l13 8-13 8z"/><path class="when-playing" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-+        <div class="progress">
-+          <canvas class="strip" id="player-strip" aria-hidden="true"></canvas>
-+          <input type="range" id="player-seek" min="0" max="1" value="0" step="1" data-label="replayProgress">
-+        </div>
-+        <button type="button" class="speed" id="player-speed"></button>
-+      </div>
-+      <div class="actions" id="actions"></div>
-+      <button type="button" class="icon" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="when-on" d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="when-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
++    <div class="goals" id="goals" role="img">
++      <span data-exponent="9">512</span>
++      <span data-exponent="10">1024</span>
++      <span data-exponent="11">2048</span>
++      <span data-exponent="12">4096</span>
++      <span data-exponent="13">8192</span>
      </div>
-+  </div>
-+  <p class="sr-only" id="announce" aria-live="polite"></p>
  
 -    <div class="game-container">
 -      <div class="game-message">
@@ -104,9 +98,21 @@
 -        <div class="lower">
 -	        <a class="keep-playing-button">Keep going</a>
 -          <a class="retry-button">Try again</a>
--        </div>
--      </div>
--
++    <div class="controls">
++      <div class="player" id="player">
++        <button type="button" class="icon" id="player-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-paused" d="M7 4l13 8-13 8z"/><path class="when-playing" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
++        <div class="progress">
++          <canvas class="strip" id="player-strip" aria-hidden="true"></canvas>
++          <input type="range" id="player-seek" min="0" max="1" value="0" step="1" data-label="replayProgress">
+         </div>
++        <button type="button" class="speed" id="player-speed"></button>
+       </div>
++      <div class="actions" id="actions"></div>
++      <button type="button" class="icon" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="when-on" d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="when-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
++    </div>
++  </div>
++  <p class="sr-only" id="announce" aria-live="polite"></p>
+ 
 -      <div class="grid-container">
 -        <div class="grid-row">
 -          <div class="grid-cell"></div>

@@ -71,9 +71,9 @@
         this.run = run ?? new Run(seed, day);
         return;
       }
-      const saved = store.read("practice")?.run;
-      const run = saved && Run.restore(saved, saved.seed);
-      this.best = 0;
+      const saved = store.read("practice");
+      const run = saved?.run && Run.restore(saved.run, saved.run.seed);
+      this.best = Number(saved?.best) || 0;
       this.run = run && !run.end ? run : new Run(randomSeed());
     }
 
@@ -128,6 +128,7 @@
       ui.setScore(run.score, added);
       ui.setMoves(run.moves.length);
       ui.setBest(run.day === null ? t.best : t.bestToday, Math.max(this.best, run.score));
+      ui.setGoals(run.game.maxExponent);
       ui.describeBoard(run.game.board);
       if (this.stopButton) this.stopButton.disabled = run.moves.length === 0 || run.end !== null;
       this.renderNote();
@@ -162,6 +163,7 @@
       app.ui.setScore(0);
       app.ui.setMoves(0);
       app.ui.setBest(t.bestToday, 0);
+      app.ui.setGoals(0);
       app.board.show(new Uint8Array(16));
       app.tape.set([], 0);
       const practice = { label: t.practiceMeanwhile, onClick: () => this.practiceMeanwhile() };
@@ -261,11 +263,12 @@
     showEnd(delay) {
       const { app, run } = this;
       const watch = { label: t.watch, onClick: () => this.watch() };
-      const base = { score: run.score, facts: t.facts(format(run.moves.length), format(run.maxTile)), moves: run.moves, delay };
+      const base = { stamp: t.unverified, score: run.score, facts: t.facts(format(run.moves.length), format(run.maxTile)), moves: run.moves, delay };
       if (run.day === null) {
         app.ui.openSheet({
           ...base,
           title: t.practiceOver,
+          stamp: t.practiceStamp,
           body: t.practiceOverBody,
           actions: [{ label: t.practiceNew, kind: "primary", onClick: () => this.restart() }, watch],
         });
@@ -274,7 +277,7 @@
       const again = { label: t.sameBoard, onClick: () => this.restart() };
       const title = { over: t.endOver, stopped: t.endStopped, limit: t.endLimit }[run.end];
       if (this.delivered === run) {
-        app.ui.openSheet({ ...base, title, body: t.verifyNext, actions: [{ ...watch, kind: "primary" }, again] });
+        app.ui.openSheet({ ...base, title, lead: t.verifyLead, body: t.verifyNext, actions: [{ ...watch, kind: "primary" }, again] });
         return;
       }
       // Terminada antes de recargar: el hub pudo haberla perdido, así que se ofrece mandarla de nuevo.

@@ -160,6 +160,7 @@
       app.ui.setMoves(at);
       app.ui.setBest(t.replayFinal, playback.result.score);
       app.ui.setNote(source.title);
+      app.ui.setGoals(game.maxExponent);
       app.ui.describeBoard(game.board);
       app.tape.set(moves, at, this.speed === 1);
       const seek = byId("player-seek");

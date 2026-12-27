@@ -10,7 +10,9 @@
   const { t } = window.SGHTexts;
   const { Ui, byId } = window.SGHUi;
   const { fromBase64url } = window.SGHRun;
-  const { BADGE_EXPONENTS } = window.SGH2048;
+
+  /** Las fichas que dan un logro del hub: 512, 1024, 2048 y 4096. */
+  const GOALS = window.SGH2048.BADGE_EXPONENTS.slice(0, 4);
 
   const nothing = () => {};
   const hub = window.StellarHub || { embedded: false, onInit: nothing, score: nothing, gameOver: nothing, submit: nothing, achievement: nothing, submitRun: nothing };
@@ -61,7 +63,7 @@
 
     /** Los logros de ficha que corresponden al exponente más alto del tablero. */
     reach(exponent) {
-      for (const goal of BADGE_EXPONENTS) if (goal <= 12 && exponent >= goal) app.achieve(`tile-${2 ** goal}`);
+      for (const goal of GOALS) if (exponent >= goal) app.achieve(`tile-${2 ** goal}`);
     },
 
     go(name) {
@@ -103,6 +105,8 @@
     });
   }
 
+  app.go(store.read("mode") === "daily" ? "daily" : "classic");
+
   app.ui.setSound(app.sound.enabled);
   byId("sound").addEventListener("click", () => {
     app.sound.enabled = !app.sound.enabled;
@@ -134,6 +138,7 @@
     return { seed, bytes, count, title: player ? t.replayOf(shortPlayer(player)) : t.replayAnonymous };
   }
 
+  // Va al final: si el hub ya contestó, esto se llama en el acto y cambia de pantalla.
   hub.onInit((init) => {
     modes.daily.receive(init);
     if (init.replay) {
@@ -145,7 +150,5 @@
     if (init.daily && chosen === null && current === "classic" && modes.classic.untouched) app.go("daily");
   });
 
-  const first = store.read("mode") === "daily" ? "daily" : "classic";
-  app.go(first);
   document.fonts?.ready.then(() => app.tape.draw());
 })(window);

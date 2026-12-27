@@ -12,6 +12,7 @@ type Hub = {
   score: (n: unknown) => void;
   gameOver: (n: unknown) => void;
   achievement: (id: unknown) => void;
+  submitRun: (run: unknown) => void;
 };
 
 /** Corre el SDK como lo haría un juego: con su propio `window` y un padre. */
@@ -21,6 +22,7 @@ function runSdk(embedded: boolean) {
   const parent = { postMessage: (msg: unknown) => posted.push(msg) };
   const win: Record<string, unknown> = {
     addEventListener: (_: string, fn: (e: { source: unknown; data: unknown }) => void) => listeners.push(fn),
+    btoa,
   };
   win.parent = embedded ? parent : win;
   new Function("window", "console", SDK)(win, console);
@@ -70,6 +72,49 @@ describe("SDK del hub", () => {
     hub.onInit(handler);
     receive({ type: "sgh:init", player: { name: "Intruso", address: null } }, { otra: "ventana" });
     expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe("SDK del hub: partidas verificadas", () => {
+  const player = { name: "Ana", address: "GABC" };
+  const seed = "ab".repeat(32);
+  const daily = { day: 20814, seed, closesAt: 1_798_416_000_000 };
+  const replay = { seed, moves: "5A", count: 4, player: "GABC" };
+
+  const init = (extra: object) => {
+    const { hub, receive } = runSdk(true);
+    const handler = vi.fn();
+    hub.onInit(handler);
+    receive({ type: "sgh:init", player, gameId: "2048", ...extra });
+    return handler.mock.calls[0][0];
+  };
+
+  it("entrega el tablero del día y la partida para repetir", () => {
+    expect(init({ daily, replay: null })).toStrictEqual({ player, gameId: "2048", daily, replay: null });
+    expect(init({ daily: null, replay })).toStrictEqual({ player, gameId: "2048", daily: null, replay });
+  });
+
+  it("un juego que no los usa recibe exactamente lo mismo que antes", () => {
+    expect(init({})).toStrictEqual({ player, gameId: "2048" });
+  });
+
+  it("lo que no tiene la forma acordada llega como null", () => {
+    for (const bad of [undefined, 7, {}, { ...daily, seed: "zz" }, { ...daily, day: 1.5 }, { ...daily, closesAt: "hoy" }]) {
+      expect(init({ daily: bad }).daily, JSON.stringify(bad)).toBeNull();
+    }
+    for (const bad of [undefined, "x", { ...replay, seed: seed.slice(1) }, { ...replay, moves: [1] }, { ...replay, count: "4" }]) {
+      expect(init({ replay: bad }).replay, JSON.stringify(bad)).toBeNull();
+    }
+  });
+
+  it("manda la partida con las jugadas en base64url sin relleno", () => {
+    const { hub, posted } = runSdk(true);
+    hub.submitRun({ day: 20814, moves: Uint8Array.of(0xfb, 0xff, 0xfe, 0x01), count: 13, score: 120 });
+    hub.submitRun({ day: 20814, moves: "5A", count: 4, score: 8 });
+    expect(posted.slice(1)).toEqual([
+      { type: "sgh:run", day: 20814, moves: "-__-AQ", count: 13, score: 120 },
+      { type: "sgh:run", day: 20814, moves: "5A", count: 4, score: 8 },
+    ]);
   });
 });
 

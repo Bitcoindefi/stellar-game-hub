@@ -103,12 +103,28 @@ dd {
 .scores { grid-area: scores; }
 .stage { grid-area: stage; }
 .tape { grid-area: tape; }
+.goals { grid-area: tape; }
 .note { grid-area: note; }
 .controls { grid-area: controls; }
 
+/* La repetición lleva una fila más: los controles. */
+.app[data-mode="replay"] {
+  --board: min(100vw - 24px, 100vh - 322px);
+  --board: min(100vw - 24px, 100dvh - 322px);
+
+  grid-template-rows: auto auto auto 44px auto auto;
+}
+
+/* La cinta es del desafío; en el clásico, en su lugar, van las fichas a alcanzar. */
+.app[data-mode="classic"] .tape,
+.app:not([data-mode="classic"]) .goals {
+  display: none;
+}
+
 /* Horizontal: datos a la izquierda, tablero, y la cinta parada al costado. */
 @media (min-aspect-ratio: 11/10) {
-  .app {
+  .app,
+  .app[data-mode="replay"] {
     --tape: clamp(56px, 13vh, 96px);
     --side: clamp(190px, 26vw, 316px);
     --between: clamp(10px, 2.4vw, 36px);
@@ -120,6 +136,7 @@ dd {
       "modes stage tape" auto
       "scores stage tape" auto
       "note stage tape" 1fr
+      "goals stage tape" auto
       "controls stage tape" auto / var(--side) var(--board) var(--tape);
     gap: clamp(8px, 2.6vh, 20px) var(--between);
     align-content: center;
@@ -135,8 +152,10 @@ dd {
     grid-template-columns: var(--side) var(--board);
   }
 
-  .app[data-mode="classic"] .tape {
-    display: none;
+  .app .goals,
+  .app:not([data-mode="classic"]) .goals {
+    display: flex;
+    grid-area: goals;
   }
 }
 
@@ -403,8 +422,27 @@ dd {
   min-height: 0;
 }
 
-.app[data-mode="classic"] .tape {
-  visibility: hidden;
+.goals {
+  display: flex;
+  gap: 8px;
+}
+
+.goals span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 44px;
+  border-radius: 3px;
+  background: var(--tray);
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  color: #7fa09b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.goals .lit {
+  background: var(--stock);
+  color: var(--print);
 }
 
 /* --------------------------------------------------------------- botones */
@@ -574,12 +612,13 @@ dd {
 }
 
 .ticket {
+  position: relative;
   max-height: 100%;
-  padding: 20px;
+  padding: 30px 20px 20px;
   overflow: auto;
   border-radius: calc(var(--gap) * 0.9);
   background: var(--paper);
-  clip-path: polygon(34px 0, 100% 0, 100% 100%, 0 100%, 0 34px);
+  clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px);
   color: var(--ink);
   animation: feed 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -592,10 +631,29 @@ dd {
 }
 
 .ticket h2 {
-  padding-left: 22px;
   font-size: 19px;
   line-height: 1.2;
   outline: none;
+}
+
+/* El sello de tinta: todavía no la verificó nadie. */
+.stamp {
+  position: absolute;
+  top: 34px;
+  right: 20px;
+  padding: 5px 9px 4px;
+  border: 3px solid #b3321c;
+  border-radius: 4px;
+  color: #b3321c;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+.stamp:empty {
+  display: none;
 }
 
 .sheet:not(.result) :is(.sheet-score, .sheet-facts, .strip),
@@ -696,13 +754,24 @@ dd {
   }
 
   .ticket {
-    padding: 28px;
+    padding: 36px 30px 30px;
+  }
+
+  .stamp {
+    top: 48px;
+    right: 34px;
+    font-size: 21px;
+  }
+
+  .sheet-score {
+    font-size: 76px;
   }
 }
 
 /* Un celular acostado: poco alto. Todo más junto. */
 @media (min-aspect-ratio: 11/10) and (max-height: 480px) {
-  .app {
+  .app,
+  .app[data-mode="replay"] {
     padding: 10px 0;
     --board: min(100vh - 20px, 100vw - var(--side) - var(--tape) - var(--between) * 2 - 20px);
     --board: min(100dvh - 20px, 100vw - var(--side) - var(--tape) - var(--between) * 2 - 20px);
@@ -720,10 +789,21 @@ dd {
     font-size: 11px;
   }
 
+  .app .goals,
+  .app:not([data-mode="classic"]) .goals {
+    display: none;
+  }
+
   .scores {
     grid-auto-flow: column;
+    grid-auto-columns: auto;
     grid-template-columns: none;
     gap: 10px;
+  }
+
+  dt {
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .scores div:first-child {
@@ -741,7 +821,14 @@ dd {
   }
 
   .ticket {
-    padding: 14px 16px;
+    padding: 26px 16px 14px;
+    clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px);
+  }
+
+  .stamp {
+    top: 26px;
+    right: 16px;
+    font-size: 14px;
   }
 
   .sheet-score {

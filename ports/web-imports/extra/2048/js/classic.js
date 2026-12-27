@@ -121,6 +121,7 @@
       const { ui } = this.app;
       ui.setScore(this.state.score, added);
       ui.setBest(t.best, this.state.bestScore);
+      ui.setGoals(Math.max(...this.state.cells));
       ui.describeBoard(this.state.cells);
     }
 

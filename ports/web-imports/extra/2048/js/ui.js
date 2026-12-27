@@ -112,6 +112,17 @@
       byId("board").setAttribute("aria-label", `${t.board}. ${rows.join(". ")}`);
     }
 
+    /** Las fichas a alcanzar: se encienden las que ya salieron en esta partida. */
+    setGoals(exponent) {
+      const reached = [];
+      for (const goal of byId("goals").children) {
+        const lit = exponent >= Number(goal.dataset.exponent);
+        goal.classList.toggle("lit", lit);
+        if (lit) reached.push(goal.textContent);
+      }
+      byId("goals").setAttribute("aria-label", t.goals(reached.join(", ")));
+    }
+
     announce(text) {
       byId("announce").textContent = text;
     }
@@ -123,15 +134,18 @@
     /**
      * Abre la hoja sobre el tablero. `delay` deja ver la última jugada antes de
      * taparla; mientras tanto ya cuenta como abierta y no entran más jugadas.
-     * `escape`: qué hace la tecla Escape, si la hoja se puede descartar.
+     * `stamp` es el sello del ticket. `escape`: qué hace la tecla Escape, si la
+     * hoja se puede descartar.
      */
-    openSheet({ title, score = null, facts = "", moves = [], body = "", actions = [], delay = 0, escape = null }) {
+    openSheet({ title, stamp = "", score = null, facts = "", moves = [], lead = "", body = "", actions = [], delay = 0, escape = null }) {
       this.closeSheet();
       const open = () => {
         this.sheetTimer = 0;
         byId("sheet-title").textContent = title;
         byId("sheet-score").textContent = score === null ? "" : format(score);
         byId("sheet-facts").textContent = facts;
+        byId("sheet-stamp").textContent = stamp;
+        byId("sheet-lead").textContent = lead;
         byId("sheet-body").textContent = body;
         byId("sheet-actions").replaceChildren(...actions.map(button));
         this.escape = escape;
@@ -139,7 +153,7 @@
         this.sheet.classList.toggle("result", score !== null);
         this.sheet.hidden = false;
         this.drawSheetStrip();
-        this.announce([title, score === null ? "" : format(score), facts, body].filter(Boolean).join(". "));
+        this.announce([title, score === null ? "" : format(score), facts, lead, body].filter(Boolean).join(". "));
         // El foco va al título y no a un botón: quien venía jugando rápido no aprieta nada sin querer.
         byId("sheet-title").focus({ preventScroll: true });
       };
