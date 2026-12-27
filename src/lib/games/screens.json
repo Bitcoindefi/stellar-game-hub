@@ -181,7 +181,8 @@
     "wide": [
       "/screens/space-tokens/wide-1.jpg",
       "/screens/space-tokens/wide-2.jpg",
-      "/screens/space-tokens/wide-3.jpg"
+      "/screens/space-tokens/wide-3.jpg",
+      "/screens/space-tokens/wide-4.jpg"
     ],
     "tall": "/screens/space-tokens/tall.jpg"
   },
