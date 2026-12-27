@@ -39,10 +39,17 @@ the game on your computer and compares it with what the contract stored.
 it. There are no prizes or tokens. It runs on testnet, the contracts have not
 been audited, and today only 2048 has verified scores.
 
+**Beyond the challenge.** The hub is also a store of games that open in the browser,
+with trailers recorded from real play. Authors can sign their game with their
+account on a third contract, `studio`, and the owner approves it before anyone sees
+it. That part is built and runs in a simulated mode; uploads are still closed on the
+live site.
+
 **What is new.** The hub existed before the hackathon, without a contract of its
 own. Contracts, the Daily Challenge, replays and the verification flow were built
 between December 14 and 29, as were the hosted open source games and their
-isolation. The README links the exact starting commit.
+isolation, community publishing, the trailers and the current interface. The README
+links the exact starting commit.
 
 ## Links
 
@@ -50,6 +57,7 @@ isolation. The README links the exact starting commit.
 - Code: https://github.com/Bitcoindefi/stellar-game-hub
 - `arcade` on testnet: https://stellar.expert/explorer/testnet/contract/CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM
 - `rules-2048` on testnet: https://stellar.expert/explorer/testnet/contract/CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P
+- `studio` on testnet: https://stellar.expert/explorer/testnet/contract/CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J
 - A verified run: https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
 
 ## Optional video, 90 seconds

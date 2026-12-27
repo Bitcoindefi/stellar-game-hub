@@ -6,9 +6,9 @@ the game again and works out the score itself.**
 Live: **https://stellargame.vercel.app** · [Español](README.es.md) ·
 [Verified runs spec](docs/verified-runs.md) · [Bring your own game](contracts/README.md)
 
-![A finished Daily Challenge game, verified by the contract](docs/images/daily-challenge.jpg)
+![The replay of a verified Daily Challenge game](docs/images/daily-challenge.jpg)
 
-*The Daily Challenge on the live site, right after the contract replayed the game.*
+*The replay of the first verified run, rebuilt from the moves that the contract stored.*
 
 Any score that a browser reports can be faked in a minute with the developer
 tools. The usual fixes are a private server that everyone has to trust, or
@@ -187,6 +187,11 @@ To report scores to the hub, a game includes one script and calls
   name and public address, never your session or your keys.
 - Sign in with a passkey smart account, or with any wallet supported by Stellar
   Wallets Kit.
+- The trailers of our own games and of the hosted ones are recorded from real
+  play by a script (`pnpm trailers`), not rendered or drawn.
+- A game gets the camera only if its page in the store says so, and the hub warns
+  you before you play. Today that is one game, Martiall, a fighting game that you
+  play with your body.
 - Spanish and English, phone and desktop, installable as an app.
 
 ## Built during Stellar Hacks: Full Orbit
@@ -205,11 +210,11 @@ the browser. It had no contract of its own. This was built during the hackathon:
 | 8 open source games and 3 web ports, with a reproducible importer | [`ports/`](ports) |
 | Games and Web3 split into two sections, with a notice before playing | [`src/lib/games`](src/lib/games) |
 | Community games: publishing, review, isolation and `pnpm verify:game` | [`src/lib/studio`](src/lib/studio), [`src/components/studio`](src/components/studio) |
+| The interface: home, store, game pages and trailers | [`src/components`](src/components), [`scripts/trailers`](scripts/trailers) |
 | Isolation of hosted games, and removals without a new deploy | [`src/lib/games/frame-policy.ts`](src/lib/games/frame-policy.ts) |
 
 ## Not finished
 
-- The `studio` contract is deployed, but no screen of the hub uses it yet.
 - One game has verified scores: 2048. The other rankings are still reported by
   the browser, and the site says so.
 - Testnet only. If the network is reset, leaderboards and badges are lost.
@@ -217,8 +222,9 @@ the browser. It had no contract of its own. This was built during the hackathon:
   hub has a relayer, fees are paid by a throwaway account that the browser
   creates and funds with Friendbot. That only works on testnet.
 - Whoever has many accounts gets many boards, and can keep the luckiest one.
-- Nobody has uploaded a community game to the live site: that part has run only in
-  the simulated mode, and its rules are a draft.
+- Community games are built, but uploads are closed on the live site: nobody has
+  uploaded one there, that part has run only in the simulated mode, and its rules
+  are a draft.
 - The contracts have not been audited. Nothing here has been tested on many
   phones, or in Safari or Firefox.
 
