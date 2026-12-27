@@ -36,3 +36,6 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      # El arcade falso del Desafío diario es sólo para desarrollo.
+      - name: Sin arcade falso en producción
+        run: pnpm check:fake-arcade

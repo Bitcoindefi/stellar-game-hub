@@ -373,7 +373,6 @@ export const es = {
     today: "Hoy",
     yesterday: "Ayer",
     chooseDay: "Elegir el día",
-    fromContract: "Leída del contrato",
     seeContract: "Ver el contrato",
     tableLoading: "Leyendo el contrato…",
     tableError: "No pudimos leer la tabla.",
@@ -465,6 +464,7 @@ export const es = {
     } as Record<string, { title: string; body: string }>,
     retry: "Probar de nuevo",
     lookAgain: "Fijarse de nuevo",
+    signInAgain: "Volver a entrar",
     activate: "Activar mi cuenta",
   },
 

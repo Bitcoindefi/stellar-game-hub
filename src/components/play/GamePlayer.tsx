@@ -248,7 +248,8 @@ export function GamePlayer({
     const save = (value: number) => {
       const { profileId: pid, name, address, played } = live.current;
       if (played?.mode === "replay" || !recordScore(pid, game.id, value)) return;
-      toast(t.toastRecord, t.points(formatScore(Math.floor(value))));
+      // Con el tablero del día el resultado ya tiene su panel.
+      if (!played) toast(t.toastRecord, t.points(formatScore(Math.floor(value))));
       if (address) {
         synced.current = `${address}:${game.id}`;
         void reportScore(game.id, value, address, name);

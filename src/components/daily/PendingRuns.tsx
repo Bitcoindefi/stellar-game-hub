@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { verifiableUntil } from "@/lib/daily/days";
@@ -10,7 +10,9 @@ import { VerifyPanel } from "./VerifyPanel";
 
 /**
  * Las partidas terminadas que esperan su verificación: por ejemplo, porque se
- * canceló la firma o se cerró la pestaña. Sin ninguna, no ocupa lugar.
+ * canceló la firma o se cerró la pestaña. Sin ninguna, no ocupa lugar. La que
+ * se elige se abre ahí mismo y no en un diálogo: el cuadro con que firman
+ * algunas wallets quedaría tapado.
  */
 export function PendingRuns() {
   const dict = useT();
@@ -19,19 +21,15 @@ export function PendingRuns() {
   const now = useNow();
   const stored = useStoredRuns();
   const [chosen, setChosen] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const run = stored.find((r) => r.id === chosen);
 
-  useEffect(() => {
-    const d = dialog.current;
-    if (run && d && !d.open) d.showModal();
-  }, [run]);
-
-  const pending =
+  // La elegida sigue a la vista después de verificarse, para mostrar el resultado.
+  const shown =
     ready && now !== null
-      ? stored.filter((r) => r.state !== "verified" && now < verifiableUntil(r.day) && (!session || r.player === session.address)).sort((a, b) => b.score - a.score)
+      ? stored
+          .filter((r) => (r.state !== "verified" || r.id === chosen) && now < verifiableUntil(r.day) && (!session || r.player === session.address))
+          .sort((a, b) => b.score - a.score)
       : [];
-  if (pending.length === 0 && !run) return null;
+  if (now === null || shown.length === 0) return null;
 
   return (
     <section aria-labelledby="partidas-guardadas" className="mt-9">
@@ -40,42 +38,34 @@ export function PendingRuns() {
       </h2>
       <p className="mt-1 text-sm text-muted">{t.pendingBody}</p>
       <ul className="mt-3 border-t border-line">
-        {pending.map((r) => (
-          <li key={r.id} className="flex items-center gap-3 border-b border-line py-3">
-            <span className="min-w-0 flex-1">
-              <span className="score block">
-                {r.score.toLocaleString(dict.locale)} <span className="font-normal text-muted">{t.points}</span>
-              </span>
-              <span className="block truncate text-[0.8125rem] text-muted">
-                {t.moves(r.count.toLocaleString(dict.locale))}
-                {" · "}
-                {r.state === "sent"
-                  ? t.pendingSent
-                  : t.pendingLeft(Math.floor((verifiableUntil(r.day) - (now ?? 0)) / 3_600_000))}
-              </span>
-            </span>
-            <button type="button" onClick={() => setChosen(r.id)} className="btn btn-secondary btn-sm shrink-0">
-              {t.pendingVerify}
-            </button>
-          </li>
-        ))}
+        {shown.map((r) => {
+          const open = r.id === chosen;
+          return (
+            <li key={r.id} className="border-b border-line py-3">
+              <div className="flex items-center gap-3">
+                <span className="min-w-0 flex-1">
+                  <span className="score block">
+                    {r.score.toLocaleString(dict.locale)} <span className="font-normal text-muted">{t.points}</span>
+                  </span>
+                  <span className="block truncate text-[0.8125rem] text-muted">
+                    {t.moves(r.count.toLocaleString(dict.locale))}
+                    {" · "}
+                    {r.state === "sent" ? t.pendingSent : t.pendingLeft(Math.floor((verifiableUntil(r.day) - now) / 3_600_000))}
+                  </span>
+                </span>
+                <button type="button" aria-expanded={open} onClick={() => setChosen(open ? null : r.id)} className="btn btn-secondary btn-sm shrink-0">
+                  {open ? dict.common.close : t.pendingVerify}
+                </button>
+              </div>
+              {open && (
+                <div className="panel mt-3 max-w-md p-5">
+                  <VerifyPanel key={r.id} run={r} inline />
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
-      <dialog
-        ref={dialog}
-        aria-label={t.panelLabel}
-        onClose={() => setChosen(null)}
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        className="m-auto w-[min(420px,calc(100vw-32px))] rounded-(--radius-panel) bg-surface p-0 text-text shadow-2xl shadow-black"
-      >
-        {run && (
-          <div className="p-6">
-            <VerifyPanel key={run.id} run={run} />
-            <button type="button" onClick={() => dialog.current?.close()} className="btn btn-ghost btn-block mt-3">
-              {dict.common.close}
-            </button>
-          </div>
-        )}
-      </dialog>
     </section>
   );
 }

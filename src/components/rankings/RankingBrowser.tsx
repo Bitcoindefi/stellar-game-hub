@@ -92,58 +92,58 @@ export function RankingBrowser() {
       {verified ? (
         <VerifiedRanking />
       ) : (
-      <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
-        <div className="flex items-center gap-4">
-          {game && <GameIcon game={game} />}
-          <div className="min-w-0">
-            <h2 id="ranking-title" className="heading text-xl">
-              {title}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">{how}</p>
-            <p className="mt-1.5">
-              <SourceTag verified={false} />
-            </p>
+        <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
+          <div className="flex items-center gap-4">
+            {game && <GameIcon game={game} />}
+            <div className="min-w-0">
+              <h2 id="ranking-title" className="heading text-xl">
+                {title}
+              </h2>
+              <p className="mt-0.5 text-sm text-muted">{how}</p>
+              <p className="mt-1.5">
+                <SourceTag verified={false} />
+              </p>
+            </div>
+            {game && (
+              <Link href={`/play/${game.id}`} className="btn btn-get ml-auto shrink-0">
+                {t.play}
+              </Link>
+            )}
           </div>
-          {game && (
-            <Link href={`/play/${game.id}`} className="btn btn-get ml-auto shrink-0">
-              {t.play}
-            </Link>
+
+          {game && game.id === dailyGame?.id && (
+            <p className="mt-4 text-sm text-muted">
+              {dict.daily.rankingAlso}{" "}
+              <Link href="/ranking?verificado=1" className="link">
+                {dict.daily.seeTable}
+              </Link>
+            </p>
           )}
-        </div>
 
-        {game && game.id === dailyGame?.id && (
-          <p className="mt-4 text-sm text-muted">
-            {dict.daily.rankingAlso}{" "}
-            <Link href="/ranking?verificado=1" className="link">
-              {dict.daily.seeTable}
-            </Link>
-          </p>
-        )}
+          <div className="mt-4">
+            <Leaderboard
+              query={scopeQuery(scope)}
+              emptyAction={
+                playable.length > 0 ? (
+                  <div className="mt-6">
+                    <p className="field-label">{t.firstScore}</p>
+                    <GameRows games={playable} />
+                  </div>
+                ) : undefined
+              }
+            />
+          </div>
 
-        <div className="mt-4">
-          <Leaderboard
-            query={scopeQuery(scope)}
-            emptyAction={
-              playable.length > 0 ? (
-                <div className="mt-6">
-                  <p className="field-label">{t.firstScore}</p>
-                  <GameRows games={playable} />
-                </div>
-              ) : undefined
-            }
-          />
-        </div>
-
-        {ready && !session && (
-          <p className="mt-5 text-sm text-muted">
-            {t.signIn}{" "}
-            <Link href="/profile" className="link">
-              {t.signInLink}
-            </Link>
-          </p>
-        )}
-        <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">{t.disclaimer}</p>
-      </section>
+          {ready && !session && (
+            <p className="mt-5 text-sm text-muted">
+              {t.signIn}{" "}
+              <Link href="/profile" className="link">
+                {t.signInLink}
+              </Link>
+            </p>
+          )}
+          <p className="mt-5 max-w-[68ch] text-[0.8125rem] text-faint">{t.disclaimer}</p>
+        </section>
       )}
     </div>
   );
@@ -151,7 +151,10 @@ export function RankingBrowser() {
 
 /** La tabla del día, con puntajes que calculó un contrato. */
 function VerifiedRanking() {
-  const t = useT().daily;
+  const {
+    daily: t,
+    ranking: { play },
+  } = useT();
   const now = useNow();
   return (
     <section aria-labelledby="ranking-title" className="mt-8 max-w-3xl border-t border-line pt-6">
@@ -162,8 +165,8 @@ function VerifiedRanking() {
           </h2>
           <p className="mt-0.5 text-sm text-muted">{t.rankingHow}</p>
         </div>
-        <Link href="/desafio/jugar" className="btn btn-get ml-auto shrink-0">
-          {t.playToday}
+        <Link href="/desafio/jugar" aria-label={t.playToday} className="btn btn-get ml-auto shrink-0">
+          {play}
         </Link>
       </div>
       <div className="mt-4">

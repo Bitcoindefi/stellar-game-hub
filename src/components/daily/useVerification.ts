@@ -107,6 +107,8 @@ export function useVerification(run: StoredRun, session: Session | null) {
   const verify = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
+    // Algunas wallets firman en un cuadro de la página, que en pantalla completa no se ve.
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     let sent: string | null = null;
     try {
       const current = prepared.current;

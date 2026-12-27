@@ -366,7 +366,6 @@ export const en: Dictionary = {
     today: "Today",
     yesterday: "Yesterday",
     chooseDay: "Choose the day",
-    fromContract: "Read from the contract",
     seeContract: "See the contract",
     tableLoading: "Reading the contract…",
     tableError: "We couldn't read the board.",
@@ -454,6 +453,7 @@ export const en: Dictionary = {
     },
     retry: "Try again",
     lookAgain: "Check again",
+    signInAgain: "Sign in again",
     activate: "Activate my account",
   },
 

@@ -11,22 +11,22 @@ const TILES = ["", "#eee4da", "#ede0c8", "#f2b179", "#f59563", "#f67c5f", "#f65e
 export function BoardView({ board, className = "" }: { board: ArrayLike<number>; className?: string }) {
   return (
     <div aria-hidden="true" className={`@container ${className}`}>
-    <div className="grid aspect-square auto-cols-fr grid-flow-col grid-rows-4 gap-[3cqw] rounded-(--radius-screen) bg-surface-2 p-[3cqw]">
-      {Array.from({ length: 16 }, (_, cell) => {
-        const exponent = board[cell];
-        const text = exponent ? String(2 ** exponent) : "";
-        return (
-          <span key={cell} className="@container grid place-items-center rounded-(--radius-control) bg-surface-3" style={exponent ? { background: TILES[exponent] ?? "#5c5647" } : undefined}>
-            <span
-              className="score leading-none"
-              style={{ fontSize: `${[0, 50, 44, 36, 29, 23][text.length] ?? 20}cqw`, color: exponent > 2 && exponent < 7 ? "#fff" : exponent > 11 ? "#f5f5f5" : "#4b443b" }}
-            >
-              {text}
+      <div className="grid aspect-square auto-cols-fr grid-flow-col grid-rows-4 gap-[3cqw] rounded-(--radius-screen) bg-surface-2 p-[3cqw]">
+        {Array.from({ length: 16 }, (_, cell) => {
+          const exponent = board[cell];
+          const text = exponent ? String(2 ** exponent) : "";
+          return (
+            <span key={cell} className="@container grid place-items-center rounded-(--radius-control) bg-surface-3" style={exponent ? { background: TILES[exponent] ?? "#5c5647" } : undefined}>
+              <span
+                className="score leading-none"
+                style={{ fontSize: `${[0, 50, 44, 36, 29, 23][text.length] ?? 20}cqw`, color: exponent > 2 && exponent < 7 ? "#fff" : exponent > 11 ? "#f5f5f5" : "#4b443b" }}
+              >
+                {text}
+              </span>
             </span>
-          </span>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

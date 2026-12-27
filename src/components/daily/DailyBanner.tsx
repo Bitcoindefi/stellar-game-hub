@@ -42,7 +42,7 @@ export function DailyBanner() {
           )}
         </p>
       </div>
-      <div className="flex w-full gap-2 *:flex-1 md:w-auto md:flex-col">
+      <div className="flex w-full gap-2 max-md:*:flex-1 md:w-auto md:flex-col">
         <Link href="/desafio/jugar" className="btn btn-primary">
           {t.playToday}
         </Link>

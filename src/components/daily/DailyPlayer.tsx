@@ -227,7 +227,7 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
             </>
           )}
           <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost btn-block mt-3">
-            {run && run.state !== "verified" ? t.hide : dict.common.close}
+            {run?.state === "saved" ? t.hide : dict.common.close}
           </button>
         </section>
       )}

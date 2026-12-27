@@ -23,22 +23,30 @@ export function VerifyPanel({
   run,
   onPlayAgain,
   onNewBoard,
+  inline = false,
 }: {
   run: StoredRun;
   /** Vuelve a empezar el tablero. Sólo adentro del launcher. */
   onPlayAgain?: () => void;
   /** Vuelve a pedir el tablero: el día de esta partida ya pasó. */
   onNewBoard?: () => void;
+  /** El puntaje y las jugadas ya se ven al lado: no se repiten. */
+  inline?: boolean;
 }) {
   const dict = useT();
   const t = dict.daily;
-  const { session } = useAuth();
+  const { session, connectWallet, connectCosmos, loginPasskey } = useAuth();
   const { state, signer, verify, retry, fund } = useVerification(run, session);
+  // La sesión del hub sigue, pero la wallet o la passkey ya no están conectadas en este navegador.
+  const reconnect = async () => {
+    const connect = session && { wallet: connectWallet, cosmos: connectCosmos, passkey: loginPasskey }[session.kind];
+    if (connect && (await connect())) retry();
+  };
   const format = (n: number) => n.toLocaleString(dict.locale);
 
   if (!signer && state.step !== "verified") {
     return (
-      <Layout run={run} score={format(run.score)}>
+      <Layout run={run} score={inline ? null : format(run.score)}>
         <Message title={t.savedHere} body={t.otherAccount} />
         {!session && (
           <div className="mt-4">
@@ -53,7 +61,7 @@ export function VerifyPanel({
   const message = announce(state, byWallet, t);
 
   return (
-    <Layout run={run} score={format(state.step === "verified" ? state.receipt.score : run.score)} state={state.step}>
+    <Layout run={run} score={inline ? null : format(state.step === "verified" ? state.receipt.score : run.score)} state={state.step}>
       {/* Lo que cambia mientras se verifica se anuncia; el foco no se mueve. */}
       <div role="status">
         <Message title={message.title} body={message.body} tone={state.step === "error" && !CALM.has(state.code) ? "danger" : state.step === "verified" ? "ok" : undefined} />
@@ -82,7 +90,7 @@ export function VerifyPanel({
 
       {state.step === "error" && (
         <div className="mt-4 flex flex-col gap-2">
-          <ErrorAction code={state.code} onRetry={retry} onVerify={verify} onFund={fund} onPlay={state.code === "day_closed" ? onNewBoard : onPlayAgain} />
+          <ErrorAction code={state.code} onRetry={retry} onVerify={verify} onFund={fund} onReconnect={reconnect} onPlay={state.code === "day_closed" ? onNewBoard : onPlayAgain} />
           {!NO_RETRY.has(state.code) && <p className="mt-1 text-[0.8125rem] text-muted">{t.savedHere}</p>}
         </div>
       )}
@@ -102,12 +110,14 @@ function ErrorAction({
   onRetry,
   onVerify,
   onFund,
+  onReconnect,
   onPlay,
 }: {
   code: ArcadeErrorCode;
   onRetry: () => void;
   onVerify: () => void;
   onFund: () => void;
+  onReconnect: () => void;
   onPlay?: () => void;
 }) {
   const t = useT().daily;
@@ -122,9 +132,12 @@ function ErrorAction({
       </Link>
     );
   }
-  if (code === "session") return <ConnectButton primary />;
-  const [label, action] =
-    code === "no_account" ? [t.activate, onFund] : code === "unconfirmed" ? [t.lookAgain, onRetry] : [t.retry, SIGN_AGAIN.has(code) ? onVerify : onRetry];
+  const actions: Partial<Record<ArcadeErrorCode, [string, () => void]>> = {
+    no_account: [t.activate, onFund],
+    session: [t.signInAgain, onReconnect],
+    unconfirmed: [t.lookAgain, onRetry],
+  };
+  const [label, action] = actions[code] ?? [t.retry, SIGN_AGAIN.has(code) ? onVerify : onRetry];
   return (
     <button type="button" onClick={action} className="btn btn-primary btn-lg btn-block">
       {label}
@@ -213,7 +226,7 @@ export function Message({ title, body, tone }: { title: string; body: string; to
   );
 }
 
-function Layout({ run, score, state, children }: { run: StoredRun; score: string; state?: VerifyState["step"]; children: React.ReactNode }) {
+function Layout({ run, score, state, children }: { run: StoredRun; score: string | null; state?: VerifyState["step"]; children: React.ReactNode }) {
   const dict = useT();
   const root = useRef<HTMLDivElement>(null);
   // Al cambiar de paso desaparece el botón que se tocó: el foco se queda acá y no vuelve al principio de la página.
@@ -222,10 +235,14 @@ function Layout({ run, score, state, children }: { run: StoredRun; score: string
   }, [state]);
   return (
     <div ref={root} tabIndex={-1} style={{ outline: "none" }} data-verify={state}>
-      <p className="score text-4xl leading-none">
-        {score} <span className="text-base font-normal text-muted">{dict.daily.points}</span>
-      </p>
-      <p className="mb-5 mt-2 text-sm text-muted">{dict.daily.moves(run.count.toLocaleString(dict.locale))}</p>
+      {score !== null && (
+        <>
+          <p className="score text-4xl leading-none">
+            {score} <span className="text-base font-normal text-muted">{dict.daily.points}</span>
+          </p>
+          <p className="mb-5 mt-2 text-sm text-muted">{dict.daily.moves(run.count.toLocaleString(dict.locale))}</p>
+        </>
+      )}
       {children}
     </div>
   );
