@@ -72,7 +72,7 @@ export function MediaPicker({ images, video, onImages, onVideo }: { images: Imag
                 type="button"
                 disabled={busy}
                 onClick={() => imageInput.current?.click()}
-                className="flex aspect-video w-full items-center justify-center rounded-(--radius-screen) border-2 border-dashed border-line px-2 text-center text-sm text-muted hover:text-text"
+                className="flex aspect-video w-full items-center justify-center ventana bg-hueco px-2 text-center text-[0.9375rem] font-semibold hover:bg-surface-3"
               >
                 {t.addImage}
               </button>

@@ -1,6 +1,8 @@
 import type { Dictionary } from "@/lib/i18n";
 import { dailyGame } from "@/lib/daily/game";
 import type { GameManifest } from "@/lib/games/types";
+import { STUDIO_ON } from "@/lib/stellar/studio";
+import { communitySlug } from "@/lib/studio/ids";
 import { isOtherChain, section } from "@/lib/games/labels";
 import { IconCreate, IconDaily, IconGames, IconLibrary, IconRanking } from "./icons";
 
@@ -18,9 +20,17 @@ export const TABS: Partial<Record<NavKey, Tab[]>> = {
   games: [
     { href: "/explorar", label: (t) => t.ux.tabs.all },
     { href: "/web3", label: (t) => t.ux.tabs.stellar },
+    // Con la publicación apagada no hay juegos de la comunidad ni dónde subirlos, y no se ofrecen.
+    ...(STUDIO_ON ? [{ href: "/comunidad", label: (t: Dictionary) => t.studio.name }] : []),
     { href: "/web3/otras-cadenas", label: (t) => t.ux.tabs.others },
   ],
   create: [
+    ...(STUDIO_ON
+      ? [
+          { href: "/publicar", label: (t: Dictionary) => t.ux.tabs.publish },
+          { href: "/estudio", label: (t: Dictionary) => t.studio.navMine },
+        ]
+      : []),
     { href: "/recursos", label: (t) => t.nav.resources },
     { href: "/modelos", label: (t) => t.nav.models },
   ],
@@ -50,11 +60,23 @@ function tabOf(path: string) {
 }
 
 /**
+ * El juego de la comunidad que muestra una ruta, o null. La dirección que se ve
+ * es /games/c-<nombre>, pero la página se arma en /comunidad/<nombre> (ver el
+ * proxy): las dos tienen que dar lo mismo, o el servidor y el navegador
+ * dibujarían marcos distintos.
+ */
+export function communityGameIn(path: string): string | null {
+  const [, section, id = ""] = path.split("/");
+  return section === "games" ? communitySlug(decodeURIComponent(id)) : section === "comunidad" && id ? id : null;
+}
+
+/**
  * Qué queda marcado. La ficha de un juego cuenta como su estante: Juegos, En
  * Stellar u Otras cadenas.
  */
 export function whereAmI(path: string, game?: GameManifest): { key: NavKey | null; tab: string | null } {
   if (game) return { key: "games", tab: section(game) === "juegos" ? "/explorar" : isOtherChain(game) ? "/web3/otras-cadenas" : "/web3" };
+  if (communityGameIn(path)) return { key: "games", tab: "/comunidad" };
   const tab = tabOf(path);
   if (tab) return { key: tab.key, tab: tab.href };
   return { key: NAV.find(({ href }) => path === href || path.startsWith(`${href}/`))?.key ?? null, tab: null };

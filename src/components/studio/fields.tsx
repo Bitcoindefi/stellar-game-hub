@@ -59,7 +59,7 @@ export function TextField({
         <textarea {...props} rows={rows} onChange={(e) => onChange(e.target.value)} className="input h-auto resize-y py-2.5 leading-relaxed" />
       ) : prefix ? (
         <div className="flex items-stretch">
-          <span className="hidden items-center rounded-l-(--radius-control) border border-r-0 border-line bg-surface px-3 text-sm text-muted sm:flex">{prefix}</span>
+          <span className="hidden items-center rounded-l-(--radius-control) bg-surface-3 px-3 text-sm text-muted sm:flex">{prefix}</span>
           <input {...props} type={type} onChange={(e) => onChange(e.target.value)} autoCapitalize="none" spellCheck={false} className="input min-w-0 flex-1 sm:rounded-l-none" />
         </div>
       ) : (

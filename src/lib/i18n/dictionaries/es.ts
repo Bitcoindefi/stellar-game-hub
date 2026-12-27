@@ -50,7 +50,7 @@ export const es = {
   /** Lo de la interfaz de la tienda: navegación, portada, fichas y estados vacíos. */
   ux: {
     nav: { games: "Juegos", daily: "Diario", boards: "Ranking", library: "Biblioteca", create: "Crear" },
-    tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas" },
+    tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas", publish: "Publicar" },
     home: {
       h1: "Fichines sin fichas",
       h1Size: "text-[16vw] md:text-[min(10vw,7.75rem,17svh)]",

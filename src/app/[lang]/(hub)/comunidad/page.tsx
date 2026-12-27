@@ -22,9 +22,10 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/comun
   const t = getDictionary(lang);
   const games = await communityGames();
   return (
-    <div className="mx-auto max-w-[90rem]">
-      <h1 className="title text-[2rem]">{t.studio.community.title}</h1>
-      <p className="mt-2 max-w-[66ch] text-muted">{t.studio.community.lead}</p>
+    <>
+      {/* Con la función andando, el título son las pestañas de la barra. */}
+      <h1 className={STUDIO_ON ? "sr-only" : "title text-[clamp(2.25rem,4.6vw,4rem)]"}>{t.studio.community.title}</h1>
+      <p className="mt-2 max-w-[62ch] text-[1.0625rem] text-muted">{t.studio.community.lead}</p>
       {STUDIO_ON ? (
         <>
           <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -36,9 +37,16 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/comun
             </Link>
           </p>
           {games.length === 0 ? (
-            <p className="mt-9 text-muted">{t.studio.row.empty}</p>
+            <div className="mt-8">
+              <p className="heading text-2xl">{t.studio.row.empty}</p>
+              <ul aria-hidden="true" className="mt-5 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <li key={i} className="ventana aspect-video bg-hueco" />
+                ))}
+              </ul>
+            </div>
           ) : (
-            <div className="mt-6 lg:mt-9">
+            <div className="mt-6 lg:mt-8">
               <CommunityList games={games} />
             </div>
           )}
@@ -46,6 +54,6 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/comun
       ) : (
         <StudioOff t={t} />
       )}
-    </div>
+    </>
   );
 }

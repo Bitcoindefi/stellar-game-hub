@@ -150,8 +150,8 @@ function Form({ updating }: { updating: string | null }) {
   if (!open) {
     return (
       <>
-        <h1 className="title text-[2rem]">{t.title}</h1>
-        <p className="mt-2 max-w-[62ch] text-muted">{t.lead}</p>
+        <h1 className="sr-only">{t.title}</h1>
+        <p className="mt-2 max-w-[62ch] text-[1.0625rem] text-muted">{t.lead}</p>
         {open === false && <StudioOff t={dict} paused />}
       </>
     );
@@ -160,8 +160,9 @@ function Form({ updating }: { updating: string | null }) {
   const slugError = slugTaken ? t.slugTaken : draft.slug && !isSlug(draft.slug) ? t.slugBad : flag("slug");
   return (
     <>
-      <h1 className="title text-[2rem]">{updating ? t.updateTitle(draft.title || updating) : t.title}</h1>
-      <p className="mt-2 max-w-[62ch] text-muted">{updating ? t.updateLead : t.lead}</p>
+      {/* El título grande es la pestaña; una versión nueva dice además de qué juego. */}
+      <h1 className={updating ? "title mt-2 text-[2rem]" : "sr-only"}>{updating ? t.updateTitle(draft.title || updating) : t.title}</h1>
+      <p className="mt-2 max-w-[62ch] text-[1.0625rem] text-muted">{updating ? t.updateLead : t.lead}</p>
 
       <div className="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-12">
@@ -197,7 +198,7 @@ function Form({ updating }: { updating: string | null }) {
               <MediaPicker images={images} video={video} onImages={setImages} onVideo={setVideo} />
               <LangChoice value={draft.langs} onChange={(langs) => set("langs", langs)} />
               {draft.langs.map((code) => (
-                <fieldset key={code} className="space-y-6 border-l-2 border-line pl-4 sm:pl-5">
+                <fieldset key={code} className="space-y-6 rounded-(--radius-panel) bg-surface p-4 sm:p-5">
                   {draft.langs.length > 1 && <legend className="heading mb-4 text-base">{t.langName[code]}</legend>}
                   <TextField label={t.tagline} hint={t.taglineHint} value={draft.text[code].tagline} max={TEXT_LIMITS.tagline} error={flag("tagline")} onChange={(v) => setText(code, "tagline", v)} />
                   <TextField label={t.description} value={draft.text[code].description} max={TEXT_LIMITS.description} rows={6} error={flag("description")} onChange={(v) => setText(code, "description", v)} />
@@ -290,8 +291,8 @@ function Form({ updating }: { updating: string | null }) {
 function Step({ number, title, lead, children }: { number: number; title: string; lead?: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`paso-${number}`}>
-      <h2 id={`paso-${number}`} className="heading flex items-baseline gap-3 text-xl">
-        <span className="score text-muted">{number}</span>
+      <h2 id={`paso-${number}`} className="heading flex items-center gap-3.5 text-2xl">
+        <span className="cifra grid h-9 w-9 shrink-0 place-items-center rounded-full bg-on pt-px text-base text-on-ink">{number}</span>
         {title}
       </h2>
       {lead && <p className="mt-1 text-muted">{lead}</p>}
@@ -401,7 +402,7 @@ function Done({ status, secret, title }: { status: GameStatus; secret: string; t
         <Link href={href} className="btn btn-primary btn-lg">
           {t.doneTry}
         </Link>
-        <Link href="/estudio" className="btn btn-secondary btn-lg">
+        <Link href="/estudio" className="btn btn-get btn-lg">
           {t.doneMine}
         </Link>
       </div>

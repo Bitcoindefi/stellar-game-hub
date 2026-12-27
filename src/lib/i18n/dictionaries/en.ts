@@ -45,7 +45,7 @@ export const en: Dictionary = {
 
   ux: {
     nav: { games: "Games", daily: "Daily", boards: "Scores", library: "Library", create: "Create" },
-    tabs: { all: "Games", stellar: "On Stellar", others: "Other chains" },
+    tabs: { all: "Games", stellar: "On Stellar", others: "Other chains", publish: "Publish" },
     home: {
       h1: "An arcade with no coin slot",
       h1Size: "text-[12.2vw] md:text-[min(6.8vw,6.4rem)]",

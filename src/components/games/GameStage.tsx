@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { trailerOf } from "@/lib/games/trailers";
+import { trailerFor } from "@/lib/games/trailers";
 import type { GameManifest } from "@/lib/games/types";
 import { CoverArt } from "./CoverArt";
 import { Trailer } from "./Trailer";
@@ -11,6 +11,7 @@ import { Trailer } from "./Trailer";
  * el tráiler encima. `children` va en la muesca de abajo a la izquierda.
  */
 export function GameStage({ game, sizes, className = "", href, children }: { game: GameManifest; sizes: string; className?: string; href?: React.ReactNode; children?: React.ReactNode }) {
+  const trailer = trailerFor(game);
   const [started, setStarted] = useState(false);
   useEffect(() => {
     const start = () => setStarted(true);
@@ -28,9 +29,9 @@ export function GameStage({ game, sizes, className = "", href, children }: { gam
         <CoverArt key={game.id} game={game} priority alt="" sizes={sizes} />
         {href}
         {/* El video deja pasar el clic a lo de abajo; su botón de pausa, no. */}
-        {started && trailerOf(game.id) && (
+        {started && trailer && (
           <div className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto">
-            <Trailer key={game.id} id={game.id} mode="view" still={false} className="h-full w-full" />
+            <Trailer key={game.id} id={game.id} files={trailer} mode="view" still={false} className="h-full w-full" />
           </div>
         )}
       </div>

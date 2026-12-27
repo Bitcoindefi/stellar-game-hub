@@ -16,6 +16,25 @@ import { usePlayerProgress } from "@/lib/progress";
 import { explorerAccountUrl } from "@/lib/stellar/config";
 import { fundWithFriendbot, getNativeBalance } from "@/lib/stellar/account";
 
+const HOLE = "bg-hueco shadow-[inset_0_4px_0_var(--canto)]";
+
+/** Lo que te espera, todavía vacío: tu fila en la tabla, los logros y los aparatos donde seguís. */
+const HOLES = [
+  <span key="fila" className="flex h-14 w-full max-w-80 items-center gap-3 rounded-(--radius-screen) bg-accent px-4">
+    <span className="h-7 w-7 rounded-full bg-bg" />
+    <span className="h-5 flex-1 rounded-full bg-bg" />
+    <span className="h-5 w-16 rounded-full bg-bg" />
+  </span>,
+  ...[
+    [0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-12 w-12 rounded-full ${HOLE}`} />),
+    [
+      <span key="compu" className={`h-16 w-28 rounded-(--radius-control) ${HOLE}`} />,
+      <span key="tablet" className={`h-14 w-18 rounded-(--radius-control) ${HOLE}`} />,
+      <span key="celu" className={`h-14 w-7 rounded-lg ${HOLE}`} />,
+    ],
+  ],
+];
+
 export default function ProfilePage() {
   const { session, profile, profileId, disconnect } = useAuth();
   const t = useT();
@@ -50,6 +69,9 @@ export default function ProfilePage() {
         <ul className="grid gap-x-10 gap-y-7 md:col-span-2 md:mt-6 md:grid-cols-3">
           {t.profile.perks.map((perk, i) => (
             <li key={perk.title}>
+              <div aria-hidden="true" className="mb-4 flex h-16 items-center gap-2.5">
+                {HOLES[i]}
+              </div>
               <h2 className="heading text-[1.25rem]">{perk.title}</h2>
               <p className="mt-1.5 max-w-[42ch] text-muted">{perk.body}</p>
               {i === 0 && (

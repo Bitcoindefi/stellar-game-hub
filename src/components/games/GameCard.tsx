@@ -5,7 +5,7 @@ import type { GameManifest } from "@/lib/games/types";
 import { rankMap } from "@/lib/games/rank";
 import { localize } from "@/lib/games/i18n";
 import { needsAgeGate } from "@/lib/games/labels";
-import { trailerOf } from "@/lib/games/trailers";
+import { trailerFor } from "@/lib/games/trailers";
 import { useRemovedGames, useVisibleGames } from "@/lib/takedowns/client";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
@@ -195,6 +195,7 @@ export function GameCard({
   const t = useT();
   const removed = useRemovedGames();
   const g = localize(game, lang);
+  const trailer = trailerFor(g);
   if (removed.has(game.id)) return null;
 
   return (
@@ -202,7 +203,7 @@ export function GameCard({
       <Link href={`/games/${g.id}`} className={`block rounded-(--radius-screen) ${big ? "lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:grid lg:grid-rows-subgrid" : ""}`}>
         <span className={`ventana ventana-der block aspect-video ${big ? "lg:aspect-auto" : ""}`}>
           <CoverArt game={g} alt="" priority={priority} sizes={sizes ?? (big ? "(min-width: 768px) 640px, 78vw" : undefined)} />
-          {trailerOf(g.id) && <Trailer id={g.id} mode="hover" />}
+          {trailer && <Trailer id={g.id} files={trailer} mode="hover" />}
           {rank !== undefined && (
             <span aria-label={t.common.rank(rank)} className="cifra absolute left-0 top-0 z-[2] grid h-12 min-w-12 place-items-center rounded-br-[22px] bg-bg pr-1 text-2xl text-text">
               {rank}

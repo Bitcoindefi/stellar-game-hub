@@ -20,17 +20,17 @@ export default async function RulesPage({ params }: PageProps<"/[lang]/publicar/
   const t = getDictionary(lang).studio.rules;
   const rules = RULES[lang];
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="max-w-[52rem]">
       {RULES_DRAFT && (
-        <p role="note" className="mb-6 rounded-(--radius-control) border border-line px-4 py-3 text-sm">
+        <p role="note" className="mb-6 rounded-(--radius-control) bg-surface px-4 py-3 text-sm">
           {t.draft}
         </p>
       )}
-      <h1 className="title text-[2rem]">{rules.title}</h1>
+      <h1 className="title text-[2rem] md:text-[2.75rem]">{rules.title}</h1>
       <p className="mt-2 max-w-[64ch] text-muted">{rules.intro}</p>
       {rules.sections.map((section) => (
-        <section key={section.title} className="mt-9">
-          <h2 className="heading text-xl">{section.title}</h2>
+        <section key={section.title} className="mt-10">
+          <h2 className="heading text-2xl">{section.title}</h2>
           <ul className="mt-3 max-w-[70ch] list-disc space-y-2 pl-5">
             {section.items.map((item) => (
               <li key={item}>{item}</li>

@@ -13,7 +13,7 @@ import { splitLocale } from "@/lib/i18n/config";
 import { Footer } from "./Footer";
 import { HeaderSearch } from "./HeaderSearch";
 import { IconBack, IconSearch } from "./icons";
-import { NAV, TABS, whereAmI } from "./nav";
+import { communityGameIn, NAV, TABS, whereAmI } from "./nav";
 
 /**
  * El marco del hub: una barra arriba y nada a los costados, para que el ancho
@@ -27,7 +27,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const openGame = path.startsWith("/games/") ? getGame(decodeURIComponent(path.split("/")[2] ?? "")) : undefined;
   const { key, tab } = whereAmI(path, openGame);
-  const tabs = key && tab && !openGame ? TABS[key] : undefined;
+  /** La ficha de un juego: sin pestañas, y en el celular con "volver" en lugar de la marca. */
+  const onGame = openGame !== undefined || communityGameIn(path) !== null;
+  const tabs = key && tab && !onGame ? TABS[key] : undefined;
+  const back = onGame && tab ? { href: tab, label: TABS.games!.find((x) => x.href === tab)?.label(t) ?? t.ux.nav.games } : null;
 
   return (
     <div className="cartulina flex min-h-dvh flex-col overflow-x-clip">
@@ -37,13 +40,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <header className="sticky top-0 z-30 bg-bg">
         <div className="mx-auto flex h-14 max-w-[92rem] items-center gap-1 px-4 md:h-16 md:gap-2 md:px-8">
-          {openGame && tab ? (
-            <Link href={tab} className="-ml-2 flex min-h-11 min-w-0 items-center gap-1 pr-2 md:hidden" aria-label={`${t.nav.back}: ${TABS.games!.find((x) => x.href === tab)!.label(t)}`}>
+          {back ? (
+            <Link href={back.href} className="-ml-2 flex min-h-11 min-w-0 items-center gap-1 pr-2 md:hidden" aria-label={`${t.nav.back}: ${back.label}`}>
               <IconBack />
-              <span className="heading truncate pt-0.5 text-[1.0625rem]">{localize(openGame, lang).title}</span>
+              <span className="heading truncate pt-0.5 text-[1.0625rem]">{openGame ? localize(openGame, lang).title : back.label}</span>
             </Link>
           ) : null}
-          <Link href="/" aria-label={t.nav.home} className={`mr-3 flex min-h-11 shrink-0 items-center lg:mr-6 ${openGame ? "max-md:hidden" : ""}`}>
+          <Link href="/" aria-label={t.nav.home} className={`mr-3 flex min-h-11 shrink-0 items-center lg:mr-6 ${back ? "max-md:hidden" : ""}`}>
             <span className="lg:hidden">
               <Logo compact />
             </span>

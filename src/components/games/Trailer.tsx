@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { getScreens } from "@/lib/games/screens";
-import { trailerOf, type Trailer as TrailerFiles } from "@/lib/games/trailers";
+import { trailerOf, type TrailerFiles } from "@/lib/games/trailers";
 import { FallbackImage } from "./FallbackImage";
 
 /** Cuánto se queda el mouse sobre una card antes de bajar su video: pasar de largo no cuenta. */
@@ -23,10 +23,23 @@ const IN_VIEW = 0.6;
  * El video se baja recién cuando va a verse. Con movimiento reducido o ahorro
  * de datos ninguno arranca solo: "hover" no hace nada y "view" se comporta
  * como "click". Si el juego no tiene tráiler, o el video falla, queda su
- * captura. Con `still={false}` esa imagen la pone el padre, abajo.
+ * captura. Con `still={false}` esa imagen la pone el padre, abajo. `files` es
+ * para un video que no está en trailers.json, como el de la comunidad.
  */
-export function Trailer({ id, mode, still = true, className = "" }: { id: string; mode: "hover" | "view" | "click"; still?: boolean; className?: string }) {
-  const trailer = trailerOf(id);
+export function Trailer({
+  id,
+  mode,
+  still = true,
+  files,
+  className = "",
+}: {
+  id: string;
+  mode: "hover" | "view" | "click";
+  still?: boolean;
+  files?: TrailerFiles | null;
+  className?: string;
+}) {
+  const trailer = files ?? trailerOf(id);
   if (mode === "hover") return trailer && <HoverTrailer trailer={trailer} className={className} />;
   return <StageTrailer id={id} trailer={trailer} auto={mode === "view"} withStill={still} className={className} />;
 }
@@ -35,9 +48,9 @@ export function Trailer({ id, mode, still = true, className = "" }: { id: string
 function Sources({ trailer, onError }: { trailer: TrailerFiles; onError: () => void }) {
   return (
     <>
-      <source src={trailer.webm} type="video/webm" />
       {/* El aviso de error llega por cada <source>: el que importa es el último. */}
-      <source src={trailer.mp4} type="video/mp4" onError={onError} />
+      {trailer.webm && <source src={trailer.webm} type="video/webm" onError={trailer.mp4 ? undefined : onError} />}
+      {trailer.mp4 && <source src={trailer.mp4} type="video/mp4" onError={onError} />}
     </>
   );
 }

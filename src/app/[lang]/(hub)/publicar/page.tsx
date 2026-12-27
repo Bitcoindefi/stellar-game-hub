@@ -20,18 +20,18 @@ export default async function PublishPage({ params }: PageProps<"/[lang]/publica
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang);
   return (
-    <div className="mx-auto max-w-[72rem]">
+    <>
       {STUDIO_ON ? (
-        <Suspense fallback={<h1 className="title text-[2rem]">{t.studio.publish.title}</h1>}>
+        <Suspense fallback={<h1 className="sr-only">{t.studio.publish.title}</h1>}>
           <PublishForm />
         </Suspense>
       ) : (
         <>
-          <h1 className="title text-[2rem]">{t.studio.publish.title}</h1>
+          <h1 className="title text-[clamp(2.25rem,4.6vw,4rem)]">{t.studio.publish.title}</h1>
           <p className="mt-2 max-w-[62ch] text-muted">{t.studio.publish.lead}</p>
           <StudioOff t={t} />
         </>
       )}
-    </div>
+    </>
   );
 }

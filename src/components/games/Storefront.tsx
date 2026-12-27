@@ -5,16 +5,17 @@ import { TapeStrip } from "@/components/daily/Tape";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { Fingerprint } from "@/components/shell/Fingerprint";
-import { IconCreate } from "@/components/shell/icons";
 import { CREATE_HREF } from "@/components/shell/nav";
 import { dailyGame } from "@/lib/daily/game";
 import { SAMPLE_RUN } from "@/lib/daily/sample";
 import { getGame, zkGamingWinners } from "@/lib/games/catalog";
 import { heroGames, shelf } from "@/lib/games/shelves";
 import type { GameManifest } from "@/lib/games/types";
+import { STUDIO_ON } from "@/lib/stellar/studio";
 import { ContinuePlaying } from "./ContinuePlaying";
 import { GameShelf } from "./GameCard";
 import { HeroCarousel } from "./HeroCarousel";
+import { YourGameHere } from "./YourGameHere";
 
 /** Los de Stellar que se juegan en testnet y se entienden solos, y después el podio de ZK Gaming. */
 const onStellar = [getGame("runa"), getGame("katsociety"), ...zkGamingWinners].filter((g): g is GameManifest => g !== undefined).slice(0, 6);
@@ -41,30 +42,14 @@ export function Storefront({ community }: { /** La fila de juegos subidos por la
 
       <GameShelf title={t.quick} games={shelf("quick")} href="/explorar" />
       {community}
-      <GameShelf title={t.long} games={shelf("long")} lead extra={<YourGameHere />} />
+      {/* Con la fila de la comunidad, el lugar para el tuyo está ahí. */}
+      <GameShelf title={t.long} games={STUDIO_ON ? [...shelf("long"), getGame("human-vs-bots")!] : shelf("long")} lead extra={STUDIO_ON ? undefined : <YourGameHere />} />
       <GameShelf title={t.classics} games={shelf("classics")} />
       <GameShelf title={t.stellar} subtitle={t.stellarBody} games={onStellar} href="/web3" compact />
 
       <WholeGame />
       <TwoDoors />
     </>
-  );
-}
-
-/** Una ventana sin juego: el lugar del tuyo. */
-function YourGameHere() {
-  const t = useT().ux.home;
-  return (
-    <Link href={CREATE_HREF} className="group block rounded-(--radius-screen)">
-      <span className="ventana grid aspect-video place-items-center bg-[#0f0f0f]">
-        <span className="heading flex flex-col items-center gap-2 text-center text-[1.375rem] text-[#b7ace8] group-hover:text-[#fdda24]">
-          <IconCreate />
-          {t.yours}
-        </span>
-      </span>
-      <span className="heading mt-3 block text-[1.1875rem]">{t.yoursTitle}</span>
-      <span className="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-muted">{t.yoursBody}</span>
-    </Link>
   );
 }
 

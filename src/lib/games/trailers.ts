@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n/config";
+import type { GameManifest } from "./types";
 import manifest from "./trailers.json";
 
 /**
@@ -18,9 +19,24 @@ export type Trailer = {
   alt: Record<Locale, string>;
 };
 
+/** Los archivos de un video para la tienda: puede venir en un solo formato. */
+export type TrailerFiles = Omit<Trailer, "webm" | "mp4"> & Partial<Pick<Trailer, "webm" | "mp4">>;
+
 const trailers = manifest as Record<string, Trailer | undefined>;
 
 /** El tráiler de un juego, o null si todavía no tiene. */
 export function trailerOf(id: string): Trailer | null {
   return Object.hasOwn(trailers, id) ? (trailers[id] ?? null) : null;
+}
+
+/** Lo mismo, contando los juegos de la comunidad: ahí es el video que subió su autor, en un solo formato. */
+export function trailerFor(game: GameManifest): TrailerFiles | null {
+  const video = game.community?.video;
+  if (!video) return trailerOf(game.id);
+  return {
+    [video.type === "video/webm" ? "webm" : "mp4"]: video.url,
+    poster: game.cover.image ?? "",
+    seconds: 0,
+    alt: { es: game.title, en: game.title },
+  };
 }

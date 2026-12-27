@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CoverArt } from "@/components/games/CoverArt";
-import { GameIcon } from "@/components/games/GameCard";
+import { GameStage } from "@/components/games/GameStage";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
 import { Link } from "@/components/i18n/Link";
+import { IconPlay } from "@/components/shell/icons";
 import { ReportButton } from "@/components/studio/ReportButton";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import type { CommunityInfo } from "@/lib/games/types";
@@ -59,41 +59,62 @@ export default async function CommunityGamePage({ params }: PageProps<"/[lang]/c
   const info = game.community!;
 
   return (
-    <div className="mx-auto max-w-[80rem]">
-      <nav aria-label={t.game.breadcrumb} className="mb-4 hidden items-center gap-2 text-sm text-muted md:flex">
-        <Link href="/comunidad" className="hover:text-text">
+    <>
+      <GameStage game={game} sizes="(min-width: 1472px) 1408px, 100vw" className="md:max-h-[calc(100svh-7.5rem)] md:min-h-80">
+        <p className="text-sm font-semibold text-muted">
           {t.studio.name}
-        </Link>
-        <span aria-hidden="true" className="text-faint">
-          /
-        </span>
-        <span>{genreLabel(game.genres[0], lang)}</span>
-      </nav>
+          {" · "}
+          {genreLabel(game.genres[0], lang)}
+        </p>
+        <h1 className="title mt-1 text-[clamp(2.25rem,9.5vw,3rem)] [overflow-wrap:anywhere] lg:text-[3.5rem]">{game.title}</h1>
+        <p className="mt-1.5 max-w-[52ch] text-[1.0625rem] leading-snug text-muted [overflow-wrap:anywhere]">{game.tagline}</p>
+        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link href={`/play/${game.id}`} className="btn btn-primary btn-lg min-w-44 max-sm:w-full">
+            <IconPlay size={18} />
+            {t.common.play}
+          </Link>
+          <span className="text-sm font-semibold">{t.game.by(game.author.name)}</span>
+        </div>
+      </GameStage>
 
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="mt-10 grid gap-x-14 gap-y-12 md:mt-16 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="min-w-0">
-          <div className="-mx-4 -mt-2 aspect-video bg-surface-2 md:mx-0 md:mt-0 md:overflow-hidden md:rounded-(--radius-screen) lg:hidden">
-            <CoverArt game={game} priority />
-          </div>
-          <div className="hidden lg:block">
+          <section aria-labelledby="que-es">
+            <h2 id="que-es" className="heading text-[1.625rem] md:text-[2rem]">
+              {t.game.overview}
+            </h2>
+            <p className="mt-4 max-w-[68ch] whitespace-pre-line text-lg leading-relaxed text-muted [overflow-wrap:anywhere]">{game.description}</p>
+          </section>
+
+          <section aria-labelledby="capturas" className="mt-12 md:mt-16">
+            <h2 id="capturas" className="heading mb-4 text-[1.625rem]">
+              {t.game.screenshots}
+            </h2>
             <ScreenGallery title={game.title} images={info.images} />
-          </div>
+          </section>
         </div>
 
-        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="lg:sticky lg:top-20">
-            <div className="flex items-center gap-4">
-              <GameIcon game={game} size="lg" />
-              <div className="min-w-0">
-                <h1 className="text-2xl font-semibold leading-tight [overflow-wrap:anywhere]">{game.title}</h1>
-                <p className="mt-1 truncate text-sm text-muted">{t.game.by(game.author.name)}</p>
-              </div>
-            </div>
-            <p className="mt-5 text-sm font-semibold">{t.common.free}</p>
-            <Link href={`/play/${game.id}`} className="btn btn-primary btn-lg btn-block mt-2">
-              {t.common.playNow}
-            </Link>
-            <dl className="mt-5 divide-y divide-line border-y border-line text-sm">
+        <aside className="min-w-0">
+          <h2 className="heading text-lg">{t.game.playTitle}</h2>
+          <dl className="mt-1">
+            <Fact label={t.game.controls}>{game.controls}</Fact>
+            <Fact label={t.studio.game.players}>{t.studio.publish.playersOptions[info.players]}</Fact>
+            {game.touch && <Fact label={t.game.touch}>{{ yes: t.game.touchYes, partial: t.game.touchPartial, no: t.game.touchNo }[game.touch]}</Fact>}
+            <Fact label={t.game.screen}>{{ any: t.game.orientationAny, landscape: t.game.orientationLandscape, portrait: t.game.orientationPortrait }[game.orientation]}</Fact>
+            <Fact label={t.game.how}>{t.studio.game.isolated}</Fact>
+            <Fact label={t.game.saves}>{t.studio.game.saves}</Fact>
+          </dl>
+        </aside>
+      </div>
+
+      {/* La letra chica, toda junta y al final: de quién es, qué firmó y cómo comprobarlo. */}
+      <section aria-labelledby="letra-chica" className="mt-16 md:mt-24">
+        <h2 id="letra-chica" className="heading mb-4 text-[1.625rem]">
+          {t.ux.game.smallPrint}
+        </h2>
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div>
+            <dl className="infobox px-5 py-1 text-sm">
               <Row label={t.studio.game.from}>{FAKE_STUDIO ? t.daily.simulatedTag : t.studio.game.signed}</Row>
               <Row label={t.game.author}>{game.author.url ? <Ext href={game.author.url}>{game.author.name}</Ext> : game.author.name}</Row>
               <Row label={t.studio.game.authorAccount}>
@@ -107,58 +128,22 @@ export default async function CommunityGamePage({ params }: PageProps<"/[lang]/c
                 </Row>
               )}
             </dl>
-            <div className="mt-3">
+            {info.credits && (
+              <section aria-labelledby="de-otros" className="mt-6">
+                <h3 id="de-otros" className="heading text-lg">
+                  {t.studio.game.credits}
+                </h3>
+                <p className="mt-1.5 max-w-[70ch] whitespace-pre-line text-[0.9375rem] text-muted [overflow-wrap:anywhere]">{info.credits}</p>
+              </section>
+            )}
+            <div className="mt-4">
               <ReportButton slug={info.slug} id={game.id} />
             </div>
           </div>
-        </aside>
-
-        <div className="min-w-0">
-          <section>
-            <h2 className="heading text-xl">{t.game.overview}</h2>
-            <p className="mt-4 text-base">{game.tagline}</p>
-            <p className="mt-4 max-w-[70ch] whitespace-pre-line leading-relaxed text-muted [overflow-wrap:anywhere]">{game.description}</p>
-          </section>
-
-          {info.video && (
-            <section className="mt-9">
-              <h2 className="heading mb-4 text-xl">{t.studio.game.video}</h2>
-              <video controls muted playsInline preload="none" poster={game.cover.image} className="aspect-video w-full rounded-(--radius-screen) bg-surface-2">
-                <source src={info.video.url} type={info.video.type} />
-              </video>
-            </section>
-          )}
-
-          {info.images.length > 1 && (
-            <section className="mt-9 lg:hidden">
-              <h2 className="heading mb-4 text-xl">{t.game.screenshots}</h2>
-              <ScreenGallery title={game.title} images={info.images} />
-            </section>
-          )}
-
-          <section className="mt-9">
-            <h2 className="heading text-xl">{t.game.playTitle}</h2>
-            <dl className="mt-4 divide-y divide-line border-y border-line">
-              <Fact label={t.game.how}>{t.studio.game.isolated}</Fact>
-              <Fact label={t.game.controls}>{game.controls}</Fact>
-              <Fact label={t.studio.game.players}>{t.studio.publish.playersOptions[info.players]}</Fact>
-              <Fact label={t.game.screen}>{{ any: t.game.orientationAny, landscape: t.game.orientationLandscape, portrait: t.game.orientationPortrait }[game.orientation]}</Fact>
-              {game.touch && <Fact label={t.game.touch}>{{ yes: t.game.touchYes, partial: t.game.touchPartial, no: t.game.touchNo }[game.touch]}</Fact>}
-              <Fact label={t.game.saves}>{t.studio.game.saves}</Fact>
-            </dl>
-          </section>
-
-          {info.credits && (
-            <section className="mt-9">
-              <h2 className="heading text-xl">{t.studio.game.credits}</h2>
-              <p className="mt-4 max-w-[70ch] whitespace-pre-line text-muted [overflow-wrap:anywhere]">{info.credits}</p>
-            </section>
-          )}
-
           <Proof info={info} t={t} />
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
 
@@ -167,12 +152,12 @@ function Proof({ info, t }: { info: CommunityInfo; t: Dictionary }) {
   const g = t.studio.game;
   const files = `${ORIGINS.gamesOrigin ?? ""}${buildBase(info.slug, info.build)}_sgh/files.txt`;
   return (
-    <section aria-labelledby="firma" className="mt-9">
-      <h2 id="firma" className="heading text-xl">
+    <section aria-labelledby="firma" className="infobox px-5 py-4">
+      <h3 id="firma" className="heading text-lg">
         {g.proofTitle}
-      </h2>
-      <p className="mt-3 max-w-[66ch] text-muted">{FAKE_STUDIO ? g.simulated : g.proofBody}</p>
-      <dl className="mt-4 divide-y divide-line border-y border-line text-sm">
+      </h3>
+      <p className="mt-1.5 max-w-[66ch] border-0 text-[0.9375rem] text-muted">{FAKE_STUDIO ? g.simulated : g.proofBody}</p>
+      <dl className="mt-3 border-0">
         <Hash label={g.proofBuild} value={info.build} />
         <Hash label={g.proofMeta} value={info.meta} />
         <Fact label={g.proofVersion}>{info.version}</Fact>
@@ -192,8 +177,8 @@ function Proof({ info, t }: { info: CommunityInfo; t: Dictionary }) {
       </dl>
       {!FAKE_STUDIO && (
         <>
-          <p className="mt-4 max-w-[66ch] text-sm text-muted">{g.proofHow}</p>
-          <pre className="no-scrollbar mt-2 overflow-x-auto rounded-(--radius-control) bg-surface px-4 py-3 text-sm">pnpm verify:game {info.slug}</pre>
+          <p className="max-w-[66ch] pt-3 text-sm text-muted">{g.proofHow}</p>
+          <pre className="no-scrollbar mt-2 overflow-x-auto rounded-(--radius-control) border-0 bg-on px-4 py-3 text-sm text-on-ink">pnpm verify:game {info.slug}</pre>
         </>
       )}
     </section>
@@ -210,18 +195,18 @@ function Hash({ label, value }: { label: string; value: string }) {
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-x-6 gap-y-0.5 py-3.5 sm:grid-cols-[10rem_1fr]">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="min-w-0 max-w-[62ch] [overflow-wrap:anywhere]">{children}</dd>
+    <div className="border-b border-line py-3 last:border-0">
+      <dt className="text-sm font-semibold">{label}</dt>
+      <dd className="mt-0.5 text-[0.9375rem] leading-snug text-muted [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-3.5">
+    <div className="flex items-baseline justify-between gap-4 py-3">
       <dt className="shrink-0 text-muted">{label}</dt>
-      <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{children}</dd>
+      <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }

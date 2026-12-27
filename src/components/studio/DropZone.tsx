@@ -67,7 +67,7 @@ export function DropZone({ value, onChange }: { value: Prepared | null; onChange
           setOver(false);
           void take(readDrop(e.dataTransfer));
         }}
-        className={`rounded-(--radius-screen) border-2 border-dashed p-5 sm:p-6 ${over ? "border-accent bg-surface-2" : "border-line bg-surface"}`}
+        className={`ventana p-5 transition-colors sm:p-8 ${over ? "bg-accent" : "bg-hueco"}`}
       >
         {/* El navegador sólo entrega carpetas enteras con este atributo, que React no conoce. */}
         <input ref={folder} type="file" multiple hidden {...{ webkitdirectory: "" }} onChange={(e) => picked(e.currentTarget)} />
@@ -86,7 +86,7 @@ export function DropZone({ value, onChange }: { value: Prepared | null; onChange
             </>
           ) : (
             <>
-              <p className="heading text-lg">{over ? t.dropNow : t.dropTitle}</p>
+              <p className="heading text-2xl">{over ? t.dropNow : t.dropTitle}</p>
               <p className="mt-1 text-muted">{t.dropBody}</p>
             </>
           )}
