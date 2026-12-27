@@ -49,7 +49,8 @@ function Form({ updating }: { updating: string | null }) {
   /** El nombre de la dirección sigue al título hasta que el autor la cambia a mano. */
   const [ownSlug, setOwnSlug] = useState(updating !== null);
   const [slugTaken, setSlugTaken] = useState(false);
-  const [open, setOpen] = useState(true);
+  /** null mientras se averigua: el formulario no aparece para desaparecer enseguida. */
+  const [open, setOpen] = useState<boolean | null>(null);
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState<Sending>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +89,11 @@ function Form({ updating }: { updating: string | null }) {
         setImages(kept);
         setVideo(clip);
       })
-      .catch((e) => console.info(e));
+      .catch((e) => {
+        console.info(e);
+        // No se pudo preguntar: que pueda completar la ficha. Si sigue cerrado, se entera al mandar.
+        if (!cancelled) setOpen((now) => now ?? true);
+      });
     return () => {
       cancelled = true;
     };
@@ -142,7 +147,15 @@ function Form({ updating }: { updating: string | null }) {
   };
 
   if (done) return <Done {...done} title={draft.title} />;
-  if (!open) return <StudioOff t={dict} paused />;
+  if (!open) {
+    return (
+      <>
+        <h1 className="title text-[2rem]">{t.title}</h1>
+        <p className="mt-2 max-w-[62ch] text-muted">{t.lead}</p>
+        {open === false && <StudioOff t={dict} paused />}
+      </>
+    );
+  }
 
   const slugError = slugTaken ? t.slugTaken : draft.slug && !isSlug(draft.slug) ? t.slugBad : flag("slug");
   return (

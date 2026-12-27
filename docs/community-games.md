@@ -149,11 +149,12 @@ uploaded to production.
 None of this has been done yet.
 
 1. Approve the rules (`src/lib/studio/rules.ts`) and set `RULES_DRAFT` to `false`.
-2. Deploy the `studio` contract and put its address in
-   `src/lib/stellar/arcade.testnet.json`. Until then everything here is off.
+2. Have the address of the `studio` contract in
+   `src/lib/stellar/arcade.testnet.json`. While it is `null`, everything here is off.
 3. Check that production has `BLOB_READ_WRITE_TOKEN` and `NEXT_PUBLIC_GAMES_ORIGIN`.
    It already uses both. There is nothing new to create in Vercel.
-4. Open it: `TAKEDOWN_BLOB_TOKEN=... pnpm studio open`. It starts closed.
+4. Open it: `TAKEDOWN_BLOB_TOKEN=... pnpm studio open`. It starts closed, and until
+   then `/publicar` says that no games are being taken.
 5. Upload a game, and try partial reads: a sound or a video that can be moved
    forward. That is the only thing that could not be tested without the real
    storage.
