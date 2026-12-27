@@ -24,8 +24,8 @@ press play and watch your run move by move.
 **How it is built.** `arcade` draws a seed once a day with the network's
 randomness and derives a different board for each player, so copying a public run
 does not help. It then calls a rules contract, `rules-2048`, that replays the
-moves. Our first run on testnet, from a new player with a passkey account, was
-charged 0.043 XLM. Neither contract has an administrator.
+moves. The first run on the live site, by a new player with a passkey account,
+was charged 0.040 XLM. Neither contract has an administrator.
 
 **For game developers.** There is nothing to register. Write one Rust function
 with the rules of your game, deploy it, and `arcade` gives it daily boards, a
@@ -50,7 +50,7 @@ isolation. The README links the exact starting commit.
 - Code: https://github.com/Bitcoindefi/stellar-game-hub
 - `arcade` on testnet: https://stellar.expert/explorer/testnet/contract/CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM
 - `rules-2048` on testnet: https://stellar.expert/explorer/testnet/contract/CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P
-- A verified run: https://stellar.expert/explorer/testnet/tx/c745dc45ba04e1fc9c14a2e11a4f77435084ce00a39c5b69c4b1e2c684a66ad4
+- A verified run: https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
 
 ## Optional video, 90 seconds
 

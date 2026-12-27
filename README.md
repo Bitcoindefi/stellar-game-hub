@@ -6,9 +6,9 @@ the game again and works out the score itself.**
 Live: **https://stellargame.vercel.app** · [Español](README.es.md) ·
 [Verified runs spec](docs/verified-runs.md) · [Bring your own game](contracts/README.md)
 
-![A finished Daily Challenge game in the hub, in the simulated mode](docs/images/daily-challenge.jpg)
+![A finished Daily Challenge game, verified by the contract](docs/images/daily-challenge.jpg)
 
-*The Daily Challenge in its simulated mode, which runs without a contract.*
+*The Daily Challenge on the live site, right after the contract replayed the game.*
 
 Any score that a browser reports can be faked in a minute with the developer
 tools. The usual fixes are a private server that everyone has to trust, or
@@ -55,8 +55,8 @@ sequenceDiagram
   0.03 XLM or less at testnet prices, nearly all of it storage rent. The longest
   run allowed, 8,000 moves, costs about 0.07 XLM and uses 14% of the instructions
   of a transaction. The method is in [`contracts/README.md`](contracts/README.md).
-  Our first run on testnet, a new player with a passkey account, was charged
-  0.043 XLM in total.
+  The first run on the live site, by a new player with a passkey account, was
+  charged 0.040 XLM in total.
 
 ### What it proves, and what it does not
 
@@ -115,9 +115,9 @@ The addresses and the SHA-256 of each wasm are in
 [`contracts/README.md`](contracts/README.md#check-that-a-deployed-contract-is-this-code)
 explains how to check that they were built from this code.
 
-The first verified run is
-[`c745dc45…84a66ad4`](https://stellar.expert/explorer/testnet/tx/c745dc45ba04e1fc9c14a2e11a4f77435084ce00a39c5b69c4b1e2c684a66ad4):
-81 moves, 584 points. It is a test run of ours: a script played it in the hub,
+The first run verified on the live site is
+[`954b5db8…dc5b49b8`](https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8):
+102 moves, 760 points. It is a test run of ours: a script played it in the hub,
 with a simulated fingerprint reader.
 
 Check that run, or any other, without trusting this site. This downloads the
@@ -125,7 +125,7 @@ transaction, replays the game on your computer and compares the result with what
 the contract stored:
 
 ```sh
-pnpm verify:run c745dc45ba04e1fc9c14a2e11a4f77435084ce00a39c5b69c4b1e2c684a66ad4
+pnpm verify:run 954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
 ```
 
 ## Add your game
