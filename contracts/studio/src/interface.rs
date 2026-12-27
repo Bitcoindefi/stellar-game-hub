@@ -22,6 +22,7 @@ pub struct Release {
 }
 
 /// The public functions of `studio`.
+#[allow(dead_code)]
 #[contractclient(name = "StudioClient")]
 pub trait StudioInterface {
     /// Publishes a version of a game, signed by its author. The first author who
