@@ -82,7 +82,7 @@ pub struct Profile {
 /// The public functions of `arcade`.
 #[contractclient(name = "ArcadeClient")]
 pub trait ArcadeInterface {
-    fn open_day(env: Env) -> BytesN<32>;
+    fn open_day(env: Env);
     fn day(env: Env) -> u32;
     fn board_seed(env: Env, rules: Address, day: u32, player: Address) -> Option<BytesN<32>>;
     fn submit(

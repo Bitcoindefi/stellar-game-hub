@@ -118,7 +118,7 @@ function network({ score = submission.score, auth, error, existing = [WALLET] }:
       const reply: Record<string, xdr.ScVal> = {
         submit: verified(score),
         execute: xdr.ScVal.scvVoid(),
-        open_day: xdr.ScVal.scvBytes(Buffer.alloc(32, 9)),
+        open_day: xdr.ScVal.scvVoid(),
         day: u32(submission.day),
         board_seed: xdr.ScVal.scvBytes(Buffer.alloc(32, 5)),
         top: xdr.ScVal.scvVec([struct({ player: new Address(ACCOUNT).toScVal(), score: u64(900), count: u32(80) })]),

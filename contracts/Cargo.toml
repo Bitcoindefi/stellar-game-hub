@@ -12,6 +12,8 @@ publish = false
 
 [workspace.dependencies]
 soroban-sdk = "28.0.0"
+# The one that soroban-sdk uses. Only for the tests, to work out fees.
+soroban-env-host = "=28.0.2"
 verified-run = { path = "verified-run" }
 serde_json = "1.0"
 
@@ -24,6 +26,11 @@ debug-assertions = false
 panic = "abort"
 codegen-units = 1
 lto = true
+
+# The network charges rent for every instruction in the code, and next to nothing
+# for running them.
+[profile.release.package.rules-2048]
+opt-level = "s"
 
 # The budget test plays a game of 8,000 moves by looking ahead.
 [profile.dev.package.end-to-end]

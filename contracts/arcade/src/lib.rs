@@ -37,7 +37,7 @@ const TOP_SIZE: u32 = 20;
 const MAX_MOVES_BYTES: u32 = 16_384;
 
 // How long the data lives, in ledgers. At about 5 seconds each, a day has
-// 17,280.
+// 17,280. Almost all of what a run costs is this: the rent of what it stores.
 //
 // - Tables and runs are temporary: 30 days to look at them and watch them
 //   again, and then the network deletes them for good. That is the cheap kind
@@ -45,24 +45,28 @@ const MAX_MOVES_BYTES: u32 = 16_384;
 // - The seed of a day outlives the runs played with it, because without the
 //   seed they cannot be replayed. The last run of a day can arrive 25 hours
 //   after the seed was drawn.
-// - Profiles are persistent, because badges have no expiry date. After 120 days
+// - Profiles are persistent, because badges have no expiry date. After a month
 //   without playing the entry is archived, not deleted: the next run brings it
-//   back.
-// - The contract itself, instance and code, stays alive 30 days after the last
-//   call. The first call of each day pays for the day that went by, so no
-//   player is left with a big bill.
+//   back. Someone who keeps playing pays for more time once a week at most.
+// - The contract itself, instance and code, is kept 7 days ahead by whoever opens
+//   each day, who pays for the days that went by. Players do not pay for it, and
+//   nobody does while the time bought at deployment lasts.
 const LEDGERS_PER_DAY: u32 = 17_280;
 const RUN_TTL: u32 = 30 * LEDGERS_PER_DAY;
+/// Runs of the same day arrive within 25 hours, so this extends only new entries.
+const RUN_RENEWAL: u32 = RUN_TTL - 2 * LEDGERS_PER_DAY;
 const SEED_TTL: u32 = RUN_TTL + 2 * LEDGERS_PER_DAY;
-const PROFILE_TTL: u32 = 120 * LEDGERS_PER_DAY;
-const CONTRACT_TTL: u32 = 30 * LEDGERS_PER_DAY;
+const PROFILE_TTL: u32 = 30 * LEDGERS_PER_DAY;
+const PROFILE_RENEWAL: u32 = PROFILE_TTL - 7 * LEDGERS_PER_DAY;
+const CONTRACT_TTL: u32 = 7 * LEDGERS_PER_DAY;
+const CONTRACT_RENEWAL: u32 = CONTRACT_TTL - LEDGERS_PER_DAY;
 
 /// Why a run was not recorded.
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum Error {
-    /// Nobody drew the seed of that day: call `open_day` first.
+    /// The day has no seed yet: call `open_day`, and wait for the next ledger.
     DayNotOpen = 1,
     /// The day is over, and so is the first hour of the next one.
     DayClosed = 2,
@@ -80,25 +84,80 @@ pub enum Error {
 #[contracttype]
 #[derive(Clone)]
 enum DataKey {
-    /// Day to `BytesN<32>`, temporary.
+    /// Day to `Draw`, temporary.
     Seed(u32),
     /// Rules and day to `Vec<Row>`, temporary.
     Top(Address, u32),
     /// Rules, day and player to `Run`, temporary.
     Run(Address, u32, Address),
-    /// Rules and player to `Record`, persistent.
+    /// Rules and player to the numbers of a `Record`, persistent.
     Profile(Address, Address),
 }
 
-/// A profile as it is stored.
+/// The seed of a day.
 #[contracttype]
 #[derive(Clone)]
+struct Draw {
+    /// The ledger that drew the seed. Until it closes the seed is a secret, see
+    /// `day_seed`.
+    ledger: u32,
+    seed: BytesN<32>,
+}
+
+/// A profile, and what else has to be remembered about a player.
 struct Record {
     profile: Profile,
     /// The streak that ended two days before `last_day`, or 0. If a run for the
     /// day in between arrives late, in the first hour of the next one, the two
     /// streaks are really one.
     streak_before_gap: u32,
+}
+
+impl Record {
+    fn new(day: u32) -> Self {
+        Record {
+            profile: Profile {
+                best: 0,
+                runs: 0,
+                streak: 0,
+                last_day: day,
+                badges: 0,
+            },
+            streak_before_gap: 0,
+        }
+    }
+
+    // It is stored as a plain list of numbers. With the names of the fields the
+    // entry would be half as big again, and so would its rent.
+
+    fn load(env: &Env, key: &DataKey) -> Option<Self> {
+        let (best, runs, streak, last_day, badges, streak_before_gap) =
+            env.storage().persistent().get(key)?;
+        Some(Record {
+            profile: Profile {
+                best,
+                runs,
+                streak,
+                last_day,
+                badges,
+            },
+            streak_before_gap,
+        })
+    }
+
+    fn save(&self, env: &Env, key: &DataKey) {
+        let Profile {
+            best,
+            runs,
+            streak,
+            last_day,
+            badges,
+        } = self.profile;
+        let numbers = (best, runs, streak, last_day, badges, self.streak_before_gap);
+        let profiles = env.storage().persistent();
+        profiles.set(key, &numbers);
+        profiles.extend_ttl(key, PROFILE_RENEWAL, PROFILE_TTL);
+    }
 }
 
 /// Published once per accepted run, with the topics `verified`, rules and
@@ -118,21 +177,25 @@ pub struct Arcade;
 
 #[contractimpl]
 impl ArcadeInterface for Arcade {
-    /// Draws the seed of the day the first time, and returns it after that.
-    /// The seed seen in a simulation of the first call is not the final one.
-    fn open_day(env: Env) -> BytesN<32> {
-        extend_contract(&env);
+    /// Draws the seed of the day, unless it already has one. The boards can be
+    /// read from the next ledger on.
+    fn open_day(env: Env) {
+        env.storage()
+            .instance()
+            .extend_ttl(CONTRACT_RENEWAL, CONTRACT_TTL);
         let key = DataKey::Seed(Self::day(env.clone()));
         let days = env.storage().temporary();
-        if let Some(seed) = days.get(&key) {
-            return seed;
+        if days.has(&key) {
+            return;
         }
         let mut bytes = [0u8; 32];
         env.prng().fill(&mut bytes);
-        let seed = BytesN::from_array(&env, &bytes);
-        days.set(&key, &seed);
+        let draw = Draw {
+            ledger: env.ledger().sequence(),
+            seed: BytesN::from_array(&env, &bytes),
+        };
+        days.set(&key, &draw);
         days.extend_ttl(&key, SEED_TTL, SEED_TTL);
-        seed
     }
 
     /// The current day: ledger time in seconds divided by 86,400, in UTC.
@@ -140,11 +203,10 @@ impl ArcadeInterface for Arcade {
         (env.ledger().timestamp() / SECONDS_PER_DAY) as u32
     }
 
-    /// The seed of a player's board on a day, or nothing if the day was never
-    /// opened: sha256(day seed || XDR(rules) || XDR(player)).
+    /// The seed of a player's board on a day: sha256(day seed || XDR(rules) ||
+    /// XDR(player)). Nothing if the day was not opened, or was in this ledger.
     fn board_seed(env: Env, rules: Address, day: u32, player: Address) -> Option<BytesN<32>> {
-        let day_seed: BytesN<32> = env.storage().temporary().get(&DataKey::Seed(day))?;
-        let mut preimage = Bytes::from(day_seed);
+        let mut preimage = Bytes::from(day_seed(&env, day)?);
         preimage.append(&rules.to_xdr(&env));
         preimage.append(&player.to_xdr(&env));
         Some(env.crypto().sha256(&preimage).to_bytes())
@@ -183,7 +245,6 @@ impl ArcadeInterface for Arcade {
         };
         let best_today = record_run(&env, &rules, day, &player, run);
         let (streak, new_badges) = record_profile(&env, &rules, day, &player, &outcome);
-        extend_contract(&env);
         RunVerified {
             rules,
             player,
@@ -217,17 +278,20 @@ impl ArcadeInterface for Arcade {
 
     /// The history of a player in a game. The streak is the one of `last_day`.
     fn profile(env: Env, rules: Address, player: Address) -> Option<Profile> {
-        env.storage()
-            .persistent()
-            .get(&DataKey::Profile(rules, player))
-            .map(|record: Record| record.profile)
+        Record::load(&env, &DataKey::Profile(rules, player)).map(|record| record.profile)
     }
 }
 
-fn extend_contract(env: &Env) {
-    env.storage()
-        .instance()
-        .extend_ttl(CONTRACT_TTL - LEDGERS_PER_DAY, CONTRACT_TTL);
+/// The seed of a day, but never in the ledger that drew it. This is the only way
+/// to read a seed.
+///
+/// A contract can call `open_day`, look at the result and fail if it does not
+/// like it. The network undoes the draw, and the next try gets another seed. If
+/// the seed cannot be known until the next ledger, there is nothing to look at
+/// while the draw can still be undone.
+fn day_seed(env: &Env, day: u32) -> Option<BytesN<32>> {
+    let draw: Draw = env.storage().temporary().get(&DataKey::Seed(day))?;
+    (draw.ledger != env.ledger().sequence()).then_some(draw.seed)
 }
 
 fn require_day_takes_runs(env: &Env, day: u32) {
@@ -264,7 +328,7 @@ fn record_run(env: &Env, rules: &Address, day: u32, player: &Address, run: Run) 
         return false;
     }
     days.set(&run_key, &run);
-    days.extend_ttl(&run_key, RUN_TTL, RUN_TTL);
+    days.extend_ttl(&run_key, RUN_RENEWAL, RUN_TTL);
 
     let top_key = DataKey::Top(rules.clone(), day);
     let mut top: Vec<Row> = days.get(&top_key).unwrap_or_else(|| Vec::new(env));
@@ -290,7 +354,7 @@ fn record_run(env: &Env, rules: &Address, day: u32, player: &Address, run: Run) 
             top.pop_back();
         }
         days.set(&top_key, &top);
-        days.extend_ttl(&top_key, RUN_TTL, RUN_TTL);
+        days.extend_ttl(&top_key, RUN_RENEWAL, RUN_TTL);
     }
     true
 }
@@ -304,18 +368,8 @@ fn record_profile(
     player: &Address,
     outcome: &Outcome,
 ) -> (u32, u32) {
-    let profiles = env.storage().persistent();
     let key = DataKey::Profile(rules.clone(), player.clone());
-    let mut record = profiles.get(&key).unwrap_or(Record {
-        profile: Profile {
-            best: 0,
-            runs: 0,
-            streak: 0,
-            last_day: day,
-            badges: 0,
-        },
-        streak_before_gap: 0,
-    });
+    let mut record = Record::load(env, &key).unwrap_or_else(|| Record::new(day));
     advance_streak(&mut record, day);
     let profile = &mut record.profile;
     let new_badges = outcome.badges & !profile.badges;
@@ -323,9 +377,7 @@ fn record_profile(
     profile.best = profile.best.max(outcome.score);
     profile.runs = profile.runs.saturating_add(1);
     let streak = profile.streak;
-
-    profiles.set(&key, &record);
-    profiles.extend_ttl(&key, PROFILE_TTL - LEDGERS_PER_DAY, PROFILE_TTL);
+    record.save(env, &key);
     (streak, new_badges)
 }
 

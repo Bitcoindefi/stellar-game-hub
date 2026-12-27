@@ -4,7 +4,7 @@
 mod common;
 
 use common::{pack, play_corner, Hub, TODAY};
-use soroban_sdk::testutils::Deployer as _;
+use soroban_sdk::testutils::{Deployer as _, Ledger as _};
 
 /// The example draws each board by pressing the cells that the first 25 bits of
 /// the seed say, so pressing them again is a solution.
@@ -44,19 +44,32 @@ fn a_new_game_gets_its_own_table() {
     assert!(copied.is_err());
 }
 
-/// 30 days of 17,280 ledgers, for the instance and the code of both contracts.
+/// 7 days of 17,280 ledgers, for the instance and the code of both contracts:
+/// the arcade when a day is opened, and the rules when they are used.
 #[test]
-fn a_run_keeps_the_contracts_alive() {
+fn playing_keeps_the_contracts_alive() {
     let hub = Hub::with("rules_2048");
     hub.env.mock_all_auths();
     let ana = hub.player();
-    let (moves, _) = play_corner(&hub.seed(&ana), 20);
     let rules = &hub.rules.address;
-    hub.arcade
-        .submit(&ana, rules, &TODAY, &hub.bytes(&pack(&moves)), &20);
-    for contract in [rules, &hub.arcade.address] {
+    let left = |contract| {
         let deployer = hub.env.deployer();
-        assert_eq!(deployer.get_contract_instance_ttl(contract), 518_400);
-        assert_eq!(deployer.get_contract_code_ttl(contract), 518_400);
-    }
+        let left = deployer.get_contract_instance_ttl(contract);
+        assert_eq!(deployer.get_contract_code_ttl(contract), left);
+        left
+    };
+    // Five days later. A new contract starts with 7 days on testnet.
+    hub.env.ledger().with_mut(|ledger| {
+        ledger.timestamp += 5 * 86_400;
+        ledger.sequence_number += 5 * 17_280;
+    });
+    assert!(left(rules) < 2 * 17_280 && left(&hub.arcade.address) < 2 * 17_280);
+
+    hub.open_day();
+    assert_eq!(left(&hub.arcade.address), 7 * 17_280 - 1);
+    let seed = hub.arcade.board_seed(rules, &(TODAY + 5), &ana).unwrap();
+    let (moves, _) = play_corner(&seed, 20);
+    hub.arcade
+        .submit(&ana, rules, &(TODAY + 5), &hub.bytes(&pack(&moves)), &20);
+    assert_eq!(left(rules), 7 * 17_280);
 }

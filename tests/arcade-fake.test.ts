@@ -77,6 +77,25 @@ describe("el arcade falso sigue las reglas", () => {
     vi.unstubAllGlobals();
   });
 
+  it("recién abierto el día, espera al ledger siguiente para leer el tablero", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_SGH_FAKE_ARCADE", "1");
+    vi.resetModules();
+    const { getArcade } = await import("@/lib/stellar/arcade");
+    const { dealBoard } = await import("@/lib/daily/board");
+    const arcade = (await getArcade())!;
+    const openDay = vi.spyOn(arcade, "openDay").mockResolvedValue();
+    const boardSeed = vi.spyOn(arcade, "boardSeed").mockResolvedValue("ab".repeat(32));
+    for (let i = 0; i < 4; i++) boardSeed.mockResolvedValueOnce(null);
+    expect((await now(dealBoard("2048", "GA"))).seed).toBe("ab".repeat(32));
+    expect(openDay).toHaveBeenCalledTimes(1);
+    expect(boardSeed).toHaveBeenCalledTimes(5);
+    // Si no aparece nunca, lo dice en vez de quedarse esperando.
+    boardSeed.mockReset().mockResolvedValue(null);
+    const late = dealBoard("2048", "GA").catch((e: { code: string }) => e.code);
+    expect(await now(late)).toBe("day_not_open");
+  });
+
   it("verifica, arma la racha y deja la mejor", async () => {
     const arcade = fakeArcade();
     const day = dayOf(Date.now());

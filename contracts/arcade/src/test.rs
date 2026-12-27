@@ -6,7 +6,9 @@ extern crate std;
 mod hostile;
 mod model;
 
-use crate::{Arcade, DataKey, Error, RunVerified, PROFILE_TTL, RUN_TTL, SEED_TTL};
+use crate::{
+    day_seed, Arcade, DataKey, Error, RunVerified, LEDGERS_PER_DAY, PROFILE_TTL, RUN_TTL, SEED_TTL,
+};
 use soroban_sdk::{
     contract, contracterror, contractimpl, panic_with_error,
     testutils::{
@@ -77,7 +79,7 @@ impl Hub {
             ledger.max_entry_ttl = 3_110_400;
         });
         let hub = Self::at_genesis(env);
-        hub.arcade.open_day();
+        hub.open_day();
         hub
     }
 
@@ -91,7 +93,21 @@ impl Hub {
     /// Moves the clock, and opens the day if it is a new one.
     fn go_to(&self, day: u32, second: u32) {
         go_to(&self.env, day, second);
+        self.open_day();
+    }
+
+    /// Opens the day and waits for the ledger to close, which is when the boards
+    /// can be read.
+    fn open_day(&self) {
         self.arcade.open_day();
+        let ledger = self.env.ledger();
+        ledger.set_sequence_number(ledger.sequence() + 1);
+    }
+
+    fn day_seed(&self, day: u32) -> Option<[u8; 32]> {
+        self.env.as_contract(&self.arcade.address, || {
+            day_seed(&self.env, day).map(|seed| seed.to_array())
+        })
     }
 
     fn player(&self) -> Address {
@@ -146,21 +162,53 @@ fn go_to(env: &Env, day: u32, second: u32) {
 fn the_first_call_draws_the_seed_of_the_day() {
     let hub = Hub::unsigned();
     assert_eq!(hub.arcade.day(), TODAY);
-    let seed = hub.arcade.open_day();
-    assert_eq!(hub.arcade.open_day(), seed);
-    assert_ne!(seed, BytesN::from_array(&hub.env, &[0; 32]));
+    let seed = hub.day_seed(TODAY).unwrap();
+    assert_ne!(seed, [0; 32]);
+    hub.open_day();
+    assert_eq!(hub.day_seed(TODAY), Some(seed));
 
-    go_to(&hub.env, TODAY + 1, 0);
+    hub.go_to(TODAY + 1, 0);
     assert_eq!(hub.arcade.day(), TODAY + 1);
-    assert_ne!(hub.arcade.open_day(), seed);
+    assert_ne!(hub.day_seed(TODAY + 1), Some(seed));
+    assert_eq!(hub.day_seed(TODAY), Some(seed));
     assert!(hub.env.auths().is_empty());
+}
+
+#[test]
+fn nobody_sees_the_seed_in_the_ledger_that_drew_it() {
+    let hub = Hub::new();
+    let ana = hub.player();
+    let moves = hub.moves(10, 0);
+    let tomorrow = TODAY + 1;
+    go_to(&hub.env, tomorrow, 0);
+    hub.arcade.open_day();
+    // Opening it again, in the same ledger, changes nothing.
+    for _ in 0..2 {
+        assert_eq!(hub.arcade.board_seed(&hub.rules, &tomorrow, &ana), None);
+        assert_eq!(
+            hub.rejection(&ana, &hub.rules, tomorrow, &moves),
+            Error::DayNotOpen
+        );
+        hub.arcade.open_day();
+    }
+    // The day before is not affected.
+    hub.submit(&ana, TODAY, 10);
+
+    // The next ledger, with nothing else to do.
+    let ledger = hub.env.ledger();
+    ledger.set_sequence_number(ledger.sequence() + 1);
+    let seed = hub.arcade.board_seed(&hub.rules, &tomorrow, &ana);
+    assert!(seed.is_some());
+    hub.submit(&ana, tomorrow, 10);
+    hub.arcade.open_day();
+    assert_eq!(hub.arcade.board_seed(&hub.rules, &tomorrow, &ana), seed);
 }
 
 #[test]
 fn a_board_seed_can_be_worked_out_off_chain() {
     let hub = Hub::unsigned();
     let env = &hub.env;
-    let day_seed = hub.arcade.open_day().to_array();
+    let day_seed = hub.day_seed(TODAY).unwrap();
     // The XDR of an address, by hand: 18 is the type of an address in a `ScVal`.
     // Then comes a 1 and 32 bytes for a contract; or, for an account, a 0,
     // another 0 for the type of its key, and 32 bytes.
@@ -357,7 +405,7 @@ fn a_day_that_nobody_opened_takes_no_runs() {
     );
     // The day before is still open, and opening the new one does not touch it.
     hub.submit(&ana, TODAY, 10);
-    hub.arcade.open_day();
+    hub.open_day();
     hub.submit(&ana, TODAY + 1, 10);
 }
 
@@ -548,16 +596,62 @@ fn what_is_stored_lives_as_long_as_promised() {
     let top = || DataKey::Top(hub.rules.clone(), TODAY);
     let profile = || DataKey::Profile(hub.rules.clone(), ana.clone());
 
-    assert_eq!(ttl(DataKey::Seed(TODAY)), SEED_TTL);
+    assert_eq!(ttl(DataKey::Seed(TODAY)), SEED_TTL - 1);
     hub.submit(&ana, TODAY, 1);
     assert_eq!((ttl(run()), ttl(top())), (RUN_TTL, RUN_TTL));
     assert_eq!(ttl(profile()), PROFILE_TTL);
 
-    // The last run a day can take. Its seed has to live longer than it.
+    // Better runs of the same day do not pay for more time.
+    let paid = hub.env.ledger().sequence() + RUN_TTL;
     hub.go_to(TODAY + 1, 3_599);
     hub.submit(&ana, TODAY, 2);
-    assert_eq!((ttl(run()), ttl(top())), (RUN_TTL, RUN_TTL));
+    let left = paid - hub.env.ledger().sequence();
+    assert_eq!((ttl(run()), ttl(top())), (left, left));
+
+    // The last player of a day. Its seed has to live longer than the run.
+    let beto = hub.player();
+    hub.submit(&beto, TODAY, 2);
+    let last = DataKey::Run(hub.rules.clone(), TODAY, beto);
+    assert_eq!(ttl(last), RUN_TTL);
     assert!(ttl(DataKey::Seed(TODAY)) >= RUN_TTL);
+}
+
+#[test]
+fn a_profile_gains_time_once_a_week() {
+    let hub = Hub::new();
+    let ana = hub.player();
+    let ttl = || {
+        let key = DataKey::Profile(hub.rules.clone(), ana.clone());
+        hub.env.as_contract(&hub.arcade.address, || {
+            hub.env.storage().persistent().get_ttl(&key)
+        })
+    };
+    let mut renewals = 0;
+    for day in TODAY..TODAY + 30 {
+        hub.go_to(day, 43_200);
+        hub.submit(&ana, day, 1);
+        assert!(ttl() >= PROFILE_TTL - 7 * LEDGERS_PER_DAY);
+        renewals += u32::from(ttl() == PROFILE_TTL);
+    }
+    // The first day, and then every seven.
+    assert_eq!(renewals, 5);
+    assert_eq!(hub.profile(&ana).streak, 30);
+}
+
+#[test]
+fn a_profile_that_was_archived_comes_back_whole() {
+    let hub = Hub::new();
+    let ana = hub.player();
+    hub.submit_with(&ana, TODAY, 900, 0b11);
+    hub.go_to(TODAY + 60, 43_200);
+    assert_eq!(hub.arcade.run(&hub.rules, &TODAY, &ana), None);
+    let verified = hub.submit_with(&ana, TODAY + 60, 5, 0b111);
+    assert_eq!((verified.streak, verified.new_badges), (1, 0b100));
+    let profile = hub.profile(&ana);
+    assert_eq!(
+        (profile.best, profile.runs, profile.badges),
+        (900, 2, 0b111)
+    );
 }
 
 #[test]

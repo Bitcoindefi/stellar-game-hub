@@ -191,7 +191,7 @@ fn another_day() {
     assert_eq!(submit(TODAY), Err(DAY_CLOSED));
     assert_eq!(submit(TODAY + 1), Err(DAY_NOT_OPEN));
     // Yesterday's game, sent as if it were today's.
-    table.hub.arcade.open_day();
+    table.hub.open_day();
     assert_eq!(submit(TODAY + 1), Err(RUN_REJECTED));
     table.assert_untouched(&table.ana);
 

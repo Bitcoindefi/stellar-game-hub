@@ -1,5 +1,7 @@
 import { ArcadeError, getArcade, type Signer } from "@/lib/stellar/arcade";
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** El tablero del día de una cuenta, y contra qué contratos se verifica. */
 export type Board = { player: string; day: number; seed: string; arcade: string; rules: string };
 
@@ -12,7 +14,7 @@ let opening: Promise<void> | null = null;
 /**
  * Lee el tablero de hoy de una cuenta. Si nadie jugó todavía, abre el día sin
  * que haya que firmar nada; con `payer`, lo abre y lo paga esa wallet. Dos
- * personas a la vez no es problema: el contrato devuelve la semilla que ya está.
+ * personas a la vez no es problema: el contrato sortea una sola vez.
  */
 export async function dealBoard(gameId: string, player: string, { onOpening, payer }: { onOpening?: () => void; payer?: Signer } = {}): Promise<Board> {
   const arcade = await getArcade();
@@ -27,8 +29,11 @@ export async function dealBoard(gameId: string, player: string, { onOpening, pay
       opening = null;
     });
     await opening;
-    // La semilla que devuelve la simulación de open_day no es la definitiva: se lee ahora.
-    seed = await arcade.boardSeed(rules, day, player);
+    // El contrato no muestra ningún tablero hasta el ledger siguiente al del sorteo, unos 5 segundos después.
+    for (let attempt = 0; !seed && attempt < 12; attempt++) {
+      if (attempt > 0) await wait(1500);
+      seed = await arcade.boardSeed(rules, day, player);
+    }
   }
   if (!seed) throw new ArcadeError("day_not_open");
   return { player, day, seed, arcade: arcade.id, rules };

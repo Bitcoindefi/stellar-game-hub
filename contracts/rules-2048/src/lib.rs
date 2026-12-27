@@ -22,11 +22,12 @@ contractmeta!(
 const MOVES_PER_BYTE: u32 = 4;
 const MAX_BYTES: usize = MAX_MOVES.div_ceil(MOVES_PER_BYTE) as usize;
 
-/// The contract, instance and code, stays alive 30 days after its last run. The
-/// first run of each day pays for the day that went by, so no player is left
-/// with a big bill. At about 5 seconds a ledger, a day has 17,280.
+/// The contract, instance and code, is kept 7 days ahead. While the time bought
+/// at deployment lasts nobody pays for it. After that, the first run of each day
+/// pays for the days that went by. At about 5 seconds a ledger, a day has 17,280.
 const LEDGERS_PER_DAY: u32 = 17_280;
-const CONTRACT_TTL: u32 = 30 * LEDGERS_PER_DAY;
+const CONTRACT_TTL: u32 = 7 * LEDGERS_PER_DAY;
+const CONTRACT_RENEWAL: u32 = CONTRACT_TTL - LEDGERS_PER_DAY;
 
 /// Why a run was rejected.
 #[contracterror]
@@ -57,7 +58,7 @@ impl Rules for Rules2048 {
     fn replay(env: Env, seed: BytesN<32>, moves: Bytes, count: u32) -> Outcome {
         env.storage()
             .instance()
-            .extend_ttl(CONTRACT_TTL - LEDGERS_PER_DAY, CONTRACT_TTL);
+            .extend_ttl(CONTRACT_RENEWAL, CONTRACT_TTL);
         match replay(&seed.to_array(), &moves, count) {
             Ok(outcome) => outcome,
             Err(error) => panic_with_error!(&env, error),

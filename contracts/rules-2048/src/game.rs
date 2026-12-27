@@ -106,6 +106,11 @@ impl Game {
 
     /// Slides and merges the four cells of one column, towards the first cell or
     /// the last one, and adds the merges to the score.
+    ///
+    /// Not inlined, because it would be unrolled 16 times. The network charges
+    /// rent for every instruction in the code, and that is more than what these
+    /// calls cost.
+    #[inline(never)]
     fn slide(&mut self, tiles: u32, to_last_cell: bool) -> u32 {
         // Where the cell at `step` from the edge is.
         let shift = |step: u32| {
