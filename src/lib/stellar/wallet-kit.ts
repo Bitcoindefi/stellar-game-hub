@@ -54,6 +54,13 @@ export async function connectWithWalletKit() {
   return address;
 }
 
+/** Le pide a la wallet conectada que firme. Devuelve la transacción firmada, en XDR. */
+export async function signWithWalletKit(xdr: string, address: string) {
+  const kit = await loadWalletKit();
+  const { signedTxXdr } = await kit.signTransaction(xdr, { address, networkPassphrase: stellar.networkPassphrase });
+  return signedTxXdr;
+}
+
 export async function disconnectWalletKit() {
   if (!ready) return;
   const kit = await ready;
