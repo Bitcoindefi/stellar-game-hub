@@ -49,8 +49,10 @@ sequenceDiagram
   shared board anyone could copy the best run.
 - **Anyone can watch a run again.** The moves live in the contract for 30 days,
   and the hub plays them back in the real game.
-- **It fits.** The longest run allowed, 8,000 moves, uses 13% of the
-  instructions of a transaction. <!-- COSTO -->
+- **It is cheap.** A run of 1,000 moves costs an estimated 0.03 XLM or less at
+  testnet prices, nearly all of it storage rent. The longest run allowed, 8,000
+  moves, costs about 0.07 XLM and uses 14% of the instructions of a transaction.
+  The method is in [`contracts/README.md`](contracts/README.md).
 
 ### What it proves, and what it does not
 

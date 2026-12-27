@@ -24,8 +24,8 @@ press play and watch your run move by move.
 **How it is built.** `arcade` draws a seed once a day with the network's
 randomness and derives a different board for each player, so copying a public run
 does not help. It then calls a rules contract, `rules-2048`, that replays the
-moves. The longest run allowed, 8,000 moves, uses 13% of the instructions of a
-transaction. Neither contract has an administrator.
+moves. A run of 1,000 moves costs an estimated 0.03 XLM or less at testnet
+prices, nearly all of it storage rent. Neither contract has an administrator.
 
 **For game developers.** There is nothing to register. Write one Rust function
 with the rules of your game, deploy it, and `arcade` gives it daily boards, a
