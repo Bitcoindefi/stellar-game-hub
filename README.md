@@ -6,7 +6,9 @@ the game again and works out the score itself.**
 Live: **https://stellargame.vercel.app** · [Español](README.es.md) ·
 [Verified runs spec](docs/verified-runs.md) · [Bring your own game](contracts/README.md)
 
-<!-- IMAGEN -->
+![A finished Daily Challenge game in the hub, in the simulated mode](docs/images/daily-challenge.jpg)
+
+*The Daily Challenge in its simulated mode, which runs without a contract.*
 
 Any score that a browser reports can be faked in a minute with the developer
 tools. The usual fixes are a private server that everyone has to trust, or
