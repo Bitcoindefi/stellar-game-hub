@@ -45,7 +45,9 @@ import { reportScore } from "@/lib/rankings/client";
  */
 
 /** Qué se abre: el juego de siempre (sin `session`), el tablero del día o una repetición. */
-export type PlaySession = { mode: "daily"; daily: DailyInit } | { mode: "replay"; replay: ReplayInit };
+export type PlaySession =
+  /** `practice`: el tablero no es de la cuenta. El juego recibe al jugador sin dirección, como a un invitado. */
+  { mode: "daily"; daily: DailyInit; practice: boolean } | { mode: "replay"; replay: ReplayInit };
 
 type Toast = { id: number; title: string; body: string };
 
@@ -93,6 +95,7 @@ export function GamePlayer({
   exitLabel,
   onRun,
   action,
+  aside = false,
   children,
 }: {
   game: GameManifest;
@@ -105,6 +108,8 @@ export function GamePlayer({
   onRun?: (run: RunMessage) => void;
   /** Un botón más en la barra. */
   action?: React.ReactNode;
+  /** Hay un panel abierto a la derecha: en pantallas anchas el juego se achica para que no lo tape. */
+  aside?: boolean;
   /** Lo que va encima del juego. */
   children?: React.ReactNode;
 }) {
@@ -290,7 +295,8 @@ export function GamePlayer({
       switch (msg.type) {
         case "sgh:ready": {
           frameDoc.current.readyAnswered = true;
-          const init = hubInit({ player: { name, address }, gameId: game.id }, hasVerifiedRuns(game), { daily, replay });
+          const practice = played?.mode === "daily" && played.practice;
+          const init = hubInit({ player: { name, address: practice ? null : address }, gameId: game.id }, hasVerifiedRuns(game), { daily, replay });
           deliverInit(decision.init, init, frameWindow, event.ports);
           break;
         }
@@ -358,13 +364,13 @@ export function GamePlayer({
         <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{heading ?? game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
           {action}
-          {game.sdk && sdkSeen && (
+          {game.sdk && sdkSeen && !watching && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
                 <dt className="text-faint">{t.score}</dt>
                 <dd className="score text-sm">{score === null ? "-" : formatScore(score)}</dd>
               </div>
-              {/* El récord es el del juego de siempre: con el tablero del día, o en una repetición, no dice nada. */}
+              {/* El récord es el del juego de siempre: con el tablero del día no dice nada. */}
               {!played && (
                 <div className="flex items-baseline gap-1.5">
                   <dt className="text-faint">{t.record}</dt>
@@ -541,7 +547,7 @@ export function GamePlayer({
               sandbox={policy.sandbox}
               allow={policy.allow}
               referrerPolicy="strict-origin-when-cross-origin"
-              className={`absolute inset-0 h-full w-full border-0 transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
+              className={`absolute inset-0 h-full w-full border-0 ${aside ? "sm:w-[calc(100%-23rem)]" : ""} transition-opacity ${loaded ? "opacity-100" : "opacity-0"}`}
             />
           </>
         )}

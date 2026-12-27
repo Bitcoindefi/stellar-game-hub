@@ -198,11 +198,22 @@ export function chainArcade(
     return { tx, simulation, expected };
   }
 
-  async function prepareWallet(signer: Signer, submission: Submission): Promise<Prepared> {
-    const source = await server.getAccount(signer.address).catch((e) => {
+  const existingAccount = (id: string) =>
+    server.getAccount(id).catch((e) => {
       if (/not found/i.test(String(e))) throw new ArcadeError("no_account");
       throw e;
     });
+
+  async function signAndBroadcast(signer: Signer, ready: ReturnType<typeof invoke>): Promise<string> {
+    const signedXdr = await signing.wallet(signer.kind, ready.toXdr(), signer.address);
+    const signed = TransactionBuilder.fromXdr(signedXdr, stellar.networkPassphrase);
+    // La wallet firma, no edita: si volvió otra transacción, no sale.
+    if (hex(signed.hash()) !== hex(ready.hash())) throw new ArcadeError("wallet_changed");
+    return broadcast(server, signed);
+  }
+
+  async function prepareWallet(signer: Signer, submission: Submission): Promise<Prepared> {
+    const source = await existingAccount(signer.address);
     const { tx, simulation, expected } = await dryRun(source, signer.address, submission);
     assertOnlyThisCall(simulation.result.auth, signer.address, call(arcade, "submit", submitArgs(signer.address, submission)), "transaction");
     const ready = rpc.assembleTransaction(tx, simulation).build();
@@ -210,11 +221,7 @@ export function chainArcade(
       expected,
       async send(onStage) {
         onStage({ stage: "signing" });
-        const signedXdr = await signing.wallet(signer.kind, ready.toXdr(), signer.address);
-        const signed = TransactionBuilder.fromXdr(signedXdr, stellar.networkPassphrase);
-        // La wallet firma, no edita: si volvió otra transacción, no sale.
-        if (hex(signed.hash()) !== hex(ready.hash())) throw new ArcadeError("wallet_changed");
-        const hash = await broadcast(server, signed);
+        const hash = await signAndBroadcast(signer, ready);
         onStage({ stage: "replaying", hash });
         return receipt(signer.address, submission, hash, expected);
       },
@@ -272,11 +279,20 @@ export function chainArcade(
       const seed = await read("board_seed", address(rules), u32(onDay), address(player));
       return seed ? hex(seed as Uint8Array) : null;
     },
-    async openDay() {
+    async openDay(payer) {
       try {
-        const func = xdr.HostFunction.hostFunctionTypeInvokeContract(call(arcade, "open_day", [])).toXdr("base64");
-        // Sin autorizaciones: el relayer pide al menos una, así que no se le pregunta.
-        const hash = await payAndSend(server, { func, auth: [] }, null);
+        let hash: string;
+        if (payer) {
+          const tx = invoke(await existingAccount(payer.address), arcade, "open_day", []);
+          const simulation = await simulate(tx);
+          // Abrir el día no autoriza nada: si pide algo, no es lo que se quiso hacer.
+          if (simulation.result.auth.length > 0) throw new ArcadeError("auth_unexpected", "open_day pide una autorización");
+          hash = await signAndBroadcast(payer, rpc.assembleTransaction(tx, simulation).build());
+        } else {
+          // Sin relayer: el público rechaza todo pedido sin autorizaciones.
+          const func = xdr.HostFunction.hostFunctionTypeInvokeContract(call(arcade, "open_day", [])).toXdr("base64");
+          hash = await payAndSend(server, { func, auth: [] }, null);
+        }
         const tx = await server.pollTransaction(hash, { attempts: 40, sleepStrategy: () => 1500 });
         if (tx.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new ArcadeError("failed", tx.status, hash);
       } catch (e) {

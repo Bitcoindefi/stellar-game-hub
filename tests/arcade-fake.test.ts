@@ -58,6 +58,25 @@ describe("el arcade falso sigue las reglas", () => {
     }
   });
 
+  it("dos pantallas que abren el día a la vez lo abren una sola vez", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_SGH_FAKE_ARCADE", "1");
+    vi.stubGlobal("window", { localStorage: { getItem: () => "unopened" } });
+    vi.resetModules();
+    const { getArcade } = await import("@/lib/stellar/arcade");
+    const { dealBoard } = await import("@/lib/daily/board");
+    const openDay = vi.spyOn((await getArcade())!, "openDay");
+    const onOpening = vi.fn();
+    const [a, b] = await now(Promise.all([dealBoard("2048", "GA", { onOpening }), dealBoard("2048", "GB", { onOpening })]));
+    expect(openDay).toHaveBeenCalledTimes(1);
+    expect(onOpening).toHaveBeenCalledTimes(2);
+    expect(a.seed).not.toBe(b.seed);
+    // Con el día ya abierto no se manda nada más.
+    await now(dealBoard("2048", "GA"));
+    expect(openDay).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
   it("verifica, arma la racha y deja la mejor", async () => {
     const arcade = fakeArcade();
     const day = dayOf(Date.now());

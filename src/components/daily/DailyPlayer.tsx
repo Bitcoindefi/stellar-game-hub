@@ -6,22 +6,18 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { GamePlayer } from "@/components/play/GamePlayer";
+import type { Board } from "@/lib/daily/board";
 import { closesAt, dayOf } from "@/lib/daily/days";
 import { dailyGame } from "@/lib/daily/game";
 import { replayRun } from "@/lib/daily/moves";
 import { saveRun, useStoredRuns } from "@/lib/daily/runs";
 import { localize } from "@/lib/games/i18n";
+import type { GameManifest } from "@/lib/games/types";
 import type { RunMessage } from "@/lib/hub-protocol";
-import { getArcade } from "@/lib/stellar/arcade";
 import { DailyOff } from "./DailyOff";
 import { Spinner } from "./icons";
-import { errorCode } from "./useDaily";
+import { useBoard } from "./useDaily";
 import { Message, VerifyPanel } from "./VerifyPanel";
-
-/** El tablero que repartió el hub. Sin `player` es una práctica: no se puede verificar. */
-type Deal = { player: string | null; day: number; seed: string; arcade: string; rules: string };
-
-const PRACTICE = "practica";
 
 function randomSeed() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -31,52 +27,25 @@ function randomSeed() {
  * El launcher del Desafío diario. Reparte el tablero de la cuenta, abre el
  * juego con él, recibe la partida, la vuelve a jugar acá y, si es legal, la
  * guarda y ofrece verificarla.
+ *
+ * Un invitado puede practicar, y una cuenta también mientras se abre el día. Una
+ * práctica usa un tablero al azar que no es de nadie: no se puede verificar.
  */
 export function DailyPlayer() {
   const lang = useLang();
-  const dict = useT();
-  const t = dict.daily;
+  const t = useT().daily;
   const { session, ready } = useAuth();
-  const [practicing, setPracticing] = useState(false);
+  const address = session?.address ?? null;
+  // Quién está practicando: una cuenta, "guest" o nadie. Al entrar con una cuenta, la práctica de invitado termina.
+  const [practicing, setPracticing] = useState<string | null>(null);
+  const [practiceSeed, setPracticeSeed] = useState("");
   const game = useMemo(() => (dailyGame ? localize(dailyGame, lang) : null), [lang]);
+  const { board, step, code, deal } = useBoard(address);
 
-  // Quién juega: una cuenta, una práctica, o todavía no se sabe.
-  const who = !ready ? null : (session?.address ?? (practicing ? PRACTICE : null));
-  const [attempt, setAttempt] = useState(0);
-  const key = who && `${who}|${attempt}`;
-  const [dealt, setDealt] = useState<{ key: string; deal: Deal | null } | null>(null);
-  const [opening, setOpening] = useState(false);
-
-  useEffect(() => {
-    if (!key || !who || !dailyGame) return;
-    const { id } = dailyGame;
-    let stale = false;
-    (async (): Promise<Deal> => {
-      if (who === PRACTICE) return { player: null, day: dayOf(Date.now()), seed: randomSeed(), arcade: "", rules: "" };
-      const arcade = await getArcade();
-      const rules = arcade?.rulesOf(id);
-      if (!arcade || !rules) throw new Error("sin contrato");
-      const day = await arcade.day();
-      let seed = await arcade.boardSeed(rules, day, who);
-      if (!seed) {
-        if (!stale) setOpening(true);
-        await arcade.openDay();
-        // La semilla que devuelve la simulación de open_day no es la definitiva: se lee ahora.
-        seed = await arcade.boardSeed(rules, day, who);
-      }
-      if (!seed) throw new Error("el día no se abrió");
-      return { player: who, day, seed, arcade: arcade.id, rules };
-    })()
-      .then((deal) => !stale && setDealt({ key, deal }))
-      .catch((e) => {
-        errorCode(e);
-        if (!stale) setDealt({ key, deal: null });
-      })
-      .finally(() => !stale && setOpening(false));
-    return () => {
-      stale = true;
-    };
-  }, [key, who]);
+  const practice = () => {
+    setPracticeSeed(randomSeed());
+    setPracticing(address ?? "guest");
+  };
 
   if (!game) {
     return (
@@ -85,7 +54,12 @@ export function DailyPlayer() {
       </Screen>
     );
   }
-  if (ready && !who) {
+  if (practicing !== null && practicing === (address ?? "guest")) {
+    return (
+      <DealtGame key={practiceSeed} game={game} seed={practiceSeed} day={dayOf(Date.now())} board={null} myBoard={address ? { ready: board !== null, play: () => setPracticing(null) } : null} />
+    );
+  }
+  if (ready && !address) {
     return (
       <Screen>
         <h1 className="heading text-xl">{t.guestTitle}</h1>
@@ -93,41 +67,70 @@ export function DailyPlayer() {
         <p className="mt-2 text-sm text-muted">{t.guestPractice}</p>
         <div className="mt-5 flex flex-col gap-2 *:w-full">
           <ConnectButton primary />
-          <button type="button" onClick={() => setPracticing(true)} className="btn btn-secondary btn-lg">
+          <button type="button" onClick={practice} className="btn btn-secondary btn-lg">
             {t.practice}
           </button>
         </div>
       </Screen>
     );
   }
-  const deal = dealt && dealt.key === key ? dealt.deal : undefined;
-  if (deal === null) {
+  // key: otro tablero es otra partida, y el juego arranca de cero.
+  if (board) return <DealtGame key={board.seed} game={game} seed={board.seed} day={board.day} board={board} myBoard={null} onNewBoard={() => deal()} />;
+
+  if (step === "error") {
+    // Nadie paga por abrir el día: con una wallet, el jugador puede hacerlo él.
+    const byWallet = code === "nobody_pays" && session !== null && session.kind !== "passkey";
+    const message = byWallet ? { title: t.openTitle, body: t.openBody } : code === "network" || code === null ? { title: t.dealFailed, body: t.errors.network.body } : t.errors[code];
     return (
       <Screen>
-        <h1 className="heading text-xl">{t.dealFailed}</h1>
-        <p className="mt-2 text-sm text-muted">{t.errors.network.body}</p>
-        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn btn-primary btn-lg btn-block mt-5">
-          {t.retry}
-        </button>
-      </Screen>
-    );
-  }
-  if (!deal) {
-    return (
-      <Screen>
-        <div role="status" className="text-center">
-          <Spinner />
-          <h1 className="heading mt-4 text-base">{opening ? t.opening : t.dealing}</h1>
-          {opening && <p className="mt-2 text-sm text-muted">{t.openingBody}</p>}
+        <div role="alert">
+          <h1 className="heading text-xl">{message.title}</h1>
+          <p className="mt-2 text-sm text-muted">{message.body}</p>
+        </div>
+        <div className="mt-5 flex flex-col gap-2">
+          <button type="button" onClick={() => deal(byWallet ? session : undefined)} className="btn btn-primary btn-lg">
+            {byWallet ? t.openWithWallet : t.retry}
+          </button>
+          <button type="button" onClick={practice} className="btn btn-secondary btn-lg">
+            {t.practiceMeanwhile}
+          </button>
         </div>
       </Screen>
     );
   }
-  // key: otro tablero es otra partida, y el juego arranca de cero.
-  return <DealtGame key={deal.seed} game={game} deal={deal} onNewBoard={() => setAttempt((n) => n + 1)} />;
+  return (
+    <Screen>
+      <div role="status" className="text-center">
+        <Spinner />
+        <h1 className="heading mt-4 text-base">{step === "opening" ? t.opening : t.dealing}</h1>
+        {step === "opening" && <p className="mt-2 text-sm text-muted">{t.openingBody}</p>}
+      </div>
+      {step === "opening" && (
+        <button type="button" onClick={practice} className="btn btn-secondary btn-lg btn-block mt-5">
+          {t.practiceMeanwhile}
+        </button>
+      )}
+    </Screen>
+  );
 }
 
-function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyGame>; deal: Deal; onNewBoard: () => void }) {
+function DealtGame({
+  game,
+  seed,
+  day,
+  board,
+  myBoard,
+  onNewBoard,
+}: {
+  game: GameManifest;
+  seed: string;
+  day: number;
+  /** null en una práctica. */
+  board: Board | null;
+  /** En la práctica de una cuenta: si su tablero ya está, y cómo pasar a jugarlo. */
+  myBoard: { ready: boolean; play: () => void } | null;
+  onNewBoard?: () => void;
+}) {
   const dict = useT();
   const t = dict.daily;
   const [round, setRound] = useState(0);
@@ -138,33 +141,21 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
   const run = finished && typeof finished === "object" ? stored.find((r) => r.id === finished.id) : undefined;
   const panel = useRef<HTMLElement>(null);
 
-  const daily = useMemo(() => ({ day: deal.day, seed: deal.seed, closesAt: closesAt(deal.day) }), [deal]);
+  const session = useMemo(() => ({ mode: "daily" as const, daily: { day, seed, closesAt: closesAt(day) }, practice: board === null }), [day, seed, board]);
 
   const onRun = useCallback(
     (message: RunMessage) => {
       // El puntaje del mensaje no se usa: vale el de volver a jugarla.
-      const played = replayRun(deal.seed, message.moves, message.count);
+      const played = replayRun(seed, message.moves, message.count);
       if (!played) setFinished("illegal");
-      else if (!deal.player) setFinished("practice");
+      else if (!board) setFinished("practice");
       else {
-        const saved = saveRun({
-          gameId: game.id,
-          arcade: deal.arcade,
-          rules: deal.rules,
-          day: deal.day,
-          player: deal.player,
-          seed: deal.seed,
-          moves: message.moves,
-          count: message.count,
-          score: played.score,
-          over: played.over,
-          savedAt: Date.now(),
-        });
+        const saved = saveRun({ ...board, gameId: game.id, moves: message.moves, count: message.count, score: played.score, over: played.over, savedAt: Date.now() });
         setFinished({ id: saved.id });
       }
       setOpen(true);
     },
-    [deal, game.id],
+    [board, seed, game.id],
   );
 
   // El foco estaba adentro del juego: pasa al resultado, que apareció recién.
@@ -172,6 +163,10 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
     if (open) panel.current?.focus({ preventScroll: true });
   }, [open, finished]);
 
+  const close = () => {
+    setOpen(false);
+    panel.current?.parentElement?.querySelector("iframe")?.focus();
+  };
   const again = () => {
     setFinished(null);
     setOpen(false);
@@ -182,13 +177,18 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
     <GamePlayer
       key={round}
       game={game}
-      session={{ mode: "daily", daily }}
-      heading={deal.player ? t.name : `${t.name} · ${t.practiceTag}`}
+      session={session}
+      heading={board ? t.name : `${t.name} · ${t.practiceTag}`}
       exitHref="/desafio"
       exitLabel={t.exit}
       onRun={onRun}
+      aside={Boolean(finished) && open}
       action={
-        finished && !open ? (
+        myBoard?.ready && !open ? (
+          <button type="button" onClick={myBoard.play} className="btn btn-primary btn-sm">
+            {t.playMine}
+          </button>
+        ) : finished && !open ? (
           <button type="button" onClick={() => setOpen(true)} className="btn btn-secondary btn-sm">
             {t.showPanel}
           </button>
@@ -203,18 +203,24 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
           hidden={!open}
           style={{ outline: "none" }}
           aria-label={t.panelLabel}
-          onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+          onKeyDown={(e) => e.key === "Escape" && close()}
           className="absolute inset-x-0 bottom-0 z-10 max-h-full overflow-y-auto rounded-t-(--radius-panel) border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:w-[23rem] sm:rounded-none sm:border-l sm:border-t-0 sm:p-6"
         >
           {run ? (
             <VerifyPanel key={run.id} run={run} onPlayAgain={again} onNewBoard={onNewBoard} />
           ) : finished === "practice" ? (
             <>
-              <Message title={t.practiceTitle} body={t.practiceBody} />
+              <Message title={t.practiceTitle} body={!myBoard ? t.practiceBody : myBoard.ready ? t.practiceBodyReady : t.practiceBodyOpening} />
               <div className="mt-4 flex flex-col gap-2 *:w-full">
-                <ConnectButton primary />
+                {!myBoard ? (
+                  <ConnectButton primary />
+                ) : (
+                  <button type="button" onClick={myBoard.play} className="btn btn-primary btn-lg">
+                    {t.playMine}
+                  </button>
+                )}
                 <button type="button" onClick={again} className="btn btn-secondary btn-lg">
-                  {t.playAgain}
+                  {t.practiceAgain}
                 </button>
               </div>
             </>
@@ -226,7 +232,7 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
               </button>
             </>
           )}
-          <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost btn-block mt-3">
+          <button type="button" onClick={close} className="btn btn-ghost btn-block mt-3">
             {run?.state === "saved" ? t.hide : dict.common.close}
           </button>
         </section>

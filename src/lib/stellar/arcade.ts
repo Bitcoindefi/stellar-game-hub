@@ -56,10 +56,12 @@ export interface Arcade {
   /** La semilla del tablero de ese jugador, en hexadecimal. null si nadie abrió el día. */
   boardSeed(rules: string, day: number, player: string): Promise<string | null>;
   /**
-   * Abre el día: el contrato sortea la semilla. No pide firma. La semilla que
-   * se ve al simular no es la definitiva: después hay que leer `boardSeed`.
+   * Abre el día: el contrato sortea la semilla. No necesita a ningún jugador, así
+   * que lo paga una cuenta descartable y nadie firma. Con `payer`, una wallet
+   * común, lo paga y lo firma ella. La semilla que se ve al simular no es la
+   * definitiva: después hay que leer `boardSeed`.
    */
-  openDay(): Promise<void>;
+  openDay(payer?: Signer): Promise<void>;
   /** Las mejores 20 partidas del día, de mayor a menor. */
   top(rules: string, day: number): Promise<Row[]>;
   run(rules: string, day: number, player: string): Promise<Run | null>;

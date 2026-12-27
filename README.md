@@ -516,9 +516,10 @@ juego y el hub están en [`docs/verified-runs.md`](docs/verified-runs.md); acá 
 lo que hace el hub:
 
 1. **Reparte el tablero.** `/desafio/jugar` lee del contrato la semilla de esa
-   cuenta y ese día, y se la pasa al juego. Si nadie jugó todavía, abre el día
-   (no hace falta firmar). Un invitado puede practicar, pero se le avisa antes
-   que ese tablero no es de su cuenta y no se va a poder verificar.
+   cuenta y ese día, y se la pasa al juego. Si nadie jugó todavía, el hub abre el
+   día solo, apenas entra alguien con cuenta: no hace falta firmar, y mientras
+   tanto se puede practicar. Un invitado también puede practicar, pero se le avisa
+   antes que ese tablero no es de su cuenta y no se va a poder verificar.
 2. **Vuelve a jugar la partida** con el motor compartido
    ([`engine-2048.js`](src/lib/replay/engine-2048.js)) antes de pedir nada. El
    puntaje que dice el juego no se usa, y la partida (`sgh:run`) se acepta sólo de
@@ -553,6 +554,10 @@ Las direcciones van en
   ([`payer.ts`](src/lib/stellar/payer.ts)). La misma salida vale para crear la
   cuenta con passkey.
 
+Abrir el día no necesita la autorización de nadie, y el relayer público rechaza los
+pedidos sin autorizaciones: lo paga siempre la cuenta descartable. Si Friendbot no
+responde, a quien entró con una wallet se le ofrece pagarlo con una firma.
+
 En mainnet no hay Friendbot: ahí hace falta un relayer propio, con
 `NEXT_PUBLIC_SAK_RELAYER_URL`.
 
@@ -566,7 +571,8 @@ NEXT_PUBLIC_SGH_FAKE_ARCADE=1 NEXT_PUBLIC_SGH_DEV_GAMES=1 pnpm dev
 ```
 
 En la consola, `localStorage["sgh:arcade-falso"] = "cancelled"` (o cualquier otro
-código de `ARCADE_ERRORS`, `"unopened"`, `"empty"` u `"offline"`) elige qué sale
+código de `ARCADE_ERRORS`, `"unopened"`, `"unopened-wallet"`, `"empty"` u
+`"offline"`) elige qué sale
 mal. Sólo existe en desarrollo: un build de producción no lo incluye, y
 `pnpm check` termina revisándolo en los archivos ya compilados. Si 2048 no está
 habilitado, se juega con una página de prueba que habla el mismo protocolo

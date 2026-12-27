@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { ArcadeError, getArcade, type Arcade, type ArcadeErrorCode } from "@/lib/stellar/arcade";
+import { ArcadeError, getArcade, type Arcade, type ArcadeErrorCode, type Signer } from "@/lib/stellar/arcade";
+import { dealBoard, type Board } from "@/lib/daily/board";
 import { dailyGame } from "@/lib/daily/game";
 
 /** El código de un error del arcade; lo inesperado se anota en la consola y cuenta como falla genérica. */
@@ -50,6 +51,43 @@ export function useArcadeQuery<T>(key: string | null, load: (arcade: Arcade, rul
     error: current?.error ?? null,
     loading: full !== null && current === null,
     reload: useCallback(() => setAttempt((n) => n + 1), []),
+  };
+}
+
+export type BoardQuery = {
+  board: Board | null;
+  step: "reading" | "opening" | "ready" | "error";
+  code: ArcadeErrorCode | null;
+  /** Vuelve a pedirlo. Con una wallet, ella paga por abrir el día. */
+  deal: (payer?: Signer) => void;
+};
+
+/** El tablero de hoy de una cuenta. Si nadie jugó todavía, abre el día. */
+export function useBoard(player: string | null): BoardQuery {
+  const [request, setRequest] = useState<{ n: number; payer?: Signer }>({ n: 0 });
+  const [result, setResult] = useState<{ key: string; step: BoardQuery["step"]; board: Board | null; code: ArcadeErrorCode | null } | null>(null);
+  const key = player && `${player}|${request.n}`;
+
+  useEffect(() => {
+    if (!key || !player || !dailyGame) return;
+    let stale = false;
+    const show = (step: BoardQuery["step"], board: Board | null, code: ArcadeErrorCode | null) => {
+      if (!stale) setResult({ key, step, board, code });
+    };
+    dealBoard(dailyGame.id, player, { payer: request.payer, onOpening: () => show("opening", null, null) })
+      .then((board) => show("ready", board, null))
+      .catch((e) => show("error", null, errorCode(e)));
+    return () => {
+      stale = true;
+    };
+  }, [key, player, request.payer]);
+
+  const current = result?.key === key ? result : null;
+  return {
+    board: current?.board ?? null,
+    step: current?.step ?? "reading",
+    code: current?.code ?? null,
+    deal: useCallback((payer?: Signer) => setRequest((r) => ({ n: r.n + 1, payer })), []),
   };
 }
 

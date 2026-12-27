@@ -13,7 +13,7 @@ import { DailyTable } from "./DailyTable";
 import { dayBoard } from "./dayBoard";
 import { CheckIcon, DashIcon } from "./icons";
 import { PendingRuns } from "./PendingRuns";
-import { useArcadeQuery, useNow } from "./useDaily";
+import { useArcadeQuery, useBoard, useNow } from "./useDaily";
 
 /** La pantalla del Desafío diario: jugar, cómo venís, la tabla y qué se garantiza. */
 export function DailyHome() {
@@ -22,6 +22,9 @@ export function DailyHome() {
   const { session } = useAuth();
   const address = session?.address ?? null;
   const now = useNow();
+
+  // Con una cuenta, si nadie abrió el día se abre acá mismo, sin avisar: cuando toca "Jugar" ya está.
+  useBoard(address);
 
   const day = useArcadeQuery("dia", (arcade) => arcade.day());
   const today = day.data;

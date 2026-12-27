@@ -17,7 +17,7 @@ export const FAKE_MARK = "SGH_ARCADE_FALSO";
 /** Con localStorage["sgh:arcade-falso"] se elige qué sale mal. */
 export const FAKE_SCENARIO_KEY = "sgh:arcade-falso";
 
-type Scenario = ArcadeErrorCode | "ok" | "slow" | "unopened" | "empty" | "offline";
+type Scenario = ArcadeErrorCode | "ok" | "slow" | "unopened" | "unopened-wallet" | "empty" | "offline";
 
 const RULES = "CFALSO2048REGLAS";
 const PLAYERS = 14;
@@ -121,17 +121,18 @@ export function fakeArcade(): Arcade {
     },
     async boardSeed(_rules, day, player) {
       await online(250);
-      if (scenario() === "unopened" && !opened.has(day)) return null;
+      if (scenario().startsWith("unopened") && !opened.has(day)) return null;
       fill(day);
       return seedFor(day, player);
     },
-    async openDay() {
-      await online(2500);
+    async openDay(payer) {
+      await online(4000);
+      if (scenario() === "unopened-wallet" && !payer) throw new ArcadeError("nobody_pays");
       fill(today());
     },
     async top(_rules, day) {
       await online(500);
-      if (scenario() !== "unopened") fill(day);
+      if (!scenario().startsWith("unopened")) fill(day);
       const rows: Row[] = [...runs]
         .filter(([k]) => k.startsWith(`${day}:`))
         .map(([k, run]) => ({ player: k.slice(k.indexOf(":") + 1), score: run.score, count: run.count }));

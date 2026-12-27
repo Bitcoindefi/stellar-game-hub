@@ -343,6 +343,39 @@ describe("enviar con passkey", () => {
   });
 });
 
+describe("abrir el día", () => {
+  it("lo paga la cuenta descartable: no firma nadie y no se le pregunta al relayer", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    const net = network();
+    net.spies.getAccount.mockImplementation(async (id: string) => new Account(id, "1"));
+    const sign = signing();
+    await client(net, sign).openDay();
+    expect(net.sent).toHaveLength(1);
+    const tx = TransactionBuilder.fromXdr(net.sent[0], stellar.networkPassphrase) as unknown as { operations: { func: xdr.HostFunction; auth?: unknown[] }[] };
+    expect(tx.operations[0].func.toXdr("base64")).toBe(xdr.HostFunction.hostFunctionTypeInvokeContract(callTo(ARCADE, "open_day", [])).toXdr("base64"));
+    expect(tx.operations[0].auth ?? []).toEqual([]);
+    for (const spy of [sign.wallet, sign.passkey, sign.relay]) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("si Friendbot no responde se dice, y una wallet puede pagarlo con una firma", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    const net = network();
+    const sign = signing();
+    const arcade = client(net, sign);
+    expect(await code(arcade.openDay())).toBe("nobody_pays");
+    expect(net.sent).toEqual([]);
+    await arcade.openDay(byWallet);
+    expect(sign.wallet).toHaveBeenCalledTimes(1);
+    expect(net.sent).toHaveLength(1);
+  });
+
+  it("si abrir el día pide autorizar algo, no se firma", async () => {
+    const sign = signing();
+    expect(await code(client(network({ auth: [bySource(invocation(callTo(OTHER, "transfer", [])))] }), sign).openDay(byWallet))).toBe("auth_unexpected");
+    expect(sign.wallet).not.toHaveBeenCalled();
+  });
+});
+
 describe("una partida que salió y no se supo más", () => {
   it("sin confirmación queda sin confirmar, con su hash", async () => {
     const net = network();
