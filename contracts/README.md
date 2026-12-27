@@ -5,12 +5,15 @@ again from the start and works out the score itself. Nobody has to be trusted
 with the result: not the player, not the game, not the hub.
 
 This is the developer guide. The full specification is in
-[`docs/verified-runs.md`](../docs/verified-runs.md).
+[`docs/verified-runs.md`](../docs/verified-runs.md). There is also a contract that
+has nothing to do with scores, [`studio`](#publishing-games-studio): it records
+who published each game that people upload to the hub.
 
 | Folder | What it is |
 |---|---|
 | [`arcade`](arcade/src/lib.rs) | Hands out one board per player and day, calls the rules of the game, and keeps tables, replays, streaks and badges. |
 | [`rules-2048`](rules-2048/src/lib.rs) | The rules of 2048. No state. |
+| [`studio`](studio/src/lib.rs) | Who published which build of a game, signed by its author. |
 | [`verified-run`](verified-run/src/lib.rs) | The interfaces. The only thing your game depends on. |
 | [`examples/lights-out`](examples/lights-out/src/lib.rs) | A complete game in one file, to copy from. |
 | [`vectors`](vectors) | Runs that both the JavaScript engine and the compiled contract must agree on. |
@@ -249,6 +252,46 @@ For these reasons there are no prizes, and nobody should add any on top.
 
 These contracts have tests, but no external audit.
 
+## Publishing games: `studio`
+
+```text
+publish(author, slug, build, meta)    signed by the author
+retire(author, slug)                  signed by the author
+release(slug)                         the last version of a game
+releases_of(author, from, count)      the games of an author, 20 at most
+```
+
+`build` and `meta` are SHA-256 hashes. The first author who uses a slug owns it,
+and only they can publish new versions of it or retire it. There is no
+administrator, no fee and no transfer, and the contract holds nothing.
+[`docs/studio.md`](../docs/studio.md) has the specification.
+
+- **Hoarded names.** Nobody can stop somebody from taking names to sell them, not
+  without an administrator. The contract has no transfer, so what they can sell is
+  the account. A name here does not give the right to be in the hub, which decides
+  what it shows. [More about this](../docs/studio.md#what-a-name-is-worth).
+- **Expiry.** An owner is never lost. Entries are persistent: a month after the
+  last publication they are archived, not deleted, and an archived slug cannot be
+  taken. The next transaction that needs it brings it back with its owner.
+- **Growth.** The contract keeps the last version of each game, so a hundred
+  versions take the same room as one. Each game is one entry of its own, plus
+  one that puts it in the list of its author.
+
+What it costs, in XLM, worked out like [the runs](#what-it-costs-in-xlm):
+
+| Publication | Testnet | Mainnet ceiling |
+|---|---|---|
+| First game of an author | 0.016 | 0.181 |
+| Another game of the same author | 0.015 | 0.165 |
+| New version, or retiring a game | 0.001 | 0.002 |
+| New version of a game that was archived | 0.013 | 0.144 |
+
+This is for the longest slug there can be. Keeping the contract alive costs 0.05
+XLM a day: `deploy-testnet.sh` pays for the first 90, and after that whoever
+publishes pays for the days that went by, 7 at most. `studio` is 5,392 bytes of
+wasm, and `cargo test -p end-to-end --test studio -- --nocapture` shows the
+numbers again.
+
 ## Check that a deployed contract is this code
 
 The addresses are in
@@ -263,7 +306,7 @@ stellar contract info hash --id <address of arcade> --network testnet
 ```
 
 The two hashes must be the same. Repeat with `rules_2048.wasm` and the address of
-the rules. The hash depends on the compiler, so use the versions above:
+the rules, and with `studio.wasm` and the address of `studio`. The hash depends on the compiler, so use the versions above:
 `stellar contract info meta --id <address> --network testnet` shows the ones that
 a deployed contract was built with.
 
@@ -274,17 +317,23 @@ scripts/deploy-testnet.sh <identity>
 ```
 
 `<identity>` is the name of a funded testnet key in the Stellar CLI. The script
-makes sure that it is talking to testnet, whatever the environment says. It builds and deploys both contracts, checks their hashes on the network, writes the
-addresses to `arcade.testnet.json` and opens the day. It stops before doing
-anything if that file already has addresses, or if there are uncommitted changes
-in `contracts/`.
+makes sure that it is talking to testnet, whatever the environment says. It
+builds and deploys the contracts that have no address in `arcade.testnet.json`,
+checks their hashes on the network and writes down the new addresses. If it
+deployed `arcade`, it opens the day. It stops before doing anything if there are
+uncommitted changes in `contracts/`.
+
+A contract that has an address is left alone. To deploy it again there are
+`--reemplazar-arcade`, which also replaces the rules of 2048, and
+`--reemplazar-studio`. The new one starts empty: with `studio`, that means that
+every author loses their names.
 
 After a deployment:
 
 1. Commit `src/lib/stellar/arcade.testnet.json`.
 2. Publish the site. A push to `main` does it, and until then the live hub does
    not know about the new contracts.
-3. Play and verify the first run in the Daily Challenge, and copy the hash of its
-   transaction.
+3. If `arcade` is new, play and verify the first run in the Daily Challenge, and
+   copy the hash of its transaction.
 4. Run `pnpm verify:run <hash>`, which replays it on your computer and compares it
    with what the contract stored.
