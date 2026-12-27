@@ -9,6 +9,16 @@
       "en": "A 2048 board fills with tiles until two 1024s merge into a 2048. Every move is punched into a paper tape, and the tape plays the whole game back on its own."
     }
   },
+  "a-dark-room": {
+    "webm": "/trailers/a-dark-room/trailer.webm",
+    "mp4": "/trailers/a-dark-room/trailer.mp4",
+    "poster": "/trailers/a-dark-room/poster.jpg",
+    "seconds": 13.2,
+    "alt": {
+      "es": "Texto blanco sobre negro. Alguien prende un fuego en un cuarto helado, una aldea crece, un caminante dibuja el mapa de a un signo por paso y una bestia le salta encima.",
+      "en": "White text on black. Someone lights a fire in a freezing room, a village grows, a wanderer draws the map one character at a time and a beast leaps out."
+    }
+  },
   "cuatro-en-linea": {
     "webm": "/trailers/cuatro-en-linea/trailer.webm",
     "mp4": "/trailers/cuatro-en-linea/trailer.mp4",
