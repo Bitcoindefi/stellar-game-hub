@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { GameCard, GameGrid, GameRows } from "@/components/games/GameCard";
-import { HideIfRemoved } from "@/components/games/HideIfRemoved";
 import { Link } from "@/components/i18n/Link";
+import { CommunityList } from "@/components/studio/CommunityList";
 import { StudioOff } from "@/components/studio/StudioOff";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
@@ -39,22 +38,9 @@ export default async function CommunityPage({ params }: PageProps<"/[lang]/comun
           {games.length === 0 ? (
             <p className="mt-9 text-muted">{t.studio.row.empty}</p>
           ) : (
-            <>
-              <div className="mt-6 lg:hidden">
-                <GameRows games={games} />
-              </div>
-              <div className="mt-9 hidden lg:block">
-                <GameGrid>
-                  {games.map((game) => (
-                    <HideIfRemoved key={game.id} id={game.id}>
-                      <li>
-                        <GameCard game={game} />
-                      </li>
-                    </HideIfRemoved>
-                  ))}
-                </GameGrid>
-              </div>
-            </>
+            <div className="mt-6 lg:mt-9">
+              <CommunityList games={games} />
+            </div>
           )}
         </>
       ) : (

@@ -211,6 +211,7 @@ export const studioEn: typeof studioEs = {
   game: {
     from: "From the community",
     signed: "Signed on Stellar",
+    signedBy: (account) => `Signed on Stellar by ${account}`,
     authorAccount: "Author's account",
     players: "Players",
     saves: "Saved in this browser, up to 256 KB. Only this game can see them.",

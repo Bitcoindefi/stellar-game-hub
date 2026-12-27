@@ -1,10 +1,11 @@
 "use client";
 
-import { GameShelf, SectionHeader } from "@/components/games/GameCard";
+import { SectionHeader } from "@/components/games/GameCard";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import type { GameManifest } from "@/lib/games/types";
 import { STUDIO_ON } from "@/lib/stellar/studio";
+import { CommunityList } from "./CommunityList";
 
 /**
  * La fila de la comunidad para la portada. `games` sale de `communityGames()`
@@ -28,13 +29,16 @@ export function CommunityRow({ games }: { games: GameManifest[] }) {
     );
   }
   return (
-    <div>
-      <GameShelf title={t.title} subtitle={t.subtitle} games={games.slice(0, 12)} href="/comunidad" />
+    <section className="mt-9">
+      <SectionHeader title={t.title} subtitle={t.subtitle} href="/comunidad" hrefLabel={t.all} />
+      <div className="lg:mt-5">
+        <CommunityList games={games.slice(0, 6)} />
+      </div>
       <p className="mt-4 text-sm">
         <Link href="/publicar" className="link">
           {t.publish}
         </Link>
       </p>
-    </div>
+    </section>
   );
 }

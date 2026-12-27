@@ -212,6 +212,7 @@ export const studioEs = {
   game: {
     from: "De la comunidad",
     signed: "Firmado en Stellar",
+    signedBy: (account: string) => `Firmado en Stellar por ${account}`,
     authorAccount: "Cuenta del autor",
     players: "Jugadores",
     saves: "Se guardan en este navegador, hasta 256 KB. Sólo las ve este juego.",
