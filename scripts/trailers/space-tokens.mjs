@@ -1,6 +1,6 @@
-/** Space Tokens: de la órbita al suelo y del suelo a la galaxia, sin cortes de cámara. */
+/** Space Tokens: de la órbita al suelo, del suelo a la galaxia y, del otro lado del salto, los corsarios. */
 
-const FIRSTS = ["descended", "lifted", "stowed", "scanned", "delivered", "sold", "climate", "planted", "founded", "harvested"];
+const FIRSTS = ["descended", "lifted", "stowed", "released", "scanned", "delivered", "sold", "climate", "planted", "founded", "harvested"];
 
 /** Rueda del mouse: para adelante baja, para atrás sube. */
 async function wheel(k, notches, beat = 90) {
@@ -41,18 +41,142 @@ async function chase(k, ms) {
   for (const key of "wasd") await keyboard.up(key);
 }
 
+/** Corta la llamada. Quien llama deja un pedido en una tarjeta: se le dice que ahora no, para que no tape el vuelo. */
+async function hangUp(k) {
+  await k.eval(() => window.__st.store.setState({ panel: null }));
+  await k.until(() => document.querySelector(".vj-offer .ghost"), null, 4000).then(
+    () => k.click(".vj-offer .ghost"),
+    () => {},
+  );
+  // El mouse, donde no señale a nadie; y el copiloto, que termine de contar cómo lo tomaron.
+  await k.moveTo(0.95, 0.4);
+  await k.sleep(7000);
+}
+
+/** Dentro de la página: la estrella más cercana, a un salto, con planetas para ver al llegar. */
+function nextStar() {
+  const { actions, store, systems } = window.__st;
+  const { at } = store.getState();
+  const here = systems.find((s) => s.id === at);
+  const away = ({ gpos: [x, z] }) => Math.hypot(x - here.gpos[0], z - here.gpos[1]);
+  return systems.filter((s) => s.id !== at && s.members.length >= 3 && actions.inJumpRange(s.id)).sort((a, b) => away(a) - away(b))[0]?.id;
+}
+
+/** Del suelo al mapa de estrellas sin cortes, y de ahí a otra estrella. */
+async function leap(k, map = 1000, arrival = 900) {
+  await k.sleep(300);
+  await k.key("m");
+  await k.until(() => window.__st.store.getState().view === "galaxy");
+  await k.sleep(map);
+  await k.eval((id) => window.__st.actions.jumpTo(id), await k.eval(nextStar));
+  await k.until(() => window.__st.store.getState().view === "system");
+  await k.sleep(arrival);
+}
+
+/** Dentro de la página: el corsario más cercano, en los ejes de la pantalla. Cerca del borde del sistema, además, para dónde queda el centro. */
+function nearestCorsair() {
+  const { rt, store, systems, viaje } = window.__st;
+  const { yaw } = viaje.live.cam;
+  const { ship } = rt;
+  const onScreen = (x, z, d) => [(x * Math.cos(yaw) - z * Math.sin(yaw)) / d, (-x * Math.sin(yaw) - z * Math.cos(yaw)) / d];
+  const [found] = rt.enemies
+    .filter((e) => e.alive)
+    .map((e) => ({ x: e.x - ship.x, z: e.z - ship.z }))
+    .sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
+  if (!found) return null;
+  const d = Math.hypot(found.x, found.z);
+  const far = Math.hypot(ship.x, ship.z);
+  const { edge } = systems.find((s) => s.id === store.getState().at);
+  return { d, to: onScreen(found.x, found.z, d), home: far > edge * 0.75 ? onScreen(-ship.x, -ship.z, far) : null };
+}
+
+/** Pelea: dispara sin soltar, se acerca al que está lejos y rodea al que está cerca. Con `arms`, va cambiando de arma. */
+async function fight(k, ms, { arms = "", won = () => false } = {}) {
+  const { keyboard } = k.page;
+  await keyboard.down(" ");
+  for (let t = 0; t < ms && !(await k.eval(won)); t += 100) {
+    if (arms && t % 1500 === 0) await k.key(arms[(t / 1500) % arms.length]);
+    const near = await k.eval(nearestCorsair);
+    const [x, y] = !near ? [0, 0] : (near.home ?? (near.d > 60 ? near.to : [near.to[1], -near.to[0]]));
+    const keys = (y > 0.38 ? "w" : y < -0.38 ? "s" : "") + (x > 0.38 ? "d" : x < -0.38 ? "a" : "");
+    for (const key of "wasd") await keyboard[keys.includes(key) ? "down" : "up"](key);
+    await k.sleep(100);
+  }
+  for (const key of [..."wasd", " "]) await keyboard.up(key);
+}
+
+/** Deja una nave enemiga a tiro. `wave` es la oleada: cuántas vienen y cuáles. Con `boss`, viene la nave insignia y la propia llega con todo comprado. */
+async function ambush(k, wave, boss = false) {
+  await k.until(() => window.__st.store.getState().view === "system" && !window.__st.store.getState().transitioning);
+  await k.eval(({ wave, boss }) => {
+    const { actions, rt, store } = window.__st;
+    const { upgrades } = store.getState();
+    const bought = boss ? { laser: 3, plasma: 3, missile: 3, shield: 3 } : { laser: 2, missile: 1, shield: 2 };
+    store.setState({ panel: null, raidsOff: false, upgrades: { ...upgrades, ...bought } });
+    if (boss) rt.director.bossAt = wave;
+    actions.forceWave(wave);
+  }, { wave, boss });
+  await k.until(() => window.__st.store.getState().corsairsHere > 0);
+  for (let t = 0; t < 12_000 && ((await k.eval(nearestCorsair))?.d ?? 999) > 90; t += 100) await k.sleep(100);
+}
+
+/** Vuela al ras hasta encontrar un animal que levantar. */
+async function hunt(k) {
+  await k.hold();
+  await k.sleep(1500);
+  await chase(k, 9000);
+}
+
+/** Atiende al embajador que está llamando. */
+async function answer(k) {
+  await k.eval(() => window.__st.store.setState({ panel: "comms" }));
+  await k.sleep(2500);
+}
+
+const LONG = [
+  {
+    name: "dive",
+    seconds: 7.5,
+    async play(k) {
+      await k.sleep(1000);
+      await wheel(k, 3, 260);
+      await k.press("w", 6000);
+    },
+  },
+  { name: "beam", seconds: 4.2, ready: hunt, play: (k) => k.press(" ", 3000) },
+  { name: "call", seconds: 3, ready: answer },
+  { name: "jump", seconds: 7.4, take: "end", ready: hangUp, play: (k) => leap(k, 1600, 1700) },
+  { name: "fight", seconds: 6, ready: (k) => ambush(k, 6), play: (k) => fight(k, 6000) },
+  {
+    name: "boss",
+    seconds: 7.5,
+    take: "end",
+    ready: (k) => ambush(k, 7, true),
+    async play(k) {
+      await fight(k, 25_000, { arms: "321", won: () => !window.__st.store.getState().bossHere });
+      await k.sleep(1500);
+    },
+  },
+];
+
 export const plan = {
   url: "https://spacetokens.vercel.app/?lang=en&debug",
   alt: {
-    es: "Una nave azul cae desde la órbita a un mundo de montañas y bahías, levanta un animal con un rayo, atiende la llamada de un embajador alienígena y vuelve a subir hasta que el planeta es un punto en un mapa de estrellas.",
-    en: "A blue ship drops from orbit into a world of mountains and bays, lifts an animal with a beam, takes a call from an alien ambassador and climbs again until the planet is a dot on a map of stars.",
+    es: "Una nave azul cae desde la órbita a un mundo de montañas y bahías, levanta un animal con un rayo, atiende la llamada de un embajador alienígena, sube hasta que el planeta es un punto en un mapa de estrellas, salta a otra y pelea contra los corsarios que la esperan.",
+    en: "A blue ship drops from orbit into a world of mountains and bays, lifts an animal with a beam, takes a call from an alien ambassador, climbs until the planet is a dot on a map of stars, jumps to another one and fights the corsairs waiting there.",
   },
-  close: { paper: "#2d1b52", ink: "#fff4d6", accent: "#ff6a45" },
+  close: { paper: "#2d1b52", ink: "#fff4d6", accent: "#ff6a45", seconds: 1.6 },
+  // La misma partida con más aire y con lo que suena: el motor, el rayo, el salto, los disparos y la música del juego.
+  full: {
+    close: { paper: "#2d1b52", ink: "#fff4d6", accent: "#ff6a45", seconds: 2.4 },
+    shots: LONG,
+  },
+  // Sin las ayudas de los primeros minutos: es la partida de alguien que ya sabe volar.
+  before: (k) => k.page.addInitScript(() => localStorage.setItem("spacetokens-cabina", '["fly","out","down","jump"]')),
   async open(k) {
     await k.sleep(5000);
     await k.click(/^Fly$/);
     await k.sleep(12_000);
-    // Sin las ayudas de los primeros minutos: es la partida de alguien que ya sabe volar.
     await k.eval((firsts) => window.__st.store.setState({ lesson: "done", firsts, errandsDone: 1 }), FIRSTS);
     await k.moveTo(0.5, 0.4);
     await k.sleep(1500);
@@ -60,7 +184,7 @@ export const plan = {
   shots: [
     {
       name: "dive",
-      seconds: 4.6,
+      seconds: 3.9,
       async play(k) {
         await k.sleep(500);
         await wheel(k, 3, 160);
@@ -69,42 +193,28 @@ export const plan = {
     },
     {
       name: "beam",
-      seconds: 2.5,
-      async ready(k) {
-        await k.hold();
-        await k.sleep(1500);
-        await chase(k, 9000);
-      },
+      seconds: 2.1,
+      ready: hunt,
       play: (k) => k.press(" ", 2500),
     },
     {
       name: "call",
-      seconds: 2.6,
-      async ready(k) {
-        await k.eval(() => window.__st.store.setState({ panel: "comms" }));
-        await k.sleep(2500);
-      },
+      seconds: 2.1,
+      ready: answer,
     },
     {
-      name: "climb",
-      seconds: 3.6,
-      async ready(k) {
-        await k.eval(() => window.__st.store.setState({ panel: null }));
-        await k.sleep(1500);
-      },
-      async play(k) {
-        await k.sleep(200);
-        await wheel(k, -30, 110);
-      },
+      name: "jump",
+      seconds: 6,
+      take: "end",
+      from: 0.3,
+      ready: hangUp,
+      play: (k) => leap(k),
     },
     {
-      name: "map",
-      seconds: 2.6,
-      async play(k) {
-        await k.key("m");
-        await k.sleep(700);
-        await wheel(k, -8, 150);
-      },
+      name: "fight",
+      seconds: 4.2,
+      ready: (k) => ambush(k, 2),
+      play: (k) => fight(k, 9000),
     },
   ],
 };
