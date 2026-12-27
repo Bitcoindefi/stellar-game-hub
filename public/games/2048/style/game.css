@@ -18,6 +18,7 @@
   --paper: #efdfb8;
   --ink: #14292b;
   --soft: #a9c4bf;
+  --edge-line: #437174;
   --gold: #ffc93c;
 
   color-scheme: dark;
@@ -212,7 +213,7 @@ h1 {
   display: grid;
   grid-template-columns: 1fr 1.6fr;
   align-self: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge-line);
   border-radius: 6px;
 }
 
@@ -453,7 +454,7 @@ dd {
   border-radius: 3px;
   background: var(--tray);
   clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
-  color: #7fa09b;
+  color: #8fb0ab;
   font-size: 15px;
   font-weight: 700;
 }
@@ -483,7 +484,7 @@ dd {
 .speed {
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge-line);
   border-radius: 6px;
   background: var(--tray);
   color: var(--paper);
@@ -658,7 +659,7 @@ dd {
   outline: none;
 }
 
-/* El sello de tinta: todavía no la verificó nadie. */
+/* El sello de tinta del ticket. */
 .stamp {
   position: absolute;
   top: 34px;
@@ -708,6 +709,10 @@ dd {
 .sheet-actions {
   flex-wrap: wrap;
   margin-top: 16px;
+}
+
+.sheet.arriving .sheet-actions {
+  pointer-events: none;
 }
 
 .sheet-actions:empty {

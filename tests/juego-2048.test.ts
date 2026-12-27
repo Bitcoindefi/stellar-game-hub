@@ -189,7 +189,7 @@ describe("el desafío diario", () => {
     expect(app.sent.runs[0]).toMatchObject({ day: DAY, count: 24 });
     app.play(moves.slice(24, 30));
     expect(app.text("#moves")).toBe("24");
-    expect(app.text("#sheet-stamp")).toBe("Sin verificar");
+    expect(app.text("#sheet-stamp")).toBe("Para verificar");
   });
 
   it("no tiene deshacer, y R no la reinicia", () => {

@@ -193,6 +193,11 @@ vez con el original, o el script corta. Una receta nueva no se anota en ningún
 lado: el script lee la carpeta. Lo que comparten está en
 [`common.py`](ports/web-imports/common.py).
 
+2048 es el que más cambió: el clásico sigue con las reglas originales, y la
+pantalla, el Desafío diario y la repetición son archivos del hub que viven en
+[`ports/web-imports/extra/2048/`](ports/web-imports/extra/2048). Se editan ahí
+y se rehace el build; un test avisa si alguien los tocó en `public/`.
+
 Todos cargan primero [`/sdk/hosted-shim.js`](public/sdk/hosted-shim.js). Sin
 origen de juegos separado el iframe corre con origen opaco, y ahí
 `localStorage`, las cookies, los `Worker` y los pedidos de jQuery fallan: el
@@ -379,6 +384,18 @@ StellarHub.submit(120);              // guarda el récord sin terminar la partid
 StellarHub.achievement("score-500"); // id declarado en el manifiesto
 ```
 
+Un juego con partidas verificadas ([`docs/verified-runs.md`](docs/verified-runs.md))
+recibe además `daily` y `replay` en `onInit` (cada uno, o null) y manda la
+partida entera al terminar. Hoy lo usa 2048:
+
+```js
+StellarHub.onInit(({ daily, replay }) => {
+  // daily: { day, seed, closesAt }, el tablero de hoy de este jugador
+  // replay: { seed, moves, count, player }, una partida para volver a ver
+});
+StellarHub.submitRun({ day, moves, count, score }); // moves: los bytes, o su base64url
+```
+
 Si el juego se abre fuera del hub, todas las llamadas son no-ops: el mismo
 build sirve suelto o embebido. Los logros que no estén en el manifiesto se
 ignoran. Con `sdk: true` en el manifiesto, el launcher muestra el puntaje y el
@@ -397,6 +414,7 @@ cargar un script de otro dominio puede hablar el protocolo directo
 | `{ type: "sgh:gameover", score }` | Fin de partida: guarda el récord. |
 | `{ type: "sgh:record", score }` | Guarda el récord sin terminar (juegos sin "game over"). |
 | `{ type: "sgh:achievement", id }` | Un logro declarado en el manifiesto. |
+| `{ type: "sgh:run", day, moves, count, score }` | La partida del día terminada, para verificarla (ver `docs/verified-runs.md`). |
 
 Así están conectados los tres juegos propios: Space Tokens (`src/hub.ts`),
 Human vs Bots (`demo/human-vs-bots/hub-bridge.js`) y Katsociety (`js/hub.js`),

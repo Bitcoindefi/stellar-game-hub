@@ -252,7 +252,7 @@
       const result = this.official
         ? {
             title: { over: t.endOver, stopped: t.endStopped, limit: t.endLimit }[run.end],
-            stamp: t.unverified,
+            stamp: t.toVerify,
             lead: t.verifyLead,
             body: t.verifyNext,
           }

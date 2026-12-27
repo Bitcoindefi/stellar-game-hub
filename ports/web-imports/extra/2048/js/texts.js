@@ -63,10 +63,11 @@
     endStopped: "Te plantaste",
     endLimit: "Llegaste a 8.000 jugadas",
     facts: (moves, tile) => `${moves} ${moves === "1" ? "jugada" : "jugadas"}, ficha más alta ${tile}`,
-    unverified: "Sin verificar",
+    // El hub no le avisa al juego si la partida se verificó: nada de esto puede quedar falso después.
+    toVerify: "Para verificar",
     practiceStamp: "Práctica",
-    verifyLead: "Falta un paso: tu firma.",
-    verifyNext: "Firmala en el hub y un contrato en Stellar vuelve a jugar esta cinta entera para confirmar el puntaje.",
+    verifyLead: "Firmala en el hub.",
+    verifyNext: "Con tu firma, un contrato en Stellar vuelve a jugar esta cinta entera y confirma el puntaje.",
     watch: "Ver la repetición",
     sameBoard: "Jugarlo de nuevo",
 
@@ -147,10 +148,10 @@
     endStopped: "You stopped",
     endLimit: "You reached 8,000 moves",
     facts: (moves, tile) => `${moves} ${moves === "1" ? "move" : "moves"}, highest tile ${tile}`,
-    unverified: "Not verified",
+    toVerify: "To verify",
     practiceStamp: "Practice",
-    verifyLead: "One step left: your signature.",
-    verifyNext: "Sign it in the hub and a contract on Stellar plays this whole tape again to confirm the score.",
+    verifyLead: "Sign it in the hub.",
+    verifyNext: "With your signature, a contract on Stellar plays this whole tape again and confirms the score.",
     watch: "Watch the replay",
     sameBoard: "Play it again",
 

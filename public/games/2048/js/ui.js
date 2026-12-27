@@ -15,6 +15,9 @@
 
   const STRIP_ON_TICKET = { on: "#17393c", off: "#17393c" };
 
+  /** Recién abierta, la hoja no toma toques: un doble toque en la anterior no aprieta un botón de ésta. */
+  const SETTLE_MS = 350;
+
   /** Pone los textos del idioma elegido en lo que ya está en la página. */
   function translate() {
     document.documentElement.lang = window.SGHTexts.lang;
@@ -41,6 +44,7 @@
       this.score = byId("score");
       this.sheet = byId("sheet");
       this.sheetTimer = 0;
+      this.arriving = 0;
       this.escape = null;
       this.shownMoves = [];
       translate();
@@ -152,6 +156,8 @@
         this.shownMoves = moves;
         this.sheet.classList.toggle("result", score !== null);
         this.sheet.hidden = false;
+        this.sheet.classList.add("arriving");
+        this.arriving = window.setTimeout(() => this.sheet.classList.remove("arriving"), SETTLE_MS);
         this.drawSheetStrip();
         this.announce([title, score === null ? "" : format(score), facts, lead, body].filter(Boolean).join(". "));
         // El foco va al título y no a un botón: quien venía jugando rápido no aprieta nada sin querer.
@@ -163,6 +169,7 @@
 
     closeSheet() {
       window.clearTimeout(this.sheetTimer);
+      window.clearTimeout(this.arriving);
       this.sheetTimer = 0;
       this.escape = null;
       this.sheet.hidden = true;

@@ -60,6 +60,8 @@
     });
     for (const type of ["pointerup", "pointercancel"]) {
       document.addEventListener(type, () => {
+        // Con el dedo, el navegador recién habilita el sonido al levantarlo.
+        handlers.gesture();
         start = null;
       });
     }

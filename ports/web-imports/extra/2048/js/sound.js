@@ -17,10 +17,10 @@
       this.noise = null;
     }
 
-    /** Se llama desde un gesto (toque o tecla): antes el navegador no deja sonar. */
+    /** Se llama en cada toque o tecla. Hasta que el navegador lo cuenta como un gesto, no crea nada. */
     unlock() {
       const Context = window.AudioContext || window.webkitAudioContext;
-      if (!this.enabled || !Context) return;
+      if (!this.enabled || !Context || window.navigator.userActivation?.hasBeenActive === false) return;
       if (!this.context) {
         this.context = new Context();
         const buffer = this.context.createBuffer(1, this.context.sampleRate * 0.12, this.context.sampleRate);
