@@ -95,7 +95,7 @@ class Camera {
   async advance(ms) {
     const { film } = this;
     for (let left = Math.round(ms); left > 0; ) {
-      const next = film ? film.due - film.at : 100;
+      const next = film ? film.due - film.at : 250;
       const step = Math.min(left, next);
       await this.page.clock.runFor(step);
       await this.page.evaluate(moveAnimations, { ms: step, first: false });
@@ -152,10 +152,22 @@ function hands(page, camera, size) {
         if (camera.held) await wait(5);
       }
     },
-    /** Toca un botón, un link o un texto por su nombre. */
+    /**
+     * Toca lo que diga `name`, o lo que elija si es un selector de CSS. Busca y
+     * toca a mano: con el reloj frenado, las esperas de Playwright no terminan.
+     */
     async click(name, timeout = 15_000) {
-      const target = page.getByRole("button", { name }).or(page.getByRole("link", { name })).or(page.getByText(name)).first();
-      await target.click({ timeout });
+      const target = typeof name === "string" ? page.locator(name) : page.getByRole("button", { name }).or(page.getByRole("link", { name })).or(page.getByText(name));
+      for (const end = Date.now() + timeout; Date.now() < end; await k.sleep(50)) {
+        for (const handle of await target.elementHandles()) {
+          if (!(await handle.isVisible())) continue;
+          await handle.evaluate((el) => el.scrollIntoViewIfNeeded());
+          const box = await handle.boundingBox();
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+          return;
+        }
+      }
+      throw new Error(`No hay nada que diga ${name}`);
     },
     /** Toca un punto, en fracciones de la pantalla. */
     clickAt: (x, y, options) => page.mouse.click(size.width * x, size.height * y, options),
@@ -272,9 +284,6 @@ try {
     console.log(`  ${shot.name}: ${(count / FPS).toFixed(1)} s de video en ${((Date.now() - from) / 1000).toFixed(0)} s`);
   }
   await game?.context.close();
-  // Lo que el montaje necesita del plan, sin las funciones.
-  const shots = plan.shots.map(({ name, seconds, crop = null, take = "start", from = 0 }) => ({ name, seconds, crop, take, from }));
-  await writeFile(path.join(job.out, "cut.json"), JSON.stringify({ shots, close: plan.close?.seconds ?? 1.8 }));
 } finally {
   await browser.close();
 }

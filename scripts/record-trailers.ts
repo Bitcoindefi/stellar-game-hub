@@ -29,7 +29,7 @@ import { parseArgs } from "node:util";
 import { games } from "../src/lib/games/catalog";
 import type { Trailer } from "../src/lib/games/trailers";
 import type { GameManifest } from "../src/lib/games/types";
-import { assemble, encode, readCut, writeJson } from "./trailers/montage";
+import { assemble, encode, writeJson, type Plan } from "./trailers/montage";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PLANS = path.join(ROOT, "scripts", "trailers");
@@ -89,7 +89,7 @@ type Target = { id: string; title: string; cover: GameManifest["cover"]; entry: 
 /** Un juego sin planos: se abre, se juega un poco a ciegas y sale un borrador para mirar. */
 const DRAFT = {
   shots: [
-    { name: "opening", seconds: 4, ready: undefined, steps: [{ wait: 4000 }] },
+    { name: "opening", seconds: 4, steps: [{ wait: 4000 }] },
     { name: "play", seconds: 5, steps: [{ click: "^(play|start|jugar|empezar)" }, { wait: 1500 }, { press: "Enter" }, { hold: ["ArrowRight", 1200] }, { press: "Space" }, { hold: ["ArrowUp", 900] }] },
     { name: "more", seconds: 4, steps: [{ clickAt: [0.5, 0.5] }, { hold: ["ArrowLeft", 900] }, { press: "Space" }, { clickAt: [0.4, 0.6] }, { wait: 800 }] },
   ],
@@ -142,13 +142,14 @@ async function main() {
       }
       if (values.take) continue;
 
-      const seconds = await assemble(FFMPEG, dir, await readCut(dir));
+      const plan = hasPlan ? ((await import(pathToFileURL(planFile).href)) as { plan: Plan & { alt: Trailer["alt"] } }).plan : null;
+      const seconds = await assemble(FFMPEG, dir, plan ?? DRAFT);
       if (values.preview) {
         console.log(`  ${seconds.toFixed(1)} s. Tira de cuadros: ${path.join(dir, "sheet.jpg")}`);
         continue;
       }
       await encode(FFMPEG, dir, seconds);
-      if (!hasPlan) {
+      if (!plan) {
         console.log(`  borrador de ${seconds.toFixed(1)} s en ${dir}`);
         continue;
       }
@@ -156,7 +157,6 @@ async function main() {
       await mkdir(out, { recursive: true });
       // Escritos de nuevo y no copiados: desde un disco de Windows, copiar trae permisos de ejecución.
       for (const file of ["trailer.webm", "trailer.mp4", "poster.jpg"]) await writeFile(path.join(out, file), await readFile(path.join(dir, file)), { mode: 0o644 });
-      const { plan } = (await import(pathToFileURL(planFile).href)) as { plan: { alt: Trailer["alt"] } };
       const manifest = JSON.parse(await readFile(MANIFEST, "utf8")) as Record<string, Trailer>;
       const url = (file: string) => `/trailers/${id}/${file}`;
       manifest[id] = { webm: url("trailer.webm"), mp4: url("trailer.mp4"), poster: url("poster.jpg"), seconds: Math.round(seconds * 10) / 10, alt: plan.alt };
