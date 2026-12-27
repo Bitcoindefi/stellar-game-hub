@@ -121,6 +121,9 @@ daily: { day: number; seed: string; closesAt: number } | null
 // seed: board seed of this player, 64 hexadecimal characters
 // closesAt: end of the day, in milliseconds since 1970
 
+// If it was null, the hub may send one more sgh:init as soon as it has the
+// board. Any other repeated sgh:init is ignored.
+
 // Hub to game, inside sgh:init, when the player opened a replay.
 replay: { seed: string; moves: string; count: number; player: string } | null
 

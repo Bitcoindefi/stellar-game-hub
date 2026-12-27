@@ -2,7 +2,8 @@
   "2048": {
     "wide": [
       "/screens/2048/wide-1.jpg",
-      "/screens/2048/wide-2.jpg"
+      "/screens/2048/wide-2.jpg",
+      "/screens/2048/wide-3.jpg"
     ],
     "tall": "/screens/2048/tall.jpg"
   },

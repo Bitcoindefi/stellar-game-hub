@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -1,6 +1,7 @@
+@@ -1,10 +1,11 @@
  <!DOCTYPE html>
  <html>
  <head>
@@ -8,16 +8,178 @@
    <meta charset="utf-8">
    <title>2048</title>
  
-@@ -77,11 +78,7 @@
-     </p>
-     <hr>
-     <p>
+-  <link href="style/main.css" rel="stylesheet" type="text/css">
++  <link href="style/game.css" rel="stylesheet" type="text/css">
+   <link rel="shortcut icon" href="favicon.ico">
+   <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
+   <link rel="apple-touch-startup-image" href="meta/apple-touch-startup-image-640x1096.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)"> <!-- iPhone 5+ -->
+@@ -14,86 +15,101 @@
+ 
+   <meta name="HandheldFriendly" content="True">
+   <meta name="MobileOptimized" content="320">
+-  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
+ </head>
+ <body>
+-  <div class="container">
+-    <div class="heading">
+-      <h1 class="title">2048</h1>
+-      <div class="scores-container">
+-        <div class="score-container">0</div>
+-        <div class="best-container">0</div>
+-      </div>
++  <div class="app" id="app" data-mode="classic">
++    <header class="brand">
++      <h1>2048</h1>
++      <p>
++        <span data-text="byline">de</span>
++        <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noopener">Gabriele Cirulli</a>
++        <a href="LICENSE.txt" target="_blank" rel="noopener" data-text="license">Licencia MIT</a>
++      </p>
++    </header>
++
++    <div class="modes" id="modes" role="group" data-label="modes">
++      <button type="button" data-mode="classic" data-text="classic" aria-pressed="true">Clásico</button>
++      <button type="button" data-mode="daily" data-text="daily" aria-pressed="false">Desafío diario</button>
+     </div>
+ 
+-    <div class="above-game">
+-      <p class="game-intro">Join the numbers and get to the <strong>2048 tile!</strong></p>
+-      <a class="restart-button">New Game</a>
++    <dl class="scores">
++      <div>
++        <dt data-text="score">Puntaje</dt>
++        <dd id="score">0</dd>
++      </div>
++      <div>
++        <dt id="best-label">Récord</dt>
++        <dd id="best">0</dd>
++      </div>
++      <div id="moves-box" hidden>
++        <dt data-text="moves">Jugadas</dt>
++        <dd id="moves">0</dd>
++      </div>
++    </dl>
++
++    <p class="note" id="note"></p>
++
++    <main class="stage">
++      <div class="board" id="board" role="img">
++        <div class="slots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
++        <div class="tiles"></div>
++        <div class="chads"></div>
++      </div>
++      <section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-title" hidden>
++        <div class="ticket">
++          <p class="stamp" id="sheet-stamp"></p>
++          <h2 id="sheet-title" tabindex="-1"></h2>
++          <p class="sheet-score" id="sheet-score"></p>
++          <p class="sheet-facts" id="sheet-facts"></p>
++          <canvas class="strip" id="sheet-strip" aria-hidden="true"></canvas>
++          <p class="sheet-body"><strong id="sheet-lead"></strong> <span id="sheet-body"></span></p>
++          <div class="sheet-actions" id="sheet-actions"></div>
++        </div>
++      </section>
++    </main>
++
++    <canvas class="tape" id="tape" role="img" data-label="tape"></canvas>
++
++    <div class="goals" id="goals" role="img">
++      <span data-exponent="9">512</span>
++      <span data-exponent="10">1024</span>
++      <span data-exponent="11">2048</span>
++      <span data-exponent="12">4096</span>
++      <span data-exponent="13">8192</span>
+     </div>
+ 
+-    <div class="game-container">
+-      <div class="game-message">
+-        <p></p>
+-        <div class="lower">
+-	        <a class="keep-playing-button">Keep going</a>
+-          <a class="retry-button">Try again</a>
++    <div class="controls">
++      <div class="player" id="player">
++        <button type="button" class="icon" id="player-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-paused" d="M7 4l13 8-13 8z"/><path class="when-playing" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
++        <div class="progress">
++          <canvas class="strip" id="player-strip" aria-hidden="true"></canvas>
++          <input type="range" id="player-seek" min="0" max="1" value="0" step="1" data-label="replayProgress">
+         </div>
++        <button type="button" class="speed" id="player-speed"></button>
+       </div>
++      <div class="actions" id="actions"></div>
++      <button type="button" class="icon" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="when-on" d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="when-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
++    </div>
++  </div>
++  <p class="sr-only" id="announce" aria-live="polite"></p>
+ 
+-      <div class="grid-container">
+-        <div class="grid-row">
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-        </div>
+-        <div class="grid-row">
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-        </div>
+-        <div class="grid-row">
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-        </div>
+-        <div class="grid-row">
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-          <div class="grid-cell"></div>
+-        </div>
+-      </div>
+-
+-      <div class="tile-container">
+-
+-      </div>
+-    </div>
+-
+-    <p class="game-explanation">
+-      <strong class="important">How to play:</strong> Use your <strong>arrow keys</strong> to move the tiles. When two tiles with the same number touch, they <strong>merge into one!</strong>
+-    </p>
+-    <hr>
+-    <p>
 -    <strong class="important">Note:</strong> This site is the official version of 2048. You can play it on your phone via <a href="http://git.io/2048">http://git.io/2048.</a> All other apps or sites are derivatives or fakes, and should be used with caution.
 -    </p>
 -    <hr>
 -    <p>
 -    Created by <a href="http://gabrielecirulli.com" target="_blank">Gabriele Cirulli.</a> Based on <a href="https://itunes.apple.com/us/app/1024!/id823499224" target="_blank">1024 by Veewo Studio</a> and conceptually similar to <a href="http://asherv.com/threes/" target="_blank">Threes by Asher Vollmer.</a>
-+    Created by <a href="http://gabrielecirulli.com" target="_blank">Gabriele Cirulli.</a> Based on 1024 by Veewo Studio and conceptually similar to <a href="http://asherv.com/threes/" target="_blank">Threes by Asher Vollmer.</a>
-     </p>
-   </div>
- 
+-    </p>
+-  </div>
+-
+-  <script src="js/bind_polyfill.js"></script>
+-  <script src="js/classlist_polyfill.js"></script>
+-  <script src="js/animframe_polyfill.js"></script>
+-  <script src="js/keyboard_input_manager.js"></script>
+-  <script src="js/html_actuator.js"></script>
++  <script src="/sdk/hub-sdk.js"></script>
++  <script src="js/engine-2048.js"></script>
+   <script src="js/grid.js"></script>
+   <script src="js/tile.js"></script>
+   <script src="js/local_storage_manager.js"></script>
+   <script src="js/game_manager.js"></script>
+-  <script src="js/application.js"></script>
++  <script src="js/texts.js"></script>
++  <script src="js/run.js"></script>
++  <script src="js/board.js"></script>
++  <script src="js/tape.js"></script>
++  <script src="js/sound.js"></script>
++  <script src="js/input.js"></script>
++  <script src="js/ui.js"></script>
++  <script src="js/classic.js"></script>
++  <script src="js/daily.js"></script>
++  <script src="js/replay.js"></script>
++  <script src="js/main.js"></script>
+ </body>
+ </html>

@@ -13,11 +13,17 @@ Cómo se rehace:
 
 Cambios del hub:
   - Carga /sdk/hosted-shim.js primero: storage en memoria si el iframe corre con origen opaco, un espacio de storage propio para cada juego, pedidos y workers, y los links a otros sitios se abren en una pestaña nueva del hub.
-  - Saca el aviso "This site is the official version of 2048": esta copia no es la oficial.
-  - El crédito a "1024 by Veewo Studio" queda como texto, sin el link a la App Store.
+  - El modo clásico usa sin cambios el código original de reglas, grilla y guardado (js/game_manager.js, js/grid.js, js/tile.js y js/local_storage_manager.js), con las mismas claves de récord y partida guardada.
+  - La pantalla es nueva (index.html, style/game.css, js/board.js, js/input.js y js/ui.js): reemplaza a html_actuator.js, keyboard_input_manager.js, application.js y main.css, y a los polyfills para navegadores viejos. Entra entera sin desplazar la página, en español e inglés (?lang=es|en).
+  - Suma el Desafío diario y la repetición de partidas (js/daily.js, js/replay.js, js/run.js y js/tape.js). Usan js/engine-2048.js, copia exacta de src/lib/replay/engine-2048.js del hub.
+  - Suma el SDK del hub (/sdk/hub-sdk.js): recibe el nombre y la dirección pública del jugador, el tablero del día y la partida para repetir, y manda puntaje, récord, logros y la partida del día terminada. La dirección sólo se usa para saber si la persona entró con su cuenta.
+  - Suma sonidos hechos con Web Audio (js/sound.js), sin archivos. No suena nada antes del primer toque o tecla y se pueden apagar.
+  - Saca el aviso "This site is the official version of 2048" (esta copia no es la oficial) y el link a la App Store. El crédito a Gabriele Cirulli y su licencia quedan a la vista, arriba.
   - Suma style/fonts/LICENSE-Apache-2.0.txt, la licencia de la fuente Clear Sans.
 
 El diff exacto está en hub-changes.patch, junto a este archivo.
 
 Notas:
   - La fuente Clear Sans (style/fonts) es de Intel, con licencia Apache-2.0 (texto en style/fonts/LICENSE-Apache-2.0.txt).
+  - Los archivos propios del hub salen de ports/web-imports/extra/2048/ en su repositorio y son MIT, como el resto del hub.
+  - 2048 está basado en 1024 de Veewo Studio y es parecido a Threes, de Asher Vollmer: lo dice el original.
