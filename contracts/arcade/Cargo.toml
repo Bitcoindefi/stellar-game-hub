@@ -1,0 +1,22 @@
+[package]
+name = "arcade"
+description = "Daily tables of verified runs, for any game with a rules contract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# Only cdylib: with rlib next to it, cargo gives up link time optimization and
+# the wasm grows.
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+verified-run = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
