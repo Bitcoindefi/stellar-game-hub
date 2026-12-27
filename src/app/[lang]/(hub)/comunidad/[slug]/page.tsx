@@ -28,6 +28,9 @@ export async function generateStaticParams() {
   return games.length > 0 ? games.map((g) => ({ slug: g.community!.slug })) : [{ slug: "_" }];
 }
 
+/** Uno recién aprobado no estaba en el último build: la primera visita espera a que se arme su página. */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/comunidad/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   const base = isLocale(lang) ? await communityGame(slug) : null;
