@@ -73,8 +73,8 @@
       gain.animate(
         [
           { transform: "translateY(0)", opacity: 1 },
-          { transform: "translateY(-55%)", opacity: 1, offset: 0.6 },
-          { transform: "translateY(-80%)", opacity: 0 },
+          { transform: "translateY(-25%)", opacity: 1, offset: 0.6 },
+          { transform: "translateY(-45%)", opacity: 0 },
         ],
         { duration: 650, easing: "ease-out" },
       ).onfinish = () => gain.remove();

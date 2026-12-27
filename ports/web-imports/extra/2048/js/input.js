@@ -36,6 +36,8 @@
         event.preventDefault();
         if (event.repeat && event.timeStamp - lastKeyMove < REPEAT_MS) return;
         lastKeyMove = event.timeStamp;
+        // Al volver a jugar, el marco del foco no queda sobre el último botón. Tab sigue desde ahí.
+        if (event.target instanceof window.HTMLButtonElement) event.target.blur();
         handlers.move(KEYS[key]);
       } else if (key === "r" && !event.repeat) handlers.restart();
       else if (key === "escape") handlers.escape();

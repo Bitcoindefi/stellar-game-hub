@@ -280,12 +280,17 @@ dd {
   color: var(--gold);
 }
 
+.scores #score {
+  width: fit-content;
+}
+
+/* Lo que sumó la última fusión: al lado del puntaje, para no taparlo. */
 .gain {
   position: absolute;
-  bottom: 60%;
-  left: 0;
+  bottom: 0;
+  left: calc(100% + 8px);
   color: var(--paper);
-  font-size: 0.7em;
+  font-size: max(0.5em, 15px);
   pointer-events: none;
 }
 
@@ -631,7 +636,11 @@ dd {
   bottom: 0;
   left: 0;
   width: 100%;
+  /* Un borde del color de la bandeja: el ticket y las fichas claras no se confunden. */
+  padding-top: 10px;
   overflow: hidden;
+  border-top-right-radius: 8px;
+  background: var(--tray);
 }
 
 .ticket {
@@ -780,13 +789,14 @@ dd {
     flex-wrap: wrap;
   }
 
-  /* Más angosto que el tablero: así el panel del hub, a la derecha, no lo tapa. */
+  /* Más angosto que el tablero: el panel del hub se abre a la derecha y no lo tapa. */
   .sheet {
-    max-width: 500px;
+    max-width: 510px;
+    padding-right: 10px;
   }
 
   .ticket {
-    max-height: calc(100dvh - var(--edge) * 2);
+    max-height: calc(100dvh - var(--edge) * 2 - 10px);
     padding: 36px 30px 30px;
   }
 

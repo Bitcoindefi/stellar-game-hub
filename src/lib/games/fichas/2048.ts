@@ -77,7 +77,9 @@ export const capture: CaptureSettings = {
     ...moves(900),
     { wait: 1500 },
     { click: /^Ver la repetición$/ },
-    { wait: 12_000 },
+    { wait: 14_000 },
+    { click: /^Pausar$/ },
+    { wait: 500 },
     { shot: true },
   ],
 };
