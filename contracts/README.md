@@ -186,7 +186,7 @@ For the first case, with 1,000 moves on testnet, that is 0.0111 XLM for the run,
 0.0096 for the profile, 0.0055 for the table and 0.0014 for everything else,
 instructions included.
 
-Not in that table, because players do not pay it:
+Not in that table:
 
 - Opening a day costs 0.005 XLM.
 - Keeping the contracts alive costs 0.12 XLM a day: 0.08 for `arcade` and 0.04 for
