@@ -1,6 +1,6 @@
 import { CSP_REPORT_GROUP, CSP_REPORT_PATH } from "./csp-report";
 import { games } from "./games/catalog";
-import { frameSources, ORIGINS, SANDBOX, type OriginConfig } from "./games/frame-policy";
+import { cameraSources, frameSources, ORIGINS, SANDBOX, type OriginConfig } from "./games/frame-policy";
 import { escapeRegex } from "./routing";
 import { passkeyConfig, stellar } from "./stellar/config";
 
@@ -37,18 +37,27 @@ export type CspOptions = {
  * el hub: si algún día se suma el módulo de Ledger o Trezor del Stellar
  * Wallets Kit (usa WebUSB), hay que cambiarlos a usb=(self) y hid=(self), o
  * el login con wallet de hardware falla sin avisar.
+ *
+ * La cámara pasa sólo a los juegos de otro sitio que la piden en su ficha
+ * (`cameraSources`). `self` va porque el navegador no deja delegar un permiso
+ * que la página no tiene; el hub no la usa, y ningún otro marco la recibe
+ * porque su atributo `allow` no la nombra.
  */
-export const PERMISSIONS_POLICY = [
-  "camera=()",
-  "microphone=()",
-  "geolocation=()",
-  "display-capture=()",
-  "usb=()",
-  "serial=()",
-  "hid=()",
-  "midi=()",
-  "browsing-topics=()",
-].join(", ");
+export function permissionsPolicy(cameraOrigins: readonly string[]): string {
+  return [
+    `camera=(${cameraOrigins.length > 0 ? ["self", ...cameraOrigins.map((o) => `"${o}"`)].join(" ") : ""})`,
+    "microphone=()",
+    "geolocation=()",
+    "display-capture=()",
+    "usb=()",
+    "serial=()",
+    "hid=()",
+    "midi=()",
+    "browsing-topics=()",
+  ].join(", ");
+}
+
+export const PERMISSIONS_POLICY = permissionsPolicy(cameraSources(games));
 
 function origin(url: string | undefined): string | null {
   if (!url) return null;

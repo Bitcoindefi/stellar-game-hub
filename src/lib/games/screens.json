@@ -142,6 +142,13 @@
     ],
     "tall": "/screens/loot-survivor/tall.jpg"
   },
+  "martiall": {
+    "wide": [
+      "/screens/martiall/wide-1.jpg",
+      "/screens/martiall/wide-2.jpg"
+    ],
+    "tall": "/screens/martiall/tall.jpg"
+  },
   "neverball": {
     "wide": [
       "/screens/neverball/wide-1.jpg",

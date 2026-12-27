@@ -14,7 +14,7 @@ import { games, getGame, relatedGames } from "@/lib/games/catalog";
 import { gistOf } from "@/lib/games/gist";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { isOtherChain, isStellarWeb3, needsAgeGate } from "@/lib/games/labels";
-import { hostedSaves as hostedSavesOf } from "@/lib/games/frame-policy";
+import { hostedSaves as hostedSavesOf, usesCamera } from "@/lib/games/frame-policy";
 import { galleryImages, primaryImage } from "@/lib/games/screens";
 import { isExternal, type GameManifest } from "@/lib/games/types";
 import { getDictionary, type Dictionary } from "@/lib/i18n";
@@ -178,6 +178,15 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
                   </ul>
                 </div>
               )}
+            </section>
+          )}
+
+          {usesCamera(game) && (
+            <section aria-labelledby="camara" className="infobox mb-6 px-5 py-4">
+              <h2 id="camara" className="heading text-lg">
+                {t.game.camera}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted">{t.game.cameraText}</p>
             </section>
           )}
 

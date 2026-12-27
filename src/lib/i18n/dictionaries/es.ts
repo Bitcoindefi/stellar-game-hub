@@ -312,6 +312,8 @@ export const es = {
     paymentsText: "Cobra en cripto dentro del juego.",
     onchain: "En la cadena",
     onchainText: "Guarda resultados o pruebas en la cadena. Si lo firmás con tu wallet, la red puede cobrarte una comisión.",
+    camera: "Usa la cámara",
+    cameraText: "Te la pide recién cuando la activás adentro del juego. El hub no la ve, y ningún otro juego puede usarla.",
     realMoney: "Dinero real",
     realMoneyText: (randomRewards: boolean): string =>
       randomRewards ? "Tiene compras con dinero real y premios al azar." : "Tiene compras con dinero real fuera de la cadena.",

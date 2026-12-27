@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
 import { games } from "@/lib/games/catalog";
 import { SANDBOX, type OriginConfig } from "@/lib/games/frame-policy";
-import { BASE_HEADERS, gamesCsp, gamesSandboxRules, hubCsp, PERMISSIONS_POLICY, securityHeaderRules } from "@/lib/security-headers";
+import { BASE_HEADERS, gamesCsp, gamesSandboxRules, hubCsp, PERMISSIONS_POLICY, permissionsPolicy, securityHeaderRules } from "@/lib/security-headers";
 
 /** "a b; c d" -> { a: ["b"], c: ["d"] } */
 function parse(csp: string): Record<string, string[]> {
@@ -24,7 +24,10 @@ describe("headers de seguridad", () => {
   });
 
   it("Permissions-Policy apaga lo que nadie usa y no le quita a los juegos lo que pueden pedir", () => {
-    for (const off of ["camera=()", "microphone=()", "geolocation=()"]) expect(PERMISSIONS_POLICY).toContain(off);
+    for (const off of ["microphone=()", "geolocation=()"]) expect(PERMISSIONS_POLICY).toContain(off);
+    // La cámara, a Martiall y a nadie más. Sin juegos que la pidan, apagada del todo.
+    expect(PERMISSIONS_POLICY).toContain('camera=(self "https://martiall.vercel.app"),');
+    expect(permissionsPolicy([])).toContain("camera=(),");
     for (const kept of [
       "fullscreen",
       "autoplay",

@@ -14,6 +14,10 @@ const GIST: Record<string, Record<Locale, [string, string, string]>> = {
     es: ["Bajás del mapa de la galaxia a volar al ras del suelo, sin cortes.", "Levantás animales y plantas con un rayo, y los entregás en los pueblos.", "Los planetas son los de la NASA. Los vecinos, no."],
     en: ["Dive from the galaxy map to skimming the ground, without a cut.", "Lift animals and plants with a beam, and deliver them to the villages.", "The planets are NASA's. The neighbours aren't."],
   },
+  martiall: {
+    es: ["Te parás a dos metros de la cámara.", "Tirás el golpe cuando su dibujo entra en el círculo.", "Cuando ataca el otro, te cubrís o esquivás."],
+    en: ["Stand two metres from the camera.", "Throw each move when its picture reaches the circle.", "When the other one attacks, cover up or dodge."],
+  },
   "2048": {
     es: ["Deslizás el tablero entero para un lado.", "Dos fichas iguales se hacen una, que vale el doble.", "Cuando no entra una más, se terminó."],
     en: ["Slide the whole board to one side.", "Two matching tiles become one, worth double.", "When not one more fits, it's over."],

@@ -306,6 +306,8 @@ export const en: Dictionary = {
     paymentsText: "It charges crypto inside the game.",
     onchain: "On-chain",
     onchainText: "It stores results or proofs on the chain. If you sign with your wallet, the network may charge you a fee.",
+    camera: "It uses your camera",
+    cameraText: "It only asks once you turn it on inside the game. The hub never sees it, and no other game can use it.",
     realMoney: "Real money",
     realMoneyText: (randomRewards) =>
       randomRewards ? "It has real-money purchases and random prizes." : "It has real-money purchases outside the chain.",

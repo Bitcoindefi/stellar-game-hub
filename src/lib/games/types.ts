@@ -132,9 +132,10 @@ export type OpenSourceInfo = {
 
 /**
  * Permisos del navegador que un juego puede pedir además de los de base
- * (pantalla completa, autoplay y gamepad). Ver frame-policy.ts.
+ * (pantalla completa, autoplay y gamepad). Ver frame-policy.ts. La cámara es
+ * sólo para juegos que corren desde su propio sitio, y la ficha lo avisa.
  */
-export type FramePermission = "accelerometer" | "gyroscope" | "screen-wake-lock" | "xr-spatial-tracking" | "clipboard-write";
+export type FramePermission = "camera" | "accelerometer" | "gyroscope" | "screen-wake-lock" | "xr-spatial-tracking" | "clipboard-write";
 
 /**
  * Compras con dinero real fuera de la cadena (tarjeta, MercadoPago): monedas,

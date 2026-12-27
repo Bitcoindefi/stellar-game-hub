@@ -100,6 +100,7 @@ const WALLET_ALLOW = ["clipboard-write", "publickey-credentials-get", "publickey
 
 /** Permisos que un manifiesto puede pedir además de los de base. */
 export const FRAME_PERMISSIONS: readonly FramePermission[] = [
+  "camera",
   "accelerometer",
   "gyroscope",
   "screen-wake-lock",
@@ -325,7 +326,7 @@ export function framePolicy(game: GameManifest, hubOrigin: string | null, config
   };
   if (profile === "external") add(EXTERNAL_ALLOW);
   if (usesStellarWallet(game)) add(WALLET_ALLOW);
-  add(FRAME_PERMISSIONS.filter((p) => game.permissions?.includes(p)));
+  add(FRAME_PERMISSIONS.filter((p) => game.permissions?.includes(p) && (p !== "camera" || profile === "external")));
 
   const messageOrigins: string[] = [];
   if (profile === "hosted-opaque") {
@@ -443,6 +444,21 @@ export function deliverInit(route: InitRoute, message: { type: string }, frameWi
     return true;
   }
   return false;
+}
+
+/**
+ * true si a este juego se le puede prestar la cámara: la pide en su ficha y
+ * corre desde su propio sitio. Un build que sirve el hub, nunca: comparte
+ * origen con los demás, y el permiso que da el jugador valdría para todos.
+ */
+export function usesCamera(game: GameManifest, config: OriginConfig = ORIGINS) {
+  return game.permissions?.includes("camera") === true && game.origin !== "community-build" && game.embeddable !== false && !isHosted(game, config);
+}
+
+/** Los orígenes de esos juegos: los únicos a los que el header Permissions-Policy deja pasar la cámara. */
+export function cameraSources(list: GameManifest[], config: OriginConfig = ORIGINS): string[] {
+  const origins = list.filter((g) => usesCamera(g, config)).map((g) => secureOrigin(g.entry));
+  return [...new Set(origins.filter((o): o is string => o !== null))].sort();
 }
 
 /** Orígenes que el hub embebe en iframes: van al frame-src de la CSP. */

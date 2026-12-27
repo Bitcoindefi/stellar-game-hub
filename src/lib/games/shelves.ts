@@ -19,7 +19,7 @@ const SHELVES: Record<ShelfKey, string[]> = {
 };
 
 /** Los que abren la portada, en orden: primero los hechos en la casa, después los que se aprenden al vuelo. */
-const FEATURED = ["human-vs-bots", "space-tokens", "panal", "2048", "neverball"];
+const FEATURED = ["human-vs-bots", "space-tokens", "martiall", "panal", "2048"];
 
 const pick = (ids: string[]) => ids.map(getGame).filter((g): g is GameManifest => g !== undefined);
 

@@ -4,6 +4,7 @@ import {
   FRAME_PERMISSIONS,
   OPAQUE_ORIGIN,
   ORIGINS,
+  cameraSources,
   deliverInit,
   frameMessageDecision,
   framePolicy,
@@ -462,6 +463,24 @@ describe("frame-src de la CSP", () => {
       }
       for (const p of g.permissions ?? []) expect(FRAME_PERMISSIONS, `${g.id}: ${p}`).toContain(p);
     }
+  });
+
+  it("la cámara va sólo a un juego de otro sitio que la pide", () => {
+    const asks = { permissions: ["camera" as const] };
+    const config: OriginConfig = { ...WITH_GAMES, gamesOrigin: GAMES };
+    const allows = (g: GameManifest) => framePolicy(g, HUB, config).allow.split("; ").includes("camera");
+    expect(allows(game(asks))).toBe(true);
+    expect(allows(game())).toBe(false);
+    // Ni un build que sirve el hub ni uno de la comunidad, aunque la pidan.
+    const never = [
+      game({ ...asks, entry: "/games/x/index.html", openSource }),
+      game({ ...asks, entry: `${GAMES}/games/x/index.html` }),
+      game({ ...asks, entry: "/community/x-1/1/index.html", origin: "community-build" }),
+    ];
+    for (const g of never) expect(allows(g), g.entry).toBe(false);
+    expect(cameraSources([game(asks), game(), ...never], config)).toEqual(["https://juego.example.com"]);
+    expect(cameraSources([game({ ...asks, embeddable: false }), game({ ...asks, entry: "http://juego.example.com" })], config)).toEqual([]);
+    expect(cameraSources(games)).toEqual(["https://martiall.vercel.app"]);
   });
 
   it("los builds alojados del catálogo apuntan a un archivo, no a una carpeta", () => {
