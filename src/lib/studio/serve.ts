@@ -4,6 +4,7 @@ import { COMMUNITY_PREFIX, communityId } from "./ids";
 import { mediaOf, parseListing } from "./listing";
 import { isHash, isSlug } from "./listing-slug";
 import { mediaName } from "./manifest";
+import { MB } from "./limits";
 import { headLength, PREFIX_BYTES, readIndex, type PackIndex, type Placed } from "./pack";
 import { contentTypeOf, extensionOf, RESERVED_DIR } from "./paths";
 import { findEntry, type GameVersion, type Registry } from "./registry";
@@ -38,7 +39,16 @@ export type ServeDeps = {
   hub: string;
   /** Sólo en desarrollo se sirven desde el propio hub, si no hay origen de juegos. */
   dev: boolean;
+  /** Si alcanza para leer eso de Blob ahora. Ver `readCost`. */
+  spend(cost: number): boolean;
 };
+
+/**
+ * Lo que cuesta una lectura de Blob, para el freno: una, y otra por cada mega. El
+ * plan gratuito cuenta las dos cosas, y pasarse apaga Blob treinta días para todo
+ * el hub.
+ */
+export const readCost = (bytes: number) => 1 + Math.floor(bytes / MB);
 
 const PERMISSIONS = [
   "accelerometer", "ambient-light-sensor", "bluetooth", "browsing-topics", "camera", "clipboard-read", "clipboard-write", "display-capture", "fullscreen",
@@ -105,6 +115,12 @@ const plain = (status: number, body: string) =>
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" },
   });
 const notFound = () => plain(404, "404 Not Found");
+/** Blob no contestó, o el freno dice que por ahora no. */
+const later = () => {
+  const res = plain(503, "503 Service Unavailable");
+  res.headers.set("Retry-After", "60");
+  return res;
+};
 
 type Target = { slug: string; version: string; file: string };
 
@@ -146,10 +162,11 @@ const indexes = new Map<string, PackIndex>();
 /** Alcanza para el índice de casi cualquier build de una sola lectura. */
 const FIRST_READ = 96 * 1024;
 
-async function indexOf(store: StudioStore, version: GameVersion): Promise<PackIndex | null> {
+async function indexOf({ store, spend }: ServeDeps, version: GameVersion): Promise<PackIndex | null> {
   const known = indexes.get(version.pack);
   if (known) return known;
   const read = async (length: number) => {
+    if (!spend(readCost(length))) return null;
     const stream = await store.range(version.pack, 0, Math.min(length, version.bytes));
     return stream ? collect(stream, length) : null;
   };
@@ -164,8 +181,45 @@ async function indexOf(store: StudioStore, version: GameVersion): Promise<PackIn
   return index;
 }
 
+/*
+ * Los archivos chicos ya leídos. Los documentos, los pedazos y la vista privada no
+ * quedan en la CDN: sin esto, pedir uno mil veces sería leer Blob mil veces.
+ */
+const small = new Map<string, Uint8Array>();
+const SMALL_FILE = MB;
+const SMALL_TOTAL = 24 * MB;
+let smallBytes = 0;
+
+/** Una parte de un archivo del paquete, o null si no está o no alcanza el freno. */
+async function readPart({ store, spend }: ServeDeps, pack: string, placed: Placed, start: number, length: number): Promise<ReadableStream<Uint8Array> | Uint8Array | null> {
+  if (placed.size > SMALL_FILE) return spend(readCost(length)) ? store.range(pack, placed.offset + start, length) : null;
+  const key = `${pack} ${placed.offset} ${placed.size}`;
+  let bytes = small.get(key);
+  if (!bytes) {
+    if (!spend(readCost(placed.size))) return null;
+    const stream = await store.range(pack, placed.offset, placed.size);
+    if (!stream) return null;
+    bytes = await collect(stream, placed.size);
+    // Dos pedidos a la vez pudieron leer lo mismo: se cuenta una sola vez.
+    if (!small.has(key)) smallBytes += bytes.length;
+  }
+  // Al final de la fila: se van primero los que hace más que nadie pide.
+  small.delete(key);
+  small.set(key, bytes);
+  for (const [old, data] of small) {
+    if (smallBytes <= SMALL_TOTAL) break;
+    small.delete(old);
+    smallBytes -= data.length;
+  }
+  return bytes.subarray(start, start + length);
+}
+
 /** Para los tests. */
-export const forgetIndexes = () => indexes.clear();
+export const forgetIndexes = () => {
+  indexes.clear();
+  small.clear();
+  smallBytes = 0;
+};
 
 /** Un pedido parcial (el audio y el video de Safari lo necesitan). null: todo; false: imposible. */
 export function parseRange(header: string | null, size: number): { start: number; end: number } | null | false {
@@ -217,8 +271,8 @@ export async function serveCommunity(request: Request, deps: ServeDeps): Promise
     });
   }
 
-  const index = await indexOf(deps.store, found);
-  if (!index) return plain(503, "503 Service Unavailable");
+  const index = await indexOf(deps, found);
+  if (!index) return later();
   const headers = { ...common, "Content-Security-Policy": gameCsp(origin, base, ancestors) };
 
   // Lo que hace falta para comprobar la firma sin creerle al hub (pnpm verify:game).
@@ -265,8 +319,8 @@ export async function serveCommunity(request: Request, deps: ServeDeps): Promise
   const status = range ? 206 : 200;
   const sized = { ...shared, "Content-Length": String(length), ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${placed.size}`, "Cache-Control": "private, max-age=3600" } : {}) };
   if (request.method === "HEAD") return new Response(null, { status, headers: sized });
-  const body = await deps.store.range(found.pack, placed.offset + start, length);
-  return body ? new Response(body, { status, headers: sized }) : plain(503, "503 Service Unavailable");
+  const body = await readPart(deps, found.pack, placed, start, length);
+  return body ? new Response(body as BodyInit, { status, headers: sized }) : later();
 }
 
 /** Un archivo del build por su nombre exacto, o una imagen de la ficha por su huella. */

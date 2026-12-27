@@ -34,7 +34,7 @@ describe("el estudio simulado no se puede prender en producción", () => {
       expect(studio.getStudio()).toBeNull();
       expect(await store.studioStore()).toBeNull();
       expect((await route.POST(post({ op: "publish", author: ANA, slug: "x-x", build: "", meta: "" }))).status).toBe(404);
-      expect((await route.PUT(new Request("http://localhost/x?pack=studio/v1/packs/a-b/1-0000000000000000.pack", { method: "PUT", body: "x" }))).status).toBe(404);
+      expect((await route.PUT(new Request("http://localhost/x?pack=studio/v1/packs/a-b/1-0000000000000000-0000000000000000.pack", { method: "PUT", body: "x" }))).status).toBe(404);
     }
   });
 
@@ -46,22 +46,23 @@ describe("el estudio simulado no se puede prender en producción", () => {
   it("y nunca escribe en el Blob de verdad, aunque esté el token", async () => {
     const { store } = await load("development", "1");
     vi.stubEnv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_x_y");
-    expect((await (await store.studioStore())!.ticket("studio/v1/packs/a-b/1-0000000000000000.pack", 1, new Date())).kind).toBe("local");
+    expect((await (await store.studioStore())!.ticket("studio/v1/packs/a-b/1-0000000000000000-0000000000000000.pack", 1, new Date())).kind).toBe("local");
   });
 });
 
 describe("pnpm studio", () => {
+  const CODE = `3-${"0123456789abcdef"}-${"fedcba9876543210"}`;
   const parse = (line: string) => parseStudioArgs(line.split(" ").filter(Boolean));
   it("entiende cada comando", () => {
     expect(parse("list")).toEqual({ ok: true, local: false, command: { kind: "list" } });
     expect(parse("--local show c-mi-juego")).toEqual({ ok: true, local: true, command: { kind: "show", slug: "mi-juego" } });
-    expect(parse("approve mi-juego 0123456789ab")).toMatchObject({ command: { kind: "approve", slug: "mi-juego", build: "0123456789ab" } });
-    expect(parse("reject mi-juego 0123456789ab no anda en celular")).toMatchObject({ command: { reason: "no anda en celular" } });
+    expect(parse(`approve mi-juego ${CODE}`)).toMatchObject({ command: { kind: "approve", slug: "mi-juego", code: CODE } });
+    expect(parse(`reject mi-juego ${CODE} no anda en celular`)).toMatchObject({ command: { reason: "no anda en celular" } });
     expect(parse("close")).toMatchObject({ command: { name: "uploads", on: false } });
     expect(parse("off")).toMatchObject({ command: { name: "games", on: false } });
   });
   it("no adivina", () => {
-    for (const line of ["", "publicar x", "show", "show ../x", "approve mi-juego", "approve mi-juego 0123", "approve mi-juego ZZZZZZZZZZZZ", "reject mi-juego 0123456789ab"]) expect(parse(line).ok, line).toBe(false);
+    for (const line of ["", "publicar x", "show", "show ../x", "approve mi-juego", "approve mi-juego 0123456789ab", `approve mi-juego ${CODE.slice(0, -1)}`, `approve mi-juego ${CODE.toUpperCase()}`, `reject mi-juego ${CODE}`]) expect(parse(line).ok, line).toBe(false);
   });
 });
 

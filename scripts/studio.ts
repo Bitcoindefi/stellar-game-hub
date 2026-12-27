@@ -7,14 +7,15 @@
  *   pnpm studio --local list      # el estudio simulado de `pnpm dev`
  *
  * El token es el mismo que usa `pnpm takedown`, y se pasa a mano cada vez.
- * Aprobar pide la huella del build que se probó y vuelve a leer el contrato: si
- * el autor firmó otra cosa mientras tanto, no se publica.
+ * Aprobar pide el código de lo que se probó, que cubre el juego y su ficha, y
+ * vuelve a leer el contrato: si el autor firmó otra cosa mientras tanto, no se
+ * publica.
  */
 import { takedownToken } from "../src/lib/takedowns/cli";
 import { parseStudioArgs, STUDIO_USAGE, type StudioCommand } from "../src/lib/studio/cli";
 import { communityId, previewBase } from "../src/lib/studio/ids";
 import { LIMITS, MB } from "../src/lib/studio/limits";
-import { approve, findEntry, published, reject, setSwitch, StudioError, sweep, usedBytes, waiting, type GameVersion, type Registry } from "../src/lib/studio/registry";
+import { approve, findEntry, published, reject, reviewCode, setSwitch, StudioError, sweep, usedBytes, waiting, type GameVersion, type Registry } from "../src/lib/studio/registry";
 import { blobStore, updateRegistry, type StudioStore } from "../src/lib/studio/store";
 import { SITE_URL } from "../src/lib/site";
 import { STUDIO_ADDRESS, type Release } from "../src/lib/stellar/studio";
@@ -48,7 +49,9 @@ function show(reg: Registry, slug: string, hub: string) {
     ["Juego", `${listing.title} (${communityId(slug)}), versión ${v.version}`],
     ["Estado", `${v.state}${entry.live && entry.candidate ? `, con la versión ${entry.live.version} publicada` : ""}`],
     ["Autor", `${listing.author}, cuenta ${v.author}`],
-    ["Huella", v.build],
+    ["Build", v.build],
+    ["Ficha", v.meta],
+    ["Imágenes", `${listing.images.length}${listing.video ? " y un video" : ""}: miralas en el enlace de abajo`],
     ["Paquete", `${v.files} archivos, ${size(v.bytes)}`],
     ["Géneros", listing.genres.join(", ")],
     ["Licencia", listing.license],
@@ -62,7 +65,7 @@ function show(reg: Registry, slug: string, hub: string) {
   if (v.reason) console.log(`\nMotivo: ${v.reason}`);
   if (v.state !== "review") return;
   console.log(`\nJugalo acá (no lo compartas):\n  ${hub}/es/estudio/ver#${slug}.${v.key}`);
-  console.log(`\nDespués:\n  pnpm studio approve ${slug} ${v.build.slice(0, 12)}\n  pnpm studio reject ${slug} ${v.build.slice(0, 12)} "motivo"`);
+  console.log(`\nDespués:\n  pnpm studio approve ${slug} ${reviewCode(v)}\n  pnpm studio reject ${slug} ${reviewCode(v)} "motivo"`);
 }
 
 /** La firma que está en la red ahora, para no publicar algo que el autor ya cambió o retiró. */
@@ -100,11 +103,11 @@ async function run(command: StudioCommand, store: StudioStore, local: boolean) {
     case "approve": {
       const candidate = findEntry(registry, command.slug)?.candidate;
       if (candidate) await stillSigned(candidate, command.slug, local);
-      await updateRegistry(store, (r) => approve(r, command.slug, command.build, now()));
+      await updateRegistry(store, (r) => approve(r, command.slug, command.code, now()));
       return console.log(`Listo: ${command.slug} está publicado. Aparece en unos minutos en ${hub}/es/games/${communityId(command.slug)}`);
     }
     case "reject":
-      await updateRegistry(store, (r) => reject(r, command.slug, command.build, command.reason, now()));
+      await updateRegistry(store, (r) => reject(r, command.slug, command.code, command.reason, now()));
       return console.log(`Listo: ${command.slug} no se publica. El autor ve el motivo en Mis juegos, y se borraron los archivos.`);
     case "switch": {
       await updateRegistry(store, (r) => setSwitch(r, command.name, command.on, now()));

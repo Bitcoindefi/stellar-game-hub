@@ -21,7 +21,7 @@ import { withShim } from "../src/lib/studio/prepare";
 import { approve, findEntry } from "../src/lib/studio/registry";
 import { serveCommunity } from "../src/lib/studio/serve";
 import { requestUpload, submitPack } from "../src/lib/studio/service";
-import { packPath, updateRegistry } from "../src/lib/studio/store";
+import { updateRegistry } from "../src/lib/studio/store";
 import { ANA, BETO, game, KEY, text, world } from "../tests/studio-fixtures";
 
 const PORT = Number(process.env.PORT ?? 4470);
@@ -93,9 +93,9 @@ async function publish() {
     const made = await game({ slug, title: slug }, files);
     w.chain.publish(author, slug, made.build, made.metaHash);
     await requestUpload({ meta: made.meta, key: KEY, bytes: made.bytes.length }, w.deps);
-    w.packs.set(packPath(slug, 1, made.build), made.bytes);
+    w.packs.set(w.packOf(slug), made.bytes);
     await submitPack({ slug, key: KEY }, w.deps);
-    await updateRegistry(w.store, (r) => approve(r, slug, made.build, w.now()));
+    await updateRegistry(w.store, (r) => approve(r, slug, w.codeOf(slug), w.now()));
     return communityManifest(findEntry(w.registry(), slug)!.live!, { origin: GAMES });
   };
   const victim = await put("victima", BETO, page(SAVER));
@@ -135,7 +135,7 @@ async function main() {
     }
     if (url.startsWith("/community/")) {
       const answer = await serveCommunity(new Request(`http://${host}${url}`, { method: req.method, headers: req.headers as Record<string, string> }), {
-        registry: w.registry(), removed: new Set(), store: w.store, origins: ORIGINS, hub: HUB, dev: false,
+        registry: w.registry(), removed: new Set(), store: w.store, origins: ORIGINS, hub: HUB, dev: false, spend: () => true,
       });
       res.writeHead(answer.status, Object.fromEntries(answer.headers)).end(Buffer.from(await answer.arrayBuffer()));
       return;

@@ -203,6 +203,9 @@ export const studioEn: typeof studioEs = {
   preview: {
     metaTitle: "Private preview",
     heading: (title) => `${title}, private preview`,
+    warnTitle: "Nobody has reviewed this game yet",
+    warnBody: (title) => `This is the private view of ${title}, for its author and its reviewer. Don't type passwords, keys or personal data inside the game.`,
+    warnPlay: "Play anyway",
     goneTitle: "This link doesn't open anything",
     goneBody: "It may already be published, you may have sent another version, or the link may be cut off.",
     mine: "See my games",

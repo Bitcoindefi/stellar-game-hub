@@ -1,5 +1,5 @@
 import { isAddress } from "@/lib/rankings/model";
-import { LIMITS, PACK_BYTES, RESERVATION_MS } from "./limits";
+import { LIMITS, PACK_BYTES, RESERVATION_MS, TICKET_MS } from "./limits";
 import { checkListing, cleanLine, isHash, isSlug, type Listing } from "./listing";
 
 /**
@@ -240,7 +240,11 @@ function withEntry(reg: Registry, entry: Entry, now: Date): Registry {
   return { ...reg, updatedAt: now.toISOString(), entries: keep ? [...rest, entry] : rest };
 }
 
-const expired = (at: string, now: Date) => !(now.getTime() - Date.parse(at) < RESERVATION_MS);
+const age = (at: string, now: Date) => now.getTime() - Date.parse(at);
+const expired = (at: string, now: Date) => !(age(at, now) < RESERVATION_MS);
+
+/** Los paquetes que alguna versión usa. Uno de éstos no se borra nunca (ver `updateRegistry`). */
+export const packsInUse = (reg: Registry) => new Set(reg.entries.flatMap((e) => [e.live, e.candidate]).filter((v) => holds(v) > 0).map((v) => v!.pack));
 
 /**
  * Descarta paquetes. Se borran enseguida, pero si el permiso con que se
@@ -265,26 +269,36 @@ export function sweep(reg: Registry, now: Date): Change {
     drop.push(candidate.pack);
     registry = withEntry(registry, { ...entry, candidate: null }, now);
   }
-  // Un paquete que volvió a pedirse con el mismo nombre sigue en uso.
-  const inUse = new Set(registry.entries.flatMap((e) => [e.live, e.candidate]).filter((v) => holds(v) > 0).map((v) => v!.pack));
+  const inUse = packsInUse(registry);
   return { registry, drop: drop.filter((pack) => !inUse.has(pack)) };
 }
 
 export type Reservation = Pick<GameVersion, "version" | "author" | "build" | "meta" | "listing" | "pack" | "bytes" | "key">;
 
+/** Si una versión guardada es exactamente la que se firmó. */
+export const sameVersion = (v: GameVersion | null | undefined, asked: Pick<GameVersion, "version" | "author" | "build" | "meta">): v is GameVersion =>
+  Boolean(v) && v!.version === asked.version && v!.author === asked.author && v!.build === asked.build && v!.meta === asked.meta;
+
 /**
  * Guarda lugar para un paquete que se va a subir. Se llama con lo que ya se
  * leyó del contrato, así que el autor y las huellas son los firmados. Todos los
  * topes se miden acá, antes de dar permiso para escribir en Blob.
+ *
+ * `asked.pack` es un lugar nuevo, que no se usó nunca. Un reintento sigue con el
+ * que ya tenía, así que el lugar que vale es el de la candidata que queda.
  */
 export function reserve(reg: Registry, asked: Reservation, now: Date): Change {
   if (!reg.uploads) fail("closed");
   const { slug } = asked.listing;
   const before = findEntry(reg, slug);
   const { candidate } = before ?? { candidate: null };
-  // Un reintento de la misma subida no gasta de nuevo.
-  if (candidate?.state === "uploading" && candidate.pack === asked.pack && candidate.bytes === asked.bytes) return { registry: reg, drop: [] };
-  if (candidate?.state === "review" && candidate.pack === asked.pack) fail("changed", "esa versión ya está en revisión");
+  // Lo publicado no se vuelve a subir: nadie recibe un permiso que tenga que ver con esa versión.
+  if (sameVersion(before?.live, asked)) fail("changed", "esa versión ya está publicada");
+  if (sameVersion(candidate, asked)) {
+    if (candidate.state === "review") fail("changed", "esa versión ya está en revisión");
+    // Un reintento de la misma subida no gasta de nuevo, mientras el permiso que recibe venza antes que la reserva.
+    if (candidate.state === "uploading" && candidate.bytes === asked.bytes && age(candidate.sentAt, now) < RESERVATION_MS - TICKET_MS) return { registry: reg, drop: [] };
+  }
   if (before && before.author !== asked.author && (before.live || before.candidate)) fail("name_taken");
   if (asked.bytes > PACK_BYTES) fail("too_big");
 
@@ -306,7 +320,7 @@ export function reserve(reg: Registry, asked: Reservation, now: Date): Change {
   const entry: Entry = { slug, author: asked.author, live: before?.live ?? null, candidate: next, retiredAt: before?.retiredAt ?? null };
   return {
     registry: { ...withEntry(cleared.registry, entry, now), month: { ...month, uploads: month.uploads + 1, byAuthor: { ...month.byAuthor, [asked.author]: byMe + 1 } } },
-    drop: [...swept.drop, ...cleared.drop].filter((pack) => pack !== asked.pack),
+    drop: [...swept.drop, ...cleared.drop],
   };
 }
 
@@ -333,18 +347,26 @@ export function failed(reg: Registry, slug: string, pack: string, reason: string
 }
 
 /**
- * La decisión del dueño. Pide el principio de la huella del build que revisó:
- * si el autor mandó otra versión mientras tanto, no se aprueba sin mirarla.
+ * El código de lo que se revisó: el número que le puso el contrato, el build y
+ * la ficha. El contrato no repite un número, así que un código nombra una sola
+ * versión, con su título, sus imágenes y sus links.
  */
-function reviewed(reg: Registry, slug: string, build: string) {
+export const reviewCode = (v: Pick<GameVersion, "version" | "build" | "meta">) => `${v.version}-${v.build.slice(0, 16)}-${v.meta.slice(0, 16)}`;
+export const isReviewCode = (value: unknown): value is string => typeof value === "string" && /^\d{1,9}-[0-9a-f]{16}-[0-9a-f]{16}$/.test(value);
+
+/**
+ * La decisión del dueño. Pide el código de lo que revisó: si el autor mandó otra
+ * cosa mientras tanto, aunque sea sólo otra ficha, no se decide sin mirarla.
+ */
+function reviewed(reg: Registry, slug: string, code: string) {
   const { entry, candidate } = candidateOf(reg, slug, "review");
-  if (!/^[0-9a-f]{12,64}$/.test(build)) fail("bad_request", "hacen falta al menos 12 caracteres de la huella del build");
-  if (!candidate.build.startsWith(build)) fail("changed", `la versión que espera revisión es ${candidate.build.slice(0, 12)}`);
+  if (!isReviewCode(code)) fail("bad_request", "hace falta el código entero que muestra `pnpm studio show`");
+  if (reviewCode(candidate) !== code) fail("changed", `lo que espera revisión ahora es ${reviewCode(candidate)}`);
   return { entry, candidate };
 }
 
-export function approve(reg: Registry, slug: string, build: string, now: Date): Change {
-  const { entry, candidate } = reviewed(reg, slug, build);
+export function approve(reg: Registry, slug: string, code: string, now: Date): Change {
+  const { entry, candidate } = reviewed(reg, slug, code);
   const cleared = discard(reg, [entry.live], now);
   return {
     ...cleared,
@@ -352,8 +374,8 @@ export function approve(reg: Registry, slug: string, build: string, now: Date): 
   };
 }
 
-export function reject(reg: Registry, slug: string, build: string, reason: string, now: Date): Change {
-  const { entry, candidate } = reviewed(reg, slug, build);
+export function reject(reg: Registry, slug: string, code: string, reason: string, now: Date): Change {
+  const { entry, candidate } = reviewed(reg, slug, code);
   const why = cleanLine(reason).slice(0, 300);
   if (!why) fail("bad_request", "un rechazo lleva motivo: es lo que lee el autor");
   const cleared = discard(reg, [candidate], now);

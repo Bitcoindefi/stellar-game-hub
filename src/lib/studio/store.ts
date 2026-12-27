@@ -2,7 +2,7 @@ import { BlobPreconditionFailedError, del, get, put } from "@vercel/blob";
 import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 import { TICKET_MS } from "./limits";
 import { FAKE_STUDIO } from "@/lib/stellar/studio";
-import { EMPTY_REGISTRY, StudioError, parseRegistry, type Change, type Registry } from "./registry";
+import { EMPTY_REGISTRY, StudioError, packsInUse, parseRegistry, type Change, type Registry } from "./registry";
 
 /**
  * Dónde viven los juegos de la comunidad: el mismo store privado de Vercel Blob
@@ -31,7 +31,13 @@ export interface StudioStore {
   remove(packs: string[]): Promise<void>;
 }
 
-export const packPath = (slug: string, version: number, build: string) => `studio/v1/packs/${slug}/${version}-${build.slice(0, 16)}.pack`;
+/**
+ * El lugar de un paquete. `salt`, sorteado, hace que cada reserva tenga el suyo y
+ * que ninguno se repita: un permiso viejo no sirve para escribir donde está un
+ * juego publicado, ni donde estuvo.
+ */
+export const packPath = (slug: string, version: number, build: string, salt: string) => `studio/v1/packs/${slug}/${version}-${build.slice(0, 16)}-${salt}.pack`;
+export const newSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 /** Junta un stream en memoria, hasta `max` bytes. */
 export async function collect(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array> {
@@ -137,6 +143,7 @@ export async function studioStore(): Promise<StudioStore | null> {
  * Lee el registro, lo cambia y lo guarda. Si otro lo cambió en el medio, se
  * repite con lo que haya dejado. Los paquetes que quedaron de más se borran
  * después de guardar: al revés, un corte dejaría un juego publicado sin archivos.
+ * Uno que alguna versión todavía usa no se borra, lo pida quien lo pida.
  */
 export async function updateRegistry(store: StudioStore, change: (registry: Registry) => Change): Promise<Registry> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -144,7 +151,9 @@ export async function updateRegistry(store: StudioStore, change: (registry: Regi
     const next = change(registry);
     if (next.registry === registry && next.drop.length === 0) return registry;
     if (!(await store.write(next.registry, etag))) continue;
-    await store.remove(next.drop).catch((error) => console.error("[studio] no se pudo borrar", next.drop, error));
+    const inUse = packsInUse(next.registry);
+    const drop = next.drop.filter((pack) => !inUse.has(pack));
+    await store.remove(drop).catch((error) => console.error("[studio] no se pudo borrar", drop, error));
     return next.registry;
   }
   throw new StudioError("storage", "demasiados cambios a la vez");

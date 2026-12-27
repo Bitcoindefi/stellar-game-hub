@@ -17,12 +17,14 @@ const subscribe = (cb: () => void) => {
 /**
  * La vista privada de un juego en revisión. El nombre y la clave vienen después
  * del numeral de la dirección, así que no quedan en ningún registro de visitas.
+ * Antes de abrirlo se dice que nadie lo revisó: el enlace puede llegarle a cualquiera.
  */
 export function PreviewPlayer() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => null);
   const t = useT().studio.preview;
   const lang = useLang();
   const [found, setFound] = useState<{ hash: string; game: GameManifest | null } | null>(null);
+  const [accepted, setAccepted] = useState<string | null>(null);
 
   useEffect(() => {
     if (hash === null) return;
@@ -56,5 +58,18 @@ export function PreviewPlayer() {
     );
   }
   const game = localize(found.game, lang);
+  if (accepted !== hash) {
+    return (
+      <main className="grid min-h-dvh place-items-center p-6 text-center">
+        <div className="max-w-md">
+          <h1 className="heading text-xl">{t.warnTitle}</h1>
+          <p className="mt-2 text-muted">{t.warnBody(game.title)}</p>
+          <button type="button" className="btn btn-primary mt-5" onClick={() => setAccepted(hash)}>
+            {t.warnPlay}
+          </button>
+        </div>
+      </main>
+    );
+  }
   return <GamePlayer game={game} heading={t.heading(game.title)} exitHref="/estudio" exitLabel={t.mine} />;
 }

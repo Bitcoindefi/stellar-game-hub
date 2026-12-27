@@ -39,7 +39,7 @@ export const readLocal = (name: string) => readOrNull(fileOf(name));
 
 /** Recibe un paquete. Igual que Blob: no pisa uno que ya está. */
 export async function receiveLocal(pack: string, data: Uint8Array) {
-  if (!/^studio\/v1\/packs\/[a-z0-9-]+\/\d+-[0-9a-f]{16}\.pack$/.test(pack)) throw new StudioError("bad_request");
+  if (!/^studio\/v1\/packs\/[a-z0-9-]+\/\d+-[0-9a-f]{16}-[0-9a-f]{16}\.pack$/.test(pack)) throw new StudioError("bad_request");
   if (await stat(fileOf(pack)).catch(() => null)) throw new StudioError("changed", "already exists");
   await saveLocal(pack, data);
 }

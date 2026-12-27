@@ -1,7 +1,7 @@
 import { listingText, type Listing } from "@/lib/studio/listing";
 import { encodePack, listText, sha256, type SourceFile } from "@/lib/studio/pack";
 import { withShim } from "@/lib/studio/prepare";
-import { EMPTY_REGISTRY, parseRegistry, type Registry } from "@/lib/studio/registry";
+import { EMPTY_REGISTRY, findEntry, parseRegistry, reviewCode, type Registry } from "@/lib/studio/registry";
 import { RULES_VERSION } from "@/lib/studio/rules-version";
 import type { ServiceDeps } from "@/lib/studio/service";
 import type { StudioStore } from "@/lib/studio/store";
@@ -107,6 +107,17 @@ export function world(start: Partial<Registry> = {}) {
   const memory = memoryStore(start);
   const chain = memoryChain();
   let now = new Date("2026-12-28T12:00:00Z");
-  const deps: ServiceDeps = { store: memory.store, release: chain.release, confirmTx: async (hash) => hash, peek: async () => memory.registry(), now: () => now };
-  return { ...memory, chain, deps, wait: (ms: number) => (now = new Date(now.getTime() + ms)), now: () => now };
+  let salts = 0;
+  const deps: ServiceDeps = {
+    store: memory.store,
+    release: chain.release,
+    confirmTx: async (hash) => hash,
+    known: async () => memory.registry(),
+    peek: async () => memory.registry(),
+    now: () => now,
+    salt: () => String(++salts).padStart(16, "0"),
+  };
+  /** Dónde tiene que subir su paquete la candidata, y el código con que se decide. */
+  const candidate = (slug: string) => findEntry(memory.registry(), slug)!.candidate!;
+  return { ...memory, chain, deps, packOf: (slug: string) => candidate(slug).pack, codeOf: (slug: string) => reviewCode(candidate(slug)), wait: (ms: number) => (now = new Date(now.getTime() + ms)), now: () => now };
 }

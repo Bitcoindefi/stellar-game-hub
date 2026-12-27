@@ -17,6 +17,8 @@ import {
   reported,
   reserve,
   retired,
+  reviewCode,
+  sameVersion,
   StudioError,
   type Entry,
   type GameVersion,
@@ -44,8 +46,15 @@ export type ServiceDeps = {
   release(slug: string): Promise<Release | null>;
   /** La transacción que dice el navegador, si de verdad firmó esa versión. */
   confirmTx(hash: string | null, release: Release): Promise<string | null>;
-  /** El registro para mostrar: puede tener unos minutos. Para cambiarlo siempre se lee de nuevo. */
+  /**
+   * Lo último que este servidor sabe del registro, con unos minutos de atraso. No
+   * gasta: con esto se contesta todo lo que no merece leer Blob ni la red.
+   */
+  known(): Promise<Registry | null>;
+  /** El registro para mostrar, leído hace poco. Para cambiarlo siempre se lee de nuevo. */
   peek(): Promise<Registry | null>;
+  /** Algo que no se repita, para el lugar del paquete. */
+  salt(): string;
   now(): Date;
 };
 
@@ -81,30 +90,40 @@ export async function requestUpload(body: Body, deps: ServiceDeps): Promise<{ ti
   }
   if (listing.rules !== RULES_VERSION) return bad("rules");
   if ((await sha256(key)) !== listing.key) throw new StudioError("wrong_key");
+  const known = await deps.known();
+  if (!known) throw new StudioError("storage");
+  if (!known.uploads) throw new StudioError("closed");
 
-  const release = await signedFor(deps, listing.slug, await sha256(meta));
-  const pack = packPath(listing.slug, release.version, release.build);
-  // El paquete ya llegó y está en revisión: no hay nada que subir.
-  const before = findEntry((await deps.store.read()).registry, listing.slug)?.candidate;
-  if (before?.state === "review" && before.pack === pack) return { ticket: null };
-
+  const { version, author, build, meta: signed } = await signedFor(deps, listing.slug, await sha256(meta));
+  const asked = { version, author, build, meta: signed, listing, pack: packPath(listing.slug, version, build, deps.salt()), bytes: bytes as number, key };
   const now = deps.now();
-  await updateRegistry(deps.store, (registry) =>
-    reserve(registry, { version: release.version, author: release.author, build: release.build, meta: release.meta, listing, pack, bytes: bytes as number, key }, now),
-  );
-  return { ticket: await deps.store.ticket(pack, bytes as number, now) };
+  let arrived = false as boolean;
+  const next = await updateRegistry(deps.store, (registry) => {
+    const { live, candidate } = findEntry(registry, listing.slug) ?? {};
+    // El paquete ya llegó, y está en revisión o publicado: no hay nada que subir.
+    arrived = sameVersion(live, asked) || (sameVersion(candidate, asked) && candidate.state === "review");
+    return arrived ? { registry, drop: [] } : reserve(registry, asked, now);
+  });
+  // El lugar lo dice el registro: un reintento sigue con el que ya tenía.
+  return { ticket: arrived ? null : await deps.store.ticket(findEntry(next, listing.slug)!.candidate!.pack, asked.bytes, now) };
 }
+
+/** Si no hace falta leer nada para saber que ese juego no está: no se reciben, y no es ninguno de los conocidos. */
+const surelyAbsent = (known: Registry | null, slug: string) => known !== null && !known.uploads && !findEntry(known, slug);
 
 /** 2. Avisa que el paquete está subido. El servidor lo baja, lo abre y comprueba que sea el firmado. */
 export async function submitPack(body: Body, deps: ServiceDeps): Promise<GameStatus> {
   const { slug, key, tx } = body;
   if (!isSlug(slug)) return bad("slug");
   if (typeof key !== "string" || !KEY.test(key)) return bad("key");
-  const { registry } = await deps.store.read();
-  const candidate = findEntry(registry, slug)?.candidate;
-  if (!candidate) throw new StudioError("not_found");
+  if (surelyAbsent(await deps.known(), slug)) throw new StudioError("not_found");
+  const entry = findEntry((await deps.store.read()).registry, slug);
+  const candidate = entry?.candidate;
+  // Ya está publicada: no hay nada que revisar.
+  if (entry && !candidate && entry.live?.key === key) return statusOf(entry, key);
+  if (!entry || !candidate) throw new StudioError("not_found");
   if (candidate.key !== key) throw new StudioError("wrong_key");
-  if (candidate.state !== "uploading") return statusOf(findEntry(registry, slug)!, key);
+  if (candidate.state !== "uploading") return statusOf(entry, key);
 
   const release = await signedFor(deps, slug, candidate.meta);
   // Entre el permiso y el aviso el autor pudo firmar otra versión.
@@ -137,6 +156,8 @@ export type GameStatus = {
   candidate: {
     version: number;
     build: string;
+    /** El que pide `pnpm studio approve`: nombra esta versión, con su ficha. */
+    code: string;
     state: VersionState;
     at: string;
     /** Con la clave: el motivo, lo que vio el chequeo automático y el juego para probarlo. */
@@ -163,6 +184,7 @@ function statusOf(entry: Entry, key: string | null): GameStatus {
     candidate: candidate && {
       version: candidate.version,
       build: candidate.build,
+      code: reviewCode(candidate),
       state: candidate.state,
       at: candidate.sentAt,
       reason: mine(candidate) ? candidate.reason : null,
@@ -178,16 +200,16 @@ function statusOf(entry: Entry, key: string | null): GameStatus {
 export async function studioStatus(body: Body, deps: ServiceDeps): Promise<{ open: boolean; games: GameStatus[] }> {
   const author = isAddress(body.author) ? body.author : null;
   const keys = (body.keys && typeof body.keys === "object" ? body.keys : {}) as Record<string, unknown>;
-  const registry = await deps.peek();
-  if (!registry) throw new StudioError("storage");
   const keyOf = (slug: string) => {
     const key = Object.hasOwn(keys, slug) ? keys[slug] : null;
     return typeof key === "string" && KEY.test(key) ? key : null;
   };
-  const games = registry.entries
-    .filter((e) => (author !== null && e.author === author) || (keyOf(e.slug) !== null && [e.live?.key, e.candidate?.key].includes(keyOf(e.slug)!)))
-    .map((e) => statusOf(e, keyOf(e.slug)));
-  return { open: registry.uploads, games };
+  const mine = (e: Entry) => (author !== null && e.author === author) || (keyOf(e.slug) !== null && [e.live?.key, e.candidate?.key].includes(keyOf(e.slug)!));
+  let registry = await deps.known();
+  // Se vuelve a leer sólo para quien tiene algo acá, o dice que lo acaba de mandar.
+  if (registry && (registry.entries.some(mine) || (registry.uploads && Object.keys(keys).some((slug) => isSlug(slug) && keyOf(slug))))) registry = await deps.peek();
+  if (!registry) throw new StudioError("storage");
+  return { open: registry.uploads, games: registry.entries.filter(mine).map((e) => statusOf(e, keyOf(e.slug))) };
 }
 
 /** 4. El autor retiró su juego en el contrato: el hub lo lee de ahí y lo saca. No hace falta saber quién avisa. */
@@ -195,6 +217,7 @@ export async function retireGame(body: Body, deps: ServiceDeps): Promise<{ retir
   const { slug } = body;
   if (!isSlug(slug)) return bad("slug");
   if (!(await deps.release(slug))?.retired) throw new StudioError("not_signed");
+  if (surelyAbsent(await deps.known(), slug)) return { retired: true };
   await updateRegistry(deps.store, (r) => retired(r, slug, deps.now()));
   return { retired: true };
 }
@@ -204,6 +227,8 @@ export async function reportGame(body: Body, deps: ServiceDeps): Promise<{ repor
   const { slug, reason } = body;
   if (!isSlug(slug)) return bad("slug");
   if (!REPORT_REASONS.includes(reason as ReportReason)) return bad("reason");
+  const known = await deps.known();
+  if (known && !findEntry(known, slug)?.live) throw new StudioError("not_found");
   await updateRegistry(deps.store, (r) => reported(r, slug, reason as ReportReason, deps.now()));
   return { reported: true };
 }

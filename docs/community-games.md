@@ -23,7 +23,7 @@ contained, what can still go wrong, and how much the free plan can take.
 4. **Automatic check.** The hub opens the file and works out every hash again.
    If it isn't what was signed, it is deleted.
 5. **A person plays it.** Until the owner of the hub approves it, only its author
-   can see it, with a private link.
+   can see it, with a private link that warns that nobody has reviewed it.
 6. **It's in the store**, with its author, their account and the signed hashes.
 
 ## What is signed
@@ -91,18 +91,18 @@ away, and an outside server that records whatever reaches it.
 |---|---|---|
 | Stealing the session, the wallet or a passkey | Opaque origin on another site, permissions off, no messages accepted | A browser bug |
 | Reading or changing another game's saves | One entry per game, chosen by address | The curated games of the catalog share the games origin with that store and could read it. Their code is reviewed and pinned |
-| Sending data out, trackers, mining pools | CSP with only the game's folder | WebRTC. A page can't block it: Chromium 156 doesn't know the `webrtc` directive that the CSP draft proposes. The game knows nothing worth sending, but it could learn a player's IP address. The automatic check points it out |
+| Sending data out, trackers, mining pools | CSP with only the game's folder | WebRTC. A page can't block it: Chromium 156 doesn't know the `webrtc` directive that the CSP draft proposes. A game could learn a player's IP address, or send out what someone types in it. The automatic check points it out, and a game that uses WebRTC should be rejected |
 | Using the player's processor | Nothing technical | The reviewer plays it, and closing the page ends it |
-| Phishing inside the game | It can't navigate, open windows, submit forms or show browser dialogs. The hub's bar stays above it | It can draw a fake form, but has nowhere to send what is typed. Review and reports |
+| Phishing inside the game | It can't navigate, open windows, submit forms or show browser dialogs. The hub's bar stays above it | It can draw a fake form, and WebRTC (above) is a way out for what is typed. Review and reports |
 | Using the hub to host a fake page | Files don't open as pages, and only `<name>/<hash>` addresses that were approved exist | |
 | Uploading in someone else's name | The author comes from the contract, not from the request. The upload also needs a key whose hash is inside the signed page | |
 | Taking over someone's game | The contract gives a name to its first author for good, and the hub checks it again | Reserving names in bulk is possible. The hub only shows what it approves |
 | Lying about the hash | Every hash is recalculated from the bytes | |
-| Swapping the game after the review | Approving takes the hash of the build that was played, and reads the contract again. A new version waits in line while the old one runs | |
+| Swapping the game or its page after the review | Approving takes a code that covers the version number, the build and the page, and reads the contract again. Every upload gets a place in storage that is never used twice, so an old permit can't write over a published game, and a file in use is never deleted. A new version waits in line while the old one runs. [`tests/studio-attacks.test.ts`](../tests/studio-attacks.test.ts) tries it | |
 | Zip bombs, odd paths, fake types | ZIPs are opened only in the author's browser, with limits on what comes out. The server gets an uncompressed file, and finds files by exact name in the signed list. A closed list of types, `nosniff`, and programs are rejected by their contents | |
 | Injection through the game's page | Closed fields and lengths, `https` links only, no invisible or text-reversing characters, always shown as text | |
 | Filling the storage | Limits counted before the permit is given, including abandoned uploads | Someone with many test accounts can use up the month's 120 uploads. Publishing stops until next month. The rest of the hub does not |
-| Using up the free plan with requests | Reads are remembered for five minutes, repeated calls are slowed down, and files always come from the address the CDN keeps | Someone determined can still do it, as with any page of the hub that runs code. A rate limit rule in Vercel's firewall would help |
+| Using up the free plan with requests | Most files come from the CDN. The ones it doesn't keep (documents, partial reads, private previews) stay in memory if they are under 1 MB, and each server has a budget of reads. With uploads closed, questions about games that don't exist are answered without reading anything | The limits are per server, so someone determined can still do it, as with any page of the hub that runs code. A rate limit rule in Vercel's firewall for `/community/` and `/api/studio/` is needed before many people use this |
 | Bringing down a game with fake reports | Reports are counted and hide nothing | Up to 100 a month are recorded. After that, the takedown form |
 | Turning on the simulated studio in production | It isn't compiled. `pnpm check` looks for it in the finished build | |
 | Something slipping past the review | `pnpm takedown add c-<name>` stops it within a couple of minutes, without a deploy. `pnpm studio off` stops all of them | Images and scripts already in the CDN stay there until its cache is cleared (below) |
@@ -163,9 +163,10 @@ None of this has been done yet.
 1. Approve the rules (`src/lib/studio/rules.ts`) and set `RULES_DRAFT` to `false`.
 2. Check that production has `BLOB_READ_WRITE_TOKEN` and `NEXT_PUBLIC_GAMES_ORIGIN`.
    It already uses both. There is nothing new to create in Vercel.
-3. Open it: `TAKEDOWN_BLOB_TOKEN=... pnpm studio open`. It starts closed, and until
+3. Add a rate limit rule in Vercel's firewall for `/community/` and `/api/studio/`.
+4. Open it: `TAKEDOWN_BLOB_TOKEN=... pnpm studio open`. It starts closed, and until
    then `/publicar` says that no games are being taken.
-4. Upload a game, and try partial reads: a sound or a video that can be moved
+5. Upload a game, and try partial reads: a sound or a video that can be moved
    forward. That is the only thing that could not be tested without the real
    storage.
 

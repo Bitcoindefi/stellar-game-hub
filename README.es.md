@@ -754,14 +754,14 @@ pnpm studio open                       # empezar a recibir (close: dejar de reci
 pnpm studio list                       # qué espera, qué está publicado y las denuncias
 pnpm studio show <nombre>              # la ficha, los avisos del chequeo y el enlace para jugarlo
 pnpm studio check <nombre>             # un robot lo abre 20 segundos: errores, pedidos frenados, capturas
-pnpm studio approve <nombre> <huella>  # la huella del build que probaste
-pnpm studio reject <nombre> <huella> "motivo que va a leer el autor"
+pnpm studio approve <nombre> <código>  # el código de lo que probaste, lo muestra show
+pnpm studio reject <nombre> <código> "motivo que va a leer el autor"
 pnpm studio off                        # apagar todos los de la comunidad (on: volver a prenderlos)
 pnpm takedown add c-<nombre> "aviso #7"  # dar de baja uno
 ```
 
-`approve` pide la huella para que se publique lo que se probó y no una versión
-que el autor mandó después, y vuelve a leer el contrato antes de guardar.
+`approve` pide el código para que se publique lo que se probó, con su ficha, y no
+algo que el autor mandó después, y vuelve a leer el contrato antes de guardar.
 
 Para comprobar desde afuera que se sirve lo que firmó el autor:
 `pnpm verify:game <nombre>`.

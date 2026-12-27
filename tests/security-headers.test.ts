@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
 import { games } from "@/lib/games/catalog";
 import { SANDBOX, type OriginConfig } from "@/lib/games/frame-policy";
-import { BASE_HEADERS, gamesCsp, gamesSandboxRules, hubCsp, PERMISSIONS_POLICY, permissionsPolicy, securityHeaderRules } from "@/lib/security-headers";
+import { BASE_HEADERS, gamesCsp, gamesSandboxRules, hubCsp, NO_CAMERA, PERMISSIONS_POLICY, permissionsPolicy, securityHeaderRules } from "@/lib/security-headers";
 
 /** "a b; c d" -> { a: ["b"], c: ["d"] } */
 function parse(csp: string): Record<string, string[]> {
@@ -15,12 +15,20 @@ function parse(csp: string): Record<string, string[]> {
 }
 
 describe("headers de seguridad", () => {
-  it("todas las respuestas llevan nosniff, Referrer-Policy y Permissions-Policy", () => {
+  it("todas las respuestas llevan nosniff y Referrer-Policy, y una sola Permissions-Policy", () => {
     const [all] = securityHeaderRules();
     expect(all.source).toBe("/((?!community/).*)");
     const keys = all.headers.map((h) => h.key);
-    expect(keys).toEqual(["X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]);
+    expect(keys).toEqual(["X-Content-Type-Options", "Referrer-Policy"]);
     expect(BASE_HEADERS[0].value).toBe("nosniff");
+    const policies = (path: string) =>
+      securityHeaderRules()
+        .filter((r) => new RegExp(`^${r.source.replace("/:path*", "/.*")}$`).test(path))
+        .flatMap((r) => r.headers.filter((h) => h.key === "Permissions-Policy").map((h) => h.value));
+    for (const path of ["/", "/es/play/martiall", "/api/rankings"]) expect(policies(path), path).toEqual([PERMISSIONS_POLICY]);
+    // La cámara es de una página del hub. Un build abierto directo no la puede pedir.
+    for (const path of ["/games/2048/index.html", "/sdk/hub-sdk.js"]) expect(policies(path), path).toEqual([NO_CAMERA]);
+    expect(policies("/community/x/y/index.html"), "trae la suya, más estricta").toEqual([]);
   });
 
   it("Permissions-Policy apaga lo que nadie usa y no le quita a los juegos lo que pueden pedir", () => {
@@ -91,14 +99,14 @@ describe("headers de seguridad", () => {
   });
 
   it("frame-src del hub sale del catálogo", () => {
-    const hub = securityHeaderRules()[1].headers[0].value;
+    const hub = securityHeaderRules()[1].headers.find((h) => h.key === "Content-Security-Policy-Report-Only")!.value;
     const katsociety = games.find((g) => g.id === "katsociety")!;
     expect(parse(hub)["frame-src"]).toContain(new URL(katsociety.entry).origin);
   });
 
   it("next.config aplica estas reglas antes que las propias", async () => {
     const rules = await nextConfig.headers!();
-    expect(rules.slice(0, 3).map((r) => r.source)).toEqual(securityHeaderRules().map((r) => r.source));
+    expect(rules.slice(0, securityHeaderRules().length).map((r) => r.source)).toEqual(securityHeaderRules().map((r) => r.source));
   });
 });
 

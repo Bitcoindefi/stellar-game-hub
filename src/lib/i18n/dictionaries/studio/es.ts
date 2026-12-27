@@ -204,6 +204,9 @@ export const studioEs = {
   preview: {
     metaTitle: "Vista privada",
     heading: (title: string) => `${title}, vista privada`,
+    warnTitle: "Nadie revisó este juego todavía",
+    warnBody: (title: string) => `Es la vista privada de ${title}, para su autor y para quien lo revisa. No escribas contraseñas, claves ni datos personales adentro del juego.`,
+    warnPlay: "Jugar igual",
     goneTitle: "Este enlace no abre nada",
     goneBody: "Puede ser que ya se haya publicado, que hayas mandado otra versión o que el enlace esté cortado.",
     mine: "Ver mis juegos",

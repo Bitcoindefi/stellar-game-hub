@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         case "approve":
         case "reject": {
           const store = (await studioStore())!;
-          await updateRegistry(store, (r) => (body.op === "approve" ? approve(r, body.slug, body.build, new Date()) : reject(r, body.slug, body.build, body.reason, new Date())));
+          await updateRegistry(store, (r) => (body.op === "approve" ? approve(r, body.slug, body.code, new Date()) : reject(r, body.slug, body.code, body.reason, new Date())));
           return Response.json({ ok: true });
         }
       }

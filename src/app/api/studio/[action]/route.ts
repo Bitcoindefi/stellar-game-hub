@@ -4,7 +4,7 @@ import { STUDIO_ON } from "@/lib/stellar/studio";
 import { StudioError, type StudioErrorCode } from "@/lib/studio/registry";
 import { reportGame, requestUpload, retireGame, servedGames, studioStatus, submitPack, type ServiceDeps } from "@/lib/studio/service";
 import { confirmedTx, signedRelease } from "@/lib/studio/signed";
-import { currentRegistry, refreshRegistry, studioStore } from "@/lib/studio/store";
+import { currentRegistry, newSalt, refreshRegistry, studioStore } from "@/lib/studio/store";
 
 /**
  * Los juegos de la comunidad (qué hace cada uno, en src/lib/studio/service.ts):
@@ -21,11 +21,12 @@ import { currentRegistry, refreshRegistry, studioStore } from "@/lib/studio/stor
 
 /*
  * Leer Blob directo cuenta para el plan gratuito, así que cada instancia lo hace
- * hasta treinta veces seguidas y después una cada veinte segundos. Alcanza de
- * sobra para la gente; a un pedido en bucle lo frena. Mirar el estado nunca se
- * frena: pasado el tope sale de la memoria, con unos minutos de atraso.
+ * hasta treinta veces seguidas y después una por minuto. Alcanza de sobra para
+ * la gente; a un pedido en bucle lo frena. Mirar el estado nunca se frena:
+ * pasado el tope sale de la memoria, con unos minutos de atraso. Y con la
+ * recepción cerrada, casi todo se contesta sin leer nada (service.ts, `known`).
  */
-const freshRead = rateLimit(30, 20_000);
+const freshRead = rateLimit(30, 60_000);
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const BODY_CHARS = 40_000;
@@ -64,6 +65,8 @@ async function deps(): Promise<ServiceDeps> {
     release: signedRelease,
     confirmTx: confirmedTx,
     now: () => new Date(),
+    salt: newSalt,
+    known: currentRegistry,
     peek: () => {
       if (freshRead()) refreshRegistry();
       return currentRegistry();

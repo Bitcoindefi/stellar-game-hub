@@ -6,9 +6,9 @@ import { decideRoute, gamesHostRedirects, isBuildFile } from "@/lib/routing";
 import { communityManifest } from "@/lib/studio/manifest";
 import { sha256 } from "@/lib/studio/pack";
 import { approve, retired, setSwitch } from "@/lib/studio/registry";
-import { forgetIndexes, FRAME_ATTRIBUTES, parseCommunityPath, parseRange, serveCommunity } from "@/lib/studio/serve";
+import { forgetIndexes, FRAME_ATTRIBUTES, parseCommunityPath, parseRange, readCost, serveCommunity } from "@/lib/studio/serve";
 import { requestUpload, submitPack } from "@/lib/studio/service";
-import { packPath, slice, updateRegistry } from "@/lib/studio/store";
+import { slice, updateRegistry } from "@/lib/studio/store";
 import { ANA, game, KEY, text, world, WEBP, GAME, type Made } from "./studio-fixtures";
 
 const HUB = "https://stellargame.vercel.app";
@@ -22,9 +22,9 @@ async function published(files = GAME) {
   const made: Made = await game({}, files);
   w.chain.publish(ANA, "estrellas", made.build, made.metaHash);
   await requestUpload({ meta: made.meta, key: KEY, bytes: made.bytes.length }, w.deps);
-  w.packs.set(packPath("estrellas", 1, made.build), made.bytes);
+  w.packs.set(w.packOf("estrellas"), made.bytes);
   await submitPack({ slug: "estrellas", key: KEY }, w.deps);
-  const get = (pathname: string, headers: Record<string, string> = {}, over: { origin?: string; removed?: string[]; origins?: OriginConfig; dev?: boolean; method?: string } = {}) => {
+  const get = (pathname: string, headers: Record<string, string> = {}, over: { origin?: string; removed?: string[]; origins?: OriginConfig; dev?: boolean; method?: string; spend?: (cost: number) => boolean } = {}) => {
     const origin = over.origin ?? GAMES;
     return serveCommunity(new Request(`${origin}${pathname}`, { method: over.method, headers: { host: new URL(origin).host, ...headers } }), {
       registry: w.registry(),
@@ -33,9 +33,10 @@ async function published(files = GAME) {
       origins: over.origins ?? ORIGINS,
       hub: HUB,
       dev: over.dev ?? false,
+      spend: over.spend ?? (() => true),
     });
   };
-  return { w, made, get, live: `/community/estrellas/${made.build}/`, preview: `/community/estrellas/p-${KEY}/`, approve: () => updateRegistry(w.store, (r) => approve(r, "estrellas", made.build, w.now())) };
+  return { w, made, get, live: `/community/estrellas/${made.build}/`, preview: `/community/estrellas/p-${KEY}/`, approve: () => updateRegistry(w.store, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now())) };
 }
 
 const directives = (res: Response) =>
@@ -159,7 +160,7 @@ describe("qué se puede pedir", () => {
     await updateRegistry(w.store, (r) => setSwitch(r, "games", true, w.now()));
     await updateRegistry(w.store, (r) => retired(r, "estrellas", w.now()));
     expect((await get(`${live}index.html`)).status).toBe(404);
-    const down = await serveCommunity(new Request(`${GAMES}${live}index.html`, { headers: { host: new URL(GAMES).host } }), { registry: null, removed: new Set(), store: w.store, origins: ORIGINS, hub: HUB, dev: false });
+    const down = await serveCommunity(new Request(`${GAMES}${live}index.html`, { headers: { host: new URL(GAMES).host } }), { registry: null, removed: new Set(), store: w.store, origins: ORIGINS, hub: HUB, dev: false, spend: () => true });
     expect(down.status).toBe(503);
   });
 
@@ -194,6 +195,30 @@ describe("qué se puede pedir", () => {
     expect(parseRange("bytes=5-2", 10)).toBe(false);
     const head = await get(`${live}js/main.js`, {}, { method: "HEAD" });
     expect([head.headers.get("content-length"), await head.text()]).toEqual(["24", ""]);
+  });
+
+  it("los documentos, los pedazos y la vista privada no vuelven a leer Blob en cada pedido", async () => {
+    const { get, live, preview, approve, w } = await published();
+    const range = w.store.range;
+    let reads = 0;
+    w.store.range = (...args) => (reads++, range(...args));
+    for (let i = 0; i < 5; i++) expect(await (await get(`${preview}js/main.js`)).text()).toBe("document.title = 'hola';");
+    expect(reads, "el índice y el archivo").toBe(2);
+    await approve();
+    for (let i = 0; i < 5; i++) {
+      expect((await get(`${live}index.html`)).status).toBe(200);
+      expect(await (await get(`${live}js/main.js`, { range: "bytes=0-7" })).text()).toBe("document");
+    }
+    expect(reads, "se suma la entrada").toBe(3);
+  });
+
+  it("cuando se acaba el cupo de lecturas contesta que más tarde, sin tocar Blob", async () => {
+    const { get, live, approve, w } = await published();
+    await approve();
+    w.store.range = async () => expect.unreachable("leyó Blob");
+    const res = await get(`${live}index.html`, {}, { spend: () => false });
+    expect([res.status, res.headers.get("retry-after"), res.headers.get("cache-control")]).toEqual([503, "60", "no-store"]);
+    expect([readCost(10), readCost(9 * 1024 * 1024)], "un archivo grande gasta más").toEqual([1, 10]);
   });
 
   it("si Blob ignora el pedido parcial y manda todo, igual sale sólo el archivo", async () => {

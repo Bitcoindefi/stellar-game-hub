@@ -41,7 +41,8 @@ export type CspOptions = {
  * La cámara pasa sólo a los juegos de otro sitio que la piden en su ficha
  * (`cameraSources`). `self` va porque el navegador no deja delegar un permiso
  * que la página no tiene; el hub no la usa, y ningún otro marco la recibe
- * porque su atributo `allow` no la nombra.
+ * porque su atributo `allow` no la nombra. Los builds alojados (`/games/`) y el
+ * SDK llevan `NO_CAMERA`: abiertos directo, tampoco la pueden pedir.
  */
 export function permissionsPolicy(cameraOrigins: readonly string[]): string {
   return [
@@ -58,6 +59,7 @@ export function permissionsPolicy(cameraOrigins: readonly string[]): string {
 }
 
 export const PERMISSIONS_POLICY = permissionsPolicy(cameraSources(games));
+export const NO_CAMERA = permissionsPolicy([]);
 
 function origin(url: string | undefined): string | null {
   if (!url) return null;
@@ -230,7 +232,6 @@ export function gamesSandboxRules(config: OriginConfig = ORIGINS) {
 export const BASE_HEADERS: Header[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
 ];
 
 /** Reglas para `headers()` de next.config.ts. */
@@ -242,6 +243,7 @@ export function securityHeaderRules(opts: CspOptions = {}, config: OriginConfig 
     {
       source: "/((?!games/|community/|sdk/).*)",
       headers: [
+        { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
         { key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games, config), opts) },
         { key: "Reporting-Endpoints", value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` },
       ],
@@ -251,11 +253,13 @@ export function securityHeaderRules(opts: CspOptions = {}, config: OriginConfig 
     {
       source: "/games/:path*",
       headers: [
+        { key: "Permissions-Policy", value: NO_CAMERA },
         {
           key: "Content-Security-Policy-Report-Only",
           value: gamesCsp(gamesFrameAncestors(config)),
         },
       ],
     },
+    { source: "/sdk/:path*", headers: [{ key: "Permissions-Policy", value: NO_CAMERA }] },
   ];
 }

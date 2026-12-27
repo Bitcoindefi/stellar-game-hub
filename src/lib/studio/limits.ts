@@ -38,7 +38,7 @@ export const LIMITS = {
   monthReports: 100,
 } as const;
 
-/** Una reserva sin archivo se suelta pasada esta hora. El permiso para subir vence antes. */
+/** Una reserva sin archivo se suelta pasada esta hora. El permiso para subir vence siempre antes, también el de un reintento. */
 export const RESERVATION_MS = 60 * 60_000;
 export const TICKET_MS = 15 * 60_000;
 

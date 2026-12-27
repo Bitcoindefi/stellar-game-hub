@@ -9,7 +9,7 @@ import { communityManifest } from "@/lib/studio/manifest";
 import { encodePack } from "@/lib/studio/pack";
 import { approve, findEntry, parseRegistry, published, reject, setSwitch, StudioError, usedBytes, EMPTY_REGISTRY } from "@/lib/studio/registry";
 import { reportGame, requestUpload, retireGame, servedGames, studioStatus, submitPack } from "@/lib/studio/service";
-import { packPath, updateRegistry } from "@/lib/studio/store";
+import { updateRegistry } from "@/lib/studio/store";
 import { ANA, BETO, GAME, game, KEY, listing, text, WEBP, world, type Made } from "./studio-fixtures";
 
 const codeOf = async (work: () => unknown) => {
@@ -22,7 +22,7 @@ const codeOf = async (work: () => unknown) => {
 };
 
 type World = ReturnType<typeof world>;
-const pathOf = (w: World, made: Made) => packPath(made.listing.slug, w.chain.releases.get(made.listing.slug)!.version, made.build);
+const pathOf = (w: World, made: Made) => w.packOf(made.listing.slug);
 const ask = (w: World, made: Made, over: object = {}) => requestUpload({ meta: made.meta, key: KEY, bytes: made.bytes.length, ...over }, w.deps);
 
 /** El camino feliz: firma, permiso, subida y aviso. */
@@ -124,7 +124,7 @@ describe("publicar", () => {
     expect(published(w.registry())).toEqual([]);
     expect(await servedGames(w.deps)).toEqual([]);
 
-    await decide(w, (r) => approve(r, "estrellas", made.build.slice(0, 12), w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     expect(await servedGames(w.deps)).toEqual([{ slug: "estrellas", author: ANA, version: 1, build: made.build, meta: made.metaHash, tx: "ab".repeat(32) }]);
   });
 
@@ -160,7 +160,7 @@ describe("publicar", () => {
     const status = await submitPack({ slug: "estrellas", key: KEY }, w.deps);
     expect(status.candidate).toMatchObject({ state: "failed", reason: "hash_mismatch: build", preview: null });
     expect(w.packs.size).toBe(0);
-    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", made.build, w.now())))).toBe("not_found");
+    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now())))).toBe("not_found");
   });
 
   it("subir de más: el permiso es para un tamaño, y se vuelve a medir al bajarlo", async () => {
@@ -180,7 +180,7 @@ describe("publicar", () => {
     const w = world();
     const made = await game();
     await send(w, made);
-    await decide(w, (r) => approve(r, "estrellas", made.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     const stolen = await game({ author: "Beto" });
     expect(() => w.chain.publish(BETO, "estrellas", stolen.build, stolen.metaHash)).toThrow("NotYourSlug");
     expect(await codeOf(() => ask(w, stolen))).toBe("not_signed");
@@ -238,29 +238,30 @@ describe("la revisión", () => {
     const w = world();
     const first = await game();
     await send(w, first);
+    const seen = w.codeOf("estrellas");
     const second = await game({}, [GAME[0], { path: "js/main.js", bytes: text("otra cosa") }]);
     await send(w, second);
-    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", first.build, w.now())))).toBe("changed");
-    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", second.build.slice(0, 5), w.now())))).toBe("bad_request");
-    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", second.build.slice(0, 12), w.now())))).toBe("sin error");
+    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", seen, w.now())))).toBe("changed");
+    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", second.build.slice(0, 12), w.now())))).toBe("bad_request");
+    expect(await codeOf(() => decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now())))).toBe("sin error");
   });
 
   it("una versión nueva no toca a la publicada hasta que se aprueba", async () => {
     const w = world();
     const first = await game();
     await send(w, first);
-    await decide(w, (r) => approve(r, "estrellas", first.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     const second = await game({}, [GAME[0], { path: "js/main.js", bytes: text("v2") }]);
     const firstPack = w.registry().entries[0].live!.pack;
     await send(w, second);
     expect((await servedGames(w.deps))[0]).toMatchObject({ version: 1, build: first.build });
     expect(w.packs.size).toBe(2);
-    await decide(w, (r) => reject(r, "estrellas", second.build, "No abre en celular", w.now()));
+    await decide(w, (r) => reject(r, "estrellas", w.codeOf("estrellas"), "No abre en celular", w.now()));
     expect((await servedGames(w.deps))[0].version).toBe(1);
     expect(w.packs.has(firstPack)).toBe(true);
     const third = await game({}, [GAME[0], { path: "js/main.js", bytes: text("v3") }]);
     await send(w, third);
-    await decide(w, (r) => approve(r, "estrellas", third.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     expect((await servedGames(w.deps))[0]).toMatchObject({ version: 3, build: third.build });
     expect([...w.packs.keys()], "queda sólo el paquete publicado").toEqual([w.registry().entries[0].live!.pack]);
   });
@@ -269,8 +270,8 @@ describe("la revisión", () => {
     const w = world();
     const made = await game();
     await send(w, made);
-    expect(await codeOf(() => decide(w, (r) => reject(r, "estrellas", made.build, "  ", w.now())))).toBe("bad_request");
-    await decide(w, (r) => reject(r, "estrellas", made.build, "La música es de otro juego", w.now()));
+    expect(await codeOf(() => decide(w, (r) => reject(r, "estrellas", w.codeOf("estrellas"), "  ", w.now())))).toBe("bad_request");
+    await decide(w, (r) => reject(r, "estrellas", w.codeOf("estrellas"), "La música es de otro juego", w.now()));
     const other = await studioStatus({ author: ANA, keys: {} }, w.deps);
     expect(other.games[0].candidate).toMatchObject({ state: "rejected", reason: null, notes: [], preview: null });
     const mine = await studioStatus({ author: null, keys: { estrellas: KEY } }, w.deps);
@@ -284,7 +285,7 @@ describe("la revisión", () => {
     const w = world();
     const made = await game();
     await send(w, made);
-    await decide(w, (r) => approve(r, "estrellas", made.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     expect(await codeOf(() => retireGame({ slug: "estrellas" }, w.deps))).toBe("not_signed");
     expect(await servedGames(w.deps)).toHaveLength(1);
     w.chain.retire("estrellas");
@@ -301,7 +302,7 @@ describe("la revisión", () => {
     expect(await codeOf(() => ask(w, made))).toBe("closed");
     await decide(w, (r) => setSwitch(r, "uploads", true, w.now()));
     await send(w, made);
-    await decide(w, (r) => approve(r, "estrellas", made.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     await decide(w, (r) => setSwitch(r, "games", false, w.now()));
     expect(await servedGames(w.deps)).toEqual([]);
   });
@@ -386,7 +387,7 @@ describe("denuncias", () => {
     const made = await game();
     await send(w, made);
     expect(await codeOf(() => reportGame({ slug: "estrellas", reason: "scam" }, w.deps)), "sin publicar no hay qué denunciar").toBe("not_found");
-    await decide(w, (r) => approve(r, "estrellas", made.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     await reportGame({ slug: "estrellas", reason: "scam" }, w.deps);
     await reportGame({ slug: "estrellas", reason: "copied" }, w.deps);
     expect(w.registry().reports.estrellas).toMatchObject({ total: 2, reasons: { scam: 1, copied: 1 } });
@@ -411,7 +412,7 @@ describe("el registro guardado", () => {
     const w = world();
     const made = await game();
     await send(w, made);
-    await decide(w, (r) => approve(r, "estrellas", made.build, w.now()));
+    await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
     const raw = JSON.parse(w.raw());
     raw.entries[0].live.listing.title = "\u202e";
     raw.entries.push({ slug: "../x", author: ANA }, null, 7);
@@ -425,7 +426,7 @@ it("la ficha se muestra en el idioma de la página, y si falta, en el que hay", 
   const w = world();
   const both = await game({ text: { es: { tagline: "Hola.", description: "Juego.", controls: "Flechas." }, en: { tagline: "Hi.", description: "Game.", controls: "Arrows." } } });
   await send(w, both);
-  await decide(w, (r) => approve(r, "estrellas", both.build, w.now()));
+  await decide(w, (r) => approve(r, "estrellas", w.codeOf("estrellas"), w.now()));
   const manifest = communityManifest(findEntry(w.registry(), "estrellas")!.live!, { origin: "https://juegos.example" });
   expect(localize(manifest, "en").tagline).toBe("Hi.");
   expect(localize(manifest, "es").tagline).toBe("Hola.");

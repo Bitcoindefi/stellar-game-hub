@@ -133,7 +133,7 @@ function GameRow({ slug, status, release, session, onChange }: Row & { session: 
   };
   /** Sólo en el estudio simulado: lo que en producción hace el dueño del hub. */
   const decide = async (op: "approve" | "reject") => {
-    await fetch("/api/studio/simulated", { method: "POST", body: JSON.stringify({ op, slug, build: candidate?.build, reason: t.simReason }) });
+    await fetch("/api/studio/simulated", { method: "POST", body: JSON.stringify({ op, slug, code: candidate?.code, reason: t.simReason }) });
     await onChange();
   };
 
