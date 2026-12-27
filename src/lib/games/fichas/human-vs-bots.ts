@@ -1,4 +1,4 @@
-import type { GameManifest, GameText } from "../types";
+import type { CaptureSettings, GameManifest, GameText } from "../types";
 
 /**
  * Human vs Bots. Va en Juegos: el botón "Connect wallet" es una simulación
@@ -9,13 +9,14 @@ import type { GameManifest, GameText } from "../types";
 export const game: GameManifest = {
   id: "human-vs-bots",
   title: "Human vs Bots",
-  tagline: "Estrategia por turnos en un mapa hexagonal, contra LLMs.",
+  tagline: "Guiá a tu gente por una isla y ganale a una máquina que también juega.",
   description:
-    "Batallas por turnos en un mapa de hexágonos: producí unidades desde tus edificios, conquistá territorio y eliminá al rival. Jugás contra un LLM o mirás a dos LLMs enfrentarse, con dificultad visible por modelo.",
+    "Estrategia por turnos en una isla que se va descubriendo. Tocás a alguien, tocás adónde va, cerca o lejos, y sigue solo hasta llegar. Fundás ciudades, investigás, peleás y sitiás las del rival. Cada persona, cada edificio y cada máquina tiene una cara que se mueve y dice cómo está. Elegís entre cuatro rivales con su manera de jugar, ganás por conquista, por ciencia o por puntaje, y si querés podés conectar un modelo de lenguaje como rival o mirar a dos máquinas enfrentarse.",
   genres: ["Estrategia", "Multijugador"],
   entry: "https://human-vs-bots.vercel.app/demo/human-vs-bots/",
-  controls: "Clic para seleccionar y mover unidades, rueda para el zoom. Los controles de la partida están en el panel lateral.",
-  orientation: "landscape",
+  controls:
+    "Clic o toque en una unidad y después en el destino. G elige adónde ir, X explora, Espacio pasa a la siguiente unidad, Enter termina el turno y Escape suelta. Rueda o dos dedos para acercar. El juego está en inglés.",
+  orientation: "any",
   author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
   // El repo sólo trae licencias de terceros (Unciv MPL-2.0, Stellar MIT); la
   // propia del proyecto no está declarada todavía.
@@ -28,14 +29,32 @@ export const game: GameManifest = {
   sdk: true,
   maxScore: 10_000,
   achievements: [],
-  cover: { from: "#0a1322", to: "#6db8ff", glyph: "shield" },
+  cover: { from: "#15191c", to: "#e8c766", glyph: "shield" },
   featured: true,
 };
 
 /** Sus textos en inglés. */
 export const en: GameText = {
-  tagline: "Turn-based strategy on a hex map, against LLMs.",
+  tagline: "Lead your people across an island and beat a machine that plays too.",
   description:
-    "Turn-based battles on a hexagon map: produce units from your buildings, conquer territory and wipe out your rival. Play against an LLM or watch two LLMs face off, with difficulty shown per model.",
-  controls: "Click to select and move units, scroll to zoom. Match controls are in the side panel.",
+    "Turn-based strategy on an island you uncover as you go. Tap somebody, tap where to go, near or far, and they keep walking until they arrive. Found cities, research, fight and lay siege to your rival's. Every person, building and machine has a face that moves and tells you how it is doing. Pick one of four rivals, each with its own way of playing, and win by conquest, by science or on points. You can also plug in a language model as your rival, or watch two machines face off.",
+  controls:
+    "Click or tap a unit, then its destination. G picks a place to go, X explores, Space goes to the next unit, Enter ends the turn and Escape lets go. Wheel or two fingers to zoom.",
+};
+
+/** El afiche es la portada; después, alguien elegido en el primer turno y el mapa unos turnos más tarde. */
+export const capture: CaptureSettings = {
+  steps: [
+    { click: /^play$/i },
+    { wait: 10_000 },
+    { press: "Space" },
+    { wait: 2500 },
+    { shot: true },
+    { press: "x" },
+    { wait: 3000 },
+    ...Array.from({ length: 6 }, () => [{ press: "Space" }, { wait: 900 }, { press: "x" }, { wait: 2500 }, { press: "Escape" }, { press: "Enter" }, { wait: 7000 }]).flat(),
+    { press: "Space" },
+    { wait: 2500 },
+    { shot: true },
+  ],
 };
