@@ -296,6 +296,11 @@ export const es = {
     unlockedOn: (date: string) => `Desbloqueado el ${date}`,
   },
 
+  trailers: {
+    play: "Ver el tráiler",
+    pause: "Pausar el tráiler",
+  },
+
   play: {
     report: "Reportar",
     reportLabel: "Reportar este juego o pedir su baja",
