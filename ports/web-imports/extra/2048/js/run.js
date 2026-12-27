@@ -38,6 +38,8 @@
       this.moves = [];
       /** Por qué terminó: null, "over" (sin movimientos), "stopped" (se plantó) o "limit". */
       this.end = null;
+      /** El contrato ya la volvió a jugar y le dio este mismo puntaje. */
+      this.verified = false;
     }
 
     get score() {

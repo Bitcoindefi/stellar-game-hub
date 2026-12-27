@@ -72,6 +72,7 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
 
   const sent = { runs: [] as RunMessage[], achievements: [] as string[], over: [] as number[], records: [] as number[], live: [] as number[] };
   let answer: (init: Init) => void = () => {};
+  let confirm: (run: { day: number; score: number }) => void = () => {};
   Object.assign(window, {
     // Sin animaciones, así todo pasa en el momento.
     matchMedia: () => ({ matches: true }),
@@ -86,6 +87,9 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
       submit: (n: number) => sent.records.push(n),
       achievement: (id: string) => sent.achievements.push(id),
       submitRun: (run: RunMessage) => sent.runs.push(run),
+      onVerified: (fn: typeof confirm) => {
+        confirm = fn;
+      },
     },
   });
   for (const [, src] of html.matchAll(/<script src="(js\/[^"]+)"/g)) window.eval(read(BUILD, src));
@@ -108,6 +112,7 @@ function open({ init = signedIn(), embedded = true, saved = {}, lang = "es" }: {
     text: (selector: string) => $(selector).textContent!.trim(),
     play: (moves: number[]) => moves.forEach((d) => press(KEYS[d])),
     answer: (late: Init) => answer(late),
+    confirm: (day: number, score: number) => confirm({ day, score }),
     mode: () => $("#app").dataset.mode,
     storage: () => Object.fromEntries(Object.entries({ ...window.localStorage }).map(([k, v]) => [k, String(v)])),
   };
@@ -277,7 +282,7 @@ describe("el desafío diario", () => {
 describe("la práctica", () => {
   it("sin tablero lo dice con claridad, según por qué falta", () => {
     const cases: [Parameters<typeof open>[0], RegExp][] = [
-      [{ init: { player: { name: "Invitado", address: null }, daily: null } }, /práctica: no se verifica\. Entrá al hub con tu cuenta/],
+      [{ init: { player: { name: "Invitado", address: null }, daily: null } }, /práctica: no se verifica\. Tu tablero de hoy se juega con tu cuenta/],
       [{ init: signedIn({ daily: null }) }, /práctica: no se verifica\. Tu tablero de hoy se abre desde Desafío diario/],
       [{ init: null, embedded: false }, /práctica: no se verifica\. El tablero de hoy se juega desde/],
     ];
@@ -473,5 +478,23 @@ describe("la repetición", () => {
       expect(app.text("#sheet-title")).toBe("Esta partida no se puede ver");
       expect(app.problems).toEqual([]);
     }
+  });
+});
+
+describe("cuando el contrato confirma la partida", () => {
+  it("el sello pasa a verificada, sólo para esa partida y ese puntaje", () => {
+    const { moves, score } = wholeGame(SEED);
+    const page = open();
+    page.play(moves);
+    vi.useRealTimers();
+    return vi.waitFor(() => expect(page.text("#sheet-stamp")).toBe("Para verificar"), 3000).then(() => {
+      page.confirm(DAY, score + 4);
+      page.confirm(DAY + 1, score);
+      expect(page.text("#sheet-stamp")).toBe("Para verificar");
+      page.confirm(DAY, score);
+      expect(page.text("#sheet-stamp")).toBe("Verificada");
+      expect(page.text("#sheet-lead")).toBe("El contrato dice lo mismo.");
+      expect(page.problems).toEqual([]);
+    });
   });
 });

@@ -684,6 +684,23 @@ dd {
   transform: rotate(-7deg);
 }
 
+/* Verificada: la misma tinta, en verde, y un golpe de sello cuando llega la confirmación. */
+.stamp.good {
+  border-color: #1f6b3a;
+  color: #1f6b3a;
+}
+
+.stamp.pressed {
+  animation: stamp-down 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.7);
+  }
+}
+
 .stamp:empty {
   display: none;
 }

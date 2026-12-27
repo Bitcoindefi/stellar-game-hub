@@ -15,7 +15,7 @@
   const GOALS = window.SGH2048.BADGE_EXPONENTS.slice(0, 4);
 
   const nothing = () => {};
-  const hub = window.StellarHub || { embedded: false, onInit: nothing, score: nothing, gameOver: nothing, submit: nothing, achievement: nothing, submitRun: nothing };
+  const hub = window.StellarHub || { embedded: false, onInit: nothing, score: nothing, gameOver: nothing, submit: nothing, achievement: nothing, submitRun: nothing, onVerified: nothing };
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reduced = () => motion.matches;
@@ -170,6 +170,8 @@
       else app.go("daily");
     }
   });
+
+  hub.onVerified((run) => modes.daily.confirm(run));
 
   document.fonts?.ready.then(() => app.tape.draw());
 })(window);

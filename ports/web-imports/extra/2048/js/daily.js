@@ -242,14 +242,23 @@
       this.showEnd(run.end === "stopped" ? 0 : 700);
     }
 
+    /** El hub avisa que el contrato confirmó una partida. Si es la que está en pantalla, el ticket lo dice. */
+    confirm({ day, score }) {
+      const { run } = this;
+      if (!this.official || !run?.end || run.verified || run.day !== day || run.score !== score) return;
+      run.verified = true;
+      if (this.active) this.app.ui.stamp({ stamp: t.verified, lead: t.verifiedLead, body: t.verifiedNext, good: true });
+    }
+
     showEnd(delay) {
       const { app, run } = this;
       const result = this.official
         ? {
             title: { over: t.endOver, stopped: t.endStopped, limit: t.endLimit }[run.end],
-            stamp: t.toVerify,
-            lead: t.verifyLead,
-            body: t.verifyNext,
+            stamp: run.verified ? t.verified : t.toVerify,
+            lead: run.verified ? t.verifiedLead : t.verifyLead,
+            body: run.verified ? t.verifiedNext : t.verifyNext,
+            good: run.verified,
           }
         : { title: t.practiceOver, stamp: t.practiceStamp, body: t.practiceOverBody };
       app.ui.openSheet({

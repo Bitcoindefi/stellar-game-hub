@@ -141,16 +141,14 @@
      * `stamp` es el sello del ticket. `escape`: qué hace la tecla Escape, si la
      * hoja se puede descartar.
      */
-    openSheet({ title, stamp = "", score = null, facts = "", moves = [], lead = "", body = "", actions = [], delay = 0, escape = null }) {
+    openSheet({ title, stamp = "", good = false, score = null, facts = "", moves = [], lead = "", body = "", actions = [], delay = 0, escape = null }) {
       this.closeSheet();
       const open = () => {
         this.sheetTimer = 0;
         byId("sheet-title").textContent = title;
         byId("sheet-score").textContent = score === null ? "" : format(score);
         byId("sheet-facts").textContent = facts;
-        byId("sheet-stamp").textContent = stamp;
-        byId("sheet-lead").textContent = lead;
-        byId("sheet-body").textContent = body;
+        this.stamp({ stamp, lead, body, good, quiet: true });
         byId("sheet-actions").replaceChildren(...actions.map(button));
         this.escape = escape;
         this.shownMoves = moves;
@@ -165,6 +163,16 @@
       };
       if (delay > 0) this.sheetTimer = window.setTimeout(open, delay);
       else open();
+    }
+
+    /** El sello y su explicación. Cambian con la hoja abierta cuando la partida se verifica. */
+    stamp({ stamp, lead, body, good = false, quiet = false }) {
+      byId("sheet-stamp").textContent = stamp;
+      byId("sheet-stamp").classList.toggle("good", good);
+      byId("sheet-stamp").classList.toggle("pressed", good && !quiet);
+      byId("sheet-lead").textContent = lead;
+      byId("sheet-body").textContent = body;
+      if (!quiet) this.announce([stamp, lead, body].join(". "));
     }
 
     closeSheet() {

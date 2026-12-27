@@ -31,6 +31,12 @@ export type HubMessage =
  */
 export type RunMessage = { type: "sgh:run"; day: number; moves: string; count: number; score: number };
 
+/**
+ * El hub le avisa al juego que el contrato confirmó la partida que mandó, con
+ * el puntaje que calculó. Es sólo para mostrarlo: el juego no decide nada con esto.
+ */
+export type VerifiedMessage = { type: "sgh:verified"; day: number; score: number };
+
 /** El tablero del día de un jugador, adentro de "sgh:init". */
 export type DailyInit = { day: number; seed: string; closesAt: number };
 

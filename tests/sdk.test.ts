@@ -13,6 +13,7 @@ type Hub = {
   gameOver: (n: unknown) => void;
   achievement: (id: unknown) => void;
   submitRun: (run: unknown) => void;
+  onVerified: (fn: (data: unknown) => void) => void;
 };
 
 /** Corre el SDK como lo haría un juego: con su propio `window` y un padre. */
@@ -199,5 +200,16 @@ describe("SDK del hub: canal privado para el init", () => {
     viaPort({ type: "sgh:score", value: 1 });
     viaPort(null);
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("avisa al juego cuando el contrato confirmó su partida, y sólo si lo dice el hub", () => {
+    const { hub, receive } = runSdk(true);
+    const seen = vi.fn();
+    hub.onVerified(seen);
+    receive({ type: "sgh:verified", day: 20814, score: "1420" });
+    receive({ type: "sgh:verified", day: 20814, score: 1420 }, {});
+    expect(seen).not.toHaveBeenCalled();
+    receive({ type: "sgh:verified", day: 20814, score: 1420, extra: 1 });
+    expect(seen.mock.calls).toEqual([[{ day: 20814, score: 1420 }]]);
   });
 });

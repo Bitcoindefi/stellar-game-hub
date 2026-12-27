@@ -81,7 +81,7 @@ carpeta).
   storage en memoria. El juego tiene que andar aunque no guarde nada.
 - Para puntajes y logros: `<script src="/sdk/hub-sdk.js"></script>` y
   `StellarHub.score`, `gameOver`, `submit`, `achievement` (ver "SDK del hub"
-  en el README). Fuera del hub son no-ops.
+  en el README.es.md). Fuera del hub son no-ops.
 - Sin dependencias de CDN ni pedidos a otros dominios: todo el juego está en
   su carpeta. Sin analytics ni anuncios.
 - Idioma: leé `?lang=es|en` de la URL (cae en `navigator.language`), como
@@ -112,7 +112,7 @@ carpeta).
    toque. Si las capturas necesitan pasos (tocar "jugar"), van en la ficha,
    como `capture`.
 3. Sin `chain`, salvo que el juego mismo toque una cadena (ver "Juegos y
-   Web3" en el README).
+   Web3" en el README.es.md).
 
 ## 5. Probar y cerrar
 

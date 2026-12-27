@@ -147,6 +147,8 @@ function DealtGame({
   const stored = useStoredRuns();
   const run = finished && typeof finished === "object" ? stored.find((r) => r.id === finished.id) : undefined;
   const panel = useRef<HTMLElement>(null);
+  const confirmed = run?.state === "verified" ? (run.receipt?.score ?? run.score) : null;
+  const verified = useMemo(() => (confirmed === null ? null : { type: "sgh:verified" as const, day, score: confirmed }), [confirmed, day]);
 
   const session = useMemo(() => ({ mode: "daily" as const, daily: { day, seed, closesAt: closesAt(day) }, practice: board === null }), [day, seed, board]);
 
@@ -189,6 +191,7 @@ function DealtGame({
       exitHref="/desafio"
       exitLabel={t.exit}
       onRun={onRun}
+      verified={verified}
       aside={Boolean(finished) && open}
       action={
         myBoard?.ready && !open ? (

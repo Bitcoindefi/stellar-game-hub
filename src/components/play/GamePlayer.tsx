@@ -11,7 +11,7 @@ import { acceptsRun, deliverInit, frameMessageDecision, framePolicy, freshFrameD
 import { acknowledge, gateStatus, parseAcks, WEB3_NOTICE_KEY } from "@/lib/games/web3-gate";
 import { screenButton } from "@/lib/games/screen-mode";
 import { hasVerifiedRuns } from "@/lib/daily/game";
-import { hubInit, parseHubMessage, type DailyInit, type ReplayInit, type RunMessage } from "@/lib/hub-protocol";
+import { hubInit, parseHubMessage, type DailyInit, type ReplayInit, type RunMessage, type VerifiedMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
 
@@ -94,6 +94,7 @@ export function GamePlayer({
   exitHref = `/games/${game.id}`,
   exitLabel,
   onRun,
+  verified = null,
   action,
   aside = false,
   children,
@@ -106,6 +107,8 @@ export function GamePlayer({
   exitHref?: string;
   exitLabel?: string;
   onRun?: (run: RunMessage) => void;
+  /** La partida que el contrato confirmó recién: se le avisa al juego, que la había mandado. */
+  verified?: VerifiedMessage | null;
   /** Un botón más en la barra. */
   action?: React.ReactNode;
   /** Hay un panel abierto a la derecha: en pantallas anchas el juego se achica para que no lo tape. */
@@ -130,6 +133,8 @@ export function GamePlayer({
   const [sdkSeen, setSdkSeen] = useState(false);
   // Cuántos documentos cargó el iframe desde que se asignó el src.
   const frameDoc = useRef(freshFrameDoc());
+  // Por dónde se le habla al juego: el mismo camino por el que salió "sgh:init".
+  const tell = useRef<((message: VerifiedMessage) => void) | null>(null);
   const external = isExternal(game);
   const blocked = game.embeddable === false;
   // Un build alojado se carga del origen de juegos, si hay uno (ver playEntry),
@@ -217,6 +222,7 @@ export function GamePlayer({
   useEffect(() => {
     if (!open || !hubOrigin || !frameRef.current) return;
     frameDoc.current = freshFrameDoc();
+    tell.current = null;
     frameRef.current.src = src;
   }, [src, open, hubOrigin]);
 
@@ -232,6 +238,10 @@ export function GamePlayer({
   useEffect(() => {
     live.current = { profileId, name: profile.displayName, address, played, onRun };
   }, [profileId, profile.displayName, address, played, onRun]);
+
+  useEffect(() => {
+    if (verified) tell.current?.(verified);
+  }, [verified]);
 
   // El récord guardado en el dispositivo, al ranking: una vez por cuenta y juego.
   const synced = useRef<string | null>(null);
@@ -298,6 +308,7 @@ export function GamePlayer({
           const practice = played?.mode === "daily" && played.practice;
           const init = hubInit({ player: { name, address: practice ? null : address }, gameId: game.id }, hasVerifiedRuns(game), { daily, replay });
           deliverInit(decision.init, init, frameWindow, event.ports);
+          tell.current = (message) => deliverInit(decision.init, message, frameWindow, event.ports);
           break;
         }
         case "sgh:score":
@@ -340,6 +351,7 @@ export function GamePlayer({
     setSlow(false);
     if (!frameRef.current) return;
     frameDoc.current = freshFrameDoc();
+    tell.current = null;
     frameRef.current.src = src;
   };
 

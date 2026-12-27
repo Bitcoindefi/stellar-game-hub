@@ -19,6 +19,7 @@
  * onInit se llama por segunda vez.
  *
  *   StellarHub.submitRun({ day, moves, count, score })  // la partida entera, al terminar
+ *   StellarHub.onVerified(({ day, score }) => ...)      // el contrato confirmó esa partida
  *
  * Los datos del jugador llegan de dos formas, según cómo corre el juego:
  *  - Con origen propio, el hub los manda por postMessage sólo a ese origen.
@@ -29,6 +30,7 @@
 (function () {
   var embedded = window.parent && window.parent !== window;
   var initHandlers = [];
+  var verifiedHandlers = [];
   var initData = null;
 
   function send(msg, transfer) {
@@ -68,23 +70,32 @@
     return !initData || (initData.daily === null && readDaily(data.daily) !== null);
   }
 
-  function receiveInit(data) {
-    if (!data || data.type !== "sgh:init" || !counts(data)) return;
-    initData = { player: data.player || { name: "Invitado", address: null }, gameId: data.gameId };
-    if ("daily" in data) initData.daily = readDaily(data.daily);
-    if ("replay" in data) initData.replay = readReplay(data.replay);
-    initHandlers.forEach(function (fn) {
+  function call(handlers, data) {
+    handlers.forEach(function (fn) {
       try {
-        fn(initData);
+        fn(data);
       } catch (e) {
         console.error(e);
       }
     });
   }
 
+  function receive(data) {
+    if (!data) return;
+    if (data.type === "sgh:verified" && Number.isInteger(data.day) && Number.isFinite(data.score)) {
+      call(verifiedHandlers, { day: data.day, score: data.score });
+      return;
+    }
+    if (data.type !== "sgh:init" || !counts(data)) return;
+    initData = { player: data.player || { name: "Invitado", address: null }, gameId: data.gameId };
+    if ("daily" in data) initData.daily = readDaily(data.daily);
+    if ("replay" in data) initData.replay = readReplay(data.replay);
+    call(initHandlers, initData);
+  }
+
   window.addEventListener("message", function (event) {
     if (event.source !== window.parent) return;
-    receiveInit(event.data);
+    receive(event.data);
   });
 
   window.StellarHub = {
@@ -92,6 +103,9 @@
     onInit: function (fn) {
       initHandlers.push(fn);
       if (initData) fn(initData);
+    },
+    onVerified: function (fn) {
+      verifiedHandlers.push(fn);
     },
     score: function (value) {
       send({ type: "sgh:score", value: Number(value) || 0 });
@@ -124,7 +138,7 @@
   if (typeof window.MessageChannel === "function") {
     var channel = new window.MessageChannel();
     channel.port1.onmessage = function (event) {
-      receiveInit(event.data);
+      receive(event.data);
     };
     send({ type: "sgh:ready" }, [channel.port2]);
   } else {

@@ -138,7 +138,7 @@ juego, sobre todo si lo vas a publicar o vender.
     component, state, object pool).
     *En el hub:* la referencia para ordenar el código de tu juego. Un **game
     loop** y un **state machine** limpios te ahorran bugs cuando sumás el
-    [SDK del hub](../README.md#sdk-del-hub-opcional) (puntajes y logros).
+    [SDK del hub](../README.es.md#sdk-del-hub-opcional) (puntajes y logros).
 
 ### Practicar, mercado y marketing
 
@@ -147,7 +147,7 @@ juego, sobre todo si lo vas a publicar o vender.
     juegos.
     *En el hub:* un juego de jam, acotado y completo, es un candidato ideal para
     la tienda. Si es web y open source, mirá cómo se aloja en
-    ["Juegos open source alojados"](../README.md#juegos-open-source-alojados).
+    ["Juegos open source alojados"](../README.es.md#juegos-open-source-alojados).
 
 18. **SteamDB** — <https://steamdb.info>
     Historial de jugadores y precios en Steam.
@@ -277,8 +277,8 @@ juego (2D, 3D, terminal).
 11. **Accesibilidad.** Pasá tu juego por **Game Accessibility Guidelines**
     (mínimo, el nivel básico).
 12. **Integrar al hub.** Sumá el juego al catálogo y, si querés puntajes y
-    logros, el [SDK del hub](../README.md#sdk-del-hub-opcional). Revisá
-    ["Cómo sumar un juego"](../README.md#cómo-sumar-un-juego).
+    logros, el [SDK del hub](../README.es.md#sdk-del-hub-opcional). Revisá
+    ["Cómo sumar un juego"](../README.es.md#cómo-sumar-un-juego).
 13. **Presentar.** Capturas de la ficha con `pnpm capture:screens`; trailer y
     previews con **FFmpeg**; la página y el lanzamiento con **How To Market A
     Game**.
@@ -294,7 +294,7 @@ juego (2D, 3D, terminal).
   leela antes de redistribuir o incluir su código.
 - Si tu juego entra al hub, su licencia y sus créditos van en la ficha y en
   [`/creditos`](https://stellargame.vercel.app/es/creditos) (ver
-  ["Créditos, licencias y bajas"](../README.md#créditos-licencias-y-bajas)).
+  ["Créditos, licencias y bajas"](../README.es.md#créditos-licencias-y-bajas)).
 
 Gracias a [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950)
 y a [@0xKense1](https://x.com/0xKense1/status/2134300535754805653) por las dos
