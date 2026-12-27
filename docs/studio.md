@@ -80,9 +80,9 @@ What cannot happen:
 What cannot be avoided without somebody in charge:
 
 - **Taking names to hoard them.** Each one costs about 0.015 XLM of rent at
-  testnet prices, and accounts are free. A price
-  or a deposit would only slow it down, and then the contract would hold money
-  and somebody would have to decide about it.
+  testnet prices, and accounts are free. A price or a deposit would only slow it
+  down, and then the contract would hold money and somebody would have to decide
+  about it.
 - **Selling the account.** Whoever hands over the key hands over the names. If the
   author is a contract account, changing its signer is as good as a transfer.
 - **Getting there first.** Somebody who sees a publication before it is confirmed

@@ -155,9 +155,24 @@ JSON
   echo "Anotado en ${salida#"$raiz"/}"
 }
 
-# Cada parte se anota apenas está: si la siguiente falla, no se pierde, y al
-# correr el guion otra vez se despliega sólo lo que faltó.
-nuevos=()
+# Un contrato recién desplegado se archiva a los 7 días sin uso. Se estiran a 90
+# para que sigan a mano aunque nadie los use, y para que ese alquiler no lo
+# paguen los jugadores ni los autores. Si esto falla, el despliegue vale igual:
+# con el uso los contratos se renuevan solos.
+extender() {
+  local que
+  for que in "--id $1" "--wasm-hash $2"; do
+    # Sin comillas a propósito: son dos palabras.
+    # shellcheck disable=SC2086
+    stellar contract extend $que --ledgers-to-extend 1555200 \
+      --source-account "$identidad" "${red[@]}" >/dev/null \
+      || echo "Aviso: no se pudo extender la vida de ${que#* }" >&2
+  done
+}
+
+# Cada parte se termina antes de empezar la otra: si la segunda falla, la primera
+# queda completa, y al correr el guion otra vez se despliega sólo lo que faltó.
+sin_abrir=no
 if [ "$falta_arcade" = si ]; then
   desplegar rules_2048
   nuevas_reglas="$direccion" nuevas_reglas_hash="$hash"
@@ -166,34 +181,21 @@ if [ "$falta_arcade" = si ]; then
   rules_2048="$nuevas_reglas" rules_2048_hash="$nuevas_reglas_hash"
   fecha="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   anotar
-  nuevos+=("$arcade" "$arcade_hash" "$rules_2048" "$rules_2048_hash")
+  extender "$rules_2048" "$rules_2048_hash"
+  extender "$arcade" "$arcade_hash"
+  echo "Abriendo el día..."
+  stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
+    --send=yes -- open_day || sin_abrir=si
 fi
 if [ "$falta_studio" = si ]; then
   desplegar studio
   studio="$direccion" studio_hash="$hash"
   fecha="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   anotar
-  nuevos+=("$studio" "$studio_hash")
+  extender "$studio" "$studio_hash"
 fi
-
-# Un contrato recién desplegado se archiva a los 7 días sin uso. Se estiran a 90
-# para que sigan a mano aunque nadie los use, y para que ese alquiler no lo
-# paguen los jugadores ni los autores. Si esto falla, el despliegue vale igual:
-# con el uso los contratos se renuevan solos.
-for nuevo in "${nuevos[@]}"; do
-  que=--id
-  [[ "$nuevo" =~ ^$huella_re$ ]] && que=--wasm-hash
-  stellar contract extend "$que" "$nuevo" --ledgers-to-extend 1555200 \
-    --source-account "$identidad" "${red[@]}" >/dev/null \
-    || echo "Aviso: no se pudo extender la vida de $nuevo" >&2
-done
-
-if [ "$falta_arcade" = si ]; then
-  echo "Abriendo el día..."
-  stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
-    --send=yes -- open_day \
-    || falla "no se pudo abrir el día. Los contratos quedaron desplegados: falta llamar a open_day en $arcade"
-fi
+[ "$sin_abrir" = no ] \
+  || falla "no se pudo abrir el día. Los contratos quedaron desplegados: falta llamar a open_day en $arcade"
 
 cat <<PASOS
 
