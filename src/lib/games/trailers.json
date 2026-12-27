@@ -18,5 +18,15 @@
       "es": "Bloques de colores caen hacia un hexágono desde seis lados. El hexágono gira para juntar tres o más del mismo color, que se borran en cadena mientras el puntaje sube.",
       "en": "Colored blocks fall toward a hexagon from six sides. The hexagon spins to match three or more of the same color, which clear in chains as the score climbs."
     }
+  },
+  "rompecabezas": {
+    "webm": "/trailers/rompecabezas/trailer.webm",
+    "mp4": "/trailers/rompecabezas/trailer.mp4",
+    "poster": "/trailers/rompecabezas/poster.jpg",
+    "seconds": 16.8,
+    "alt": {
+      "es": "Cinco rompecabezas, uno detrás de otro: colores que inundan un tablero, un nudo de líneas que se desenreda, una red que se conecta, un campo minado que se abre y un cuarto que se ilumina.",
+      "en": "Five puzzles in a row: colors flood a board, a knot of lines comes untangled, a network connects, a minefield opens up and a room lights up."
+    }
   }
 }

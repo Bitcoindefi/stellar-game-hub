@@ -150,6 +150,7 @@ function StageTrailer({ id, trailer, auto, className }: { id: string; trailer: T
           aria-label={alt}
           onPlaying={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"
         >
           <Sources trailer={trailer} onError={() => setFailed(true)} />

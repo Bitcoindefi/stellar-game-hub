@@ -175,6 +175,75 @@ GitHub Actions. Se dispara a mano o empujando una rama `screens/<nombre>`, y
 commitea las capturas en esa rama para revisarlas antes de llevarlas a `main`.
 Después de sumar, borrar o reordenar capturas, corré `pnpm screens:manifest`.
 
+### Tráilers de los juegos
+
+Cada juego nuestro o alojado tiene un tráiler de 12 a 20 segundos, sin sonido,
+en `public/trailers/<id>/`: `trailer.webm` (VP9), `trailer.mp4` (H.264) y
+`poster.jpg`, que es el primer cuadro. Son partidas de verdad: un robot abre el
+juego, lo juega y lo graba. Rehacer uno es un comando:
+
+```sh
+pnpm trailers 2048                 # graba, arma y anota ese
+pnpm trailers                      # todos los que tienen planos
+pnpm trailers 2048 --shot tape     # vuelve a grabar un solo plano y rearma
+pnpm trailers 2048 --cut           # rearma con lo ya grabado
+pnpm trailers 2048 --preview       # sólo una tira de cuadros para mirarlo, sin publicar
+```
+
+Los planos de cada juego están en
+[`scripts/trailers/<id>.mjs`](scripts/trailers): qué se juega en cada uno,
+cuánto dura, de qué color es la placa del final y el texto alternativo en los
+dos idiomas. Un plano se escribe como lo haría una persona (tocar, apretar una
+tecla, esperar):
+
+```js
+export const plan = {
+  alt: { es: "Qué se ve...", en: "What you see..." },
+  open: (k) => k.click(/^play$/i),            // una vez, al abrir el juego
+  shots: [
+    {
+      name: "chase",
+      seconds: 4,                             // lo que dura en el tráiler
+      speed: 1.5,                             // opcional: más rápido que lo real
+      crop: [0.2, 0.2, 0.6],                  // opcional: de cerca, [x, y, ancho]
+      ready: (k) => k.sleep(3000),            // sin grabar, para llegar al momento
+      play: (k) => k.press("ArrowRight", 4000), // esto se graba
+    },
+  ],
+};
+```
+
+Mientras graba, el reloj del juego lo mueve el guion: avanza un cuadro, saca la
+foto y avanza otro. Por eso el video sale a 30 cuadros parejos aunque la máquina
+esté ocupada, y con la misma semilla sale la misma toma. Nunca conecta una
+wallet ni firma nada, y los juegos con otra gente se graban sin servidor, para
+que no aparezca nadie.
+
+Hacen falta Node 22 o más nuevo, un Chrome o Chromium y `ffmpeg`. Se eligen con
+variables de entorno; sin ellas usa el Chromium de Playwright y el `ffmpeg` del
+sistema:
+
+| Variable | Qué es |
+|---|---|
+| `TRAILER_CHROME` | El ejecutable de Chrome. Con placa de video real, los juegos 3D salen mucho mejor. |
+| `TRAILER_FFMPEG` | El ejecutable de `ffmpeg`, con `libvpx-vp9` y `libx264`. |
+| `TRAILER_NODE`, `TRAILER_PLAYWRIGHT` | Con qué Node corre la grabación y de dónde toma Playwright. En WSL, los de Windows, así usa la placa. |
+| `TRAILER_WORK` | Dónde deja los cuadros. En WSL, una carpeta de `/mnt/c`. |
+
+Para un juego de la comunidad, un borrador con gestos genéricos sale sin
+escribir nada, y sirve para ver cómo se ve y anotar sus planos:
+
+```sh
+pnpm trailers mi-juego --draft --title "Mi juego" --url https://mi-juego.example
+```
+
+En la tienda se usan con
+[`<Trailer id mode="hover | view | click" />`](src/components/games/Trailer.tsx).
+No baja nada hasta que el video va a verse; con movimiento reducido o ahorro de
+datos espera a que se lo pidan; se puede pausar; y si falla, o el juego no
+tiene tráiler, queda su captura. Los juegos de otros equipos no llevan tráiler:
+el hub sólo los enlaza.
+
 ### Juegos open source alojados
 
 Los juegos open source que ya son web (2048, Panal, A Dark Room, Evolve,
