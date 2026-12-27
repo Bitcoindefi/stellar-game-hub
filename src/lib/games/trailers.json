@@ -49,6 +49,16 @@
       "en": "A paper kitten changes its coat, its patches and its ears. Then it strolls through a snowy town full of neighbors, fishes in a lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes."
     }
   },
+  "martiall": {
+    "webm": "/trailers/martiall/trailer.webm",
+    "mp4": "/trailers/martiall/trailer.mp4",
+    "poster": "/trailers/martiall/poster.jpg",
+    "seconds": 15,
+    "alt": {
+      "es": "Un ring dibujado como un cómic y tres peleadores con cabeza de gallo. Las técnicas llegan por un carril y cada una que entra a tiempo estalla en colores sobre el rival. Uno avisa su golpe y se lo esquiva; el último cae en cámara lenta: K.O.",
+      "en": "A ring drawn like a comic book and three fighters with rooster heads. Moves slide in along a lane and each one that lands on time bursts in color on the rival. One telegraphs his punch and gets dodged; the last one drops in slow motion: K.O."
+    }
+  },
   "panal": {
     "webm": "/trailers/panal/trailer.webm",
     "mp4": "/trailers/panal/trailer.mp4",
