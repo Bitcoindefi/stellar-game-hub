@@ -294,10 +294,26 @@ export function chainArcade(
         const prepared = await (signer.kind === "passkey" ? preparePasskey(signer, submission) : prepareWallet(signer, submission));
         return {
           ...prepared,
-          send: (onStage) =>
-            prepared.send(onStage).catch((e) => {
-              throw asArcadeError(e);
-            }),
+          send(onStage) {
+            let signed = false;
+            let hash: string | null = null;
+            return prepared
+              .send((stage) => {
+                if (stage.stage === "replaying") {
+                  signed = true;
+                  hash = stage.hash ?? hash;
+                }
+                onStage(stage);
+              })
+              .catch((e) => {
+                const error = asArcadeError(e);
+                // Ya firmada, un corte no es "cancelaste": o salió y no se sabe qué pasó, o no salió.
+                if (signed && (error.code === "cancelled" || (error.code === "network" && hash))) {
+                  throw new ArcadeError(hash ? "unconfirmed" : "failed", error.message, hash);
+                }
+                throw error;
+              });
+          },
         };
       } catch (e) {
         throw asArcadeError(e);

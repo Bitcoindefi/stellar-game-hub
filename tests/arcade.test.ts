@@ -37,7 +37,7 @@ const bySource = (root: xdr.SorobanAuthorizedInvocation) =>
 const byAccount = (account: string, root: xdr.SorobanAuthorizedInvocation) =>
   new xdr.SorobanAuthorizationEntry({
     credentials: xdr.SorobanCredentials.sorobanCredentialsAddressV2(
-      new xdr.SorobanAddressCredentials({ address: new Address(account).toScAddress(), nonce: 7n, signatureExpirationLedger: 0, signature: xdr.ScVal.scvVoid() }),
+      new xdr.SorobanAddressCredentials({ address: new Address(account).toScAddress(), nonce: BigInt(7), signatureExpirationLedger: 0, signature: xdr.ScVal.scvVoid() }),
     ),
     rootInvocation: root,
   });
@@ -350,6 +350,18 @@ describe("una partida que salió y no se supo más", () => {
     const prepared = await client(net).prepare(byWallet, submission);
     const error = await prepared.send(() => {}).catch((e) => e as ArcadeError);
     expect(error).toMatchObject({ code: "unconfirmed", hash: HASH });
+  });
+
+  it("un corte después de firmar nunca se cuenta como cancelada", async () => {
+    const net = network();
+    net.spies.pollTransaction.mockRejectedValue(new DOMException("The operation was aborted", "AbortError"));
+    const prepared = await client(net).prepare(byWallet, submission);
+    expect(await prepared.send(() => {}).catch((e) => e as ArcadeError)).toMatchObject({ code: "unconfirmed", hash: HASH });
+
+    const down = network();
+    down.spies.sendTransaction.mockRejectedValue(new TypeError("Failed to fetch"));
+    const other = await client(down).prepare(byWallet, submission);
+    expect(await code(other.send(() => {}))).toBe("network");
   });
 
   it("se encuentra después por su hash, o porque ya está en el contrato", async () => {
