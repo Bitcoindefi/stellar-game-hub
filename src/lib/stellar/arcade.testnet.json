@@ -2,7 +2,6 @@
   "network": "testnet",
   "arcade": null,
   "rules": { "2048": null },
-  "studio": null,
   "deployedAt": null,
-  "wasm": { "arcade": null, "rules-2048": null, "studio": null }
+  "wasm": { "arcade": null, "rules-2048": null }
 }
