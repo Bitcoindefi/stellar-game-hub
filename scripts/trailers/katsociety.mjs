@@ -79,15 +79,19 @@ const arcadeShot = (id, seconds, crop, warmup = 4500) => ({
 export const plan = {
   url: "https://katsociety.vercel.app/?test&notitle",
   alt: {
-    es: "Un gatito de papel cambia de pelaje, de manchas y de orejas. Después pasea por un pueblo con vecinos y nieve, pesca en un lago, salta entre las nubes, espanta ratones de la huerta y apila cajas.",
-    en: "A paper kitten changes its coat, its patches and its ears. Then it strolls through a snowy town full of neighbors, fishes in a lake, jumps among the clouds, chases mice out of the garden and stacks boxes.",
+    es: "Un gatito de papel cambia de pelaje, de manchas y de orejas. Después pasea por un pueblo con vecinos y nieve, pesca en un lago, trepa edificios de toldo en toldo, espanta ratones de la huerta y apila cajas.",
+    en: "A paper kitten changes its coat, its patches and its ears. Then it strolls through a snowy town full of neighbors, fishes in a lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes.",
   },
   close: { paper: "#fff6e6", ink: "#4a3226", accent: "#f0745a", title: "Katsociety" },
   async before(k) {
     // Sin servidor: ni una visita, ni un dato de otra persona en la grabación.
     await k.page.route(/\/api\//, (route) => route.abort());
   },
-  open: (k) => k.until(() => typeof G !== "undefined" && G.scene === "create" && !document.getElementById("loading")),
+  async open(k) {
+    await k.until(() => typeof G !== "undefined" && G.scene === "create" && !document.getElementById("loading"));
+    // Con ?test el juego corre acelerado: acá va a su velocidad de siempre.
+    await k.eval(() => (Engine.speed = 1));
+  },
   shots: [
     {
       name: "look",
@@ -104,7 +108,7 @@ export const plan = {
     {
       name: "town",
       seconds: 2.8,
-      crop: [0.17, 0.12, 0.66],
+      crop: [0.21, 0.235, 0.58],
       async ready(k) {
         await adopt(k);
         await go(k, "town");
@@ -130,8 +134,9 @@ export const plan = {
         // Como dice el juego: frenar la aguja en la zona verde.
         await k.sleep(500);
         await k.until(() => {
-          const [mark, zone] = ["mark", "zone"].map((part) => document.querySelector(`#fishbar .${part}`)?.getBoundingClientRect());
-          return Boolean(mark && zone && mark.left > zone.left + zone.width * 0.2 && mark.right < zone.right - zone.width * 0.2);
+          const [mark, zone] = ["mark", "zone"].map((part) => document.querySelector(`#fishbar .${part}`)?.style);
+          const past = parseFloat(mark?.left) - parseFloat(zone?.left);
+          return past > parseFloat(zone?.width) * 0.25 && past < parseFloat(zone?.width) * 0.75;
         });
         await pull();
         await k.sleep(1600);

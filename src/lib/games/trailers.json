@@ -39,6 +39,16 @@
       "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then an island of tiles: cities with ploughed fields, blue soldiers attacking machines at the border and a sun that ends the day."
     }
   },
+  "katsociety": {
+    "webm": "/trailers/katsociety/trailer.webm",
+    "mp4": "/trailers/katsociety/trailer.mp4",
+    "poster": "/trailers/katsociety/poster.jpg",
+    "seconds": 17.2,
+    "alt": {
+      "es": "Un gatito de papel cambia de pelaje, de manchas y de orejas. Después pasea por un pueblo con vecinos y nieve, pesca en un lago, trepa edificios de toldo en toldo, espanta ratones de la huerta y apila cajas.",
+      "en": "A paper kitten changes its coat, its patches and its ears. Then it strolls through a snowy town full of neighbors, fishes in a lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes."
+    }
+  },
   "panal": {
     "webm": "/trailers/panal/trailer.webm",
     "mp4": "/trailers/panal/trailer.mp4",
@@ -87,6 +97,16 @@
     "alt": {
       "es": "Cinco rompecabezas, uno detrás de otro: colores que inundan un tablero, un nudo de líneas que se desenreda, una red que se conecta, un campo minado que se abre y un cuarto que se ilumina.",
       "en": "Five puzzles in a row: colors flood a board, a knot of lines comes untangled, a network connects, a minefield opens up and a room lights up."
+    }
+  },
+  "runa": {
+    "webm": "/trailers/runa/trailer.webm",
+    "mp4": "/trailers/runa/trailer.mp4",
+    "poster": "/trailers/runa/poster.jpg",
+    "seconds": 15.2,
+    "alt": {
+      "es": "Un coloso de piedra y lava mira a un héroe de cabeza cuadrada. El héroe corre por una ciudad al amanecer, por el reino de neón que tiene enfrente, por un prado con mosquitos gigantes y al borde de un río de lava.",
+      "en": "A colossus of stone and lava looks down at a square-headed hero. The hero runs through a town at dawn, the neon kingdom across the way, a meadow with giant mosquitoes and along a river of lava."
     }
   },
   "space-tokens": {
