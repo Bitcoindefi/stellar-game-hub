@@ -68,19 +68,34 @@ export function VerifyPanel({
   const inLauncher = onPlayAgain !== undefined;
   const byWallet = signer !== null && signer.kind !== "passkey";
   const message = announce(state, byWallet, t);
+  // En el launcher de un celular, el ticket del juego ya dice quién la confirmó: acá quedan el puntaje y el puesto.
+  const tight = inLauncher && state.step === "verified";
+  const title = tight ? (
+    <>
+      {message.title}
+      <span className="score ml-auto text-lg text-text sm:hidden">{format(state.receipt.score)}</span>
+    </>
+  ) : (
+    message.title
+  );
+  const body = message.place ? (
+    <>
+      <span className={tight ? "max-sm:hidden" : ""}>{message.body} </span>
+      {message.place}
+    </>
+  ) : (
+    message.body
+  );
 
   return (
-    <Layout run={run} score={inline ? null : format(state.step === "verified" ? state.receipt.score : run.score)} state={state.step} compact={inLauncher && state.step === "verified"}>
+    <Layout run={run} score={inline ? null : format(state.step === "verified" ? state.receipt.score : run.score)} state={state.step} compact={tight}>
       {/* Lo que cambia mientras se verifica se anuncia; el foco no se mueve. */}
       <div role="status">
         <Message
-          title={
-            <>
-              {message.title}
-              {inLauncher && state.step === "verified" && <span className="score ml-auto text-lg text-text sm:hidden">{format(state.receipt.score)}</span>}
-            </>
-          }
-           body={message.body} tone={state.step === "error" && !CALM.has(state.code) ? "danger" : state.step === "verified" ? "ok" : undefined} />
+          title={title}
+          body={body}
+          tone={state.step === "error" && !CALM.has(state.code) ? "danger" : state.step === "verified" ? "ok" : undefined}
+        />
       </div>
 
       {(state.step === "ready" || state.step === "preparing") && (
@@ -162,14 +177,14 @@ function ErrorAction({
 
 type DailyText = ReturnType<typeof useT>["daily"];
 
-function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title: string; body: string } {
+function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title: string; body: string; place?: string } {
   const place = state.step === "verified" ? (state.receipt.bestToday ? t.verifiedBest : t.verifiedNotBest) : "";
   if (FAKE_ARCADE) {
     // Sin contrato detrás, los textos no pueden decir que lo hay.
     if (state.step === "preparing" || state.step === "ready") return { title: t.readyTitle, body: t.simReadyBody };
     if (state.step === "signing") return { title: t.simSigningTitle, body: t.simSign };
     if (state.step === "replaying") return { title: t.simReplayingTitle, body: t.simReplayingBody };
-    if (state.step === "verified") return { title: t.simVerifiedTitle, body: `${t.simVerifiedBody} ${place}` };
+    if (state.step === "verified") return { title: t.simVerifiedTitle, body: t.simVerifiedBody, place };
   }
   switch (state.step) {
     case "preparing":
@@ -184,7 +199,7 @@ function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title:
     case "settling":
       return { title: t.settlingTitle, body: t.settlingBody };
     case "verified":
-      return { title: t.verifiedTitle, body: `${t.verifiedBody} ${place}` };
+      return { title: t.verifiedTitle, body: t.verifiedBody, place };
     case "error":
       return t.errors[state.code] ?? t.errors.failed;
   }
@@ -247,7 +262,7 @@ function Fact({ label, tight, children }: { label: string; tight: boolean; child
   );
 }
 
-export function Message({ title, body, tone }: { title: React.ReactNode; body: string; tone?: "ok" | "danger" }) {
+export function Message({ title, body, tone }: { title: React.ReactNode; body: React.ReactNode; tone?: "ok" | "danger" }) {
   return (
     <>
       <p className={`heading flex items-center gap-2 text-base ${tone === "ok" ? "text-ok" : tone === "danger" ? "text-danger" : ""}`}>
