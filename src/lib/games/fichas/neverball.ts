@@ -56,7 +56,8 @@ export const en: GameText = {
  * de 2026-12-18 se taparon con la franja de arriba, espejada).
  */
 export const capture: CaptureSettings = {
-  // El lanzador HTML, antes de la primera captura.
+  // El lanzador HTML, antes de la primera captura. Estos pasos llegan al menú; las capturas publicadas son de una
+  // partida de verdad en el primer nivel de Easy.
   before: [{ click: /^play now$/i }, { wait: 35000 }],
   steps: [{ wait: 10000 }, { shot: true }],
 };
