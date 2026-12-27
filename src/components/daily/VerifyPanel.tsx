@@ -3,6 +3,7 @@
 import { ConnectButton } from "@/components/auth/ConnectButton";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
+import { Link } from "@/components/i18n/Link";
 import { badgeTiles } from "@/lib/daily/game";
 import type { StoredRun } from "@/lib/daily/runs";
 import { explorerTxUrl, type ArcadeErrorCode, type Receipt } from "@/lib/stellar/arcade";
@@ -18,12 +19,13 @@ import { useVerification, type VerifyState } from "./useVerification";
 export function VerifyPanel({
   run,
   onPlayAgain,
-  playHref,
+  onNewBoard,
 }: {
   run: StoredRun;
   /** Vuelve a empezar el tablero. Sólo adentro del launcher. */
   onPlayAgain?: () => void;
-  playHref?: React.ReactNode;
+  /** Vuelve a pedir el tablero: el día de esta partida ya pasó. */
+  onNewBoard?: () => void;
 }) {
   const dict = useT();
   const t = dict.daily;
@@ -77,23 +79,44 @@ export function VerifyPanel({
 
       {state.step === "error" && (
         <div className="mt-4 flex flex-col gap-2">
-          <ErrorAction code={state.code} onRetry={retry} onVerify={verify} onFund={fund} />
-          {NO_RETRY.has(state.code) && playHref}
-          <p className="text-[0.8125rem] text-muted">{!NO_RETRY.has(state.code) && t.savedHere}</p>
+          <ErrorAction code={state.code} onRetry={retry} onVerify={verify} onFund={fund} onPlay={state.code === "day_closed" ? onNewBoard : onPlayAgain} />
+          {!NO_RETRY.has(state.code) && <p className="mt-1 text-[0.8125rem] text-muted">{t.savedHere}</p>}
         </div>
       )}
     </Layout>
   );
 }
 
-/** Fallas que no se arreglan insistiendo. */
+/** Fallas que no se arreglan insistiendo: lo que queda es jugar otra. */
 const NO_RETRY = new Set<ArcadeErrorCode>(["day_closed", "illegal", "score_mismatch"]);
 /** Fallas de la firma o del envío: volver a tocar lleva derecho a firmar. */
 const SIGN_AGAIN = new Set<ArcadeErrorCode>(["cancelled", "nobody_pays", "failed", "wallet_changed"]);
 
-function ErrorAction({ code, onRetry, onVerify, onFund }: { code: ArcadeErrorCode; onRetry: () => void; onVerify: () => void; onFund: () => void }) {
+function ErrorAction({
+  code,
+  onRetry,
+  onVerify,
+  onFund,
+  onPlay,
+}: {
+  code: ArcadeErrorCode;
+  onRetry: () => void;
+  onVerify: () => void;
+  onFund: () => void;
+  onPlay?: () => void;
+}) {
   const t = useT().daily;
-  if (NO_RETRY.has(code)) return null;
+  if (NO_RETRY.has(code)) {
+    return onPlay ? (
+      <button type="button" onClick={onPlay} className="btn btn-primary btn-lg btn-block">
+        {t.playToday}
+      </button>
+    ) : (
+      <Link href="/desafio/jugar" className="btn btn-primary btn-lg btn-block">
+        {t.playToday}
+      </Link>
+    );
+  }
   if (code === "session") return <ConnectButton primary />;
   const [label, action] =
     code === "no_account" ? [t.activate, onFund] : code === "unconfirmed" ? [t.lookAgain, onRetry] : [t.retry, SIGN_AGAIN.has(code) ? onVerify : onRetry];

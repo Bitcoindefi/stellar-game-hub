@@ -453,7 +453,6 @@ export const en: Dictionary = {
     retry: "Try again",
     lookAgain: "Check again",
     activate: "Activate my account",
-    playTodays: "Play today's",
   },
 
   ranking: {

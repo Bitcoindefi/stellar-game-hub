@@ -124,10 +124,10 @@ export function DailyPlayer() {
     );
   }
   // key: otro tablero es otra partida, y el juego arranca de cero.
-  return <DealtGame key={deal.seed} game={game} deal={deal} />;
+  return <DealtGame key={deal.seed} game={game} deal={deal} onNewBoard={() => setAttempt((n) => n + 1)} />;
 }
 
-function DealtGame({ game, deal }: { game: NonNullable<typeof dailyGame>; deal: Deal }) {
+function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyGame>; deal: Deal; onNewBoard: () => void }) {
   const dict = useT();
   const t = dict.daily;
   const [round, setRound] = useState(0);
@@ -204,7 +204,7 @@ function DealtGame({ game, deal }: { game: NonNullable<typeof dailyGame>; deal: 
           className="absolute inset-x-0 bottom-0 z-10 max-h-full overflow-y-auto rounded-t-(--radius-panel) border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none sm:inset-y-0 sm:left-auto sm:w-[23rem] sm:rounded-none sm:border-l sm:border-t-0 sm:p-6"
         >
           {run ? (
-            <VerifyPanel key={run.id} run={run} onPlayAgain={again} />
+            <VerifyPanel key={run.id} run={run} onPlayAgain={again} onNewBoard={onNewBoard} />
           ) : finished === "practice" ? (
             <>
               <Message title={t.practiceTitle} body={t.practiceBody} />

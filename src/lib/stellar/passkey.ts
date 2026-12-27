@@ -13,11 +13,15 @@ import type { Payload, RelayResult } from "./payer";
 type SakModule = typeof import("smart-account-kit");
 type Kit = InstanceType<SakModule["SmartAccountKit"]>;
 
+type Storage = InstanceType<SakModule["IndexedDBStorage"]>;
+
 let kitPromise: Promise<Kit> | null = null;
+let storage: Storage | null = null;
 
 function loadKit() {
   kitPromise ??= (async () => {
     const { SmartAccountKit, IndexedDBStorage } = await import("smart-account-kit");
+    storage = new IndexedDBStorage();
     return new SmartAccountKit({
       rpcUrl: stellar.rpcUrl,
       networkPassphrase: stellar.networkPassphrase,
@@ -25,7 +29,7 @@ function loadKit() {
       webauthnVerifierAddress: passkeyConfig.webauthnVerifierAddress,
       relayerUrl: passkeyConfig.relayerUrl || undefined,
       rpName: passkeyConfig.rpName,
-      storage: new IndexedDBStorage(),
+      storage,
     });
   })();
   return kitPromise;
@@ -39,10 +43,38 @@ export function passkeysSupported() {
 export async function createPasskeyAccount(userName: string) {
   const kit = await loadKit();
   const result = await kit.createWallet(passkeyConfig.rpName, userName, { autoSubmit: true });
-  if (result.submitResult && !result.submitResult.success) {
+  if (result.submitResult?.success) return result.contractId;
+  // Con un hash, el relayer la mandó y falló o tardó: no se crea otra encima.
+  if (result.submitResult?.hash || !result.relayerPayload) throw new HubError("passkey_deploy");
+  return deployWithoutRelayer(kit, result.credentialId, result.contractId, result.relayerPayload);
+}
+
+/**
+ * El relayer no quiso crear la cuenta (el público de testnet acepta sólo los
+ * sitios de su lista): la despliega la cuenta descartable de payer.ts, con la
+ * misma autorización. La passkey ya está creada, así que no se pide otra.
+ */
+async function deployWithoutRelayer(kit: Kit, credentialId: string, contractId: string, payload: Payload) {
+  try {
+    const [{ payAndSend }, { rpc }] = await Promise.all([import("./payer"), import("@stellar/stellar-sdk")]);
+    const server = new rpc.Server(stellar.rpcUrl);
+    const hash = await payAndSend(server, payload, null);
+    const tx = await server.pollTransaction(hash, { attempts: 30, sleepStrategy: () => 1500 });
+    if (tx.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error(`despliegue ${tx.status}`);
+    // Lo que el kit anota cuando despliega él: con esto reconoce la cuenta.
+    await storage?.update(credentialId, {
+      deploymentStatus: "deployed",
+      deploymentError: undefined,
+      deploymentTransactionHash: hash,
+      creationTransactionHash: hash,
+      creationLedger: tx.ledger,
+    });
+    await kit.connectWallet({ credentialId, contractId });
+    return contractId;
+  } catch (e) {
+    console.info(e);
     throw new HubError("passkey_deploy");
   }
-  return result.contractId;
 }
 
 /** Una llamada a la propia smart account, ya simulada: lo que necesita el kit para firmarla. */

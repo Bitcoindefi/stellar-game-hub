@@ -464,7 +464,6 @@ export const es = {
     retry: "Probar de nuevo",
     lookAgain: "Fijarse de nuevo",
     activate: "Activar mi cuenta",
-    playTodays: "Jugar el de hoy",
   },
 
   ranking: {

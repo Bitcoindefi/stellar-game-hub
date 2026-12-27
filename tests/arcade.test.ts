@@ -149,7 +149,7 @@ function verifiedEvent(score: number, from = ARCADE) {
     ext: xdr.ExtensionPoint.fromXdr("AAAAAA==", "base64"),
     contractId: new Address(from).toScAddress().value as xdr.ContractId,
     type: xdr.ContractEventType.contract,
-    body: xdr.ContractEventBody[0](
+    body: xdr.ContractEventBody.v0(
       new xdr.ContractEventV0({
         topics: [sym("verified"), new Address(RULES).toScVal(), new Address(eventPlayer).toScVal()],
         data: struct({ day: u32(submission.day), score: u64(score) }),
