@@ -44,3 +44,6 @@ next-env.d.ts
 # reportes del script de capturas
 /screens-report.json
 /screens-capture.log
+
+# el estudio simulado (pnpm dev con NEXT_PUBLIC_SGH_FAKE_ARCADE=1)
+/.studio-local/

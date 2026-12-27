@@ -1,4 +1,4 @@
-import { Account, Address, Contract, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Address, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { movesFromText, movesToText } from "@/lib/daily/moves";
 import {
   ArcadeError,
@@ -13,20 +13,16 @@ import {
   type Submission,
   type Verified,
 } from "./arcade";
-import { assertOnlyThisCall } from "./arcade-auth";
 import { stellar } from "./config";
-import { HubError } from "./errors";
-import { FEE, assembled, broadcast, distrustRelay, payAndSend, type Payload } from "./payer";
+import { assembled, distrustRelay, payAndSend } from "./payer";
+import { addressVal as address, asArcadeError, hex, hubSigning, nobody, signedCalls, type Signing } from "./signed-call";
+
+export { asArcadeError, type Signing };
 
 /**
  * El cliente de verdad: habla con el RPC de Stellar. Se carga a demanda desde
  * `getArcade()`, porque trae el SDK.
  */
-
-/** Origen de las simulaciones: una cuenta que no existe. Leer no necesita ninguna. */
-const NOBODY = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
-/** Cuánto vale la firma de una passkey, en ledgers de unos 5 segundos: unos 8 minutos. */
-const SIGNATURE_LEDGERS = 100;
 
 /** Los errores del contrato `arcade`, por su número (contracts/arcade/src/lib.rs). */
 const CONTRACT_ERRORS: Record<number, ArcadeErrorCode> = {
@@ -68,8 +64,6 @@ export const parseVerified = (value: unknown): Verified => {
   return { score: num(v.score), bestToday: Boolean(v.best_today), streak: num(v.streak), newBadges: num(v.new_badges) };
 };
 
-const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-const address = (value: string) => new Address(value).toScVal();
 const u32 = (value: number) => nativeToScVal(value, { type: "u32" });
 
 /** Los argumentos de `submit`, en el orden del contrato. */
@@ -93,59 +87,17 @@ export function scoreFromEvents(events: readonly xdr.ContractEvent[], arcade: st
   return null;
 }
 
-export type Signing = {
-  /** Firma `execute` con la passkey y devuelve la llamada firmada. */
-  passkey: typeof import("./passkey").authorizeWithPasskey;
-  relay: typeof import("./passkey").relayWithKit;
-  /** Firma la transacción con la wallet del jugador. */
-  wallet(kind: Signer["kind"], tx: string, account: string): Promise<string>;
-};
-
-/** Las firmas del hub. Cada librería se carga cuando hace falta. */
-const hubSigning: Signing = {
-  passkey: async (...args) => (await import("./passkey")).authorizeWithPasskey(...args),
-  relay: async (payload) => (await import("./passkey")).relayWithKit(payload),
-  wallet: async (kind, tx, account) =>
-    kind === "cosmos"
-      ? (await import("./cosmos-wallet")).signWithCosmos(tx, account)
-      : (await import("./wallet-kit")).signWithWalletKit(tx, account),
-};
-
-/** Traduce lo que tiró una wallet, el kit o la red a un código que el jugador entienda. */
-export function asArcadeError(e: unknown): ArcadeError {
-  if (e instanceof ArcadeError) return e;
-  if (e instanceof HubError) return new ArcadeError("session", e.code);
-  const message = e instanceof Error ? `${e.name} ${e.message}` : typeof e === "object" ? JSON.stringify(e) : String(e);
-  if (/not ?allowed|cancel|abort|reject|denied|declin|closed the/i.test(message)) return new ArcadeError("cancelled", message);
-  if (/set the wallet first|not connected|no wallet/i.test(message)) return new ArcadeError("session", message);
-  if (/failed to fetch|network ?error|load failed|timed? ?out|ECONN|status code 5\d\d/i.test(message)) return new ArcadeError("network", message);
-  if (/429|too many/i.test(message)) return new ArcadeError("busy", message);
-  return new ArcadeError("failed", message);
-}
-
 export function chainArcade(
   addresses: { arcade: string; rules: Record<string, string> },
   { server = new rpc.Server(stellar.rpcUrl), signing = hubSigning }: { server?: rpc.Server; signing?: Signing } = {},
 ): Arcade {
   const { arcade } = addresses;
 
-  const invoke = (source: Account, contract: string, fn: string, args: xdr.ScVal[]) =>
-    new TransactionBuilder(source, { fee: FEE, networkPassphrase: stellar.networkPassphrase })
-      .addOperation(new Contract(contract).call(fn, ...args))
-      .setTimeout(300)
-      .build();
-
-  async function simulate(tx: ReturnType<typeof invoke>) {
-    const result = await server.simulateTransaction(tx);
-    if (!rpc.Api.isSimulationSuccess(result)) throw simulationError(result.error);
-    if (!result.result) throw new ArcadeError("failed", "simulación sin resultado");
-    return { ...result, result: result.result };
-  }
+  const calls = signedCalls(server, signing, simulationError);
 
   const read = async (fn: string, ...args: xdr.ScVal[]): Promise<unknown> => {
     try {
-      const { result } = await simulate(invoke(new Account(NOBODY, "0"), arcade, fn, args));
-      return scValToNative(result.retval);
+      return await calls.read(arcade, fn, args);
     } catch (e) {
       throw asArcadeError(e);
     }
@@ -186,44 +138,23 @@ export function chainArcade(
     return { score: best.score, bestToday: true, streak: now?.streak ?? 0, newBadges: 0, hash: null };
   }
 
-  /**
-   * Lo que calcula el contrato para esta partida, sin firmar. Va directo a
-   * `submit`, así un error llega con su número: por `execute` la red lo tapa.
-   */
-  async function dryRun(source: Account, player: string, submission: Submission) {
-    const tx = invoke(source, arcade, "submit", submitArgs(player, submission));
-    const simulation = await simulate(tx);
-    const expected = parseVerified(scValToNative(simulation.result.retval));
+  /** Lo que calculó el contrato al simular, que tiene que ser lo mismo que calculó el hub. */
+  function agreed(retval: xdr.ScVal, submission: Submission): Verified {
+    const expected = parseVerified(scValToNative(retval));
     if (expected.score !== submission.score) {
       throw new ArcadeError("score_mismatch", `hub ${submission.score}, contrato ${expected.score}`);
     }
-    return { tx, simulation, expected };
-  }
-
-  const existingAccount = (id: string) =>
-    server.getAccount(id).catch((e) => {
-      if (/not found/i.test(String(e))) throw new ArcadeError("no_account");
-      throw e;
-    });
-
-  async function signAndBroadcast(signer: Signer, ready: ReturnType<typeof invoke>): Promise<string> {
-    const signedXdr = await signing.wallet(signer.kind, ready.toXdr(), signer.address);
-    const signed = TransactionBuilder.fromXdr(signedXdr, stellar.networkPassphrase);
-    // La wallet firma, no edita: si volvió otra transacción, no sale.
-    if (hex(signed.hash()) !== hex(ready.hash())) throw new ArcadeError("wallet_changed");
-    return broadcast(server, signed);
+    return expected;
   }
 
   async function prepareWallet(signer: Signer, submission: Submission): Promise<Prepared> {
-    const source = await existingAccount(signer.address);
-    const { tx, simulation, expected } = await dryRun(source, signer.address, submission);
-    assertOnlyThisCall(simulation.result.auth, signer.address, call(arcade, "submit", submitArgs(signer.address, submission)), "transaction");
-    const ready = assembled(tx, simulation);
+    const call = await calls.byWallet(signer, arcade, "submit", submitArgs(signer.address, submission));
+    const expected = agreed(call.retval, submission);
     return {
       expected,
       async send(onStage) {
         onStage({ stage: "signing" });
-        const hash = await signAndBroadcast(signer, ready);
+        const hash = await call.sign();
         onStage({ stage: "replaying", hash });
         return receipt(signer.address, submission, hash, expected);
       },
@@ -231,33 +162,19 @@ export function chainArcade(
   }
 
   async function preparePasskey(signer: Signer, submission: Submission): Promise<Prepared> {
-    const nobody = () => new Account(NOBODY, "0");
     const account = signer.address;
-    const args = [address(arcade), nativeToScVal("submit", { type: "symbol" }), xdr.ScVal.scvVec(submitArgs(account, submission))];
-    const tx = invoke(nobody(), account, "execute", args);
-    const [{ expected }, simulation] = await Promise.all([dryRun(nobody(), account, submission), simulate(tx)]);
-    const wanted = call(account, "execute", args);
-    assertOnlyThisCall(simulation.result.auth, account, wanted, "entry");
-    const ready = assembled(tx, simulation);
+    const args = submitArgs(account, submission);
+    const [expected, call] = await Promise.all([
+      // Va directo a `submit`, así un error llega con su número: por `execute` la red lo tapa.
+      calls.simulate(calls.invoke(nobody(), arcade, "submit", args)).then(({ result }) => agreed(result.retval, submission)),
+      calls.byPasskey(account, arcade, "submit", args),
+    ]);
 
     return {
       expected,
       async send(onStage) {
         onStage({ stage: "signing" });
-        const { sequence } = await server.getLatestLedger();
-        const payload = await signing.passkey(
-          account,
-          {
-            tx: ready.toXdr(),
-            simulationResult: {
-              auth: simulation.result.auth.map((entry) => entry.toXdr("base64")),
-              retval: simulation.result.retval.toXdr("base64"),
-            },
-            simulationTransactionData: simulation.transactionData.build().toXdr("base64"),
-          },
-          sequence + SIGNATURE_LEDGERS,
-        );
-        assertSignedPayload(payload, account, wanted);
+        const payload = await call.sign();
         onStage({ stage: "replaying" });
         try {
           const hash = await payAndSend(server, payload, signing.relay);
@@ -286,11 +203,11 @@ export function chainArcade(
       try {
         let hash: string;
         if (payer) {
-          const tx = invoke(await existingAccount(payer.address), arcade, "open_day", []);
-          const simulation = await simulate(tx);
+          const tx = calls.invoke(await calls.existingAccount(payer.address), arcade, "open_day", []);
+          const simulation = await calls.simulate(tx);
           // Abrir el día no autoriza nada: si pide algo, no es lo que se quiso hacer.
           if (simulation.result.auth.length > 0) throw new ArcadeError("auth_unexpected", "open_day pide una autorización");
-          hash = await signAndBroadcast(payer, assembled(tx, simulation));
+          hash = await calls.signAndBroadcast(payer, assembled(tx, simulation));
         } else {
           // Sin relayer: el público rechaza todo pedido sin autorizaciones.
           const func = xdr.HostFunction.hostFunctionTypeInvokeContract(call(arcade, "open_day", [])).toXdr("base64");
@@ -359,18 +276,4 @@ export function chainArcade(
       return { state: inNetwork === "no" ? "missing" : "unknown" };
     },
   };
-}
-
-/** Lo que volvió del kit tiene que ser lo mismo que se mandó a firmar, ahora con la firma. */
-function assertSignedPayload(payload: Payload, account: string, wanted: xdr.InvokeContractArgs) {
-  const func = xdr.HostFunction.fromXdr(payload.func, "base64");
-  if (func.type !== "hostFunctionTypeInvokeContract" || func.invokeContract.toXdr("base64") !== wanted.toXdr("base64")) {
-    throw new ArcadeError("auth_unexpected", "la llamada firmada es otra");
-  }
-  assertOnlyThisCall(
-    payload.auth.map((entry) => xdr.SorobanAuthorizationEntry.fromXdr(entry, "base64")),
-    account,
-    wanted,
-    "entry",
-  );
 }
