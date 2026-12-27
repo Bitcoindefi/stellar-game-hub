@@ -82,7 +82,7 @@ export function DailyTable({ today, limit }: { today: number | null; limit?: num
                 <Link
                   href={replayHref(day as number, row.player)}
                   aria-label={t.watchLabel(name ?? shortAddress(row.player), format(row.score))}
-                  className="btn btn-get shrink-0 max-sm:px-2.5"
+                  className="btn btn-get shrink-0 max-sm:h-10 max-sm:w-10 max-sm:p-0"
                 >
                   <PlayIcon size={12} />
                   <span className="max-sm:hidden">{t.watch}</span>

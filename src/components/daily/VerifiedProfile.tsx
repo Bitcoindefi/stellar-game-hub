@@ -6,7 +6,6 @@ import { Link } from "@/components/i18n/Link";
 import { dayOf, liveStreak } from "@/lib/daily/days";
 import { BADGE_TILES, dailyGame } from "@/lib/daily/game";
 import { rememberProfile } from "@/lib/daily/profile-cache";
-import { SourceTag } from "./SourceTag";
 import { useArcadeQuery, useNow } from "./useDaily";
 
 /** Lo que el contrato sabe del jugador: récord, racha y logros. Apagado el Desafío diario, no aparece. */
@@ -23,12 +22,9 @@ export function VerifiedProfile({ address }: { address: string }) {
 
   return (
     <section aria-labelledby="perfil-verificado" className="mt-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <h2 id="perfil-verificado" className="heading text-xl">
-          {t.profileTitle}
-        </h2>
-        <SourceTag verified />
-      </div>
+      <h2 id="perfil-verificado" className="heading text-xl">
+        {t.profileTitle}
+      </h2>
       <p className="mt-1 text-sm text-muted">{t.profileBody}</p>
 
       {error ? (
@@ -79,9 +75,9 @@ export function VerifiedProfile({ address }: { address: string }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="panel flex flex-col-reverse justify-end p-4 sm:p-5">
-      <dt className="mt-1.5 text-[0.8125rem] text-muted sm:text-sm">{label}</dt>
-      <dd className="score text-lg leading-none sm:text-2xl">{value}</dd>
+    <div className="panel p-4 sm:p-5">
+      <dt className="text-[0.8125rem] text-muted sm:text-sm">{label}</dt>
+      <dd className="score mt-1.5 text-lg leading-none sm:text-2xl">{value}</dd>
     </div>
   );
 }

@@ -24,8 +24,8 @@ export function DailyBanner() {
   const streak = today === null ? 0 : liveStreak(profile, today);
 
   return (
-    <section aria-labelledby="desafio-diario" className="panel mb-4 flex items-center gap-4 p-4 sm:gap-6 sm:p-5">
-      <BoardView board={dayBoard(today ?? 0)} className="w-20 shrink-0 self-start sm:w-28 sm:self-center" />
+    <section aria-labelledby="desafio-diario" className="panel mb-4 flex flex-wrap items-center gap-4 p-4 sm:gap-6 sm:p-5">
+      <BoardView board={dayBoard(today ?? 0)} className="w-20 shrink-0 sm:w-28" />
       <div className="min-w-0 flex-1">
         <h2 id="desafio-diario" className="heading text-lg sm:text-xl">
           {t.name}
@@ -41,23 +41,15 @@ export function DailyBanner() {
             </span>
           )}
         </p>
-        <Actions className="mt-3 flex gap-2 md:hidden" />
       </div>
-      <Actions className="hidden shrink-0 flex-col gap-2 md:flex" />
+      <div className="flex w-full gap-2 *:flex-1 md:w-auto md:flex-col">
+        <Link href="/desafio/jugar" className="btn btn-primary">
+          {t.playToday}
+        </Link>
+        <Link href="/desafio" className="btn btn-secondary">
+          {t.seeTable}
+        </Link>
+      </div>
     </section>
-  );
-}
-
-function Actions({ className }: { className: string }) {
-  const t = useT().daily;
-  return (
-    <div className={className}>
-      <Link href="/desafio/jugar" className="btn btn-primary">
-        {t.playToday}
-      </Link>
-      <Link href="/desafio" className="btn btn-secondary">
-        {t.seeTable}
-      </Link>
-    </div>
   );
 }

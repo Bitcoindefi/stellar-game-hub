@@ -301,10 +301,10 @@ export const es = {
     closesIn: "Cierra en",
     streak: "Tu racha",
     streakDays: (n: number) => (n === 1 ? "1 día" : `${n} días`),
-    streakNone: "Sin racha",
-    streakHint: "Cuenta los días seguidos con una partida verificada.",
+    streakNone: "Ninguna",
+    playHint: "Gratis y sin instalar nada. Para verificarla firmás una sola vez, al final.",
     bestToday: "Tu mejor de hoy",
-    bestTodayNone: "Sin partidas",
+    bestTodayNone: "Ninguna",
     gameEntry: "2048 tiene un desafío por día, con el puntaje calculado por un contrato de Stellar.",
 
     offTitle: "El Desafío diario todavía no está encendido",
@@ -350,6 +350,8 @@ export const es = {
     verifiedBest: "Es tu mejor partida de hoy y ya está en la tabla.",
     verifiedNotBest: "Hoy ya tenías una partida mejor: en la tabla queda esa.",
     newBadges: (tiles: string) => `Logro nuevo: llegaste a ${tiles}`,
+    place: "Puesto de hoy",
+    transaction: "Transacción",
     seeTx: "Ver la transacción",
     playAgain: "Jugar de nuevo",
     practiceTitle: "Terminó la práctica",
@@ -362,7 +364,7 @@ export const es = {
     // Partidas guardadas
     pendingTitle: "Partidas sin verificar",
     pendingBody: "Quedan guardadas en este dispositivo hasta que las verifiques o se cierre su día.",
-    pendingUntil: (time: string) => `Hasta las ${time}`,
+    pendingLeft: (hours: number) => (hours < 1 ? "Queda menos de una hora" : hours === 1 ? "Queda 1 hora" : `Quedan ${hours} horas`),
     pendingVerify: "Verificar",
     pendingSent: "Enviada, sin confirmar",
 
@@ -378,7 +380,7 @@ export const es = {
     tableEmpty: "Todavía no hay partidas verificadas hoy",
     tableEmptyBody: "La primera que se verifique queda arriba de todo.",
     tableEmptyYesterday: "Ayer no hubo partidas verificadas",
-    watch: "Ver partida",
+    watch: "Ver",
     watchLabel: (name: string, score: string) => `Ver la partida de ${name}, ${score} puntos`,
     you: "vos",
 

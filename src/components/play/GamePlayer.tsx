@@ -363,7 +363,8 @@ export function GamePlayer({
                 <dt className="text-faint">{t.score}</dt>
                 <dd className="score text-sm">{score === null ? "-" : formatScore(score)}</dd>
               </div>
-              {!watching && (
+              {/* El récord es el del juego de siempre: con el tablero del día, o en una repetición, no dice nada. */}
+              {!played && (
                 <div className="flex items-baseline gap-1.5">
                   <dt className="text-faint">{t.record}</dt>
                   <dd className="score text-sm text-accent">{formatScore(progress?.bestScore ?? 0)}</dd>

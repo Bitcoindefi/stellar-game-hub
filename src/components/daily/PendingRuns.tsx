@@ -51,7 +51,7 @@ export function PendingRuns() {
                 {" · "}
                 {r.state === "sent"
                   ? t.pendingSent
-                  : t.pendingUntil(new Date(verifiableUntil(r.day)).toLocaleTimeString(dict.locale, { hour: "2-digit", minute: "2-digit" }))}
+                  : t.pendingLeft(Math.floor((verifiableUntil(r.day) - (now ?? 0)) / 3_600_000))}
               </span>
             </span>
             <button type="button" onClick={() => setChosen(r.id)} className="btn btn-secondary btn-sm shrink-0">

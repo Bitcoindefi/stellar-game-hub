@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
   ];
   const mobile = [
-    { href: "/", label: t.nav.discover, icon: IconStore, on: active === "/" },
+    { href: "/", label: t.nav.discover, icon: IconStore, on: active === "/" || active === "/desafio" },
     { href: "/explorar", label: t.nav.browse, icon: IconSearch, on: active === "/explorar" },
     { href: "/library", label: t.nav.library, icon: IconLibrary, on: active === "/library" },
     { href: "/ranking", label: t.nav.ranking, icon: IconRanking, on: active === "/ranking" },

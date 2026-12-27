@@ -57,10 +57,10 @@ export function DailyHome() {
               <Fact label={t.streak} value={streak > 0 ? t.streakDays(streak) : t.streakNone} dim={streak === 0} />
               <Fact label={t.bestToday} value={best === null ? t.bestTodayNone : best.toLocaleString(dict.locale)} dim={best === null} />
             </dl>
-            <p className="mt-4 text-[0.8125rem] text-muted">{t.streakHint}</p>
-            <Link href="/desafio/jugar" className="btn btn-primary btn-lg mt-5 max-sm:w-full">
+            <Link href="/desafio/jugar" className="btn btn-primary btn-lg mt-6 max-sm:w-full">
               {t.playToday}
             </Link>
+            <p className="mt-3 text-[0.8125rem] text-muted">{t.playHint}</p>
           </div>
         </section>
 
@@ -93,9 +93,9 @@ export function DailyHome() {
 
 function Fact({ label, value, dim }: { label: string; value: string; dim?: boolean }) {
   return (
-    <div className="flex flex-col-reverse justify-end">
-      <dt className="mt-1.5 text-[0.8125rem] text-muted">{label}</dt>
-      <dd className={`score text-lg leading-tight sm:text-xl ${dim ? "text-muted" : ""}`}>{value}</dd>
+    <div>
+      <dt className="text-[0.8125rem] text-muted">{label}</dt>
+      <dd className={`score mt-1 text-lg leading-tight sm:text-xl ${dim ? "text-muted" : ""}`}>{value}</dd>
     </div>
   );
 }

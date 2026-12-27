@@ -169,7 +169,7 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
 
   // El foco estaba adentro del juego: pasa al resultado, que apareció recién.
   useEffect(() => {
-    if (open) panel.current?.focus();
+    if (open) panel.current?.focus({ preventScroll: true });
   }, [open, finished]);
 
   const again = () => {
@@ -195,13 +195,16 @@ function DealtGame({ game, deal, onNewBoard }: { game: NonNullable<typeof dailyG
         ) : null
       }
     >
-      {finished && open && (
+      {/* Se esconde, no se desmonta: una firma a medio pedir sigue su curso. */}
+      {finished && (
         <section
           ref={panel}
           tabIndex={-1}
+          hidden={!open}
+          style={{ outline: "none" }}
           aria-label={t.panelLabel}
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-          className="absolute inset-x-0 bottom-0 z-10 max-h-full overflow-y-auto rounded-t-(--radius-panel) border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none sm:inset-y-0 sm:left-auto sm:w-[23rem] sm:rounded-none sm:border-l sm:border-t-0 sm:p-6"
+          className="absolute inset-x-0 bottom-0 z-10 max-h-full overflow-y-auto rounded-t-(--radius-panel) border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:w-[23rem] sm:rounded-none sm:border-l sm:border-t-0 sm:p-6"
         >
           {run ? (
             <VerifyPanel key={run.id} run={run} onPlayAgain={again} onNewBoard={onNewBoard} />

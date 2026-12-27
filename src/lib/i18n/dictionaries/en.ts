@@ -298,10 +298,10 @@ export const en: Dictionary = {
     closesIn: "Closes in",
     streak: "Your streak",
     streakDays: (n) => (n === 1 ? "1 day" : `${n} days`),
-    streakNone: "No streak",
-    streakHint: "Counts the days in a row with a verified game.",
+    streakNone: "None",
+    playHint: "Free, with nothing to install. You sign just once, at the end, to verify it.",
     bestToday: "Your best today",
-    bestTodayNone: "No games",
+    bestTodayNone: "None",
     gameEntry: "2048 has a challenge every day, scored by a Stellar contract.",
 
     offTitle: "The Daily Challenge isn't switched on yet",
@@ -345,6 +345,8 @@ export const en: Dictionary = {
     verifiedBest: "It's your best game today and it's already on the board.",
     verifiedNotBest: "You already had a better game today: that one stays on the board.",
     newBadges: (tiles) => `New achievement: you reached ${tiles}`,
+    place: "Today's place",
+    transaction: "Transaction",
     seeTx: "See the transaction",
     playAgain: "Play again",
     practiceTitle: "Practice over",
@@ -356,7 +358,7 @@ export const en: Dictionary = {
 
     pendingTitle: "Games to verify",
     pendingBody: "They stay on this device until you verify them or their day closes.",
-    pendingUntil: (time) => `Until ${time}`,
+    pendingLeft: (hours) => (hours < 1 ? "Less than an hour left" : hours === 1 ? "1 hour left" : `${hours} hours left`),
     pendingVerify: "Verify",
     pendingSent: "Sent, not confirmed",
 

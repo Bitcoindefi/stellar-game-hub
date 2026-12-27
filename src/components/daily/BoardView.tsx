@@ -10,7 +10,8 @@ const TILES = ["", "#eee4da", "#ede0c8", "#f2b179", "#f59563", "#f67c5f", "#f65e
 /** Un tablero de 2048 quieto. Es una ilustración: lo que importa siempre está escrito al lado. */
 export function BoardView({ board, className = "" }: { board: ArrayLike<number>; className?: string }) {
   return (
-    <div aria-hidden="true" className={`grid aspect-square grid-flow-col grid-rows-4 gap-[4%] rounded-(--radius-screen) bg-surface-2 p-[4%] ${className}`}>
+    <div aria-hidden="true" className={`@container ${className}`}>
+    <div className="grid aspect-square auto-cols-fr grid-flow-col grid-rows-4 gap-[3cqw] rounded-(--radius-screen) bg-surface-2 p-[3cqw]">
       {Array.from({ length: 16 }, (_, cell) => {
         const exponent = board[cell];
         const text = exponent ? String(2 ** exponent) : "";
@@ -25,6 +26,7 @@ export function BoardView({ board, className = "" }: { board: ArrayLike<number>;
           </span>
         );
       })}
+    </div>
     </div>
   );
 }
