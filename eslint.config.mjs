@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     // Scripts, parches y shells de los ports web: tienen que quedar iguales a
     // los que armaron el build que sirve el hub (ver ports/README.md).
     "ports/**",
+    // Lo que compila cargo.
+    "contracts/target/**",
   ]),
 ]);
 

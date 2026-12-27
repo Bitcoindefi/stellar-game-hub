@@ -393,10 +393,7 @@ fn the_table_is_sorted_and_has_one_row_per_player() {
         hub.table(TODAY),
         table((&beto, 80), (&ana, 70), (&caro, 60))
     );
-    assert_eq!(
-        hub.arcade.run(&hub.rules, &TODAY, &ana).unwrap().score,
-        70
-    );
+    assert_eq!(hub.arcade.run(&hub.rules, &TODAY, &ana).unwrap().score, 70);
 
     // First place, from the last one and from the first one.
     hub.submit(&caro, TODAY, 90);
@@ -474,12 +471,18 @@ fn badges_add_up_and_are_new_only_once() {
     assert_eq!(hub.submit_with(&ana, TODAY, 5, 0b0110).new_badges, 0b0100);
     assert_eq!(hub.submit_with(&ana, TODAY, 90, 0b0111).new_badges, 0);
     let profile = hub.profile(&ana);
-    assert_eq!((profile.badges, profile.best, profile.runs), (0b0111, 90, 3));
+    assert_eq!(
+        (profile.badges, profile.best, profile.runs),
+        (0b0111, 90, 3)
+    );
     // A worse day later does not take anything away.
     hub.go_to(TODAY + 1, 0);
     hub.submit(&ana, TODAY + 1, 1);
     let profile = hub.profile(&ana);
-    assert_eq!((profile.badges, profile.best, profile.runs), (0b0111, 90, 4));
+    assert_eq!(
+        (profile.badges, profile.best, profile.runs),
+        (0b0111, 90, 4)
+    );
 }
 
 #[test]

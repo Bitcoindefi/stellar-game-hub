@@ -8,9 +8,7 @@
 
 #![no_std]
 
-use soroban_sdk::{
-    contract, contracterror, contractimpl, panic_with_error, Bytes, BytesN, Env,
-};
+use soroban_sdk::{contract, contracterror, contractimpl, panic_with_error, Bytes, BytesN, Env};
 use verified_run::{Outcome, Rules};
 
 const SIZE: u32 = 5;

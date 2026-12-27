@@ -24,3 +24,7 @@ debug-assertions = false
 panic = "abort"
 codegen-units = 1
 lto = true
+
+# The budget test plays a game of 8,000 moves by looking ahead.
+[profile.dev.package.end-to-end]
+opt-level = 3

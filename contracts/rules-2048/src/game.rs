@@ -14,6 +14,7 @@ const CELLS: usize = SIZE * SIZE;
 const BADGE_EXPONENTS: [u8; 5] = [9, 10, 11, 12, 13];
 
 /// xoshiro128**, seeded with the first 16 bytes of the board seed.
+#[derive(Clone)]
 struct Rng([u32; 4]);
 
 impl Rng {
@@ -43,6 +44,7 @@ impl Rng {
     }
 }
 
+#[derive(Clone)]
 pub struct Game {
     /// Exponents: 0 is an empty cell, 1 a 2, 2 a 4 and so on. Cell `x * 4 + y`
     /// is column `x` from the left, row `y` from the top.
@@ -132,12 +134,7 @@ impl Game {
         };
         let free = self.board.iter().filter(|cell| **cell == 0).count() as u32;
         let chosen = (self.rng.next() % free) as usize;
-        if let Some(cell) = self
-            .board
-            .iter_mut()
-            .filter(|cell| **cell == 0)
-            .nth(chosen)
-        {
+        if let Some(cell) = self.board.iter_mut().filter(|cell| **cell == 0).nth(chosen) {
             *cell = exponent;
         }
         self.max_exponent = self.max_exponent.max(exponent);
