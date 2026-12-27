@@ -237,6 +237,7 @@ pnpm trailers                      # todos los que tienen planos
 pnpm trailers 2048 --shot tape     # vuelve a grabar un solo plano y rearma
 pnpm trailers 2048 --cut           # rearma con lo ya grabado
 pnpm trailers 2048 --preview       # sólo una tira de cuadros para mirarlo, sin publicar
+pnpm trailers space-tokens --sound # la versión larga, con el sonido del juego
 ```
 
 Los planos de cada juego están en
@@ -267,6 +268,13 @@ foto y avanza otro. Por eso el video sale a 30 cuadros parejos aunque la máquin
 esté ocupada, y con la misma semilla sale la misma toma. Nunca conecta una
 wallet ni firma nada, y los juegos con otra gente se graban sin servidor, para
 que no aparezca nadie.
+
+Los nuestros tienen además una versión de 30 a 45 segundos con sonido
+(`full.webm`, `full.mp4` y `full.jpg`), con sus planos en `plan.full`. Suena lo
+que suena el juego y nada más. Como el tiempo lo mueve el guion, no se puede
+grabar del parlante: [`sound.mjs`](scripts/trailers/sound.mjs) le da al juego un
+`AudioContext` que avanza con el mismo reloj que las fotos, así cada golpe cae
+con su cuadro. El montaje empareja el volumen a -16 LUFS y funde los cortes.
 
 Hacen falta Node 22 o más nuevo, un Chrome o Chromium y `ffmpeg`. Se eligen con
 variables de entorno; sin ellas usa el Chromium de Playwright y el `ffmpeg` del

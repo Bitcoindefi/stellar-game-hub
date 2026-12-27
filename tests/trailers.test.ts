@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { games } from "@/lib/games/catalog";
 import { trailerOf } from "@/lib/games/trailers";
 import manifest from "@/lib/games/trailers.json";
-import { MAX_BYTES, pickFrames } from "../scripts/trailers/montage";
+import { MAX_BYTES, MAX_SOUND_BYTES, pickFrames } from "../scripts/trailers/montage";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DIR = path.join(ROOT, "public", "trailers");
@@ -32,6 +32,20 @@ describe("tráilers", () => {
       total += size(webm) + size(mp4) + size(poster);
     }
     expect(total).toBeLessThan(40_000_000);
+  });
+
+  it("los que tienen versión con sonido: de 30 a 45 segundos, 6 MB por archivo como mucho", () => {
+    let total = 0;
+    for (const id of ids) {
+      const { sound } = trailerOf(id)!;
+      if (!sound) continue;
+      expect(sound.seconds, id).toBeGreaterThanOrEqual(30);
+      expect(sound.seconds, id).toBeLessThanOrEqual(45);
+      for (const file of [sound.webm, sound.mp4]) expect(size(file), file).toBeLessThanOrEqual(MAX_SOUND_BYTES);
+      expect(size(sound.poster), sound.poster).toBeLessThan(250_000);
+      total += size(sound.webm) + size(sound.mp4) + size(sound.poster);
+    }
+    expect(total).toBeLessThan(65_000_000);
   });
 
   it("cuentan lo que se ve en los dos idiomas", () => {
