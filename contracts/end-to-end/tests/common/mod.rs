@@ -4,6 +4,7 @@
 // Each test file uses only a part of this.
 #![allow(dead_code)]
 
+pub mod fees;
 #[path = "../../../rules-2048/src/game.rs"]
 pub mod game;
 
@@ -16,6 +17,9 @@ use verified_run::{ArcadeClient, RulesClient};
 
 /// 27 December 2026.
 pub const TODAY: u32 = 20_814;
+
+/// At about 5 seconds a ledger.
+pub const LEDGERS_PER_DAY: u32 = 17_280;
 
 /// Limits of a testnet transaction, read from the network on 27 December 2026.
 pub const TX_INSTRUCTIONS: i64 = 400_000_000;

@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# Compila los contratos, los despliega en testnet, anota las direcciones en
-# src/lib/stellar/arcade.testnet.json, que es de donde las lee el hub, y abre el
-# día.
+# Compila los contratos, despliega en testnet los que falten y anota las
+# direcciones en src/lib/stellar/arcade.testnet.json, que es de donde las lee el
+# hub. Si desplegó `arcade`, abre el día.
 #
-#   scripts/deploy-testnet.sh <identidad> [--reemplazar]
+#   scripts/deploy-testnet.sh <identidad> [--reemplazar-arcade] [--reemplazar-studio]
 #
 # <identidad> es el nombre de una clave guardada en la CLI de Stellar
 # (`stellar keys ls`), con fondos de testnet. El script sólo maneja ese nombre:
 # la clave la usa la CLI para firmar y no pasa por acá ni sale en pantalla.
 #
-# --reemplazar hace falta si el archivo ya tiene direcciones: los contratos
-# nuevos empiezan vacíos y el hub deja de mostrar las tablas de los anteriores.
+# Un contrato que ya tiene dirección en el archivo se deja como está. Cambiarlo
+# por otro hay que pedirlo, porque el nuevo empieza vacío:
+#   --reemplazar-arcade   despliega de nuevo `arcade` y las reglas de 2048: el hub
+#                         deja de mostrar las tablas, rachas y logros de antes.
+#   --reemplazar-studio   despliega de nuevo `studio`: los autores pierden sus
+#                         nombres, y cualquiera puede quedarse con ellos.
 set -euo pipefail
 
 falla() {
@@ -19,10 +23,12 @@ falla() {
 }
 
 identidad=""
-reemplazar=no
+reemplazar_arcade=no
+reemplazar_studio=no
 for opcion in "$@"; do
   case "$opcion" in
-    --reemplazar) reemplazar=si ;;
+    --reemplazar-arcade) reemplazar_arcade=si ;;
+    --reemplazar-studio) reemplazar_studio=si ;;
     -*) falla "no conozco la opción $opcion" ;;
     *) [ -z "$identidad" ] || falla "va una sola identidad"; identidad="$opcion" ;;
   esac
@@ -53,8 +59,30 @@ identidades="$(stellar keys ls 2>/dev/null)"
 grep -Fxq -- "$identidad" <<< "$identidades" \
   || falla "esa identidad no está en \`stellar keys ls\`"
 
-if [ "$reemplazar" = no ] && grep -Eq '"arcade": "C[A-Z2-7]{55}"' "$salida"; then
-  falla "ya hay contratos desplegados en ${salida#"$raiz"/}. Para cambiarlos por otros: --reemplazar"
+# Lo que ya está anotado: el valor de una clave, si tiene la forma pedida. El
+# nombre de un contrato aparece dos veces en el archivo, con su dirección y con
+# su huella, y la forma dice cuál es.
+anotado() {
+  grep -Eo "\"$1\": \"$2\"" "$salida" | head -n 1 | cut -d '"' -f 4 || true
+}
+direccion_re='C[A-Z2-7]{55}'
+huella_re='[0-9a-f]{64}'
+arcade="$(anotado arcade "$direccion_re")"
+rules_2048="$(anotado 2048 "$direccion_re")"
+studio="$(anotado studio "$direccion_re")"
+arcade_hash="$(anotado arcade "$huella_re")"
+rules_2048_hash="$(anotado rules-2048 "$huella_re")"
+studio_hash="$(anotado studio "$huella_re")"
+fecha="$(anotado deployedAt '[0-9TZ:-]+')"
+
+# `arcade` y las reglas van siempre juntos.
+falta_arcade="$reemplazar_arcade"
+{ [ -n "$arcade" ] && [ -n "$rules_2048" ]; } || falta_arcade=si
+falta_studio="$reemplazar_studio"
+[ -n "$studio" ] || falta_studio=si
+if [ "$falta_arcade$falta_studio" = nono ]; then
+  echo "No falta nada: todos los contratos tienen dirección en ${salida#"$raiz"/}."
+  exit 0
 fi
 
 # Lo que se despliega tiene que poder compararse con un commit del repo.
@@ -69,8 +97,16 @@ echo "Cuenta que despliega: $(stellar keys address "$identidad")"
 echo "Commit: $(git -C "$raiz" rev-parse HEAD)"
 
 echo "Compilando..."
-(cd "$raiz/contracts" && stellar contract build --locked --package rules-2048 \
-  && stellar contract build --locked --package arcade)
+(
+  cd "$raiz/contracts"
+  if [ "$falta_arcade" = si ]; then
+    stellar contract build --locked --package rules-2048
+    stellar contract build --locked --package arcade
+  fi
+  if [ "$falta_studio" = si ]; then
+    stellar contract build --locked --package studio
+  fi
+)
 wasm="${CARGO_TARGET_DIR:-$raiz/contracts/target}/wasm32v1-none/release"
 
 huella() {
@@ -99,43 +135,67 @@ desplegar() {
   echo "  $direccion"
 }
 
-desplegar rules_2048
-rules_2048="$direccion" rules_2048_hash="$hash"
-desplegar arcade
-arcade="$direccion" arcade_hash="$hash"
+# Un valor del archivo: entre comillas, o null si no hay.
+json() {
+  if [ -n "$1" ]; then printf '"%s"' "$1"; else printf null; fi
+}
 
-cat > "$salida.nuevo" <<JSON
+anotar() {
+  cat > "$salida.nuevo" <<JSON
 {
   "network": "testnet",
-  "arcade": "$arcade",
-  "rules": { "2048": "$rules_2048" },
-  "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "wasm": { "arcade": "$arcade_hash", "rules-2048": "$rules_2048_hash" }
+  "arcade": $(json "$arcade"),
+  "rules": { "2048": $(json "$rules_2048") },
+  "studio": $(json "$studio"),
+  "deployedAt": $(json "$fecha"),
+  "wasm": { "arcade": $(json "$arcade_hash"), "rules-2048": $(json "$rules_2048_hash"), "studio": $(json "$studio_hash") }
 }
 JSON
-mv "$salida.nuevo" "$salida"
-echo "Direcciones anotadas en ${salida#"$raiz"/}"
-
-# Va después de anotar: si falla, los contratos ya desplegados no se pierden y
-# cualquiera puede abrir el día más tarde.
-echo "Abriendo el día..."
-stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
-  --send=yes -- open_day \
-  || falla "no se pudo abrir el día. Los contratos quedaron desplegados: falta llamar a open_day en $arcade"
+  mv "$salida.nuevo" "$salida"
+  echo "Anotado en ${salida#"$raiz"/}"
+}
 
 # Un contrato recién desplegado se archiva a los 7 días sin uso. Se estiran a 90
-# para que sigan a mano aunque nadie juegue. Si esto falla, el despliegue vale
-# igual: con cada partida los contratos se renuevan solos.
-for contrato in "$arcade" "$rules_2048"; do
-  stellar contract extend --id "$contrato" --ledgers-to-extend 1555200 \
-    --source-account "$identidad" "${red[@]}" >/dev/null \
-    || echo "Aviso: no se pudo extender la vida de $contrato" >&2
-done
-for codigo in "$arcade_hash" "$rules_2048_hash"; do
-  stellar contract extend --wasm-hash "$codigo" --ledgers-to-extend 1555200 \
-    --source-account "$identidad" "${red[@]}" >/dev/null \
-    || echo "Aviso: no se pudo extender la vida del código $codigo" >&2
-done
+# para que sigan a mano aunque nadie los use, y para que ese alquiler no lo
+# paguen los jugadores ni los autores. Si esto falla, el despliegue vale igual:
+# con el uso los contratos se renuevan solos.
+extender() {
+  local que
+  for que in "--id $1" "--wasm-hash $2"; do
+    # Sin comillas a propósito: son dos palabras.
+    # shellcheck disable=SC2086
+    stellar contract extend $que --ledgers-to-extend 1555200 \
+      --source-account "$identidad" "${red[@]}" >/dev/null \
+      || echo "Aviso: no se pudo extender la vida de ${que#* }" >&2
+  done
+}
+
+# Cada parte se termina antes de empezar la otra: si la segunda falla, la primera
+# queda completa, y al correr el guion otra vez se despliega sólo lo que faltó.
+sin_abrir=no
+if [ "$falta_arcade" = si ]; then
+  desplegar rules_2048
+  nuevas_reglas="$direccion" nuevas_reglas_hash="$hash"
+  desplegar arcade
+  arcade="$direccion" arcade_hash="$hash"
+  rules_2048="$nuevas_reglas" rules_2048_hash="$nuevas_reglas_hash"
+  fecha="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  anotar
+  extender "$rules_2048" "$rules_2048_hash"
+  extender "$arcade" "$arcade_hash"
+  echo "Abriendo el día..."
+  stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
+    --send=yes -- open_day || sin_abrir=si
+fi
+if [ "$falta_studio" = si ]; then
+  desplegar studio
+  studio="$direccion" studio_hash="$hash"
+  fecha="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  anotar
+  extender "$studio" "$studio_hash"
+fi
+[ "$sin_abrir" = no ] \
+  || falla "no se pudo abrir el día. Los contratos quedaron desplegados: falta llamar a open_day en $arcade"
 
 cat <<PASOS
 
@@ -143,7 +203,7 @@ Lo que sigue:
   1. git add ${salida#"$raiz"/} && git commit -m "Contratos desplegados en testnet"
   2. Publicar el sitio: un push a main lo despliega. Hasta entonces el hub en vivo
      no conoce estos contratos.
-  3. Jugar la primera partida en /es/desafio, verificarla y copiar el hash de la
-     transacción.
+  3. Si se desplegó arcade: jugar la primera partida en /es/desafio, verificarla y
+     copiar el hash de la transacción.
   4. pnpm verify:run <hash>: la vuelve a jugar acá y la compara con el contrato.
 PASOS

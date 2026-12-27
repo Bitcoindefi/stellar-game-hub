@@ -1,0 +1,21 @@
+[package]
+name = "studio"
+description = "Who published which build of a game, signed by its author"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# Only cdylib: with rlib next to it, cargo gives up link time optimization and
+# the wasm grows.
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
