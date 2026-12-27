@@ -64,6 +64,12 @@ Reglas de uso:
   nunca va en el repo (es público): se configura en el scope local del
   usuario.
 
+### Personajes 3D
+
+Si el juego lleva personajes 3D, seguí la regla "Personajes 3D para juegos" de
+[`AGENTS.md`](../../../AGENTS.md): primero la base de personajes de OpenGame
+(MCP `opengame-characters`), y nunca subir sus archivos a este repo.
+
 ## 3. El build
 
 Un juego propio alojado por el hub vive en `public/games/<id>/` y arranca en

@@ -335,6 +335,10 @@ Para hacer un juego nuevo con un agente, el repo trae dos cosas:
   completas (título, HUD, pausa, inventario, resultados, ajustes...), cada uno
   en un solo estilo. Claude Code lo ofrece al abrir el repo; hay que aprobarlo
   una vez.
+  También registra la [Game Character Database](https://opengame.io/gcd)
+  (`https://characters.opengame.io/mcp`): personajes 3D con esqueleto y
+  animaciones. Cómo usarla y qué no permite su licencia está en
+  [`AGENTS.md`](AGENTS.md).
 - La skill [`crear-juego`](.claude/skills/crear-juego/SKILL.md) guía el
   proceso: concepto, un set de OpenGame como dirección visual, el build en
   `public/games/<id>/` con el shim y el SDK, el manifiesto, las capturas y
