@@ -82,7 +82,7 @@ export const studioEn: typeof studioEs = {
     authorHint: "It's public. A pseudonym is fine.",
     authorUrl: "Your website (optional)",
     license: "License",
-    licenseOptions: { Propietaria: "All rights reserved", "Dominio público": "Public domain" },
+    licenseOptions: { Propietaria: "All rights reserved", "CC0-1.0": "Public domain (CC0)" },
     repoUrl: "Source code (optional)",
     credits: "What you used from other people (optional)",
     creditsHint: "Graphics, music, fonts, engine: whose they are and under which license.",
@@ -119,6 +119,9 @@ export const studioEn: typeof studioEs = {
     signExplain: "You sign once. The signature records on Stellar that this version, with these files, is yours. It costs no money: this is the test network.",
     signExplainPasskey: "It will ask for your fingerprint, face or PIN, like when you signed in.",
     send: "Sign and send for review",
+    simExplain: "Simulated: there is no signature and no contract. The files stay on this machine, in the .studio-local folder.",
+    simSend: "Simulate the signature and send for review",
+    simSteps: { signing: "Simulating your signature", confirming: "Recording it in the simulated contract" },
     missing: "Still missing:",
     fields: {
       file: "the game",

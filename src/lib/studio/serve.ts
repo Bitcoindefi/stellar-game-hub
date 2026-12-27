@@ -243,15 +243,16 @@ export async function serveCommunity(request: Request, deps: ServeDeps): Promise
     ? "private, max-age=60"
     : document
       ? "no-cache"
-      : // La dirección lleva la huella del build. Un día y no un año, por si hay que darlo de baja.
-        "public, max-age=86400, s-maxage=86400";
+      : // La dirección lleva la huella del build, así que nunca cambia. Un mes en la CDN: cada vez que sale de
+        // ahí hay que volver a leerlo de Blob, y eso es lo primero que se acaba en el plan gratuito.
+        "public, max-age=86400, s-maxage=2592000";
   const shared = {
     ...headers,
     "Content-Type": type,
     "Cache-Control": cache,
     ETag: etag,
     "Accept-Ranges": "bytes",
-    // Para poder vaciar la CDN de un solo juego.
+    // Para vaciar la CDN de un solo juego, si hay que darlo de baja del todo.
     ...(preview || document ? {} : { "Vercel-Cache-Tag": communityId(slug) }),
   };
   if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: shared });

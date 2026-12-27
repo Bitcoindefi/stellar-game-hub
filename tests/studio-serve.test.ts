@@ -129,7 +129,7 @@ describe("qué se puede pedir", () => {
     const { get, live, approve } = await published();
     await approve();
     const tricks = [
-      "%2e%2e/index.html", "%2e%2e/%2e%2e/%2e%2e/etc/passwd", "js%2F..%2Findex.html", "js%2Fmain.js", "js%5Cmain.js", "%00", "index.html%00.js", "INDEX.HTML", "index.html/", "js/", "js", "", "_sgh/media/../files.txt",
+      "%2e%2e/index.html", "%2e%2e/%2e%2e/%2e%2e/etc/passwd", "js%2F..%2Findex.html", "js%2Fmain.js", "js%5Cmain.js", "%00", "index.html%00.js", "INDEX.HTML", "index.html/", "js/", "js", "", "_sgh/media/..%2Ffiles.txt",
       "_sgh/media/x.webp", "_sgh/pack", "_sgh/", "__proto__", "constructor", "%E0%A4%A",
     ];
     for (const trick of tricks) expect((await get(live + trick)).status, trick).toBe(404);
@@ -163,12 +163,12 @@ describe("qué se puede pedir", () => {
     expect(down.status).toBe(503);
   });
 
-  it("la entrada no queda en la CDN; lo demás, un día y con etiqueta para vaciarlo", async () => {
+  it("la entrada no queda en la CDN; lo demás, un mes y con etiqueta para vaciarlo", async () => {
     const { get, live, approve } = await published();
     await approve();
     expect((await get(`${live}index.html`)).headers.get("cache-control")).toBe("no-cache");
     const asset = await get(`${live}js/main.js`);
-    expect(asset.headers.get("cache-control")).toBe("public, max-age=86400, s-maxage=86400");
+    expect(asset.headers.get("cache-control")).toBe("public, max-age=86400, s-maxage=2592000");
     expect(asset.headers.get("vercel-cache-tag")).toBe("c-estrellas");
     expect((await get(`${live}js/main.js`, { "if-none-match": asset.headers.get("etag")! })).status).toBe(304);
   });

@@ -9,7 +9,7 @@ import { Link } from "@/components/i18n/Link";
 import { genreLabel } from "@/lib/games/i18n";
 import { LOCALES, localePath, type Locale } from "@/lib/i18n/config";
 import { shortAddress } from "@/lib/stellar/config";
-import { getStudio } from "@/lib/stellar/studio";
+import { FAKE_STUDIO, getStudio } from "@/lib/stellar/studio";
 import { loadStatus, newKey, previewPath, publishGame, savedKeys, studioErrorCode, type SendStep, type Signed } from "@/lib/studio/client";
 import { composeListing, draftFrom, draftManifest, emptyDraft, type Draft } from "@/lib/studio/draft";
 import { isSlug } from "@/lib/studio/listing-slug";
@@ -233,7 +233,7 @@ function Form({ updating }: { updating: string | null }) {
             ) : (
               <>
                 <p className="max-w-[60ch] text-muted">
-                  {t.signExplain} {session.kind === "passkey" ? t.signExplainPasskey : ""}
+                  {FAKE_STUDIO ? t.simExplain : t.signExplain} {session.kind === "passkey" ? t.signExplainPasskey : ""}
                 </p>
                 <p className="mt-3 text-sm">
                   <span className="text-muted">{t.signedBy}</span> <span className="score">{shortAddress(session.address, 6)}</span>
@@ -242,7 +242,7 @@ function Form({ updating }: { updating: string | null }) {
                   <Progress {...sending} />
                 ) : (
                   <button type="button" onClick={send} className="btn btn-primary btn-lg mt-5">
-                    {t.send}
+                    {FAKE_STUDIO ? t.simSend : t.send}
                   </button>
                 )}
               </>
@@ -315,7 +315,7 @@ function Progress({ step, progress }: { step: SendStep; progress: number }) {
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === at ? "step" : undefined} className={`flex items-center gap-3 ${i === at ? "font-medium" : "text-muted"}`}>
             <span aria-hidden="true" className={`h-2 w-2 rounded-full ${i < at ? "bg-ok" : i === at ? "bg-text" : "bg-surface-3"}`} />
-            {t.steps[s]}
+            {(FAKE_STUDIO && t.simSteps[s]) || t.steps[s]}
             {s === "uploading" && i === at && <span className="score text-sm">{Math.round(progress * 100)}%</span>}
           </li>
         ))}

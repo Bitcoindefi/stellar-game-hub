@@ -83,7 +83,7 @@ export const studioEs = {
     authorHint: "Es público. Puede ser un seudónimo.",
     authorUrl: "Tu sitio (opcional)",
     license: "Licencia",
-    licenseOptions: { Propietaria: "Todos los derechos reservados", "Dominio público": "Dominio público" } as Record<string, string>,
+    licenseOptions: { Propietaria: "Todos los derechos reservados", "CC0-1.0": "Dominio público (CC0)" } as Record<string, string>,
     repoUrl: "Código fuente (opcional)",
     credits: "Qué usaste de otras personas (opcional)",
     creditsHint: "Gráficos, música, fuentes, motor: de quién son y con qué licencia.",
@@ -120,6 +120,9 @@ export const studioEs = {
     signExplain: "Vas a firmar una sola vez. La firma deja anotado en Stellar que esta versión, con estos archivos, es tuya. No cuesta plata: es la red de prueba.",
     signExplainPasskey: "Te va a pedir la huella, la cara o el PIN, como cuando entraste.",
     send: "Firmar y mandar a revisión",
+    simExplain: "Simulado: no hay firma ni contrato. Los archivos quedan en esta máquina, en la carpeta .studio-local.",
+    simSend: "Simular la firma y mandar a revisión",
+    simSteps: { signing: "Simulando tu firma", confirming: "Anotándolo en el contrato simulado" } as Record<string, string>,
     missing: "Falta completar:",
     fields: {
       file: "el juego",

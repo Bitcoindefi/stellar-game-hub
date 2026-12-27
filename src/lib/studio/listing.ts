@@ -20,7 +20,7 @@ export { isHash, isSlug };
 export const STUDIO_GENRES = GENRES.filter((g) => g !== "ZK" && g !== "Coleccionables");
 
 export const PLAYERS = ["one", "local", "turns"] as const;
-export const LICENSES = ["Propietaria", "MIT", "GPL-3.0-or-later", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0", "CC0-1.0", "Dominio público"] as const;
+export const LICENSES = ["Propietaria", "MIT", "GPL-3.0-or-later", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0", "CC0-1.0"] as const;
 const ORIENTATIONS = ["any", "landscape", "portrait"] as const;
 const TOUCH = ["yes", "partial", "no"] as const;
 export const IMAGE_TYPES = ["image/webp", "image/png", "image/jpeg"] as const;
