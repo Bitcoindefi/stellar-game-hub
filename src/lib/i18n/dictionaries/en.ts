@@ -42,6 +42,46 @@ export const en: Dictionary = {
     account: "Your account",
   },
 
+  ux: {
+    nav: { games: "Games", daily: "Daily", boards: "Scores", library: "Library", create: "Create" },
+    tabs: { all: "Games", stellar: "On Stellar", others: "Other chains" },
+    home: {
+      h1: "An arcade with no coin slot",
+      h1Size: "text-[12.2vw] md:text-[min(6.8vw,6.4rem)]",
+      intro: "Free games that open right here. No account, nothing to install.",
+      introDaily: "Free games that open right here, no account needed. Once a day, a Stellar contract plays your run again and works out the score itself.",
+      about: "About this game",
+      quick: "Got two minutes?",
+      long: "Cancel your plans",
+      classics: "Old desktop classics, new tab",
+      stellar: "These ones do touch Stellar",
+      stellarBody: "They use a wallet, tokens or on-chain proofs. Each one tells you what it asks for before it opens.",
+      yours: "Yours goes here",
+      yoursTitle: "Made a game?",
+      yoursBody: "If it runs in a browser, it runs here.",
+      howTitle: "What this arcade does differently",
+      how: [
+        { title: "Your finger is the key", body: "Sign in with your fingerprint, your face or your device PIN. No email, no password, no extension. The account lives on Stellar's test network." },
+        { title: "A run is a tape", body: "In the Daily Challenge every move is punched. A contract reads the tape, plays the whole game again and writes down the score it got, not the one your browser claims." },
+        { title: "Every game in its own box", body: "It opens inside the page but can't see your session or your wallet. That's why anybody's game can be here." },
+      ],
+    },
+    tape: {
+      sample: (n, total) => `Test run: ${n} of ${total}`,
+      offTitle: "2048, on tape",
+      offBody: "Every hole is a move. The 2048 in here keeps them that way, and the tape can play the whole game back.",
+      offPlay: "Play 2048",
+    },
+    footer: {
+      play: "Play",
+      make: "Create",
+      small: "Small print",
+      addGame: "Add a game",
+      source: "Hub source code",
+      testnet: "Accounts and verified scores live on Stellar's test network. Nothing there is worth money.",
+    },
+  },
+
   search: {
     placeholder: "Search games",
     catalogPlaceholder: "Search by name, genre or author",

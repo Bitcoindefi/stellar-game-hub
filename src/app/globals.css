@@ -1,47 +1,82 @@
 @import "tailwindcss";
 
 /*
- * Stellar Game Hub: sistema visual.
+ * Stellar Game Hub: sistema visual. La dirección completa está en el README,
+ * sección Diseño.
  *
- * Es un launcher, y tiene que sentirse como una app y no como una web: fondo
- * negro plano, la tipografía del sistema de cada dispositivo, superficies
- * sólidas (sin degradados, sin transparencias, sin blur) y controles
- * rectangulares y sobrios. El color lo ponen las capturas de los juegos; el
- * acento queda sólo para la acción principal (jugar).
+ * El hub es una cartulina perforada. Hay un solo material (cartulina lila) y
+ * una sola herramienta (un sacabocado): con ella están hechas la letra, los
+ * íconos, los botones y los controles, y las tapas de los juegos se ven a
+ * través de ventanas troqueladas. Lo único que se mueve por su cuenta es la
+ * cinta, que es una partida de verdad, perforada jugada por jugada.
  *
- * Los controles (botones, campos, filtros, pestañas) se definen una sola vez
- * acá abajo, en `@layer components`, y se usan por nombre en toda la app. Si
- * hace falta un botón nuevo, es una de estas variantes, no clases sueltas.
+ * Tres colores con un trabajo cada uno: el lila es el hub, el negro es lo que
+ * está dicho o elegido, y el amarillo es una ficha: jugar, o la cinta de una
+ * partida. Todo lo demás lo ponen los juegos. Sin degradados, sin sombras
+ * difusas, sin bordes gruesos.
+ *
+ * Los colores tienen dos juegos de valores con los mismos nombres: `:root` es
+ * la sala a oscuras (el launcher, donde manda el juego) y `.cartulina` es la
+ * tienda. Un componente usa el nombre y sirve en las dos.
+ *
+ * Los controles se definen una sola vez acá abajo, en `@layer components`, y se
+ * usan por nombre. Un botón nuevo es una de esas variantes, no clases sueltas.
  */
 :root {
-  --bg: #0b0b0c;
-  --surface: #161617;
-  --surface-2: #202022;
-  --surface-3: #2c2c2f;
-  --line: #2a2a2d;
-  --line-strong: #5c5c62;
-  --text: #f5f5f5;
-  --muted: #a8a8ad;
-  --faint: #77777d;
-  --accent: #2bb7ff;
-  --accent-hover: #5cc8ff;
-  --accent-active: #1ea2e6;
-  --accent-ink: #050505;
-  --ok: #4ade80;
-  --danger: #ff6b6b;
-  /* La fuente de cada sistema: San Francisco, Roboto, Segoe UI. */
+  --bg: #0f0f0f;
+  --surface: #1a181f;
+  --surface-2: #26232e;
+  --surface-3: #373243;
+  --line: #322e3c;
+  --line-strong: #6b6480;
+  --text: #f6f7f8;
+  --muted: #b3aec2;
+  --faint: #928ca5;
+  /** El hueco de una ranura y el canto de la cartulina que se ve al cortarla. */
+  --hueco: #26232e;
+  --canto: #000000;
+  /** Lo elegido: tinta plena. */
+  --on: #f6f7f8;
+  --on-ink: #0f0f0f;
+  --accent: #fdda24;
+  --accent-hover: #ffe75c;
+  --accent-active: #e8c40c;
+  --accent-ink: #0f0f0f;
+  --ok: #6fdc9a;
+  --danger: #ff8a80;
+  /** Texto corrido y datos chicos: la fuente de cada sistema, que no se baja. */
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  /** Títulos y botones: Sacabocado, dibujada para el hub (scripts/letra). */
+  --font-cut: var(--font-sacabocado), "Arial Black", Impact, sans-serif;
   /*
-   * Easing y tiempos para las micro-interacciones (el "juice" de un launcher).
-   * Un solo lugar para todas: botones, filtros, campos, cards y modales usan
-   * estas curvas por nombre, como los colores. `prefers-reduced-motion` las
-   * apaga más abajo. Referencia de curvas: https://easings.net
+   * Curvas y tiempos. Todo lo del hub se mueve como una prensa: baja rápido,
+   * golpea y vuelve. `prefers-reduced-motion` lo apaga más abajo.
    */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --tap-fast: 120ms;
-  --tap: 200ms;
+  --tap-fast: 90ms;
+  --tap: 160ms;
+}
+
+.cartulina {
+  --bg: #b7ace8;
+  --surface: #c6bdee;
+  --surface-2: #d2caf3;
+  --surface-3: #a093d9;
+  --line: #9a8dd3;
+  --line-strong: #5b4f92;
+  --text: #0f0f0f;
+  --muted: #2d2745;
+  --faint: #40385f;
+  --hueco: #a295da;
+  --canto: #8274c2;
+  --on: #0f0f0f;
+  --on-ink: #f6f7f8;
+  --ok: #08452c;
+  --danger: #7a1010;
+  color: var(--text);
+  background: var(--bg);
 }
 
 @theme inline {
@@ -50,69 +85,97 @@
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
+  --color-hueco: var(--hueco);
+  --color-canto: var(--canto);
+  --color-on: var(--on);
+  --color-on-ink: var(--on-ink);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --font-sans: var(--font-ui);
-  /* Radios: botones chicos 3px, campos 4px, botones y capturas 8px, íconos y paneles 12px. */
-  --radius-control: 4px;
-  --radius-screen: 8px;
-  --radius-panel: 12px;
+  --font-cut: var(--font-cut);
+  /* Radios: los del sacabocado. Controles 10px, ventanas 12px, paneles 16px. */
+  --radius-control: 10px;
+  --radius-screen: 12px;
+  --radius-panel: 16px;
 }
 
 html {
   color-scheme: dark;
+  background: var(--bg);
   /* El contenido no queda debajo de la barra fija al saltar a un ancla. */
   scroll-padding-top: 5rem;
 }
+/* La tienda tiñe la página entera, también al estirar el scroll. */
+html:has(.cartulina) {
+  color-scheme: light;
+  background: #b7ace8;
+}
 
 body {
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgb(43 183 255 / 0.35);
+  background: #0f0f0f;
+  color: #fdda24;
 }
 
 :focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.75);
+  background: rgb(15 15 15 / 0.72);
 }
 
 /* ------------------------------------------------------------------ texto */
 
-/* Título de pantalla: grande y liviano, como el encabezado de una app. */
+/* Título de pantalla. */
 @utility title {
+  font-family: var(--font-cut);
+  text-rendering: geometricPrecision;
   font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.15;
+  font-synthesis: none;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 /* Título de juego, de sección y de fila. */
 @utility heading {
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.25;
+  font-family: var(--font-cut);
+  text-rendering: geometricPrecision;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.012em;
+  line-height: 1.08;
 }
 
 /* Números que cambian: puntajes, puestos, contadores. */
 @utility score {
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* Los números grandes, en la letra del hub. Todas las cifras miden lo mismo. */
+@utility cifra {
+  font-family: var(--font-cut);
+  text-rendering: geometricPrecision;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1;
 }
 
 /* Scroll horizontal sin barra visible. */
@@ -132,59 +195,68 @@ dialog::backdrop {
 
 @layer components {
   /*
-   * Botones. Todos planos: un color sólido o un borde, sin sombras ni
-   * transparencias. Variantes:
-   *   .btn-primary    la acción principal de la pantalla (una sola): sólido
-   *   .btn-secondary  acciones al lado de la principal: gris sólido
-   *   .btn-get        el botón chico de las filas ("JUGAR"): borde y mayúsculas
-   *   .btn-ghost      acciones de barra (íconos, "salir")
+   * Botones. Son piezas troqueladas: planas, con las puntas redondas de la
+   * mecha, y al apretar bajan. Variantes:
+   *   .btn-primary    la ficha: la acción principal (jugar), amarilla
+   *   .btn-secondary  acciones al lado de la principal: tinta plena
+   *   .btn-get        el botón chico de las filas: una ranura
+   *   .btn-ghost      acciones de barra (íconos, "salir"): sin fondo
+   * Ninguno mide menos de 44 px al tacto: los chicos agrandan su zona.
    */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 2.5rem;
-    padding: 0 1.125rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    min-height: 2.75rem;
+    padding: 0.125rem 1.25rem 0;
+    border-radius: 9999px;
+    font-family: var(--font-cut);
+    text-rendering: geometricPrecision;
+    font-synthesis: none;
     font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    text-align: center;
     cursor: pointer;
     user-select: none;
     transition:
       background-color var(--tap-fast) var(--ease-out),
-      border-color var(--tap-fast) var(--ease-out),
+      color var(--tap-fast) var(--ease-out),
       transform var(--tap-fast) var(--ease-out);
   }
-  /* Un hundido chico al apretar: la acción "responde" al toque. */
   .btn:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: scale(0.97);
+    transform: translateY(2px);
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   .btn-sm {
-    height: 2rem;
-    padding: 0 0.75rem;
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
     font-size: 0.8125rem;
-    border-radius: 6px;
+  }
+  .btn-sm::after,
+  .btn-get::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
   .btn-lg {
-    height: 3rem;
-    padding: 0 1.5rem;
-    font-size: 1rem;
+    min-height: 3.25rem;
+    padding-inline: 1.75rem;
+    font-size: 1.125rem;
   }
   .btn-icon {
-    width: 2.5rem;
+    width: 2.75rem;
     padding: 0;
   }
   .btn-icon.btn-sm {
-    width: 2rem;
+    width: 2.25rem;
   }
   .btn-block {
     display: flex;
@@ -203,140 +275,246 @@ dialog::backdrop {
   }
 
   .btn-secondary {
-    background: var(--surface-3);
-    color: var(--text);
+    background: var(--on);
+    color: var(--on-ink);
   }
   .btn-secondary:hover:not(:disabled) {
-    background: #3a3a3e;
-  }
-  .btn-secondary:active:not(:disabled) {
-    background: var(--surface-2);
+    background: var(--line-strong);
+    color: #ffffff;
   }
 
   .btn-get {
-    height: 1.875rem;
-    padding: 0 0.875rem;
-    border-color: var(--line-strong);
-    border-radius: 3px;
+    min-height: 2.25rem;
+    padding-inline: 1rem;
+    background: var(--hueco);
     color: var(--text);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
   }
   .btn-get:hover:not(:disabled) {
-    border-color: var(--text);
-  }
-  .btn-get:active:not(:disabled) {
-    background: var(--surface-2);
+    background: var(--on);
+    color: var(--on-ink);
   }
 
   .btn-ghost {
     color: var(--muted);
   }
   .btn-ghost:hover:not(:disabled) {
-    background: var(--surface-2);
+    background: var(--hueco);
     color: var(--text);
   }
 
   /*
-   * Campos de texto: caja oscura con borde fino, que se marca al enfocar.
-   * `.input-search` es la búsqueda: sin borde y con lugar para la lupa.
+   * La ficha: el redondelito amarillo que lleva cada juego. Es siempre lo
+   * mismo, en todos lados: se aprieta y se juega.
+   */
+  .ficha {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    transition:
+      background-color var(--tap-fast) var(--ease-out),
+      transform var(--tap) var(--ease-spring);
+  }
+  .ficha:hover {
+    background: var(--accent-hover);
+    transform: scale(1.08);
+  }
+  .ficha:active {
+    transform: scale(0.94);
+  }
+
+  /*
+   * Una ventana: un hueco en la cartulina por el que se ve el juego. El canto
+   * de arriba es el espesor del material, no una sombra.
+   */
+  .ventana {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-screen);
+    background: var(--canto);
+  }
+  /* Con una muesca, esa esquina no se redondea: la dibuja la muesca. */
+  .ventana-der {
+    border-bottom-right-radius: 0;
+  }
+  @media (min-width: 64rem) {
+    .ventana-izq {
+      border-bottom-left-radius: 0;
+    }
+  }
+  .ventana::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 4px 0 var(--canto);
+    pointer-events: none;
+  }
+  /*
+   * La muesca: un pedazo de cartulina que entra en la esquina de una ventana.
+   * Ahí va la ficha, o el nombre del juego en la portada. Las dos curvas de
+   * los costados son el radio de la mecha.
+   */
+  .muesca {
+    --r: 14px;
+    position: absolute;
+    z-index: 2;
+    background: var(--bg);
+  }
+  .muesca::before,
+  .muesca::after {
+    content: "";
+    position: absolute;
+    width: var(--r);
+    height: var(--r);
+    background: var(--bg);
+    pointer-events: none;
+  }
+  .muesca-der {
+    right: 0;
+    bottom: 0;
+    padding: 8px 0 0 8px;
+    border-top-left-radius: 32px;
+  }
+  .muesca-der::before,
+  .muesca-der::after {
+    mask: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), #000 var(--r));
+  }
+  .muesca-der::before {
+    right: 0;
+    bottom: 100%;
+  }
+  .muesca-der::after {
+    right: 100%;
+    bottom: 0;
+  }
+  .muesca-izq {
+    left: 0;
+    bottom: 0;
+    border-top-right-radius: 26px;
+  }
+  .muesca-izq::before,
+  .muesca-izq::after {
+    mask: radial-gradient(circle at 100% 0, transparent calc(var(--r) - 0.5px), #000 var(--r));
+  }
+  .muesca-izq::before {
+    left: 0;
+    bottom: 100%;
+  }
+  .muesca-izq::after {
+    left: 100%;
+    bottom: 0;
+  }
+
+  /*
+   * Campos de texto: una ranura. `.input-search` es la búsqueda, con lugar
+   * para la lupa.
    */
   .input {
     display: block;
     width: 100%;
-    height: 2.75rem;
-    padding: 0 0.875rem;
-    border: 1px solid #3d3d42;
+    height: 2.875rem;
+    padding: 0 1rem;
+    border: 2px solid transparent;
     border-radius: var(--radius-control);
-    background: #111112;
+    background: var(--hueco);
+    box-shadow: inset 0 3px 0 var(--canto);
     color: var(--text);
     font-size: 1rem;
     outline: none;
-    transition:
-      border-color var(--tap-fast) var(--ease-out),
-      background-color var(--tap-fast) var(--ease-out);
   }
   .input::placeholder {
-    color: var(--faint);
+    color: var(--muted);
+    opacity: 1;
   }
   .input:hover {
-    border-color: var(--line-strong);
+    background: var(--surface-2);
   }
   .input:focus {
-    border-color: var(--accent);
+    border-color: var(--text);
+    background: var(--surface-2);
+    box-shadow: none;
   }
   .input-search {
-    height: 2.5rem;
-    padding-left: 2.5rem;
-    border-color: transparent;
+    height: 2.75rem;
+    padding-left: 2.625rem;
     border-radius: 9999px;
-    background: var(--surface-2);
-    font-size: 0.875rem;
-  }
-  .input-search:hover {
-    border-color: transparent;
-    background: var(--surface-3);
-  }
-  .input-search:focus {
-    border-color: var(--line-strong);
-    background: var(--surface-2);
+    font-size: 0.9375rem;
   }
   .input::-webkit-search-cancel-button {
-    filter: grayscale(1) brightness(1.6);
+    filter: grayscale(1);
     cursor: pointer;
   }
   /* Etiqueta de un campo, arriba de la caja. */
   .field-label {
     display: block;
-    margin-bottom: 0.375rem;
+    margin-bottom: 0.5rem;
     color: var(--muted);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
-  /* Etiqueta de filtro (géneros): rectangular, con borde. */
+  /* Etiqueta de filtro: una ranura; elegida, se llena de tinta. */
   .tag {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    height: 2rem;
-    padding: 0 0.75rem;
-    border: 1px solid #3d3d42;
-    border-radius: var(--radius-control);
-    color: var(--muted);
-    font-size: 0.8125rem;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    background: var(--hueco);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
     white-space: nowrap;
-    transition:
-      background-color var(--tap-fast) var(--ease-out),
-      border-color var(--tap-fast) var(--ease-out),
-      color var(--tap-fast) var(--ease-out);
+    transition: background-color var(--tap-fast) var(--ease-out);
+  }
+  a.tag::after,
+  button.tag::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
   a.tag:not([aria-current="page"]):hover,
   button.tag:not([aria-pressed="true"]):hover {
-    border-color: var(--line-strong);
-    color: var(--text);
+    background: var(--surface-2);
   }
   .tag[aria-pressed="true"],
   .tag[aria-current="page"] {
-    border-color: var(--text);
-    background: var(--text);
-    color: var(--bg);
+    background: var(--on);
+    color: var(--on-ink);
   }
 
-  /* Pestañas de texto de la barra superior. */
+  /* Pestañas y entradas de la navegación. */
   .tab {
     display: inline-flex;
     align-items: center;
-    height: 100%;
-    color: var(--muted);
+    min-height: 2.75rem;
+    padding: 0.125rem 1rem 0;
+    border-radius: 9999px;
+    color: var(--text);
+    font-family: var(--font-cut);
+    text-rendering: geometricPrecision;
+    font-synthesis: none;
     font-size: 0.9375rem;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color var(--tap-fast) var(--ease-out);
   }
   .tab:hover {
-    color: var(--text);
+    background: var(--hueco);
   }
   .tab[aria-current="page"] {
-    color: var(--text);
+    background: var(--on);
+    color: var(--on-ink);
   }
 
   /* Link de texto dentro de un párrafo o una ficha. */
@@ -344,6 +522,7 @@ dialog::backdrop {
     color: var(--text);
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 2px;
     text-underline-offset: 3px;
     transition: text-decoration-color var(--tap-fast) var(--ease-out);
   }
@@ -351,16 +530,16 @@ dialog::backdrop {
     text-decoration-color: currentColor;
   }
 
-  /* Panel: caja sólida para contenido agrupado. */
+  /* Panel: una lámina más clara, para contenido agrupado. */
   .panel {
     border-radius: var(--radius-panel);
     background: var(--surface);
   }
 
-  /* Caja de datos con borde fino y filas separadas por una línea. */
+  /* Caja de datos con filas separadas por una línea. */
   .infobox {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-screen);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
   }
   .infobox > * + * {
     border-top: 1px solid var(--line);
@@ -383,13 +562,17 @@ dialog::backdrop {
   animation: toast-in 220ms ease-out;
 }
 
-@keyframes hero-progress {
+/* La cinta avanza de a una jugada: un tirón corto y se queda quieta. */
+@keyframes cinta-avanza {
   from {
-    transform: scaleX(0);
+    transform: translateY(20px);
   }
   to {
-    transform: scaleX(1);
+    transform: translateY(0);
   }
+}
+.cinta-avanza {
+  animation: cinta-avanza 130ms var(--ease-out);
 }
 
 @keyframes spin-slow {

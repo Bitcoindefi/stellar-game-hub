@@ -45,6 +45,47 @@ export const es = {
     account: "Tu cuenta",
   },
 
+  /** Lo de la interfaz de la tienda: navegación, portada, fichas y estados vacíos. */
+  ux: {
+    nav: { games: "Juegos", daily: "Diario", boards: "Ranking", library: "Biblioteca", create: "Crear" },
+    tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas" },
+    home: {
+      h1: "Fichines sin fichas",
+      h1Size: "text-[16vw] md:text-[min(10vw,7.75rem,17svh)]",
+      intro: "Juegos gratis que se abren acá mismo. Sin cuenta y sin instalar nada.",
+      introDaily: "Juegos gratis que se abren acá mismo, sin cuenta. Una vez por día, un contrato de Stellar vuelve a jugar tu partida y saca él mismo el puntaje.",
+      about: "Ver el juego",
+      quick: "¿Tenés dos minutos?",
+      long: "Cancelá los planes",
+      classics: "Clásicos de escritorio, ahora en una pestaña",
+      stellar: "Estos sí tocan Stellar",
+      stellarBody: "Usan una wallet, tokens o pruebas en la cadena. Cada uno te dice qué pide antes de abrirse.",
+      yours: "Acá va el tuyo",
+      yoursTitle: "¿Hiciste un juego?",
+      yoursBody: "Si anda en un navegador, anda acá.",
+      howTitle: "Qué hace distinto a este salón",
+      how: [
+        { title: "Entrás con el dedo", body: "Tu huella, tu cara o el PIN del aparato. Sin mail, sin contraseña y sin extensiones. La cuenta queda en Stellar, en su red de prueba." },
+        { title: "Una partida es una cinta", body: "En el Desafío diario cada jugada queda perforada. Un contrato lee la cinta, vuelve a jugar la partida entera y anota lo que le dio a él, no lo que dice tu navegador." },
+        { title: "Cada juego en su caja", body: "Se abre en la página pero no ve tu sesión ni tu wallet. Por eso puede haber juegos de cualquiera." },
+      ],
+    },
+    tape: {
+      sample: (n: number, total: number) => `Partida de prueba: ${n} de ${total}`,
+      offTitle: "2048, en una cinta",
+      offBody: "Cada agujero es una jugada. El 2048 de acá las guarda así, y con la cinta se puede volver a ver la partida entera.",
+      offPlay: "Jugar 2048",
+    },
+    footer: {
+      play: "Jugar",
+      make: "Crear",
+      small: "Letra chica",
+      addGame: "Sumar un juego",
+      source: "Código del hub",
+      testnet: "Las cuentas y los puntajes verificados viven en la red de prueba de Stellar. Ahí nada vale plata.",
+    },
+  },
+
   search: {
     placeholder: "Buscar juegos",
     catalogPlaceholder: "Buscar por nombre, género o autor",

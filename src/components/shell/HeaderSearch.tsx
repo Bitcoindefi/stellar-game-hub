@@ -10,6 +10,7 @@ import { genreLabel, localize } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
 import { splitLocale } from "@/lib/i18n/config";
 import { useRemovedGames } from "@/lib/takedowns/client";
+import { IconSearch } from "./icons";
 
 const MAX_RESULTS = 6;
 
@@ -87,21 +88,8 @@ export function HeaderSearch() {
   };
 
   return (
-    <div ref={boxRef} className="relative hidden w-60 md:block lg:w-72">
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint"
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
+    <div ref={boxRef} className="relative hidden w-56 xl:block 2xl:w-72">
+      <IconSearch size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" />
       <input
         ref={inputRef}
         type="search"
@@ -143,10 +131,10 @@ export function HeaderSearch() {
           id={listId}
           role="listbox"
           aria-label={t.search.results}
-          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) border border-line bg-surface p-1.5 shadow-2xl shadow-black"
+          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) bg-[#0f0f0f] p-1.5 text-[#f6f7f8]"
         >
           {results.length === 0 ? (
-            <p className="px-3 py-2.5 text-sm text-muted">{t.search.none}</p>
+            <p className="px-3 py-2.5 text-sm">{t.search.none}</p>
           ) : (
             <>
               {results.map((g, i) => (
@@ -158,14 +146,14 @@ export function HeaderSearch() {
                   href={`/games/${g.id}`}
                   onClick={reset}
                   onMouseEnter={() => setCursor(i)}
-                  className={`flex items-center gap-3 rounded-(--radius-screen) p-2 ${i === cursor ? "bg-surface-2" : ""}`}
+                  className={`flex items-center gap-3 rounded-(--radius-screen) p-2 ${i === cursor ? "bg-[#373243]" : ""}`}
                 >
-                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-[8px] bg-surface-3">
+                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-[8px]">
                     <CoverArt game={g} shape="tall" alt="" />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{localize(g, lang).title}</span>
-                    <span className="block truncate text-[0.8125rem] text-muted">
+                    <span className="block truncate text-[0.8125rem] text-[#d2caf3]">
                       {isWeb3(g) && g.chain ? `${t.chip.web3(g.chain.name)}, ` : ""}
                       {g.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}
                     </span>
@@ -176,7 +164,7 @@ export function HeaderSearch() {
                 <Link
                   href={`${catalogPath}?q=${encodeURIComponent(term)}`}
                   onClick={reset}
-                  className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm text-muted hover:bg-surface-2 hover:text-text"
+                  className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm hover:bg-[#373243]"
                 >
                   {t.search.all}
                 </Link>

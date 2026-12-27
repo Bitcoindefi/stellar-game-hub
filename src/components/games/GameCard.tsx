@@ -3,13 +3,15 @@
 import { useMemo } from "react";
 import type { GameManifest } from "@/lib/games/types";
 import { rankMap } from "@/lib/games/rank";
-import { genreLabel, localize } from "@/lib/games/i18n";
+import { localize } from "@/lib/games/i18n";
 import { needsAgeGate } from "@/lib/games/labels";
+import { trailerOf } from "@/lib/games/trailers";
 import { useRemovedGames, useVisibleGames } from "@/lib/takedowns/client";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
+import { IconPlay } from "@/components/shell/icons";
 import { CoverArt } from "./CoverArt";
-import { RowScroller } from "./RowScroller";
+import { Trailer } from "./Trailer";
 
 /**
  * Las etiquetas de un juego, en texto. Uno de "Juegos" dice que es gratis y
@@ -52,11 +54,7 @@ export function GameTagLine({
     <span className={`flex min-w-0 ${wrap ? "items-start" : "items-center"} gap-1.5 ${className}`}>
       <span className={wrap ? "line-clamp-2" : "truncate"}>{labels.join(" · ")}</span>
       {needsAgeGate(game) && (
-        <span
-          title={t.chip.adultLabel}
-          aria-label={t.chip.adultLabel}
-          className="shrink-0 rounded-[4px] border border-line px-1 text-[0.6875rem] font-semibold leading-4"
-        >
+        <span title={t.chip.adultLabel} aria-label={t.chip.adultLabel} className="score shrink-0 rounded-full bg-on px-1.5 text-[0.6875rem] leading-[1.35rem] text-on-ink">
           {t.chip.adult}
         </span>
       )}
@@ -64,20 +62,27 @@ export function GameTagLine({
   );
 }
 
-/** Ícono cuadrado del juego, como el de una app: un recorte de su captura. */
+/** El ícono de un juego: una ventana chica al centro de su tapa. */
 export function GameIcon({ game, size = "md" }: { game: GameManifest; size?: "sm" | "md" | "lg" }) {
-  const box = { sm: "h-10 w-10 rounded-[8px]", md: "h-16 w-16 rounded-(--radius-panel)", lg: "h-[4.5rem] w-[4.5rem] rounded-[14px]" }[size];
+  const box = { sm: "h-10 w-10 rounded-[8px]", md: "h-16 w-16", lg: "h-[4.5rem] w-[4.5rem]" }[size];
   return (
-    <span className={`block shrink-0 overflow-hidden bg-surface-2 ${box}`}>
+    <span className={`ventana block shrink-0 ${box}`}>
       <CoverArt game={game} shape="tall" alt="" />
     </span>
   );
 }
 
-/**
- * Fila de lista: ícono, título, autor y el botón de jugar a la derecha. Es la
- * forma en que una tienda de celular lista sus juegos.
- */
+/** La ficha de un juego: se aprieta y se juega. */
+export function PlayToken({ game, className = "" }: { game: GameManifest; className?: string }) {
+  const t = useT();
+  return (
+    <Link href={`/play/${game.id}`} className={`ficha ${className}`} aria-label={t.common.playGame(game.title)}>
+      <IconPlay />
+    </Link>
+  );
+}
+
+/** Fila de lista: ícono, título, qué es, y la ficha a la derecha. */
 export function GameListRow({
   game,
   rank,
@@ -96,36 +101,34 @@ export function GameListRow({
   if (removed.has(game.id)) return null;
 
   return (
-    <div className="flex items-center gap-3 py-3">
+    <div className="flex items-center gap-3 py-2.5">
       {rank !== undefined && (
-        <span aria-label={t.common.rank(rank)} className="score w-5 shrink-0 text-center text-muted">
+        <span aria-label={t.common.rank(rank)} className="cifra w-7 shrink-0 text-center text-xl">
           {rank}
         </span>
       )}
-      <Link href={`/games/${g.id}`} className="flex min-w-0 flex-1 items-center gap-4 rounded-(--radius-panel) outline-offset-4">
+      <Link href={`/games/${g.id}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-(--radius-screen)">
         <GameIcon game={g} />
         <span className="min-w-0">
-          <span className="block truncate text-base font-medium">{g.title}</span>
+          <span className="heading block truncate pt-0.5 text-[1.0625rem]">{g.title}</span>
           {detail !== undefined ? (
             <span className="mt-0.5 block truncate text-sm text-muted">{detail}</span>
           ) : g.chain ? (
             <GameTagLine game={g} compact={compact} wrap className="mt-0.5 text-sm text-muted" />
           ) : (
-            <span className="mt-0.5 block truncate text-sm text-muted">{g.author.name}</span>
+            <span className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted">{g.tagline}</span>
           )}
         </span>
       </Link>
-      <Link href={`/play/${g.id}`} className="btn btn-get shrink-0" aria-label={t.common.playGame(g.title)}>
-        {t.common.play}
-      </Link>
+      <PlayToken game={g} className="shrink-0" />
     </div>
   );
 }
 
 /**
- * Lista de filas separadas por una línea, en una o más columnas. Con
- * `ranked`, el puesto sale del orden de la lista que llega (o de `rankOf`),
- * no de lo que queda visible: una baja no le cambia el puesto a nadie.
+ * Lista de filas, en una o más columnas. Con `ranked`, el puesto sale del orden
+ * de la lista que llega (o de `rankOf`), no de lo que queda visible: una baja no
+ * le cambia el puesto a nadie.
  */
 export function GameRows({
   games,
@@ -152,9 +155,9 @@ export function GameRows({
   // truncado de cada fila estiraba la grilla y en celular había scroll
   // horizontal (la biblioteca vacía medía 590 px en un iPhone de 390).
   return (
-    <ul className={columns ? "grid grid-cols-1 gap-x-10 md:grid-cols-2 2xl:grid-cols-3" : ""}>
+    <ul className={columns ? "grid grid-cols-1 gap-x-10 md:grid-cols-2 xl:grid-cols-3" : ""}>
       {visible.map((g) => (
-        <li key={g.id} className="border-b border-line">
+        <li key={g.id}>
           <GameListRow game={g} rank={rankFor(g.id)} detail={detail?.(g)} compact={compact} />
         </li>
       ))}
@@ -163,8 +166,9 @@ export function GameRows({
 }
 
 /**
- * Card vertical para pantallas anchas: la captura, el título y qué pide para
- * jugar.
+ * Un juego en la tienda: su ventana, con la ficha en la muesca de la esquina, y
+ * abajo el título y qué es. La ventana lleva a la página del juego; la ficha,
+ * derecho a jugar. Al pasar el mouse, la ventana muestra el tráiler si hay.
  */
 export function GameCard({
   game,
@@ -172,6 +176,7 @@ export function GameCard({
   rank,
   priority,
   compact,
+  sizes,
 }: {
   game: GameManifest;
   /** Reemplaza la última línea (la biblioteca muestra partidas y récord). */
@@ -181,6 +186,7 @@ export function GameCard({
   priority?: boolean;
   /** Bajo un título de Web3: la etiqueta no repite "Web3". */
   compact?: boolean;
+  sizes?: string;
 }) {
   const lang = useLang();
   const t = useT();
@@ -189,91 +195,38 @@ export function GameCard({
   if (removed.has(game.id)) return null;
 
   return (
-    <Link href={`/games/${g.id}`} className="group block w-full rounded-(--radius-screen) outline-offset-4">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-(--radius-screen) bg-surface-2 group-hover:brightness-110">
-        <CoverArt game={g} shape="tall" priority={priority} />
-        {rank !== undefined && (
-          <span aria-label={t.common.rank(rank)} className="score absolute left-0 top-0 grid h-8 min-w-8 place-items-center rounded-br-(--radius-screen) bg-bg px-2 text-sm">
-            {rank}
-          </span>
-        )}
-      </div>
-      <p className="mt-3 truncate text-[0.9375rem] font-medium">{g.title}</p>
-      <p className="mt-0.5 truncate text-[0.8125rem] text-muted">{genreLabel(g.genres[0], lang)}</p>
-      {footer ?? <GameTagLine game={g} compact={compact} className="mt-1.5 text-[0.8125rem] text-text" />}
-    </Link>
-  );
-}
-
-/**
- * Una sección de la tienda. En celular es una lista de filas; en pantallas
- * anchas, un carril de cards con flechas. Mismo contenido, la forma que le
- * queda a cada pantalla.
- */
-export function GameShelf({
-  title,
-  subtitle,
-  games,
-  ranked,
-  href,
-  showAll = false,
-  compact,
-}: {
-  title: string;
-  subtitle?: string;
-  games: GameManifest[];
-  ranked?: boolean;
-  /** Link a la lista completa. */
-  href?: string;
-  /** true muestra todas las filas en celular en vez de las primeras cinco. */
-  showAll?: boolean;
-  /** Un estante de Web3: las etiquetas no repiten "Web3". */
-  compact?: boolean;
-}) {
-  const t = useT();
-  const visible = useVisibleGames(games);
-  // El puesto es el de la lista original: en el podio de un hackathon, sacar
-  // un juego no sube a los que estaban debajo.
-  const ranks = useMemo(() => rankMap(games), [games]);
-  if (visible.length === 0) return null;
-  const mobileRows = showAll ? visible : visible.slice(0, 5);
-  const rankOf = (id: string) => ranks.get(id);
-  return (
-    <>
-      <section className="mt-9 lg:hidden">
-        <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
-        <GameRows games={mobileRows} ranked={ranked} rankOf={rankOf} compact={compact} />
-      </section>
-      <div className="hidden lg:block">
-        <RowScroller title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll}>
-          {visible.map((g) => (
-            <li key={g.id} className="w-44 shrink-0 snap-start xl:w-48">
-              <GameCard game={g} rank={ranked ? rankOf(g.id) : undefined} compact={compact} />
-            </li>
-          ))}
-        </RowScroller>
-      </div>
-    </>
+    <article className="relative">
+      <Link href={`/games/${g.id}`} className="block rounded-(--radius-screen)">
+        <span className="ventana ventana-der block aspect-video">
+          <CoverArt game={g} alt="" priority={priority} sizes={sizes} />
+          {trailerOf(g.id) && <Trailer id={g.id} mode="hover" className="absolute inset-0 h-full w-full object-cover" />}
+          {rank !== undefined && (
+            <span aria-label={t.common.rank(rank)} className="cifra absolute left-0 top-0 z-[2] grid h-12 min-w-12 place-items-center rounded-br-[22px] bg-bg pr-1 text-2xl text-text">
+              {rank}
+            </span>
+          )}
+        </span>
+        <span className="heading mt-3 block pr-2 text-[1.1875rem]">{g.title}</span>
+        {footer === undefined && <span className="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-muted">{g.tagline}</span>}
+      </Link>
+      {/* Mide lo mismo que la ventana, para apoyar la muesca en su esquina sin meter un link adentro de otro. */}
+      <span className="pointer-events-none absolute inset-x-0 top-0 block aspect-video overflow-hidden rounded-t-(--radius-screen)">
+        <span className="muesca muesca-der pointer-events-auto">
+          <PlayToken game={g} />
+        </span>
+      </span>
+      {footer ?? (g.chain && <GameTagLine game={g} compact={compact} wrap className="mt-1 text-sm text-text" />)}
+    </article>
   );
 }
 
 /** Título de sección con un link opcional a la derecha. */
-export function SectionHeader({
-  title,
-  subtitle,
-  href,
-  hrefLabel,
-}: {
-  title: string;
-  subtitle?: string;
-  href?: string;
-  hrefLabel?: string;
-}) {
+export function SectionHeader({ title, subtitle, href, hrefLabel }: { title: string; subtitle?: string; href?: string; hrefLabel?: string }) {
   return (
-    <div className="mb-1 flex items-end justify-between gap-4">
+    <div className="mb-4 flex items-end justify-between gap-4 md:mb-5">
       <div className="min-w-0">
-        <h2 className="heading text-xl">{title}</h2>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+        <h2 className="heading text-[1.625rem] md:text-[2rem]">{title}</h2>
+        {subtitle && <p className="mt-1.5 max-w-[64ch] text-[0.9375rem] text-muted">{subtitle}</p>}
       </div>
       {href && hrefLabel && (
         <Link href={href} className="btn btn-get shrink-0">
@@ -284,11 +237,55 @@ export function SectionHeader({
   );
 }
 
-/** Grilla de cards, para el catálogo y la biblioteca en pantallas anchas. */
-export function GameGrid({ children, dense }: { children: React.ReactNode; dense?: boolean }) {
+/**
+ * Un estante: el título y sus juegos en ventanas. En el celular las ventanas
+ * van en un carril que se desliza y deja ver la que sigue; en pantallas anchas
+ * entran todas en una fila, de tres o de cuatro según cuántas son.
+ */
+export function GameShelf({
+  title,
+  subtitle,
+  games,
+  ranked,
+  href,
+  compact,
+  extra,
+}: {
+  title: string;
+  subtitle?: string;
+  games: GameManifest[];
+  ranked?: boolean;
+  /** Link a la lista completa. */
+  href?: string;
+  /** Un estante de Web3: las etiquetas no repiten "Web3". */
+  compact?: boolean;
+  /** Una pieza más al final de la fila (la ventana vacía de "tu juego acá"). */
+  extra?: React.ReactNode;
+}) {
+  const t = useT();
+  const visible = useVisibleGames(games);
+  // El puesto es el de la lista original: en el podio de un hackathon, sacar
+  // un juego no sube a los que estaban debajo.
+  const ranks = useMemo(() => rankMap(games), [games]);
+  const count = visible.length + (extra ? 1 : 0);
+  if (count === 0) return null;
+  const columns = count % 3 === 0 ? "lg:grid-cols-3" : count === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
   return (
-    <ul className={`grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 ${dense ? "lg:grid-cols-4" : "lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"}`}>
-      {children}
-    </ul>
+    <section className="mt-14 md:mt-20">
+      <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
+      <ul className={`no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-9 md:overflow-visible md:px-0 ${columns}`}>
+        {visible.map((g) => (
+          <li key={g.id} className="w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none">
+            <GameCard game={g} rank={ranked ? ranks.get(g.id) : undefined} compact={compact} />
+          </li>
+        ))}
+        {extra && <li className="w-[78vw] max-w-80 shrink-0 snap-start md:w-auto md:max-w-none">{extra}</li>}
+      </ul>
+    </section>
   );
+}
+
+/** Grilla de ventanas, para el catálogo y la biblioteca. */
+export function GameGrid({ children }: { children: React.ReactNode; dense?: boolean }) {
+  return <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</ul>;
 }

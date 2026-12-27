@@ -1,17 +1,16 @@
-import { useId } from "react";
-import type { GameManifest } from "@/lib/games/types";
+import { coverOf } from "@/lib/games/covers";
 import { getScreens, primaryImage } from "@/lib/games/screens";
+import type { GameManifest } from "@/lib/games/types";
 import { FallbackImage } from "./FallbackImage";
 
 /**
- * Imagen de un juego. Usa una captura real si hay (`public/screens/<id>/`), si
- * no el arte propio del juego, y si no una portada generada desde el manifiesto
- * (dos colores y un glifo), así un juego nuevo tiene arte desde el primer
- * minuto.
+ * La imagen de un juego, para llenar una ventana. En orden: su tapa
+ * (covers.ts), su captura, su arte propio, y si no hay nada, una tapa armada
+ * con los dos colores y el glifo del manifiesto. Esa última también aparece si
+ * una imagen de afuera no carga.
  *
- * `shape` elige la captura: "wide" la apaisada (16:9), "tall" la vertical (la
- * vista de celular, para las cards 3:4) y "hero" la apaisada en escritorio y
- * la vertical en pantallas angostas.
+ * `shape` dice para qué hueco es: "wide" para una ventana apaisada y "tall"
+ * para el ícono, que recorta el centro de la tapa o la captura del celular.
  */
 export function CoverArt({
   game,
@@ -19,6 +18,7 @@ export function CoverArt({
   src,
   alt,
   priority = false,
+  sizes = "(min-width: 1024px) 420px, 92vw",
   className = "",
 }: {
   game: GameManifest;
@@ -29,185 +29,107 @@ export function CoverArt({
   alt?: string;
   /** true para la imagen principal de la página: se carga sin esperar. */
   priority?: boolean;
+  /** Cuánto mide la ventana, para bajar el tamaño que hace falta. */
+  sizes?: string;
   className?: string;
 }) {
-  const { tall } = getScreens(game.id);
-  const wide = primaryImage(game);
-  const image = src ?? (shape === "tall" ? (tall ?? wide) : wide);
-  const generated = <GeneratedCover game={game} portrait={shape === "tall"} />;
-  if (!image) return <span className={`block h-full w-full ${className}`}>{generated}</span>;
+  const cover = src ? null : coverOf(game.id);
+  const image = src ?? cover?.src ?? (shape === "tall" ? (getScreens(game.id).tall ?? primaryImage(game)) : primaryImage(game));
+  const generated = <GeneratedCover game={game} />;
 
-  // La portada generada queda abajo como fondo mientras la imagen carga (o si
-  // una imagen externa falla).
   return (
-    <span className={`relative block h-full w-full overflow-hidden ${className}`}>
-      {generated}
-      <picture>
-        {shape === "hero" && !src && tall && <source media="(max-width: 639px)" srcSet={tall} />}
+    <span className={`block h-full w-full overflow-hidden ${className}`} style={{ background: game.cover.from }}>
+      {image ? (
         <FallbackImage
           src={image}
+          srcSet={cover?.srcSet}
+          sizes={cover?.srcSet ? (shape === "tall" ? "128px" : sizes) : undefined}
           alt={alt ?? game.title}
           priority={priority}
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          fallback={generated}
+          className={`h-full w-full object-cover ${cover ? "object-center" : "object-top"}`}
         />
-      </picture>
+      ) : (
+        generated
+      )}
     </span>
   );
 }
 
-function GeneratedCover({ game, portrait }: { game: GameManifest; portrait: boolean }) {
-  const { from, to, glyph } = game.cover;
-  // Id único por instancia: el mismo juego puede salir dos veces en la página
-  // (lista de celular y card de escritorio), y un degradado que apunta a un
-  // SVG oculto no se pinta.
-  const id = `cv${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const [w, h] = portrait ? [600, 800] : [1600, 900];
-  const viewBox = `0 0 ${w} ${h}`;
+const W = 1600;
+const H = 900;
 
+/** La tapa de un juego que no trajo ninguna: su color de fondo y su glifo, planos. */
+function GeneratedCover({ game }: { game: GameManifest }) {
+  const { from, to, glyph } = game.cover;
   return (
-    <svg
-      viewBox={viewBox}
-      preserveAspectRatio="xMidYMid slice"
-      className="block h-full w-full"
-      role="img"
-      aria-label={game.title}
-    >
-      <defs>
-        <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={from} />
-          <stop offset="1" stopColor={to} />
-        </linearGradient>
-        <radialGradient id={`${id}-v`} cx="0.5" cy="0.35" r="0.8">
-          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.55" />
-        </radialGradient>
-      </defs>
-      <rect width={w} height={h} fill={`url(#${id}-g)`} />
-      <Stars w={w} h={h} seed={game.id.length * 7919} />
-      <Glyph glyph={glyph} w={w} h={h} cx={w / 2} />
-      <rect width={w} height={h} fill={`url(#${id}-v)`} />
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="block h-full w-full" role="img" aria-label={game.title}>
+      <rect width={W} height={H} fill={from} />
+      <circle cx={W / 2} cy={H / 2} r="380" fill={to} />
+      <Glyph glyph={glyph} ink={from} />
     </svg>
   );
 }
 
-/** Pseudoaleatorio determinístico: el mismo cielo en servidor y cliente. */
-function starField(seed: number, w: number, h: number) {
-  let s = seed;
-  const rnd = () => {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-  return Array.from({ length: 60 }, () => ({
-    cx: rnd() * w,
-    cy: rnd() * h,
-    r: rnd() * 2.2 + 0.4,
-    opacity: rnd() * 0.6 + 0.2,
-  }));
-}
-
-function Stars({ w, h, seed }: { w: number; h: number; seed: number }) {
-  return (
-    <g fill="#fff">
-      {starField(seed, w, h).map((star, i) => (
-        <circle key={i} {...star} />
-      ))}
-    </g>
-  );
-}
-
-function Glyph({ glyph, w, h, cx }: { glyph: GameManifest["cover"]["glyph"]; w: number; h: number; cx: number }) {
-  const cy = h / 2;
-  const u = Math.min(w, h) / 10;
-  const stroke = { stroke: "#fff", strokeWidth: u * 0.18, fill: "none", strokeLinecap: "round" as const };
-
+function Glyph({ glyph, ink }: { glyph: GameManifest["cover"]["glyph"]; ink: string }) {
   switch (glyph) {
     case "dash":
       return (
-        <g>
-          {[-1, 0, 1].map((k) => (
-            <line key={k} x1={cx + k * u * 1.6} y1={cy - u * 4} x2={cx + k * u * 1.6} y2={cy + u * 4} stroke="#fff" strokeOpacity="0.25" strokeWidth={u * 0.08} strokeDasharray={`${u * 0.5} ${u * 0.4}`} />
-          ))}
-          <path d={`M ${cx} ${cy - u * 1.4} L ${cx + u * 0.9} ${cy + u * 1.1} L ${cx} ${cy + u * 0.6} L ${cx - u * 0.9} ${cy + u * 1.1} Z`} fill="#fff" />
-          <circle cx={cx + u * 1.6} cy={cy - u * 2.4} r={u * 0.7} fill="#0b0b0d" opacity="0.65" />
-          <circle cx={cx - u * 1.6} cy={cy - u * 3.6} r={u * 0.45} fill="#0b0b0d" opacity="0.65" />
+        <g fill={ink}>
+          <path d="M800 210 950 640 800 556 650 640Z" />
+          <rect x="560" y="300" width="36" height="200" rx="18" />
+          <rect x="1004" y="300" width="36" height="200" rx="18" />
         </g>
       );
     case "stack":
       return (
-        <g>
-          {[0, 1, 2, 3, 4].map((i) => {
-            const bw = u * (5 - i * 0.55);
-            const off = (i % 2 ? 1 : -1) * u * 0.25 * (i ? 1 : 0);
-            return <rect key={i} x={cx - bw / 2 + off} y={cy + u * 2 - i * u * 0.95} width={bw} height={u * 0.8} rx={u * 0.1} fill="#fff" opacity={1 - i * 0.12} />;
-          })}
-          <line x1={cx} y1={cy - u * 3.6} x2={cx} y2={cy - u * 2.4} {...stroke} />
+        <g fill={ink}>
+          {[330, 270, 330, 230].map((w, i) => (
+            <rect key={i} x={800 - w / 2 + (i % 2 ? 26 : -14)} y={600 - i * 108} width={w} height="88" rx="10" />
+          ))}
         </g>
       );
     case "memory":
       return (
         <g>
-          {[0, 1, 2, 3].map((i) => {
-            const col = i % 2;
-            const row = Math.floor(i / 2);
-            const x = cx - u * 1.9 + col * u * 2.1;
-            const y = cy - u * 2.4 + row * u * 2.7;
-            return (
-              <g key={i}>
-                <rect x={x} y={y} width={u * 1.7} height={u * 2.3} rx={u * 0.22} fill={i === 1 || i === 2 ? "#fff" : "#0b0b0d"} opacity={i === 1 || i === 2 ? 1 : 0.5} />
-                {(i === 1 || i === 2) && <circle cx={x + u * 0.85} cy={y + u * 1.15} r={u * 0.45} fill="#0b0b0d" />}
-              </g>
-            );
-          })}
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={606 + (i % 2) * 204} y={226 + Math.floor(i / 2) * 234} width="184" height="214" rx="22" fill={ink} opacity={i === 1 || i === 2 ? 1 : 0.45} />
+          ))}
         </g>
       );
     case "grid":
       return (
-        <g>
-          {Array.from({ length: 9 }, (_, i) => {
-            const col = i % 3;
-            const row = Math.floor(i / 3);
-            const big = i === 4;
-            return <rect key={i} x={cx - u * 2.4 + col * u * 1.65} y={cy - u * 2.4 + row * u * 1.65} width={u * 1.45} height={u * 1.45} rx={u * 0.16} fill="#fff" opacity={big ? 1 : 0.3 + (i % 3) * 0.15} />;
-          })}
+        <g fill={ink}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <rect key={i} x={582 + (i % 3) * 150} y={232 + Math.floor(i / 3) * 150} width="136" height="136" rx="16" opacity={i % 2 ? 0.45 : 1} />
+          ))}
         </g>
       );
     case "sword":
       return (
-        <g transform={`rotate(-35 ${cx} ${cy})`}>
-          <path d={`M ${cx} ${cy - u * 3.8} L ${cx + u * 0.45} ${cy - u * 3.1} L ${cx + u * 0.45} ${cy + u * 1.2} L ${cx - u * 0.45} ${cy + u * 1.2} L ${cx - u * 0.45} ${cy - u * 3.1} Z`} fill="#fff" />
-          <rect x={cx - u * 1.6} y={cy + u * 1.2} width={u * 3.2} height={u * 0.5} rx={u * 0.15} fill="#fff" />
-          <rect x={cx - u * 0.3} y={cy + u * 1.7} width={u * 0.6} height={u * 1.6} fill="#fff" opacity="0.8" />
-          <circle cx={cx} cy={cy + u * 3.6} r={u * 0.45} fill="#fff" />
+        <g fill={ink} transform="rotate(38 800 450)">
+          <path d="M800 130 850 210V560H750V210Z" />
+          <rect x="650" y="560" width="300" height="52" rx="26" />
+          <rect x="772" y="600" width="56" height="130" rx="20" />
         </g>
       );
     case "ship":
       return (
-        <g>
-          <path d={`M ${cx - u * 3} ${cy + u * 0.6} L ${cx + u * 3} ${cy + u * 0.6} L ${cx + u * 2.2} ${cy + u * 1.8} L ${cx - u * 2.2} ${cy + u * 1.8} Z`} fill="#fff" />
-          <rect x={cx - u * 1.4} y={cy - u * 0.4} width={u * 2.4} height={u * 1} rx={u * 0.1} fill="#fff" opacity="0.85" />
-          <rect x={cx - u * 0.15} y={cy - u * 2.2} width={u * 0.3} height={u * 1.8} fill="#fff" />
-          {[0, 1, 2].map((k) => (
-            <path key={k} d={`M ${cx - u * 4} ${cy + u * (2.6 + k * 0.7)} q ${u} ${-u * 0.4} ${u * 2} 0 t ${u * 2} 0 t ${u * 2} 0 t ${u * 2} 0`} fill="none" stroke="#fff" strokeOpacity={0.5 - k * 0.12} strokeWidth={u * 0.12} />
-          ))}
+        <g fill={ink}>
+          <path d="M800 170C900 260 920 420 890 560H710C680 420 700 260 800 170Z" />
+          <path d="M700 430 590 620 706 590ZM900 430l110 190-116-30Z" />
+          <rect x="750" y="590" width="100" height="110" rx="50" />
         </g>
       );
     case "cards":
       return (
-        <g>
-          {[-1, 0, 1].map((k) => (
-            <g key={k} transform={`rotate(${k * 14} ${cx} ${cy + u * 3})`}>
-              <rect x={cx - u * 1.1} y={cy - u * 1.9} width={u * 2.2} height={u * 3.1} rx={u * 0.25} fill={k === 0 ? "#fff" : "#0b0b0d"} stroke="#fff" strokeWidth={u * 0.08} opacity={k === 0 ? 1 : 0.75} />
-            </g>
-          ))}
-          <path d={`M ${cx} ${cy - u * 0.9} l ${u * 0.55} ${u * 0.75} l ${-u * 0.55} ${u * 0.75} l ${-u * 0.55} ${-u * 0.75} Z`} fill="#0b0b0d" />
+        <g fill={ink}>
+          <rect x="560" y="250" width="240" height="350" rx="28" opacity="0.45" transform="rotate(-14 680 600)" />
+          <rect x="800" y="250" width="240" height="350" rx="28" opacity="0.45" transform="rotate(14 920 600)" />
+          <rect x="680" y="230" width="240" height="370" rx="28" />
         </g>
       );
     case "shield":
-      return (
-        <g>
-          <path d={`M ${cx} ${cy - u * 3} L ${cx + u * 2.4} ${cy - u * 2.1} L ${cx + u * 2.1} ${cy + u * 1} Q ${cx + u * 1.6} ${cy + u * 2.6} ${cx} ${cy + u * 3.3} Q ${cx - u * 1.6} ${cy + u * 2.6} ${cx - u * 2.1} ${cy + u * 1} L ${cx - u * 2.4} ${cy - u * 2.1} Z`} fill="#fff" />
-          <path d={`M ${cx - u} ${cy + u * 0.1} l ${u * 0.7} ${u * 0.7} l ${u * 1.4} ${-u * 1.5}`} fill="none" stroke="#0b0b0d" strokeWidth={u * 0.35} strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      );
+      return <path fill={ink} d="M800 170 1020 250V450C1020 600 920 690 800 740C680 690 580 600 580 450V250Z" />;
   }
 }

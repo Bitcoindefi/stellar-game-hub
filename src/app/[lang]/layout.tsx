@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -38,9 +39,12 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
+/** Sacabocado, la letra del hub (scripts/letra/sacabocado.py). Pesa menos de 3 KB y sale del mismo dominio. */
+const sacabocado = localFont({ src: "../fonts/sacabocado.woff2", variable: "--font-sacabocado", weight: "400", display: "swap", adjustFontFallback: false });
+
 export const viewport: Viewport = {
-  themeColor: "#0b0b0c",
-  colorScheme: "dark",
+  themeColor: "#b7ace8",
+  colorScheme: "light",
   viewportFit: "cover",
 };
 
@@ -49,7 +53,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className="h-full">
+    <html lang={lang} className={`h-full ${sacabocado.variable}`}>
       <body className="min-h-full">
         <I18nProvider lang={lang}>
           <AuthProvider>{children}</AuthProvider>

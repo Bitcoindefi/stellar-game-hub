@@ -1,0 +1,25 @@
+import * as engine from "@/lib/replay/engine-2048";
+
+/**
+ * Una partida de verdad para mostrar la cinta andando: "marathon, 200 moves",
+ * una de las que el contrato vuelve a jugar en sus pruebas
+ * (contracts/vectors/2048.json). Un test comprueba que siga siendo la misma.
+ */
+export const SAMPLE_RUN = {
+  seed: "664d54c6c1ab837782bec37efc303ab6823fbeb4afd0bbae4f4cae3023ad0673",
+  moves: "4003175eb0c00dcdf8dcc5c4b0d41e310ab7cbce47bc3337ecece2e33eee004bcdc83c23b2e3e0ee3b828fbf0ef00fe23be0",
+  count: 200,
+  score: 2668,
+} as const;
+
+export const sampleMoves: number[] = engine.decodeMoves(
+  Uint8Array.from(SAMPLE_RUN.moves.match(/../g)!, (byte) => parseInt(byte, 16)),
+  SAMPLE_RUN.count,
+);
+
+/** El tablero y el puntaje después de `count` jugadas. */
+export function sampleAt(count: number) {
+  const game = engine.create(SAMPLE_RUN.seed);
+  for (let i = 0; i < count; i++) engine.move(game, sampleMoves[i]);
+  return game;
+}
