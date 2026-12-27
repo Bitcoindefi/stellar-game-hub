@@ -7,6 +7,7 @@ import { Link } from "@/components/i18n/Link";
 import { Fingerprint } from "@/components/shell/Fingerprint";
 import { CREATE_HREF } from "@/components/shell/nav";
 import { dailyGame } from "@/lib/daily/game";
+import type { FeaturedRun } from "@/lib/daily/featured";
 import { SAMPLE_RUN } from "@/lib/daily/sample";
 import { getGame, zkGamingWinners } from "@/lib/games/catalog";
 import { heroGames, shelf } from "@/lib/games/shelves";
@@ -26,16 +27,25 @@ const onStellar = [getGame("runa"), getGame("katsociety"), ...zkGamingWinners].f
  * tenés. Es de cliente entera para que el HTML no lleve los manifiestos dos
  * veces: el navegador ya tiene el catálogo.
  */
-export function Storefront({ community }: { /** La fila de juegos subidos por la gente. */ community?: React.ReactNode }) {
+export function Storefront({
+  featured,
+  community,
+}: {
+  /** La partida verificada que se ve andando (ver lib/daily/featured.ts). */
+  featured: FeaturedRun | null;
+  /** La fila de juegos subidos por la gente. */
+  community?: React.ReactNode;
+}) {
   const t = useT().ux.home;
   return (
     <>
       <h1 className={`title ${t.h1Size}`}>{t.h1}</h1>
       <p className="mt-2.5 text-[1.0625rem] leading-snug text-muted max-lg:max-w-[44rem]">{dailyGame ? t.introDaily : t.intro}</p>
 
+      {/* El desafío va primero en el celular y en el orden de lectura: es lo que este salón tiene y otro no. */}
       <div className="mt-5 grid gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22.75rem]">
+        <DailyBanner featured={featured} className="lg:order-last" />
         <HeroCarousel games={heroGames} />
-        <DailyBanner />
       </div>
 
       <ContinuePlaying />

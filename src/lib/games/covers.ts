@@ -40,6 +40,9 @@ const COVERS: Record<string, "svg" | "webp"> = {
   "zero-trust": "svg",
   "fren-pet": "svg",
   pixels: "svg",
+  "xray-games": "svg",
+  "stellar-poker": "svg",
+  "cosmic-coder": "svg",
 };
 
 export type Cover = { src: string; srcSet?: string };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SAMPLE_RUN, sampleAt, sampleMoves } from "@/lib/daily/sample";
+import { boardAfter, sampleMoves, type TapeRun } from "@/lib/daily/sample";
 import * as engine from "@/lib/replay/engine-2048";
 
 /*
@@ -22,34 +22,37 @@ const FEED = 52;
 const TURN = [0, 90, 180, -90];
 
 const STEP_MS = 320;
-const START = 74;
+/** Arranca con el tablero ya poblado y el final a la vista: faltando dos tercios, o esta cantidad si es larga. */
+const TAIL = 126;
+const startOf = (tape: TapeRun) => Math.max(Math.floor(tape.count * 0.37), tape.count - TAIL);
 
 /** Un punto: un trazo sin largo que, con la punta redonda, se dibuja como un círculo. Mucho más corto que un arco. */
 const dot = (x: number, y: number) => `M${x} ${y}h0`;
 
 /**
- * Hace correr la partida de muestra mientras `ref` está a la vista. Con "menos
- * movimiento" no corre: queda a mitad de camino, que es una partida igual.
+ * Hace correr una partida mientras `ref` está a la vista, y al terminar vuelve
+ * a empezar. Con "menos movimiento" no corre: queda a mitad de camino, que es
+ * una partida igual. `tape` no puede cambiar entre dibujos sin cambiar de key.
  */
-export function useSampleRun<T extends HTMLElement>() {
+export function useTape<T extends HTMLElement>(tape: TapeRun) {
   const ref = useRef<T>(null);
-  const [run, setRun] = useState(() => sampleAt(START));
+  const [run, setRun] = useState(() => boardAfter(tape, startOf(tape)));
 
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let playing = sampleAt(START);
+    let playing = boardAfter(tape, startOf(tape));
     let rest = 0;
     let timer: ReturnType<typeof setInterval> | undefined;
     const tick = () => {
       if (document.hidden) return;
-      if (playing.count >= SAMPLE_RUN.count) {
+      if (playing.count >= tape.count) {
         // Terminó: se deja mirar el resultado y vuelve a empezar.
         if (++rest < 9) return;
         rest = 0;
-        playing = sampleAt(0);
+        playing = boardAfter(tape, 0);
       } else {
-        engine.move(playing, sampleMoves[playing.count]);
+        engine.move(playing, tape.moves[playing.count]);
       }
       setRun({ ...playing, board: playing.board.slice() });
     };
@@ -62,27 +65,27 @@ export function useSampleRun<T extends HTMLElement>() {
       observer.disconnect();
       clearInterval(timer);
     };
-  }, []);
+  }, [tape]);
 
   return { ref, run };
 }
 
 /**
- * La tira. `at` es la jugada que está en el lector y `reader`, a qué altura
+ * La tira. `moves` son las jugadas, `at` es la jugada que está en el lector y `reader`, a qué altura
  * está el lector. Es una ilustración: lo que importa siempre está escrito al
  * lado.
  */
-export function Tape({ at, reader, rows = 44, className = "" }: { at: number; reader: number; rows?: number; className?: string }) {
+export function Tape({ moves, at, reader, rows = 44, className = "" }: { moves: number[]; at: number; reader: number; rows?: number; className?: string }) {
   const above = Math.ceil(reader / PITCH) + 1;
   let holes = "";
   let feed = "";
   for (let k = -above; k < rows; k++) {
     const y = reader + k * PITCH;
     feed += dot(FEED, y);
-    const move = sampleMoves[at - 1 + k];
+    const move = moves[at - 1 + k];
     if (move !== undefined) holes += dot(TRACK[move], y);
   }
-  const now = at > 0 ? sampleMoves[at - 1] : undefined;
+  const now = at > 0 ? moves[at - 1] : undefined;
   return (
     <div aria-hidden="true" className={`relative ${className}`} style={{ width: WIDTH }}>
       <Slit className="top-0" />
@@ -112,7 +115,7 @@ function Slit({ className }: { className: string }) {
   return <span className={`absolute -left-2.5 -right-2.5 z-[1] h-1 rounded-full bg-[#0f0f0f] ${className}`} />;
 }
 
-/** Una partida entera acostada, de la primera jugada a la última, entre `from` y `to`. */
+/** La partida de muestra acostada, de la primera jugada a la última, entre `from` y `to`. */
 export function TapeStrip({ from, to, className = "" }: { from: number; to: number; className?: string }) {
   let holes = "";
   let feed = "";

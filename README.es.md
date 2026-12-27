@@ -51,7 +51,8 @@ por ventanas troqueladas; lo que falta (un logro, un puesto sin nadie) es un
 agujero vacío; lo que se juega o se ganó es una ficha amarilla.
 
 - **Letra.** [Sacabocado](scripts/letra/sacabocado.py), dibujada por un programa
-  para el hub: bloques macizos a los que una sola mecha les saca lo que sobra.
+  para el hub y con su misma licencia: bloques macizos a los que una sola mecha
+  les saca lo que sobra.
   Pesa menos de 3 KB. Va en títulos, botones, navegación y cifras, siempre en
   mayúsculas; el texto corrido usa la fuente de cada sistema.
 - **Color.** Lila es el hub, negro es lo dicho o elegido, amarillo es una ficha
@@ -61,9 +62,12 @@ agujero vacío; lo que se juega o se ganó es una ficha amarilla.
 - **Materiales.** Todo plano: sin degradados, sombras difusas ni bordes gruesos.
   El único volumen es el canto de la cartulina en cada corte.
 - **Movimiento.** Corto y seco. La cinta avanza de a una jugada y es una partida
-  de verdad: una de las que el contrato vuelve a jugar en sus pruebas
-  ([`src/lib/daily/sample.ts`](src/lib/daily/sample.ts)). Los destacados no pasan
-  solos. Con movimiento reducido no se mueve nada.
+  de verdad: la mejor del último día con partidas, leída del contrato en el
+  servidor ([`src/lib/daily/featured.ts`](src/lib/daily/featured.ts)), con el link
+  para mirarla entera. Si no hay ninguna o la red no contesta, es una de las que
+  el contrato vuelve a jugar en sus pruebas
+  ([`src/lib/daily/sample.ts`](src/lib/daily/sample.ts)), y dice que es de prueba.
+  Los destacados no pasan solos. Con movimiento reducido no se mueve nada.
 - **Navegación.** Una sola lista, en
   [`src/components/shell/nav.ts`](src/components/shell/nav.ts): va arriba en
   computadora y abajo en el celular, con los mismos nombres y en el mismo orden.

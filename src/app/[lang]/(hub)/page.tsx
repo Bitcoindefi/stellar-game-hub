@@ -1,5 +1,6 @@
 import { Storefront } from "@/components/games/Storefront";
 import { CommunityRow } from "@/components/studio/CommunityRow";
+import { featuredRun } from "@/lib/daily/featured";
 import { isLocale } from "@/lib/i18n/config";
 import { communityGames } from "@/lib/studio/community";
 
@@ -7,5 +8,6 @@ import { communityGames } from "@/lib/studio/community";
 export default async function StorePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) return null;
-  return <Storefront community={<CommunityRow games={await communityGames()} />} />;
+  const [featured, community] = await Promise.all([featuredRun(), communityGames()]);
+  return <Storefront featured={featured} community={<CommunityRow games={community} />} />;
 }

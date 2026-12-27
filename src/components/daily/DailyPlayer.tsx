@@ -48,10 +48,17 @@ export function DailyPlayer() {
   const game = useMemo(() => (dailyGame ? localize(dailyGame, lang) : null), [lang]);
   const { board, step, code, deal } = useBoard(address);
 
-  const practice = () => {
+  const practice = useCallback(() => {
     setPracticeBoard({ seed: randomSeed(), day: dayOf(Date.now()) });
     setPracticing(address ?? "guest");
-  };
+  }, [address]);
+
+  // Con ?practica, un invitado que ya eligió probar sin cuenta entra derecho a jugar.
+  useEffect(() => {
+    if (!ready || address || !new URLSearchParams(window.location.search).has("practica")) return;
+    const timer = setTimeout(practice, 0);
+    return () => clearTimeout(timer);
+  }, [ready, address, practice]);
 
   if (!game) {
     return (

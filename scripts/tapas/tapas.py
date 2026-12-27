@@ -665,6 +665,53 @@ def t_pixels():
     return s + [dibujo(quien, {"m": "#f2cf63", "p": "#f3c39b", "k": "#2b1d14", "a": "#c8372d", "j": "#2f5fb0"}, 800 - 4 * 30, 450 - 6 * 30, 30)]
 
 
+def t_xray_games():
+    """Cortar una figura de un trazo y dejar cada orbe de un lado."""
+    s = [rect(0, 0, W, H, "#0d0c14")]
+    s += [linea([(x, 0), (x, H)], "#2b1838", 3, "butt") for x in range(80, W, 120)] + [linea([(0, y), (W, y)], "#2b1838", 3, "butt") for y in range(90, H, 120)]
+    izq = [(438, 190), (842, 132), (706, 772), (486, 716)]
+    der = [(918, 122), (1166, 286), (1090, 700), (784, 790)]
+    for pts in (izq, der):
+        s.append(poli(pts, "#5b1f78", stroke="#d946ef", stroke_width=14, stroke_linejoin="round"))
+    s.append(linea([(964, -40), (680, 940)], "#f6f7f8", 12))
+    for x, y in [(584, 300), (610, 590), (1010, 330), (930, 612)]:
+        s += [circ(x, y, 52, "#0d0c14"), circ(x, y, 38, "#b9f227"), circ(x, y, 13, "#0d0c14")]
+    return s
+
+
+def t_stellar_poker():
+    """El gato negro del juego, con dos cartas que nadie más puede ver."""
+    s = [rect(0, 0, W, H, "#6db4e4")]
+    nube = ["....bbb.........", "..bbbbbbb..bbb..", ".bbbbbbbbbbbbbb.", "bbbbbbbbbbbbbbbb", ".cccccccccccccc."]
+    s += [dibujo(nube, {"b": "#f7fbff", "c": "#c9dcea"}, x, y, 20) for x, y in [(90, 90), (1190, 150)]]
+    s += [rect(0, 720, W, 180, "#2f7a35"), rect(0, 690, 620, 30, "#4aa84f"), rect(980, 690, 620, 30, "#4aa84f"), rect(0, 720, W, 24, "#3b9142")]
+    gato = ["..kk.......kk..", "..krk.....krk..", "..krrkkkkkrrk..", "..kgggggggggk..", ".kgggggggggggk.", ".kggoogggooggk.", ".kggokgggkoggk.", ".kgggggkgggggk.",
+            "..kgggkkkgggk..", "...kkgggggkk...", "..kgggggggggk..", "..kgggggggggk..", "..kgggggggggk..", "..kgggggggggk..", "..kgggggggggk.."]
+    s.append(dibujo(gato, {"k": "#17171b", "g": "#4a4a52", "r": "#e8a3b4", "o": "#ffc93c"}, 800 - 7.5 * 40, 150, 40))
+    for x, giro in [(560, -10), (800, 10)]:
+        s.append(grupo([rect(x, 520, 240, 336, "#17171b", 26), rect(x + 12, 532, 216, 312, "#f7fbff", 18), rect(x + 32, 552, 176, 272, "#c8372d", 8)]
+                       + [rect(x + 48 + (i % 4) * 40, 572 + (i // 4) * 40, 24, 24, "#f7fbff") for i in range(24) if (i // 4 + i) % 2 == 0], transform=f"rotate({giro} {x + 120} 688)"))
+    return s
+
+
+def t_cosmic_coder():
+    """Uno solo contra una oleada, en píxeles y en el espacio."""
+    s = [rect(0, 0, W, H, "#070a26")]
+    r = azar(41)
+    s += [rect(int(next(r) * 80) * 20, int(next(r) * 45) * 20, 20, 20, c) for c in ["#123a72"] * 150 + ["#3c1259"] * 120]
+    s += [rect(int(next(r) * 160) * 10, int(next(r) * 90) * 10, 10, 10, "#7fd8f2") for _ in range(46)]
+    s.append(rect(0, 478, W, 40, "#22c3e6"))
+    s.append(rect(0, 488, W, 20, "#f6f7f8"))
+    bicho = ["m......m", ".m.mm.m.", ".mmmmmm.", "mmammamm", "mmmmmmmm", ".mm..mm.", "m......m"]
+    for x, y, e in [(70, 60, 22), (1330, 80, 22), (120, 640, 22), (1290, 650, 22), (430, 40, 16), (1040, 720, 16), (440, 740, 16), (1030, 30, 16)]:
+        s.append(dibujo(bicho, {"m": "#a03bd6", "a": "#ffdd3c"}, x, y, e))
+    for x in (60, 1320):
+        s.append(dibujo(bicho, {"m": "#e24b7a", "a": "#ffdd3c"}, x, 407, 26))
+    quien = ["...hhhhh...", "..hhhhhhh..", "..hkkkkvv..", "..hkkkkvv..", "...hhhhh...", ".hhhkkkhhh.", "hhhhhhhhhhh", "hh.hhhhh.hh", "gg.hkkkh.gg", "...hh.hh...", "...hh.hh...", "...hh.hh...", "..kkk.kkk.."]
+    s.append(dibujo(quien, {"h": "#f3ecc6", "k": "#2a2c3d", "v": "#a5e021", "g": "#22c3e6"}, 800 - 5.5 * 44, 450 - 6.5 * 44 - 40, 44))
+    return s
+
+
 TAPAS = {
     "2048": t_2048, "panal": t_panal, "a-dark-room": t_a_dark_room, "evolve": t_evolve, "particle-clicker": t_particle_clicker,
     "cuatro-en-linea": t_cuatro_en_linea, "rompecabezas": t_rompecabezas, "neverball": t_neverball, "hex-a-hop": t_hex_a_hop,
@@ -672,7 +719,7 @@ TAPAS = {
     "chickenz": t_chickenz, "zkarcade": t_zkarcade, "kalien": t_kalien, "splicers": t_splicers, "zk-mastermind": t_zk_mastermind,
     "lantern-chess": t_lantern_chess, "zk-seep": t_zk_seep, "zk-scotland-yard": t_zk_scotland_yard, "zkombat": t_zkombat,
     "alpha-duel": t_alpha_duel, "battle-zero": t_battle_zero, "stellar-explorer": t_stellar_explorer, "zero-trust": t_zero_trust,
-    "fren-pet": t_fren_pet, "pixels": t_pixels,
+    "fren-pet": t_fren_pet, "pixels": t_pixels, "xray-games": t_xray_games, "stellar-poker": t_stellar_poker, "cosmic-coder": t_cosmic_coder,
 }
 
 

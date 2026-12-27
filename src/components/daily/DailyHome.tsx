@@ -7,26 +7,28 @@ import { Link } from "@/components/i18n/Link";
 import { closesAt, countdown, liveStreak } from "@/lib/daily/days";
 import { dailyGame } from "@/lib/daily/game";
 import { rememberProfile, useCachedProfile } from "@/lib/daily/profile-cache";
-import { SAMPLE_RUN } from "@/lib/daily/sample";
+import type { FeaturedRun } from "@/lib/daily/featured";
 import { BoardView } from "./BoardView";
 import { DailyOff } from "./DailyOff";
 import { DailyTable } from "./DailyTable";
 import { CheckIcon, DashIcon } from "./icons";
 import { PendingRuns } from "./PendingRuns";
-import { Tape, useSampleRun } from "./Tape";
+import { Tape, useTape } from "./Tape";
+import { TapeCaption, useFeaturedTape } from "./TapeCaption";
 import { useArcadeQuery, useBoard, useNow } from "./useDaily";
 
 /** A qué altura lee el lector: el medio del tablero que tiene al lado. */
 const READER = 140;
 
 /** La pantalla del Desafío diario: jugar, cómo venís, la tabla y qué se garantiza. */
-export function DailyHome() {
+export function DailyHome({ featured }: { /** La partida que se muestra andando (ver featured.ts). */ featured: FeaturedRun | null }) {
   const dict = useT();
   const t = dict.daily;
   const { session } = useAuth();
   const address = session?.address ?? null;
   const now = useNow();
-  const { ref, run } = useSampleRun<HTMLElement>();
+  const tape = useFeaturedTape(featured);
+  const { ref, run } = useTape<HTMLElement>(tape);
 
   // Con una cuenta, si nadie abrió el día se abre acá mismo, sin avisar: cuando toca "Jugar" ya está.
   useBoard(address);
@@ -57,14 +59,11 @@ export function DailyHome() {
     <div className="mt-7 grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
         <section ref={ref} aria-label={t.today} className="flex gap-6 sm:gap-8">
-          <Tape at={run.count} reader={READER} className="shrink-0 max-sm:-ml-1" />
+          <Tape moves={tape.moves} at={run.count} reader={READER} className="shrink-0 max-sm:-ml-1" />
           <div className="flex min-w-0 flex-1 flex-col gap-x-8 gap-y-5 py-1 xl:flex-row">
             <div className="w-full max-w-[272px] shrink-0">
               <BoardView board={run.board} />
-              <p aria-hidden="true" className="mt-2 flex items-baseline justify-between gap-2 text-[0.8125rem] text-muted">
-                <span className="score">{dict.ux.tape.sample(run.count, SAMPLE_RUN.count)}</span>
-                <span className="cifra text-lg text-text">{run.score.toLocaleString(dict.locale)}</span>
-              </p>
+              <TapeCaption featured={featured} run={run} className="mt-2" />
             </div>
             <div className="min-w-0 flex-1">
               <dl className="flex flex-wrap gap-x-9 gap-y-4 xl:flex-col xl:gap-y-3">

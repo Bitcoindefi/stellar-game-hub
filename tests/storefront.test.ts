@@ -1,12 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { SAMPLE_RUN, sampleAt } from "@/lib/daily/sample";
+import { boardAfter, SAMPLE_RUN, sampleTape } from "@/lib/daily/sample";
 import { games, generalGames, getGame } from "@/lib/games/catalog";
 import { coverIds, coverOf } from "@/lib/games/covers";
 import { gistIds, gistOf } from "@/lib/games/gist";
 import { galleryImages, getScreens } from "@/lib/games/screens";
 import { heroGames, shelf, type ShelfKey } from "@/lib/games/shelves";
+import { trailerFor, trailerOf } from "@/lib/games/trailers";
+import { communityGameIn, whereAmI } from "@/components/shell/nav";
 
 const PUBLIC = path.resolve(__dirname, "../public");
 
@@ -52,6 +54,34 @@ describe("estantes de la portada", () => {
   });
 });
 
+describe("tráilers en la tienda", () => {
+  it("la portada abre con los juegos que tienen tráiler", () => {
+    const withTrailer = heroGames.map((g) => trailerOf(g.id) !== null);
+    expect(withTrailer).toEqual([...withTrailer].sort((a, b) => Number(b) - Number(a)));
+  });
+
+  it("el de un juego de la comunidad es el video de su autor, en el formato que subió", () => {
+    const base = getGame("2048")!;
+    const community = { slug: "x", author: "G", build: "", meta: "", version: 1, tx: null, players: "one" as const, credits: null, images: ["/a.webp"], texts: {} };
+    const game = { ...base, id: "c-x", cover: { ...base.cover, image: "/a.webp" } };
+    expect(trailerFor({ ...game, community: { ...community, video: { url: "/v.webm", type: "video/webm" } } })).toMatchObject({ webm: "/v.webm", poster: "/a.webp" });
+    expect(trailerFor({ ...game, community: { ...community, video: { url: "/v.mp4", type: "video/mp4" } } })?.webm).toBeUndefined();
+    expect(trailerFor({ ...game, community: { ...community, video: null } })).toBeNull();
+  });
+});
+
+describe("dónde estoy", () => {
+  it("la ficha de un juego de la comunidad marca lo mismo con la dirección que se ve y con la que se arma", () => {
+    expect(communityGameIn("/games/c-lluvia-de-gotas")).toBe("lluvia-de-gotas");
+    expect(communityGameIn("/comunidad/lluvia-de-gotas")).toBe("lluvia-de-gotas");
+    expect(whereAmI("/games/c-lluvia-de-gotas")).toEqual(whereAmI("/comunidad/lluvia-de-gotas"));
+  });
+
+  it("ni el catálogo ni la lista de la comunidad son la ficha de un juego", () => {
+    for (const path of ["/games/2048", "/comunidad", "/explorar", "/"]) expect(communityGameIn(path), path).toBeNull();
+  });
+});
+
 describe("qué vas a hacer", () => {
   it("son tres frases en cada idioma, de juegos que existen", () => {
     for (const id of gistIds) {
@@ -70,7 +100,7 @@ describe("la cinta de la portada", () => {
     const { legal } = JSON.parse(readFileSync(path.resolve(__dirname, "../contracts/vectors/2048.json"), "utf8"));
     const vector = legal.find((run: { name: string }) => run.name === "marathon, 200 moves");
     expect({ seed: vector.seed, moves: vector.moves, count: vector.count, score: vector.score }).toEqual({ ...SAMPLE_RUN });
-    expect(sampleAt(SAMPLE_RUN.count).score).toBe(SAMPLE_RUN.score);
+    expect(boardAfter(sampleTape, SAMPLE_RUN.count).score).toBe(SAMPLE_RUN.score);
   });
 });
 

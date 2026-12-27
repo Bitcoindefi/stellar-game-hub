@@ -17,9 +17,14 @@ export const sampleMoves: number[] = engine.decodeMoves(
   SAMPLE_RUN.count,
 );
 
-/** El tablero y el puntaje después de `count` jugadas. */
-export function sampleAt(count: number) {
-  const game = engine.create(SAMPLE_RUN.seed);
-  for (let i = 0; i < count; i++) engine.move(game, sampleMoves[i]);
+/** Una partida lista para pasar por la cinta. */
+export type TapeRun = { seed: string; moves: number[]; count: number; score: number };
+
+export const sampleTape: TapeRun = { ...SAMPLE_RUN, moves: sampleMoves };
+
+/** El tablero y el puntaje de una partida después de `count` jugadas. */
+export function boardAfter(run: TapeRun, count: number) {
+  const game = engine.create(run.seed);
+  for (let i = 0; i < count; i++) engine.move(game, run.moves[i]);
   return game;
 }
