@@ -24,12 +24,12 @@ press play and watch your run move by move.
 **How it is built.** `arcade` draws a seed once a day with the network's
 randomness and derives a different board for each player, so copying a public run
 does not help. It then calls a rules contract, `rules-2048`, that replays the
-moves. A run of 1,000 moves takes about 7 million instructions. Neither contract
-has an administrator.
+moves. The longest run allowed, 8,000 moves, uses 13% of the instructions of a
+transaction. Neither contract has an administrator.
 
 **For game developers.** There is nothing to register. Write one Rust function
 with the rules of your game, deploy it, and `arcade` gives it daily boards, a
-top 20, replays, streaks and badges. The repo includes a complete example game
+top 20, stored runs, streaks and badges. The repo includes a complete example game
 in one file.
 
 **Check it yourself.** `pnpm verify:run <hash>` downloads a transaction, replays
@@ -48,12 +48,13 @@ isolation. The README links the exact starting commit.
 
 - Live: https://stellargame.vercel.app/en/desafio
 - Code: https://github.com/Bitcoindefi/stellar-game-hub
-- Contracts on testnet: PENDIENTE
-- Verified run: PENDIENTE
+- Contracts on testnet: not deployed yet
+- Verified run: not yet
 
 ## Optional video, 90 seconds
 
-1. 0:00. A normal leaderboard. Open the console, send a fake score, it appears.
+1. 0:00. A normal leaderboard, on a local copy. Open the console, send a fake
+   score, it appears.
    "This is how most web leaderboards work."
 2. 0:12. The Daily Challenge. Sign in with a passkey, no extension.
 3. 0:22. Play a few seconds, cut to the end of the game.
@@ -64,13 +65,3 @@ isolation. The README links the exact starting commit.
    run with one move changed, rejected.
 7. 1:15. The Lights Out example: one Rust function, and your game has the same.
 8. 1:25. Link and closing line: "Don't trust the score. Replay it."
-
-## Lo que hace el dueño a mano
-
-1. Registrarse en DoraHacks con su cuenta y aceptar las bases.
-2. Submit BUIDL en https://dorahacks.io/hackathon/stellar-hacks-full-orbit antes
-   del martes 29/12 a las 17:00 de Argentina.
-3. Nombrar a quienes forman el equipo. Nadie puede ser empleado de la Stellar
-   Development Foundation, del equipo organizador o jurado, ni familiar directo.
-4. Si gana: validar identidad con documento y selfie, y dar una dirección de
-   Stellar propia, dentro de los 14 días.

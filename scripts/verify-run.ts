@@ -8,18 +8,27 @@
  * necesita una cuenta. Sale con código 1 si algo no coincide. Los textos van en
  * inglés porque es la herramienta para quien llega de afuera.
  */
+import { rpc } from "@stellar/stellar-sdk";
 import { ARCADE_ADDRESSES, explorerTxUrl } from "../src/lib/stellar/arcade";
-import { chainArcade } from "../src/lib/stellar/arcade-chain";
+import { chainArcade, scoreFromEvents } from "../src/lib/stellar/arcade-chain";
 import { stellar } from "../src/lib/stellar/config";
-import { checkRun, runInTransaction, type Check } from "../src/lib/stellar/verify-run";
+import { checkRun, runInTransaction, type Check, type SentRun } from "../src/lib/stellar/verify-run";
 
 const VERDICTS: Record<Check["outcome"], string> = {
   match: "OK. The contract stored this run with the same score.",
-  improved: "OK. The run is legal. The contract keeps a better run by this player that day, so this score is no longer stored.",
+  improved: "OK. The contract verified this run with the same score, and later stored a better one by this player that day.",
+  unconfirmed: "CANNOT CHECK. The run is legal, but the contract stores another one and the network no longer has the event of this transaction.",
   mismatch: "NOT OK. The contract stored a different score.",
   illegal: "NOT OK. The run is not legal on that board.",
   expired: "CANNOT CHECK. Runs live in the contract for 30 days, and this one is gone.",
 };
+
+/** El puntaje que publicó el contrato en esa transacción. El RPC lo guarda unos días. */
+async function publishedScore(hash: string, arcade: string, sent: SentRun): Promise<number | null> {
+  const tx = await new rpc.Server(stellar.rpcUrl).getTransaction(hash).catch(() => null);
+  if (tx?.status !== rpc.Api.GetTransactionStatus.SUCCESS) return null;
+  return scoreFromEvents(tx.events.contractEventsXdr.flat(), arcade, sent.player, { ...sent, score: 0 });
+}
 
 async function main() {
   const hash = process.argv[2]?.trim().toLowerCase() ?? "";
@@ -32,14 +41,14 @@ async function main() {
   const tx = (await response.json()) as { successful: boolean; envelope_xdr: string; created_at: string };
   if (!tx.successful) throw new Error("that transaction failed, so the contract recorded nothing");
 
-  const sent = runInTransaction(tx.envelope_xdr, ARCADE_ADDRESSES.arcade);
+  const sent = runInTransaction(tx.envelope_xdr, hash, ARCADE_ADDRESSES.arcade);
   if (!sent) throw new Error("that transaction does not submit a run to the arcade contract");
   const game = Object.entries(ARCADE_ADDRESSES.rules).find(([, rules]) => rules === sent.rules)?.[0];
   if (game !== "2048") throw new Error(`this tool only knows the rules of 2048, and the run uses ${sent.rules}`);
 
-  const { outcome, local, stored } = await checkRun(chainArcade(ARCADE_ADDRESSES), sent);
+  const { outcome, local, stored } = await checkRun(chainArcade(ARCADE_ADDRESSES), sent, await publishedScore(hash, ARCADE_ADDRESSES.arcade, sent));
   const rows = {
-    Transaction: `${explorerTxUrl(hash)} (${tx.created_at})`,
+    Transaction: `${explorerTxUrl(hash)} (${new Date(tx.created_at).toISOString()})`,
     Player: sent.player,
     Day: `${sent.day} (${new Date(sent.day * 86_400_000).toISOString().slice(0, 10)})`,
     Moves: String(sent.count),
