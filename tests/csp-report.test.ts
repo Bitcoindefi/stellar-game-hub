@@ -148,7 +148,7 @@ describe("la CSP del hub manda sus avisos al endpoint", () => {
     const csp = hubCsp([]);
     expect(csp).toContain(`report-uri ${CSP_REPORT_PATH}`);
     expect(csp).toContain(`report-to ${CSP_REPORT_GROUP}`);
-    const pages = securityHeaderRules().find((r) => r.source === "/((?!games/|sdk/).*)")!;
+    const pages = securityHeaderRules().find((r) => r.source === "/((?!games/|community/|sdk/).*)")!;
     expect(pages.headers).toContainEqual({ key: "Reporting-Endpoints", value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` });
     // Los builds alojados no mandan avisos: su origen de juegos no tiene la API.
     const builds = securityHeaderRules().find((r) => r.source === "/games/:path*")!;

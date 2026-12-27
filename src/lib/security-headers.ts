@@ -75,6 +75,8 @@ function connectSources(): string[] {
     stellar.friendbotUrl,
     passkeyConfig.relayerUrl,
     COSMOS_WALLET,
+    // Al mandar una versión nueva, la ficha vuelve a leer sus propias imágenes.
+    ORIGINS.gamesOrigin ?? undefined,
   ].map(origin);
   const fixed = [
     "https://*.stellar.org",
@@ -226,9 +228,10 @@ export const BASE_HEADERS: Header[] = [
 export function securityHeaderRules(opts: CspOptions = {}, config: OriginConfig = ORIGINS) {
   return [
     { source: "/:path*", headers: BASE_HEADERS },
-    // Las páginas del hub: todo menos los builds alojados y el SDK.
+    // Las páginas del hub: todo menos los builds y el SDK. Los juegos de la
+    // comunidad llevan su propia CSP, obligatoria (ver src/lib/studio/serve.ts).
     {
-      source: "/((?!games/|sdk/).*)",
+      source: "/((?!games/|community/|sdk/).*)",
       headers: [
         { key: "Content-Security-Policy-Report-Only", value: hubCsp(frameSources(games, config), opts) },
         { key: "Reporting-Endpoints", value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` },

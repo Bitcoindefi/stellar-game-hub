@@ -5,6 +5,8 @@ import { games } from "@/lib/games/catalog";
 import { primaryImage } from "@/lib/games/screens";
 import { LOCALES, localePath } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
+import { STUDIO_ON } from "@/lib/stellar/studio";
+import { communityGames } from "@/lib/studio/community";
 import { removedGameIds } from "@/lib/takedowns/store";
 
 /**
@@ -15,6 +17,7 @@ import { removedGameIds } from "@/lib/takedowns/store";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const removed = await removedGameIds();
+  const community = await communityGames();
   const pages: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; lastModified?: string; image?: string | null }[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
     { path: "/explorar", priority: 0.8, changeFrequency: "weekly" },
@@ -26,7 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/recursos", priority: 0.4, changeFrequency: "monthly" },
     { path: "/creditos", priority: 0.3, changeFrequency: "monthly" },
     { path: "/legal/takedown", priority: 0.2, changeFrequency: "monthly" },
-    ...games
+    { path: "/publicar/reglas", priority: 0.3, changeFrequency: "monthly" },
+    ...(STUDIO_ON ? ["/comunidad", "/publicar"].map((path) => ({ path, priority: 0.6, changeFrequency: "weekly" as const })) : []),
+    ...[...games, ...community]
       .filter((game) => !removed.has(game.id))
       .map((game) => ({
         path: `/games/${game.id}`,

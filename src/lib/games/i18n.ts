@@ -256,6 +256,10 @@ const cache = new Map<string, GameManifest>();
 export const EN: Record<string, GameText> = { ...HUB_GAMES_EN, ...SITES_EN, ...OPEN_SOURCE_EN, ...PORTS_EN, ...DEV_GAMES_EN };
 
 export function localize(game: GameManifest, lang: Locale): GameManifest {
+  if (game.community) {
+    // Lo escribió su autor, en uno o en los dos idiomas: si falta uno, va el que hay.
+    return { ...game, ...game.community.texts[lang], license: lang === "en" ? (LICENSES_EN[game.license] ?? game.license) : game.license };
+  }
   if (lang === "es") return game;
   const hit = cache.get(game.id);
   if (hit && hit.entry === game.entry) return hit;

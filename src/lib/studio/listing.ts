@@ -1,6 +1,9 @@
 import { GENRES } from "@/lib/games/i18n";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { LIMITS } from "./limits";
+import { isHash, isSlug } from "./listing-slug";
+
+export { isHash, isSlug };
 
 /**
  * La ficha que escribe el autor. Lo que se firma es su texto JSON exacto, y hay
@@ -61,13 +64,6 @@ export class ListingError extends Error {
     this.name = "ListingError";
   }
 }
-
-const HEX_64 = /^[0-9a-f]{64}$/;
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38})[a-z0-9]$/;
-
-/** La misma regla que el contrato: 3 a 40 letras minúsculas, números y guiones, sin guion en las puntas. */
-export const isSlug = (value: unknown): value is string => typeof value === "string" && SLUG.test(value);
-export const isHash = (value: unknown): value is string => typeof value === "string" && HEX_64.test(value);
 
 /** Una dirección a partir del título: "Ñandú: la fuga" -> "nandu-la-fuga". */
 export function slugFrom(title: string): string {

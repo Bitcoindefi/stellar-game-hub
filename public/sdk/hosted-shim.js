@@ -21,6 +21,12 @@
  *    les suman el prefijo "game:<id>:" y databases() lista sólo las del
  *    juego. Lo único que se nota desde el juego es db.name, con el prefijo.
  *
+ *    Un juego de la comunidad (/community/) corre siempre con origen opaco,
+ *    así que guarda por otro lado: el marco del hub que lo contiene
+ *    (community-frame.js) le deja lo guardado en window.name, que se puede leer
+ *    en el acto, y recibe cada cambio por postMessage. Sólo su localStorage, y
+ *    hasta 256 KB. Ningún otro juego lo ve.
+ *
  * 2. Pedidos. Con origen opaco, todo pedido a los archivos del propio juego
  *    es de otro origen. jQuery no se da cuenta (compara con location) y le
  *    suma el header X-Requested-With, que obliga a un preflight CORS que los
@@ -97,8 +103,15 @@
     });
   }
 
-  function memoryOps() {
+  /** `saved`: con qué arranca. `changed`: a quién avisarle de cada cambio. */
+  function memoryOps(saved, changed) {
     var data = Object.create(null);
+    Object.keys(saved || {}).forEach(function (k) {
+      if (typeof saved[k] === "string") data[k] = saved[k];
+    });
+    var touch = function () {
+      if (changed) changed(data);
+    };
     return {
       keys: function () {
         return Object.keys(data);
@@ -108,10 +121,47 @@
       },
       set: function (k, v) {
         data[k] = v;
+        touch();
       },
       remove: function (k) {
         delete data[k];
+        touch();
       },
+    };
+  }
+
+  /* Lo que guarda un juego de la comunidad: viaja en window.name y por mensajes al marco. */
+  var SAVE_MARK = "sgh-save:";
+
+  function savedByFrame() {
+    try {
+      if (win.origin !== "null" || String(win.name).indexOf(SAVE_MARK) !== 0) return null;
+      var data = JSON.parse(win.name.slice(SAVE_MARK.length));
+      return data && typeof data === "object" ? data : {};
+    } catch {
+      return null;
+    }
+  }
+
+  function saveToFrame() {
+    var timer = null;
+    var latest = null;
+    var send = function () {
+      timer = null;
+      // window.name también, así el juego conserva lo suyo si se recarga solo.
+      win.name = SAVE_MARK + JSON.stringify(latest);
+      win.parent.postMessage({ type: "sgh:save", data: latest }, "*");
+    };
+    if (win.addEventListener) {
+      win.addEventListener("pagehide", function () {
+        if (timer === null) return;
+        win.clearTimeout(timer);
+        send();
+      });
+    }
+    return function (data) {
+      latest = data;
+      if (timer === null) timer = win.setTimeout(send, 250);
     };
   }
 
@@ -168,10 +218,11 @@
   var prefix = "game:" + gameId() + ":";
   ["localStorage", "sessionStorage"].forEach(function (name) {
     var real = realStorage(name);
-    var facade = storageFacade(real ? scopedOps(real, prefix) : memoryOps());
+    var saved = !real && name === "localStorage" ? savedByFrame() : null;
+    var facade = storageFacade(real ? scopedOps(real, prefix) : memoryOps(saved, saved ? saveToFrame() : null));
     try {
       Object.defineProperty(win, name, { value: facade, configurable: true, writable: false });
-      patched.push(real ? name + ":scoped" : name);
+      patched.push(real ? name + ":scoped" : saved ? name + ":frame" : name);
     } catch {
       /* no se pudo reemplazar: el juego verá el storage de siempre */
     }

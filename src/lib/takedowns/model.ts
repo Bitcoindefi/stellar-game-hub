@@ -1,4 +1,5 @@
 import { LOCALES } from "../i18n/config";
+import { COMMUNITY_PREFIX } from "../studio/ids";
 
 /**
  * Bajas de juegos sin redeploy: una lista de ids que el hub deja de servir.
@@ -244,7 +245,8 @@ export function isTakedownCheckedFile(pathname: string): boolean {
 }
 
 /**
- * Qué se sirve en el origen de juegos: sólo los builds y el SDK. Cualquier
+ * Qué se sirve en el origen de juegos: sólo los builds (los del catálogo y los
+ * de la comunidad) y el SDK. Cualquier
  * otra ruta (la tienda, el perfil, la API, los internos de Next, sw.js,
  * robots.txt) va al hub. Si algo del hub se sirviera ahí, compartiría origen
  * con los juegos (que llevan allow-same-origin): un juego podría llamar a la
@@ -252,5 +254,5 @@ export function isTakedownCheckedFile(pathname: string): boolean {
  * dominio.
  */
 export function servedOnGamesOrigin(pathname: string): boolean {
-  return pathname.startsWith("/games/") || pathname.startsWith("/sdk/");
+  return pathname.startsWith("/games/") || pathname.startsWith("/sdk/") || pathname.startsWith(COMMUNITY_PREFIX);
 }

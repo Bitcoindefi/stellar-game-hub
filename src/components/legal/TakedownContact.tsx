@@ -5,6 +5,7 @@ import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { getGame } from "@/lib/games/catalog";
 import { localize } from "@/lib/games/i18n";
 import { SITE_URL } from "@/lib/site";
+import { communitySlug } from "@/lib/studio/ids";
 
 const REPO = "https://github.com/Bitcoindefi/stellar-game-hub";
 
@@ -22,9 +23,11 @@ export function ContactButton({ gameId }: { gameId: string | null }) {
   const t = useT().takedown;
   const lang = useLang();
   const base = gameId ? getGame(gameId) : undefined;
-  const title = base ? localize(base, lang).title : null;
+  // Uno de la comunidad no está en el catálogo: se nombra por su id, que va en la dirección de su ficha.
+  const community = !base && gameId && communitySlug(gameId) ? gameId : null;
+  const title = base ? localize(base, lang).title : community;
   const subject = title ? t.subject(title) : t.subjectGeneric;
-  const body = t.template(base ? `${SITE_URL}/${lang}/games/${base.id}` : "");
+  const body = t.template(base || community ? `${SITE_URL}/${lang}/games/${base?.id ?? community}` : "");
   const email = contactAddress();
   const href = email
     ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`

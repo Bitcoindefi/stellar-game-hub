@@ -1,4 +1,5 @@
 import { SITE_URL } from "../site";
+import { COMMUNITY_PREFIX } from "../studio/ids";
 import { isStellarWeb3 } from "./labels";
 import { isExternal, type FramePermission, type GameManifest } from "./types";
 
@@ -7,7 +8,7 @@ import { isExternal, type FramePermission, type GameManifest } from "./types";
  * Todo sale del manifiesto, del origen del hub y de la lista de orígenes de
  * juegos: el launcher no decide nada por su cuenta.
  *
- * Tres perfiles:
+ * Cuatro perfiles:
  *  - "external": un juego que corre desde su propio sitio. Lleva
  *    allow-same-origin, que en un iframe de otro dominio quiere decir "su
  *    propio origen", no el nuestro: conserva su storage y su login, y no puede
@@ -24,6 +25,11 @@ import { isExternal, type FramePermission, type GameManifest } from "./types";
  *    seguro y le devuelve localStorage e IndexedDB, que es como guardan casi
  *    todos los ports.
  *
+ *  - "community": un juego que subió su autor (src/lib/studio). El iframe carga
+ *    un marco del hub, en el origen de juegos, y adentro va el juego con origen
+ *    opaco: no puede leer lo que guardan los demás juegos, ni salir a otro sitio
+ *    sin que lo frene la CSP del marco. Nunca habla con el hub por el SDK.
+ *
  * Origen de juegos (`NEXT_PUBLIC_GAMES_ORIGIN`): si está, los builds alojados
  * (`entry` en `/games/<id>/...`) se cargan desde ese origen y no desde el
  * hub (ver `playEntry`), y van al perfil "hosted-origin". Sin la variable
@@ -35,7 +41,7 @@ import { isExternal, type FramePermission, type GameManifest } from "./types";
  * juegos de Stellar que conectan una wallet. Sensores, pantalla siempre
  * encendida y portapapeles en un build alojado, sólo si el manifiesto los pide.
  */
-export type FrameProfile = "external" | "hosted-opaque" | "hosted-origin";
+export type FrameProfile = "external" | "hosted-opaque" | "hosted-origin" | "community";
 
 export type FramePolicy = {
   profile: FrameProfile;
@@ -66,6 +72,9 @@ export type OriginConfig = {
 /** Dónde viven los builds alojados, dentro del hub y del origen de juegos. */
 export const HOSTED_PREFIX = "/games/";
 
+/** true si el hub sirve esa ruta como build: uno del catálogo o uno de la comunidad. */
+const isServed = (entry: string) => entry.startsWith(HOSTED_PREFIX) || entry.startsWith(COMMUNITY_PREFIX);
+
 /** El origen de un documento con sandbox sin allow-same-origin. */
 export const OPAQUE_ORIGIN = "null";
 
@@ -75,7 +84,15 @@ export const SANDBOX: Record<FrameProfile, string> = {
     "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox",
   "hosted-opaque": "allow-scripts allow-pointer-lock",
   "hosted-origin": "allow-scripts allow-same-origin allow-pointer-lock",
+  // Es el sandbox del marco, que es código del hub. El juego de adentro lleva
+  // COMMUNITY_SANDBOX, sin allow-same-origin, en su iframe y como header.
+  community: "allow-scripts allow-same-origin allow-pointer-lock",
 };
+
+/** El sandbox de un juego de la comunidad. */
+export const COMMUNITY_SANDBOX = "allow-scripts allow-pointer-lock";
+/** Sus permisos: sin pantalla completa propia (el botón del hub alcanza) ni portapapeles. */
+export const COMMUNITY_ALLOW = "autoplay; gamepad";
 
 const BASE_ALLOW = ["autoplay", "fullscreen", "gamepad"];
 const EXTERNAL_ALLOW = ["clipboard-write"];
@@ -115,7 +132,7 @@ export function isHosted(game: GameManifest, config: OriginConfig = ORIGINS) {
  * datos con código ajeno se decide juego por juego, nunca de paso.
  */
 export function usesHubSdk(game: GameManifest, config: OriginConfig = ORIGINS) {
-  if (!game.sdk) return false;
+  if (!game.sdk || game.origin === "community-build") return false;
   return game.origin === "original" || !isHosted(game, config) || game.hostedSdk === true;
 }
 
@@ -231,7 +248,7 @@ export const ORIGINS: OriginConfig = buildOrigins({
  * origen de juegos si hay uno; todo lo demás, tal cual dice el manifiesto.
  */
 export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): string {
-  if (config.gamesOrigin && game.entry.startsWith(HOSTED_PREFIX)) return `${config.gamesOrigin}${game.entry}`;
+  if (config.gamesOrigin && isServed(game.entry)) return `${config.gamesOrigin}${game.entry}`;
   return game.entry;
 }
 
@@ -245,7 +262,7 @@ export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): s
  */
 export function playerUrl(game: GameManifest, lang: string, config: OriginConfig = ORIGINS): string {
   const entry = playEntry(game, config);
-  if (!game.entry.startsWith(HOSTED_PREFIX) && !game.takesLang) return entry;
+  if (!isServed(game.entry) && !game.takesLang) return entry;
   const own = /([?&]lang=)[^&#]*/;
   if (own.test(entry)) return entry.replace(own, `$1${encodeURIComponent(lang)}`);
   return `${entry}${entry.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}`;
@@ -261,7 +278,7 @@ const isAbsolute = (url: string) => /^https?:\/\//.test(url);
  * propio sitio: el hub no sabe cómo guarda.
  */
 export function hostedSaves(game: GameManifest, config: OriginConfig = ORIGINS): boolean | null {
-  if (!game.entry.startsWith(HOSTED_PREFIX)) return null;
+  if (!isServed(game.entry)) return null;
   const origin = originOf(playEntry(game, config));
   return origin !== null && config.gamesOrigins.includes(origin);
 }
@@ -293,13 +310,15 @@ export function frameProfile(game: GameManifest, hubOrigin: string | null, confi
   // Una entrada en un origen del hub corre como el hub: nunca allow-same-origin.
   if (!origin || isHubOrigin(origin, hubOrigin, config)) return "hosted-opaque";
   // Lo que viene del origen de juegos es un build alojado, declare o no su licencia.
-  if (config.gamesOrigins.includes(origin)) return hubOrigin ? "hosted-origin" : "hosted-opaque";
+  if (config.gamesOrigins.includes(origin)) return !hubOrigin ? "hosted-opaque" : game.origin === "community-build" ? "community" : "hosted-origin";
   if (!isHosted(game, config)) return "external";
   return "hosted-opaque";
 }
 
 export function framePolicy(game: GameManifest, hubOrigin: string | null, config: OriginConfig = ORIGINS): FramePolicy {
   const profile = frameProfile(game, hubOrigin, config);
+  // De un juego de la comunidad no se escucha ningún mensaje: el marco no manda ninguno.
+  if (game.origin === "community-build") return { profile, sandbox: SANDBOX[profile], allow: COMMUNITY_ALLOW, messageOrigins: [] };
   const allow = [...BASE_ALLOW];
   const add = (list: readonly string[]) => {
     for (const p of list) if (!allow.includes(p)) allow.push(p);

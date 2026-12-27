@@ -47,3 +47,4 @@ next-env.d.ts
 
 # el estudio simulado (pnpm dev con NEXT_PUBLIC_SGH_FAKE_ARCADE=1)
 /.studio-local/
+/studio-check-*.png

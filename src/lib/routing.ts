@@ -1,4 +1,5 @@
 import { splitLocale, type Locale } from "./i18n/config";
+import { communitySlug } from "./studio/ids";
 import { buildIdFromPath, gameIdFromPath, isTakedownCheckedFile, servedOnGamesOrigin } from "./takedowns/model";
 
 /**
@@ -18,9 +19,12 @@ export function hubUrl(pathname: string, search: string, siteUrl: string): URL {
   return url;
 }
 
-/** Un archivo adentro de un build alojado (`/games/<id>/<algo>`) o del SDK (`/sdk/<algo>`). */
+/**
+ * Un archivo adentro de un build alojado (`/games/<id>/<algo>`), de un juego de
+ * la comunidad (`/community/<nombre>/<versión>/<algo>`) o del SDK (`/sdk/<algo>`).
+ */
 export function isBuildFile(pathname: string): boolean {
-  return /^\/games\/[^/]+\/[^/].*$/.test(pathname) || /^\/sdk\/[^/].*$/.test(pathname);
+  return /^\/games\/[^/]+\/[^/].*$/.test(pathname) || /^\/community\/[^/]+\/[^/]+\/[^/].*$/.test(pathname) || /^\/sdk\/[^/].*$/.test(pathname);
 }
 
 /** Una ruta que el navegador abre como página: no es la API, ni un interno de Next, ni un archivo. */
@@ -40,6 +44,8 @@ export type RouteInput = {
   known: ReadonlySet<string>;
   /** Si un juego está dado de baja. Se llama sólo cuando hace falta (lee Blob). */
   isRemoved: (id: string) => boolean | Promise<boolean>;
+  /** Si hay un juego de la comunidad publicado con ese nombre. Sin esto, ninguno. */
+  isPublished?: (slug: string) => boolean | Promise<boolean>;
 };
 
 export type RouteDecision =
@@ -54,6 +60,8 @@ export type RouteDecision =
   | { kind: "gone-page"; lang: Locale }
   /** Un id fuera del catálogo: se reescribe a una ruta inexistente para el 404 real. */
   | { kind: "unknown-game"; lang: Locale }
+  /** La ficha o el launcher de un juego de la comunidad: tienen su propia página, con la misma dirección que los demás. */
+  | { kind: "community"; lang: Locale; slug: string; page: "game" | "play" }
   /** Sin prefijo de idioma: el proxy elige el idioma y redirige. */
   | { kind: "pick-locale" };
 
@@ -103,6 +111,11 @@ export async function decideRoute(input: RouteInput): Promise<RouteDecision> {
   const [, section, id] = path.split("/");
   if ((section === "games" || section === "play") && id) {
     const decoded = decode(id);
+    const slug = decoded && communitySlug(decoded);
+    if (slug && !known.has(decoded)) {
+      if (await isRemoved(decoded)) return { kind: "gone-page", lang };
+      return (await input.isPublished?.(slug)) ? { kind: "community", lang, slug, page: section === "games" ? "game" : "play" } : { kind: "unknown-game", lang };
+    }
     if (!decoded || !known.has(decoded)) return { kind: "unknown-game", lang };
     const gameId = gameIdFromPath(pathname);
     if (gameId && (await isRemoved(gameId))) return { kind: "gone-page", lang };
@@ -121,8 +134,8 @@ export type RedirectRule = {
   has: { type: "host"; value: string }[];
 };
 
-/** El patrón de rutas que el origen de juegos no sirve: todo menos `/games/` y `/sdk/`. */
-export const NOT_ON_GAMES_ORIGIN = "/:path((?!games/|sdk/).*)";
+/** El patrón de rutas que el origen de juegos no sirve: todo menos `/games/`, `/community/` y `/sdk/`. */
+export const NOT_ON_GAMES_ORIGIN = "/:path((?!games/|community/|sdk/).*)";
 
 /**
  * Las redirecciones del origen de juegos, para `redirects()` de next.config.

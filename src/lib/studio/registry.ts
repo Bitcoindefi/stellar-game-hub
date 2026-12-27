@@ -116,6 +116,7 @@ export type StudioErrorCode =
   | "month_limit"
   | "not_found"
   | "changed"
+  | "missing_pack"
   | "storage"
   | "network";
 
@@ -287,8 +288,11 @@ export function reserve(reg: Registry, asked: Reservation, now: Date): Change {
   if (asked.bytes > PACK_BYTES) fail("too_big");
 
   const swept = sweep(reg, now);
-  const others = { ...swept.registry, entries: swept.registry.entries.filter((e) => e.slug !== slug) };
-  const mine = others.entries.filter((e) => e.author === asked.author && (e.live || e.candidate));
+  // Lo que se reemplaza sigue ocupando lugar mientras su permiso pueda usarse (ver `discard`).
+  const cleared = discard(swept.registry, [candidate], now);
+  const others = { ...cleared.registry, entries: cleared.registry.entries.filter((e) => e.slug !== slug) };
+  // Uno rechazado no cuenta: el autor tiene que poder intentar con otro.
+  const mine = others.entries.filter((e) => e.author === asked.author && holds(e.live) + holds(e.candidate) > 0);
   if (waiting(others).length >= LIMITS.queue) fail("queue_full");
   if (mine.length >= LIMITS.authorGames) fail("author_limit");
   if (waiting({ ...others, entries: mine }).length >= LIMITS.authorQueue) fail("author_limit");
@@ -297,7 +301,6 @@ export function reserve(reg: Registry, asked: Reservation, now: Date): Change {
   const byMe = month.byAuthor[asked.author] ?? 0;
   if (month.uploads >= LIMITS.monthUploads || byMe >= LIMITS.authorMonthUploads) fail("month_limit");
 
-  const cleared = discard(swept.registry, [candidate], now);
   const next: GameVersion = { ...asked, tx: null, files: 0, state: "uploading", sentAt: now.toISOString(), notes: [], reason: null, decidedAt: null };
   const entry: Entry = { slug, author: asked.author, live: before?.live ?? null, candidate: next, retiredAt: before?.retiredAt ?? null };
   return {
