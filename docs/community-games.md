@@ -137,8 +137,13 @@ and 10 GB from the origin to the CDN. **Going over a Blob limit turns Blob off f
 These are estimates from the published limits, not measurements: nothing has been
 uploaded to production.
 
-On testnet, signing a new game cost 0.015 XLM and was confirmed in under nine seconds
-(27 December 2026, disposable account).
+The signature has been measured on testnet, on 27 December 2026, with accounts made for
+the test and only the storage simulated:
+
+- With a wallet, a new game cost 0.015 XLM and was confirmed in under nine seconds.
+- With a passkey, 0.035 XLM, paid by an account that the page creates and throws away.
+  The public relayer turned the hub's request down. A new author made their account in
+  18 seconds and signed once, even though the upload was cut on purpose and tried again.
 
 ## What it doesn't do
 
