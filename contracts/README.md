@@ -174,7 +174,13 @@ longest run goes over a quarter of the first two.
 Instructions are almost free. What costs is storage: the network charges rent for
 the size of what is stored and for how long.
 
-FEES
+| Run | Testnet, 1,000 moves | Testnet, 8,000 | Mainnet ceiling, 1,000 | Mainnet ceiling, 8,000 |
+|---|---|---|---|---|
+| New player, first run of the day | 0.028 | 0.066 | 0.315 | 0.757 |
+| New player, the table already has others | 0.025 | 0.063 | 0.279 | 0.722 |
+| Known player, first run of the day | 0.018 | 0.057 | 0.200 | 0.643 |
+| Better run on the same day, twice as long | 0.004 | 0.024 | 0.033 | 0.254 |
+| Run that is not better | 0.001 | 0.003 | 0.002 | 0.007 |
 
 For the first case, with 1,000 moves on testnet, that is 0.0111 XLM for the run,
 0.0096 for the profile, 0.0055 for the table and 0.0014 for everything else,
