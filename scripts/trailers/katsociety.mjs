@@ -124,17 +124,17 @@ export const plan = {
         await k.until(() => G.fish.mode === "bite");
       },
       async play(k) {
-        await k.sleep(400);
-        await k.click("#fishbar button");
+        const pull = () => k.eval(() => document.querySelector("#fishbar button").click());
+        await k.sleep(500);
+        await pull();
         // Como dice el juego: frenar la aguja en la zona verde.
         await k.sleep(500);
         await k.until(() => {
-          const at = (part) => document.querySelector(`#fishbar .${part}`).getBoundingClientRect();
-          const [mark, zone] = [at("mark"), at("zone")];
-          return mark.left > zone.left + zone.width * 0.2 && mark.right < zone.right - zone.width * 0.2;
+          const [mark, zone] = ["mark", "zone"].map((part) => document.querySelector(`#fishbar .${part}`)?.getBoundingClientRect());
+          return Boolean(mark && zone && mark.left > zone.left + zone.width * 0.2 && mark.right < zone.right - zone.width * 0.2);
         });
-        await k.click("#fishbar button");
-        await k.sleep(1500);
+        await pull();
+        await k.sleep(1600);
       },
     },
     arcadeShot("saltarin", 2.4, [0.19, 0.16, 0.62]),
