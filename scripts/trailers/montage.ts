@@ -14,6 +14,8 @@ export const WIDTH = 1280;
 export const HEIGHT = 720;
 /** Lo que puede pesar cada archivo. */
 export const MAX_BYTES = 1_500_000;
+/** Lo que puede pesar cada archivo de la versión con sonido. */
+export const MAX_SOUND_BYTES = 6_000_000;
 /** Lo que tarda la placa del final en tapar el último plano. */
 const WIPE = 0.4;
 
@@ -34,12 +36,19 @@ export type Plan = {
   close?: { seconds?: number };
 };
 
-/** Los cuadros de una toma de `count` que entran en el plano. Si la toma quedó corta, el último se repite. */
-export function pickFrames(count: number, { seconds, take = "start", from = 0 }: Pick<Shot, "seconds" | "take" | "from">): number[] {
-  if (count === 0) throw new Error("La toma no tiene cuadros.");
-  const wanted = Math.round(seconds * FPS);
+type Cut = Pick<Shot, "seconds" | "take" | "from">;
+
+/** El primer cuadro de la toma que entra en el plano. */
+function firstFrame(count: number, { seconds, take = "start", from = 0 }: Cut): number {
   const skip = Math.round(from * FPS);
-  const start = take === "end" ? Math.max(0, count - wanted - skip) : skip;
+  return take === "end" ? Math.max(0, count - Math.round(seconds * FPS) - skip) : skip;
+}
+
+/** Los cuadros de una toma de `count` que entran en el plano. Si la toma quedó corta, el último se repite. */
+export function pickFrames(count: number, cut: Cut): number[] {
+  if (count === 0) throw new Error("La toma no tiene cuadros.");
+  const wanted = Math.round(cut.seconds * FPS);
+  const start = firstFrame(count, cut);
   return Array.from({ length: wanted }, (_, i) => Math.min(start + i, count - 1));
 }
 
@@ -90,12 +99,43 @@ export async function assemble(bin: string, dir: string, { shots, close: { secon
   return seconds;
 }
 
+/** Lo que tarda en apagarse el sonido de un plano debajo del que sigue, y en irse el del último. */
+const FADE = 0.35;
+const LAST_FADE = 1.2;
+/** Un sonido arranca en algún punto del cuadro anterior al que lo muestra: con esto quedan juntos. */
+const LAG = 0.02;
+
+/**
+ * El sonido de cada plano, en su lugar: `master.wav` dura lo mismo que `master.mkv`.
+ * Cada uno entra justo con su primer cuadro y se apaga mientras arranca el que sigue.
+ */
+export async function assembleSound(bin: string, dir: string, { shots }: Plan, seconds: number): Promise<void> {
+  let at = 0;
+  const chains: string[] = [];
+  for (const [i, shot] of shots.entries()) {
+    const { count } = JSON.parse(await readFile(path.join(dir, `${shot.name}.json`), "utf8")) as { count: number };
+    const start = firstFrame(count, shot) / FPS;
+    const length = Math.round(shot.seconds * FPS) / FPS;
+    const fade = i === shots.length - 1 ? LAST_FADE : FADE;
+    chains.push(
+      `[${i}:a]atrim=start=${start.toFixed(4)}:end=${(start + length + fade).toFixed(4)},asetpts=PTS-STARTPTS,afade=t=in:d=${i ? 0.06 : 0.02},afade=t=out:st=${length.toFixed(4)}:d=${fade},adelay=${Math.round((at + LAG) * 1000)}:all=1[s${i}]`,
+    );
+    at += length;
+  }
+  const mixed = `${shots.map((_, i) => `[s${i}]`).join("")}amix=inputs=${shots.length}:duration=longest:normalize=0`;
+  await ffmpeg(bin, dir, [
+    ...shots.flatMap((shot) => ["-i", `${shot.name}.wav`]),
+    "-filter_complex", `${chains.join(";")};${mixed},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad[out]`,
+    "-map", "[out]", "-t", seconds.toFixed(3), "-c:a", "pcm_s16le", "master.wav",
+  ]);
+}
+
 /** Calidad pareja con un tope de peso: si igual se pasa, se vuelve a codificar más apretado. */
-async function underLimit(dir: string, file: string, seconds: number, encode: (kbps: number) => Promise<void>): Promise<void> {
-  for (let kbps = (MAX_BYTES * 8 * 0.94) / seconds / 1000; ; kbps *= 0.88) {
+async function underLimit(dir: string, file: string, seconds: number, encode: (kbps: number) => Promise<void>, limit = MAX_BYTES): Promise<void> {
+  for (let kbps = (limit * 8 * 0.94) / seconds / 1000; ; kbps *= 0.88) {
     await encode(Math.floor(kbps));
     const { size } = await stat(path.join(dir, file));
-    if (size <= MAX_BYTES) return;
+    if (size <= limit) return;
   }
 }
 
@@ -110,6 +150,31 @@ export async function encode(bin: string, dir: string, seconds: number): Promise
     ffmpeg(bin, dir, ["-i", "master.mkv", "-an", "-c:v", "libx264", "-preset", "slower", "-profile:v", "high", "-crf", "22", "-maxrate", `${kbps}k`, "-bufsize", `${kbps * 2}k`, "-g", "240", "-movflags", "+faststart", ...TAGS, "trailer.mp4"]),
   );
   await ffmpeg(bin, dir, ["-i", "master.mkv", "-frames:v", "1", "-q:v", "3", "poster.jpg"]);
+}
+
+/** Lo mismo para la versión con sonido: Opus en el webm, AAC en el mp4. */
+export async function encodeSound(bin: string, dir: string, seconds: number): Promise<void> {
+  const sources = ["-i", "master.mkv", "-i", "master.wav", "-map", "0:v", "-map", "1:a", "-shortest"];
+  await underLimit(
+    dir,
+    "full.webm",
+    seconds,
+    async (kbps) => {
+      const vp9 = ["-c:v", "libvpx-vp9", "-crf", "33", "-b:v", `${kbps - 112}k`, "-g", "240", "-row-mt", "1", "-tile-columns", "1", "-deadline", "good", "-passlogfile", "vp9", ...TAGS];
+      await ffmpeg(bin, dir, ["-i", "master.mkv", "-an", ...vp9, "-cpu-used", "4", "-pass", "1", "-f", "null", "-"]);
+      await ffmpeg(bin, dir, [...sources, ...vp9, "-cpu-used", "2", "-pass", "2", "-c:a", "libopus", "-b:a", "112k", "full.webm"]);
+    },
+    MAX_SOUND_BYTES,
+  );
+  await underLimit(
+    dir,
+    "full.mp4",
+    seconds,
+    (kbps) =>
+      ffmpeg(bin, dir, [...sources, "-c:v", "libx264", "-preset", "slower", "-profile:v", "high", "-crf", "23", "-maxrate", `${kbps - 128}k`, "-bufsize", `${(kbps - 128) * 2}k`, "-g", "240", ...TAGS, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "full.mp4"]),
+    MAX_SOUND_BYTES,
+  );
+  await ffmpeg(bin, dir, ["-i", "master.mkv", "-frames:v", "1", "-q:v", "3", "full.jpg"]);
 }
 
 export async function writeJson(file: string, data: unknown): Promise<void> {

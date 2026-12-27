@@ -6,6 +6,7 @@
  *   pnpm trailers 2048 --shot tape    # vuelve a grabar un plano y rearma
  *   pnpm trailers 2048 --cut          # rearma con lo ya grabado
  *   pnpm trailers 2048 --preview      # sólo la tira de cuadros, sin codificar ni publicar
+ *   pnpm trailers 2048 --sound        # la versión larga, con el sonido del juego (los planos de `full`)
  *   pnpm trailers mi-juego --url https://... --title "Mi juego" --draft
  *                                     # un juego sin planos: un borrador con pasos genéricos
  *
@@ -29,7 +30,7 @@ import { parseArgs } from "node:util";
 import { games } from "../src/lib/games/catalog";
 import type { Trailer } from "../src/lib/games/trailers";
 import type { GameManifest } from "../src/lib/games/types";
-import { assemble, encode, writeJson, type Plan } from "./trailers/montage";
+import { assemble, assembleSound, encode, encodeSound, writeJson, type Plan } from "./trailers/montage";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PLANS = path.join(ROOT, "scripts", "trailers");
@@ -86,6 +87,9 @@ function record(job: object, file: string): Promise<void> {
 
 type Target = { id: string; title: string; cover: GameManifest["cover"]; entry: string; takesLang?: true };
 
+/** Los planos de un juego (scripts/trailers/<id>.mjs): los del corto y, si están escritos, los de la versión con sonido. */
+type Written = Plan & { alt: Trailer["alt"]; full?: Partial<Plan & { alt: Trailer["alt"] }> };
+
 /** Un juego sin planos: se abre, se juega un poco a ciegas y sale un borrador para mirar. */
 const DRAFT = {
   shots: [
@@ -103,12 +107,13 @@ async function main() {
       cut: { type: "boolean", default: false },
       take: { type: "boolean", default: false },
       preview: { type: "boolean", default: false },
+      sound: { type: "boolean", default: false },
       draft: { type: "boolean", default: false },
       url: { type: "string" },
       title: { type: "string" },
     },
   });
-  const written = (await readdir(PLANS)).filter((f) => f.endsWith(".mjs") && f !== "record.mjs").map((f) => f.slice(0, -4));
+  const written = (await readdir(PLANS)).filter((f) => f.endsWith(".mjs") && f !== "record.mjs" && f !== "sound.mjs").map((f) => f.slice(0, -4));
   const ids = positionals.length ? positionals : games.filter((g) => written.includes(g.id)).map((g) => g.id);
   const { server, base } = await servePublic();
 
@@ -121,7 +126,11 @@ async function main() {
       const hasPlan = existsSync(planFile);
       if (!hasPlan && !values.draft) throw new Error(`${id} no tiene planos en scripts/trailers/${id}.mjs. Con --draft sale un borrador.`);
 
-      const dir = path.join(WORK, id);
+      const written = hasPlan ? ((await import(pathToFileURL(planFile).href)) as { plan: Written }).plan : null;
+      const { full } = written ?? {};
+      if (values.sound && !full) throw new Error(`${id} no tiene escrita la versión con sonido (\`full\` en scripts/trailers/${id}.mjs).`);
+
+      const dir = path.join(WORK, id, ...(values.sound ? ["full"] : []));
       await mkdir(dir, { recursive: true });
       console.log(`${id}`);
       if (!values.cut) {
@@ -131,6 +140,7 @@ async function main() {
           base,
           plan: hasPlan ? forNode(planFile) : null,
           fallback: DRAFT,
+          sound: values.sound,
           out: forNode(dir),
           only: values.shot,
           chrome: env.TRAILER_CHROME,
@@ -142,26 +152,31 @@ async function main() {
       }
       if (values.take) continue;
 
-      const plan = hasPlan ? ((await import(pathToFileURL(planFile).href)) as { plan: Plan & { alt: Trailer["alt"] } }).plan : null;
+      const plan = values.sound ? { ...written!, ...full } : written;
       const seconds = await assemble(FFMPEG, dir, plan ?? DRAFT);
+      if (values.sound) await assembleSound(FFMPEG, dir, plan!, seconds);
       if (values.preview) {
         console.log(`  ${seconds.toFixed(1)} s. Tira de cuadros: ${path.join(dir, "sheet.jpg")}`);
         continue;
       }
-      await encode(FFMPEG, dir, seconds);
+      await (values.sound ? encodeSound : encode)(FFMPEG, dir, seconds);
       if (!plan) {
         console.log(`  borrador de ${seconds.toFixed(1)} s en ${dir}`);
         continue;
       }
       const out = path.join(PUBLIC, "trailers", id);
       await mkdir(out, { recursive: true });
+      const [webm, mp4, poster] = values.sound ? ["full.webm", "full.mp4", "full.jpg"] : ["trailer.webm", "trailer.mp4", "poster.jpg"];
       // Escritos de nuevo y no copiados: desde un disco de Windows, copiar trae permisos de ejecución.
-      for (const file of ["trailer.webm", "trailer.mp4", "poster.jpg"]) await writeFile(path.join(out, file), await readFile(path.join(dir, file)), { mode: 0o644 });
+      for (const file of [webm, mp4, poster]) await writeFile(path.join(out, file), await readFile(path.join(dir, file)), { mode: 0o644 });
       const manifest = JSON.parse(await readFile(MANIFEST, "utf8")) as Record<string, Trailer>;
       const url = (file: string) => `/trailers/${id}/${file}`;
-      manifest[id] = { webm: url("trailer.webm"), mp4: url("trailer.mp4"), poster: url("poster.jpg"), seconds: Math.round(seconds * 10) / 10, alt: plan.alt };
+      const files = { webm: url(webm), mp4: url(mp4), poster: url(poster), seconds: Math.round(seconds * 10) / 10, alt: plan.alt };
+      const { sound } = manifest[id] ?? {};
+      if (values.sound && !manifest[id]) throw new Error(`${id} todavía no tiene el tráiler corto: va primero.`);
+      manifest[id] = values.sound ? { ...manifest[id], sound: files } : { ...files, ...(sound && { sound }) };
       await writeJson(MANIFEST, Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))));
-      const sizes = await Promise.all(["trailer.webm", "trailer.mp4", "poster.jpg"].map(async (f) => `${f.split(".")[1]} ${Math.round((await stat(path.join(out, f))).size / 1000)} kB`));
+      const sizes = await Promise.all([webm, mp4, poster].map(async (f) => `${f.split(".")[1]} ${Math.round((await stat(path.join(out, f))).size / 1000)} kB`));
       console.log(`  ${seconds.toFixed(1)} s, ${sizes.join(", ")}. Tira de cuadros: ${path.join(dir, "sheet.jpg")}`);
     }
   } finally {

@@ -9,17 +9,22 @@
  * Mientras graba, el reloj del juego lo mueve este script: avanza lo que dura
  * un cuadro, saca la foto y recién ahí avanza otro. Así el video sale parejo
  * aunque la máquina esté ocupada, y lo que se ve es el juego tal cual corre.
+ * Con `sound` en el encargo graba la versión larga del guion (`plan.full`) y deja
+ * además lo que sonó en cada plano (ver sound.mjs).
  * Nunca conecta wallets, firma ni manda nada.
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { RATE, soundClock, wav } from "./sound.mjs";
 
 const job = JSON.parse(await readFile(process.argv[2], "utf8"));
 const { chromium } = createRequire(import.meta.url)(job.playwright);
 
 const FPS = 30;
+/** Con sonido, cada plano sigue sonando un poco después de su último cuadro: con eso se funden los cortes. */
+const TAIL = 500;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Con placa de video real. Sin una, Chrome cae solo al dibujo por procesador. */
@@ -95,10 +100,12 @@ class Camera {
   async advance(ms) {
     const { film } = this;
     for (let left = Math.round(ms); left > 0; ) {
-      const next = film ? film.due - film.at : 250;
+      // Con sonido, de a poco: la música se va escribiendo sola unos milisegundos antes de sonar.
+      const next = film ? film.due - film.at : job.sound ? 40 : 250;
       const step = Math.min(left, next);
       await this.page.clock.runFor(step);
       await this.page.evaluate(moveAnimations, { ms: step, first: false });
+      if (job.sound) await this.page.evaluate(() => window.__sound.catchUp());
       left -= step;
       if (!film) continue;
       film.at += step;
@@ -120,14 +127,19 @@ class Camera {
     await this.hold();
     await rm(dir, { recursive: true, force: true });
     await mkdir(dir, { recursive: true });
-    this.film = { dir, speed, at: 0, due: 0, count: 0, writes: [] };
+    const from = job.sound ? await this.page.evaluate(() => window.__sound.mark()) : 0;
+    this.film = { dir, speed, from, at: 0, due: 0, count: 0, writes: [] };
     await this.shoot();
   }
 
   async stop() {
-    const { count, writes } = this.film;
+    const { count, dir, from, writes } = this.film;
     this.film = null;
     await Promise.all(writes);
+    if (job.sound) {
+      await this.advance(TAIL);
+      await writeFile(`${dir}.wav`, wav(await this.page.evaluate((from) => window.__sound.take(from), from)));
+    }
     return count;
   }
 }
@@ -222,6 +234,7 @@ async function openGame(browser, plan, scale) {
   page.on("pageerror", (error) => console.log(`  error del juego: ${String(error).slice(0, 200)}`));
   await page.clock.install();
   await page.addInitScript(sameLuck, plan.seed ?? 1);
+  if (job.sound) await page.addInitScript(soundClock, { rate: RATE, most: plan.most ?? 480 });
   const camera = new Camera(page, await context.newCDPSession(page), scale > 1 ? 85 : 92);
   const k = hands(page, camera, size);
   if (plan.before) await plan.before(k);
@@ -249,7 +262,8 @@ async function drawPlate(browser, plan) {
   await page.close();
 }
 
-const { plan } = job.plan ? await import(pathToFileURL(job.plan).href) : { plan: job.fallback };
+const { plan: written } = job.plan ? await import(pathToFileURL(job.plan).href) : { plan: job.fallback };
+const plan = job.sound ? { ...written, ...written.full } : written;
 const browser = await chromium.launch({
   executablePath: job.chrome || undefined,
   headless: true,

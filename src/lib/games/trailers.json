@@ -127,6 +127,16 @@
     "alt": {
       "es": "Una nave azul cae desde la órbita a un mundo de montañas y bahías, levanta un animal con un rayo, atiende la llamada de un embajador alienígena, sube hasta que el planeta es un punto en un mapa de estrellas, salta a otra y pelea contra los corsarios que la esperan.",
       "en": "A blue ship drops from orbit into a world of mountains and bays, lifts an animal with a beam, takes a call from an alien ambassador, climbs until the planet is a dot on a map of stars, jumps to another one and fights the corsairs waiting there."
+    },
+    "sound": {
+      "webm": "/trailers/space-tokens/full.webm",
+      "mp4": "/trailers/space-tokens/full.mp4",
+      "poster": "/trailers/space-tokens/full.jpg",
+      "seconds": 34.8,
+      "alt": {
+        "es": "Una nave azul cae desde la órbita a un mundo de montañas y bahías, levanta un animal con un rayo y atiende la llamada de un embajador alienígena. Sube del suelo al mapa de estrellas, salta a otra, se abre paso entre corsarios y vuela en pedazos a su nave insignia. Suenan la música del juego, el motor, el salto y los disparos.",
+        "en": "A blue ship drops from orbit into a world of mountains and bays, lifts an animal with a beam and takes a call from an alien ambassador. It climbs from the ground to the star map, jumps to another star, fights its way through corsairs and blows up their flagship. You hear the game's music, the engine, the jump and the shots."
+      }
     }
   }
 }

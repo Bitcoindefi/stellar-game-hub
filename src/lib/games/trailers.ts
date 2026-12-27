@@ -16,6 +16,8 @@ export type Trailer = {
   seconds: number;
   /** Qué se ve, para quien no lo puede ver. */
   alt: Record<Locale, string>;
+  /** La versión larga, con sonido. Sólo algunos la tienen, y nunca arranca sola. */
+  sound?: { webm: string; mp4: string; poster: string; seconds: number; alt?: Record<Locale, string> };
 };
 
 const trailers = manifest as Record<string, Trailer | undefined>;
