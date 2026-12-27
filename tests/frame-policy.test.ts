@@ -490,9 +490,17 @@ describe("la URL del reproductor", () => {
   it("los juegos externos cargan su entrada tal cual", () => {
     const external = game();
     expect(playerUrl(external, "en", ORIGINS)).toBe(external.entry);
-    for (const g of games.filter((x) => !x.entry.startsWith("/games/"))) {
+    for (const g of games.filter((x) => !x.entry.startsWith("/games/") && !x.takesLang)) {
       for (const lang of ["es", "en"]) expect(playerUrl(g, lang, ORIGINS), g.id).toBe(g.entry);
     }
+  });
+
+  it("un juego externo que lee ?lang= recibe el de la página, una sola vez", () => {
+    const talks = (entry: string) => playerUrl({ ...game(), entry, takesLang: true }, "en", ORIGINS);
+    expect(talks("https://juego.example/")).toBe("https://juego.example/?lang=en");
+    expect(talks("https://juego.example/?a=1")).toBe("https://juego.example/?a=1&lang=en");
+    expect(talks("https://juego.example/?lang=es&a=1")).toBe("https://juego.example/?lang=en&a=1");
+    expect(games.filter((g) => g.takesLang).map((g) => g.id).sort()).toEqual(["human-vs-bots", "space-tokens"]);
   });
 
   it("todos los juegos alojados del catálogo llevan el idioma", () => {

@@ -17,6 +17,7 @@ export const game: GameManifest = {
   // vive en /juego. El README del repo ya dice que /juego va a redirigir a
   // la raíz conservando la query: si pasa, este link sigue andando.
   entry: "https://spacetokens.vercel.app/?lang=es",
+  takesLang: true,
   controls:
     "WASD o flechas para volar y Shift para el turbo. La rueda, las teclas + y - o dos dedos acercan y alejan: del mapa de la galaxia al sistema, a la órbita y al vuelo bajo. Sobre un planeta, mantené Espacio para usar la herramienta elegida: 1 es el rayo, 2 el escáner y 3 el clima. M abre el mapa, C centra la nave y N silencia. En el mapa, tocá una estrella para verla y otra vez para saltar. Si hay corsarios, Espacio o clic dispara. En celular todo está en la cabina: los botones + y - acercan y alejan y el botón grande usa la herramienta.",
   orientation: "any",

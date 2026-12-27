@@ -136,6 +136,8 @@ export type GameManifest = {
    * manda a una página del hub.
    */
   entry: string;
+  /** Un juego externo que lee ?lang=es|en de su URL: el hub le pasa el idioma de la página. */
+  takesLang?: true;
   controls: string;
   orientation: "any" | "landscape" | "portrait";
   /**

@@ -11,11 +11,12 @@ export const game: GameManifest = {
   title: "Human vs Bots",
   tagline: "Guiá a tu gente por una isla y ganale a una máquina que también juega.",
   description:
-    "Estrategia por turnos en una isla que se va descubriendo. Tocás a alguien, tocás adónde va, cerca o lejos, y sigue solo hasta llegar. Fundás ciudades, investigás, peleás y sitiás las del rival. Cada persona, cada edificio y cada máquina tiene una cara que se mueve y dice cómo está. Elegís entre cuatro rivales con su manera de jugar, ganás por conquista, por ciencia o por puntaje, y si querés podés conectar un modelo de lenguaje como rival o mirar a dos máquinas enfrentarse.",
+    "Estrategia por turnos en una isla que se va descubriendo. Tocás a alguien, tocás adónde va, cerca o lejos, y sigue solo hasta llegar. Fundás ciudades, investigás, peleás y sitiás las del rival. Cada persona, cada edificio y cada máquina tiene una cara que se mueve y dice cómo está. Elegís entre cuatro rivales con su manera de jugar y ganás por conquista, por ciencia o por puntaje. O jugás en Mundo, sin rival y sin final, con ideas que te propone tu gente. La partida se guarda sola. Si querés, podés conectar un modelo de lenguaje como rival o mirar a dos máquinas enfrentarse.",
   genres: ["Estrategia", "Multijugador"],
   entry: "https://human-vs-bots.vercel.app/demo/human-vs-bots/",
+  takesLang: true,
   controls:
-    "Clic o toque en una unidad y después en el destino. G elige adónde ir, X explora, Espacio pasa a la siguiente unidad, Enter termina el turno y Escape suelta. Rueda o dos dedos para acercar. El juego está en inglés.",
+    "Clic o toque en una unidad y después en el destino. G elige adónde ir, X explora, Espacio pasa a la siguiente unidad, Enter termina el turno y Escape suelta. Rueda o dos dedos para acercar.",
   orientation: "any",
   author: { name: "Bitcoindefi", url: "https://github.com/Bitcoindefi" },
   // El repo sólo trae licencias de terceros (Unciv MPL-2.0, Stellar MIT); la
@@ -37,7 +38,7 @@ export const game: GameManifest = {
 export const en: GameText = {
   tagline: "Lead your people across an island and beat a machine that plays too.",
   description:
-    "Turn-based strategy on an island you uncover as you go. Tap somebody, tap where to go, near or far, and they keep walking until they arrive. Found cities, research, fight and lay siege to your rival's. Every person, building and machine has a face that moves and tells you how it is doing. Pick one of four rivals, each with its own way of playing, and win by conquest, by science or on points. You can also plug in a language model as your rival, or watch two machines face off.",
+    "Turn-based strategy on an island you uncover as you go. Tap somebody, tap where to go, near or far, and they keep walking until they arrive. Found cities, research, fight and lay siege to your rival's. Every person, building and machine has a face that moves and tells you how it is doing. Pick one of four rivals, each with its own way of playing, and win by conquest, by science or on points. Or play World, with no rival and no end, and ideas from your own people. The game saves itself. You can also plug in a language model as your rival, or watch two machines face off.",
   controls:
     "Click or tap a unit, then its destination. G picks a place to go, X explores, Space goes to the next unit, Enter ends the turn and Escape lets go. Wheel or two fingers to zoom.",
 };
@@ -45,7 +46,7 @@ export const en: GameText = {
 /** El afiche es la portada; después, alguien elegido en el primer turno y el mapa unos turnos más tarde. */
 export const capture: CaptureSettings = {
   steps: [
-    { click: /^play$/i },
+    { click: /^(jugar|play)$/i },
     { wait: 10_000 },
     { press: "Space" },
     { wait: 2500 },

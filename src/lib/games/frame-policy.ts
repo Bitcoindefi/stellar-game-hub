@@ -240,11 +240,14 @@ export function playEntry(game: GameManifest, config: OriginConfig = ORIGINS): s
  * hub (`/games/<id>/...`), el idioma de la página como ?lang=es|en. El juego
  * que lo lee lo usa antes que el idioma del navegador: /es/play/pingus
  * arranca en español aunque el navegador esté en inglés. El que no lo lee, lo
- * ignora. Un juego externo se abre con su URL tal cual.
+ * ignora. Un juego externo se abre con su URL tal cual, salvo que su ficha
+ * diga que también lee ?lang= (`takesLang`).
  */
 export function playerUrl(game: GameManifest, lang: string, config: OriginConfig = ORIGINS): string {
   const entry = playEntry(game, config);
-  if (!game.entry.startsWith(HOSTED_PREFIX)) return entry;
+  if (!game.entry.startsWith(HOSTED_PREFIX) && !game.takesLang) return entry;
+  const own = /([?&]lang=)[^&#]*/;
+  if (own.test(entry)) return entry.replace(own, `$1${encodeURIComponent(lang)}`);
   return `${entry}${entry.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}`;
 }
 
