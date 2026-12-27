@@ -38,12 +38,12 @@ export function DailyPlayer() {
   const address = session?.address ?? null;
   // Quién está practicando: una cuenta, "guest" o nadie. Al entrar con una cuenta, la práctica de invitado termina.
   const [practicing, setPracticing] = useState<string | null>(null);
-  const [practiceSeed, setPracticeSeed] = useState("");
+  const [practiceBoard, setPracticeBoard] = useState({ seed: "", day: 0 });
   const game = useMemo(() => (dailyGame ? localize(dailyGame, lang) : null), [lang]);
   const { board, step, code, deal } = useBoard(address);
 
   const practice = () => {
-    setPracticeSeed(randomSeed());
+    setPracticeBoard({ seed: randomSeed(), day: dayOf(Date.now()) });
     setPracticing(address ?? "guest");
   };
 
@@ -56,7 +56,14 @@ export function DailyPlayer() {
   }
   if (practicing !== null && practicing === (address ?? "guest")) {
     return (
-      <DealtGame key={practiceSeed} game={game} seed={practiceSeed} day={dayOf(Date.now())} board={null} myBoard={address ? { ready: board !== null, play: () => setPracticing(null) } : null} />
+      <DealtGame
+        key={practiceBoard.seed}
+        game={game}
+        seed={practiceBoard.seed}
+        day={practiceBoard.day}
+        board={null}
+        myBoard={address ? { ready: board !== null, play: () => setPracticing(null) } : null}
+      />
     );
   }
   if (ready && !address) {

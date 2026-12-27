@@ -36,6 +36,9 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      # El arcade falso del Desafío diario es sólo para desarrollo.
+      - name: Sin arcade falso en producción
+        run: pnpm check:fake-arcade
 
   # Los contratos de Stellar (contracts/), en paralelo para no demorar al resto.
   # Las versiones de Rust y de la CLI son las que dan el mismo wasm que está
