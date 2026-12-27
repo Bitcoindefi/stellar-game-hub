@@ -1,12 +1,14 @@
 "use client";
 
 import { DailyBanner } from "@/components/daily/DailyBanner";
-import { Tape } from "@/components/daily/Tape";
+import { TapeStrip } from "@/components/daily/Tape";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { Fingerprint } from "@/components/shell/Fingerprint";
 import { IconCreate } from "@/components/shell/icons";
+import { CREATE_HREF } from "@/components/shell/nav";
 import { dailyGame } from "@/lib/daily/game";
+import { SAMPLE_RUN } from "@/lib/daily/sample";
 import { getGame, zkGamingWinners } from "@/lib/games/catalog";
 import { heroGames, shelf } from "@/lib/games/shelves";
 import type { GameManifest } from "@/lib/games/types";
@@ -43,7 +45,8 @@ export function Storefront({ community }: { /** La fila de juegos subidos por la
       <GameShelf title={t.classics} games={shelf("classics")} />
       <GameShelf title={t.stellar} subtitle={t.stellarBody} games={onStellar} href="/web3" compact />
 
-      <HowItWorks />
+      <WholeGame />
+      <TwoDoors />
     </>
   );
 }
@@ -52,7 +55,7 @@ export function Storefront({ community }: { /** La fila de juegos subidos por la
 function YourGameHere() {
   const t = useT().ux.home;
   return (
-    <Link href="/recursos" className="group block rounded-(--radius-screen)">
+    <Link href={CREATE_HREF} className="group block rounded-(--radius-screen)">
       <span className="ventana grid aspect-video place-items-center bg-[#0f0f0f]">
         <span className="heading flex flex-col items-center gap-2 text-center text-[1.375rem] text-[#b7ace8] group-hover:text-[#fdda24]">
           <IconCreate />
@@ -65,50 +68,87 @@ function YourGameHere() {
   );
 }
 
-/** Las tres cosas que hace este hub y no hace otra tienda, cada una con su dibujo. */
-function HowItWorks() {
-  const t = useT().ux.home;
-  const art = [<Fingerprint key="huella" />, <TapeArt key="cinta" />, <BoxArt key="caja" />];
+/**
+ * Una partida entera, a lo ancho de la página: las 200 jugadas de la de
+ * muestra, una por agujero. No es un adorno: es todo lo que el contrato
+ * necesita para volver a jugarla. En el celular va cortada en cuatro tiras.
+ */
+function WholeGame() {
+  const dict = useT();
+  const t = dict.ux.home.tape;
   return (
-    <section aria-labelledby="como-funciona" className="mt-20 md:mt-28">
-      <h2 id="como-funciona" className="title max-w-[22ch] text-[2.25rem] md:text-[3.25rem]">
-        {t.howTitle}
+    <section aria-labelledby="partida-entera" className="mt-20 md:mt-28">
+      <h2 id="partida-entera" className="title text-[2.5rem] md:text-[4rem]">
+        {t.title}
       </h2>
-      <ul className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-3">
-        {t.how.map((item, i) => (
-          <li key={item.title} className="flex gap-5 md:block">
-            <span aria-hidden="true" className="block w-24 shrink-0 md:w-36">
-              {art[i]}
-            </span>
-            <span className="min-w-0">
-              <span className="heading block text-[1.375rem] md:mt-5">{item.title}</span>
-              <span className="mt-2 block max-w-[42ch] text-muted">{item.body}</span>
-            </span>
-          </li>
+      <div className="mx-[calc(50%-50vw)] mt-6 md:mt-8">
+        <TapeStrip from={0} to={SAMPLE_RUN.count} className="max-md:hidden" />
+        <div className="flex flex-col gap-2 md:hidden">
+          {[0, 50, 100, 150].map((from) => (
+            <TapeStrip key={from} from={from} to={from + 50} />
+          ))}
+        </div>
+      </div>
+      <dl className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-3">
+        {[
+          { value: SAMPLE_RUN.count, ...t.moves },
+          { value: SAMPLE_RUN.count / 4, ...t.bytes },
+          { value: SAMPLE_RUN.score, ...t.score, body: dailyGame ? t.score.body : t.score.bodyOff },
+        ].map((item) => (
+          <div key={item.unit} className="flex flex-col-reverse justify-end">
+            <dd className="mt-1.5 max-w-[40ch] text-muted">{item.body}</dd>
+            <dt className="flex items-baseline gap-2.5">
+              <span className="cifra text-[2.75rem] md:text-[3.5rem]">{item.value.toLocaleString(dict.locale)}</span>
+              <span className="heading text-xl">{item.unit}</span>
+            </dt>
+          </div>
         ))}
-      </ul>
+      </dl>
     </section>
   );
 }
 
-function TapeArt() {
+/** Lo que cada uno puede hacer acá: entrar con el dedo y poner su juego. */
+function TwoDoors() {
+  const t = useT().ux.home;
   return (
-    <span className="relative block aspect-square overflow-hidden rounded-full bg-[#0f0f0f]">
-      <span className="absolute left-1/2 top-0 block h-full origin-top -translate-x-1/2 scale-[0.72] md:scale-100">
-        <Tape at={96} reader={72} rows={12} className="h-[200px]" />
-      </span>
-    </span>
+    <div className="mt-20 grid gap-x-8 gap-y-14 md:mt-28 lg:grid-cols-2">
+      <section aria-labelledby="entrar" className="flex items-center gap-6 md:gap-9">
+        <Fingerprint className="max-w-28 shrink-0 md:max-w-56" />
+        <div className="min-w-0">
+          <h2 id="entrar" className="title text-[2rem] md:text-[2.5rem]">
+            {t.key.title}
+          </h2>
+          <p className="mt-2.5 max-w-[42ch] text-muted">{t.key.body}</p>
+          <Link href="/profile" className="btn btn-secondary mt-5">
+            {t.key.link}
+          </Link>
+        </div>
+      </section>
+      <section aria-labelledby="tu-juego" className="flex items-center gap-6 md:gap-9">
+        <BoxArt />
+        <div className="min-w-0">
+          <h2 id="tu-juego" className="title text-[2rem] md:text-[2.5rem]">
+            {t.box.title}
+          </h2>
+          <p className="mt-2.5 max-w-[42ch] text-muted">{t.box.body}</p>
+          <Link href={CREATE_HREF} className="btn btn-secondary mt-5">
+            {t.box.link}
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }
 
 /** Un juego adentro de su caja, sin manera de tocar lo de afuera. */
 function BoxArt() {
   return (
-    <svg viewBox="0 0 144 144" className="block w-full" aria-hidden="true">
+    <svg viewBox="0 0 144 144" className="block w-full max-w-28 shrink-0 md:max-w-56" aria-hidden="true">
       <circle cx="72" cy="72" r="72" fill="#0f0f0f" />
       <rect x="32" y="38" width="80" height="68" rx="10" fill="#b7ace8" />
       <rect x="44" y="50" width="56" height="44" rx="6" fill="#0f0f0f" />
-      <path d="M65 61.5c0-2 2-3.200 3.800-2.200l15 8.800c1.700 1 1.700 3.500 0 4.500l-15 8.700c-1.700 1-3.800-.2-3.800-2.200Z" fill="#fdda24" />
+      <path d="M65 61.5c0-2 2-3.2 3.8-2.2l15 8.8c1.7 1 1.7 3.5 0 4.5l-15 8.7c-1.7 1-3.8-.2-3.8-2.2Z" fill="#fdda24" />
     </svg>
   );
 }

@@ -56,7 +56,7 @@ export function DirectoryBrowser() {
         {directoryChains.map((c) => (
           <button key={c.chain} type="button" className="tag" aria-pressed={chain === c.chain} onClick={() => pickChain(chain === c.chain ? null : c.chain)}>
             {c.chain}
-            <span className="score text-faint">{c.count}</span>
+            <span className="score text-xs">{c.count}</span>
           </button>
         ))}
       </div>

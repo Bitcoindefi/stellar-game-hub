@@ -3,7 +3,7 @@
  *
  * Qué hace:
  *  - Estáticos con hash (/_next/static) y fuentes: cache primero, no cambian.
- *  - Capturas, íconos y SDK: responde del cache y refresca por detrás.
+ *  - Tapas, capturas, íconos y SDK: responde del cache y refresca por detrás.
  *  - Páginas: red primero; si no hay red, la última copia guardada y, si no
  *    hay copia, la página "sin conexión".
  *
@@ -14,7 +14,7 @@
  *
  * Al cambiar la lógica, subí VERSION: se descartan los caches viejos.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC = `sgh-static-${VERSION}`;
 const ASSETS = `sgh-assets-${VERSION}`;
 const PAGES = `sgh-pages-${VERSION}`;
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request, STATIC));
     return;
   }
-  if (/^\/(screens|icons|sdk)\//.test(url.pathname) || url.pathname === "/icon.svg") {
+  if (/^\/(covers|screens|icons|sdk)\//.test(url.pathname) || url.pathname === "/icon.svg") {
     event.respondWith(staleWhileRevalidate(request, ASSETS, MAX_ASSETS));
   }
 });

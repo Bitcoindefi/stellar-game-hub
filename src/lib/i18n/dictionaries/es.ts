@@ -63,12 +63,26 @@ export const es = {
       yours: "Acá va el tuyo",
       yoursTitle: "¿Hiciste un juego?",
       yoursBody: "Si anda en un navegador, anda acá.",
-      howTitle: "Qué hace distinto a este salón",
-      how: [
-        { title: "Entrás con el dedo", body: "Tu huella, tu cara o el PIN del aparato. Sin mail, sin contraseña y sin extensiones. La cuenta queda en Stellar, en su red de prueba." },
-        { title: "Una partida es una cinta", body: "En el Desafío diario cada jugada queda perforada. Un contrato lee la cinta, vuelve a jugar la partida entera y anota lo que le dio a él, no lo que dice tu navegador." },
-        { title: "Cada juego en su caja", body: "Se abre en la página pero no ve tu sesión ni tu wallet. Por eso puede haber juegos de cualquiera." },
-      ],
+      tape: {
+        title: "Esto es una partida entera",
+        moves: { unit: "jugadas", body: "Una por agujero. La columna dice para qué lado se movió el tablero." },
+        bytes: { unit: "bytes", body: "Todas las jugadas juntas. Con el tablero de salida, cualquiera puede volver a jugar la misma partida." },
+        score: {
+          unit: "puntos",
+          body: "Es lo que da la cinta cuando la juega el contrato. Lo que diga tu navegador no cuenta.",
+          bodyOff: "Es lo que da la cinta cada vez que se la vuelve a jugar, la juegue quien la juegue.",
+        },
+      },
+      key: {
+        title: "Tu dedo es la llave",
+        body: "Entrás con tu huella, tu cara o el PIN del aparato. Sin mail, sin contraseña y sin extensiones. La cuenta queda en la red de prueba de Stellar.",
+        link: "Hacer mi cuenta",
+      },
+      box: {
+        title: "Acá entra el juego de cualquiera",
+        body: "Cada uno corre en su caja: no ve tu sesión ni tu wallet. Por eso el tuyo también puede estar.",
+        link: "Sumar el mío",
+      },
     },
     game: {
       gistTitle: "Qué vas a hacer",

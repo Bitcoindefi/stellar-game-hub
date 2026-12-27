@@ -120,11 +120,11 @@ export function ModelSearch() {
       </div>
 
       {!term && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-muted">
-          <span className="text-faint">{m.tryLabel}:</span>
+        <p className="mt-1.5 flex flex-wrap items-center text-[0.9375rem] text-muted">
+          <span className="mr-1.5 text-faint">{m.tryLabel}:</span>
           {m.suggestions.map((s) => (
-            <button key={s} type="button" className="link" onClick={() => setQuery(s)}>
-              {s}
+            <button key={s} type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1.5" onClick={() => setQuery(s)}>
+              <span className="link">{s}</span>
             </button>
           ))}
         </p>
@@ -186,11 +186,11 @@ export function ModelSearch() {
                     <div className="aspect-square" />
                   )}
                 </a>
-                <h3 className="mt-2 truncate text-sm font-medium" title={model.title}>
+                <h2 className="mt-2 truncate text-sm font-medium" title={model.title}>
                   <a href={model.page} target="_blank" rel="noopener" className="hover:underline">
                     {model.title}
                   </a>
-                </h3>
+                </h2>
                 <p className="truncate text-xs text-muted">
                   {m.from} · {kindLabel(model.kind)}
                   {model.rigged ? ` · ${m.rigged}` : ""}

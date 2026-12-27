@@ -26,13 +26,16 @@ export const TABS: Partial<Record<NavKey, Tab[]>> = {
   ],
 };
 
+/** Adónde lleva "crear" en todo el hub: la primera pestaña del grupo. */
+export const CREATE_HREF = TABS.create![0].href;
+
 export const NAV: { key: NavKey; href: string; icon: () => React.ReactNode }[] = [
   { key: "games", href: "/explorar", icon: IconGames },
   // Sin contratos desplegados el Desafío diario está apagado y no se ofrece.
   ...(dailyGame ? [{ key: "daily" as const, href: "/desafio", icon: IconDaily }] : []),
   { key: "boards", href: "/ranking", icon: IconRanking },
   { key: "library", href: "/library", icon: IconLibrary },
-  { key: "create", href: TABS.create![0].href, icon: IconCreate },
+  { key: "create", href: CREATE_HREF, icon: IconCreate },
 ];
 
 /** La pestaña que corresponde a una ruta: la más larga que coincide. */

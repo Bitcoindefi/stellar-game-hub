@@ -14,7 +14,7 @@ import * as engine from "@/lib/replay/engine-2048";
 /** Ancho de la cinta y distancia entre jugadas, en px. */
 const WIDTH = 104;
 const PITCH = 20;
-const HOLE = 6.8;
+const HOLE = 13.6;
 /** Dónde va cada dirección del motor (0 arriba, 1 derecha, 2 abajo, 3 izquierda). */
 const TRACK = [36.5, 88, 67.5, 16];
 /** Los agujeritos de arrastre, entre la segunda y la tercera pista. */
@@ -24,7 +24,8 @@ const TURN = [0, 90, 180, -90];
 const STEP_MS = 320;
 const START = 74;
 
-const hole = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+/** Un punto: un trazo sin largo que, con la punta redonda, se dibuja como un círculo. Mucho más corto que un arco. */
+const dot = (x: number, y: number) => `M${x} ${y}h0`;
 
 /**
  * Hace correr la partida de muestra mientras `ref` está a la vista. Con "menos
@@ -77,18 +78,18 @@ export function Tape({ at, reader, rows = 44, className = "" }: { at: number; re
   let feed = "";
   for (let k = -above; k < rows; k++) {
     const y = reader + k * PITCH;
-    feed += hole(FEED, y, 1.9);
+    feed += dot(FEED, y);
     const move = sampleMoves[at - 1 + k];
-    if (move !== undefined) holes += hole(TRACK[move], y, HOLE);
+    if (move !== undefined) holes += dot(TRACK[move], y);
   }
   const now = at > 0 ? sampleMoves[at - 1] : undefined;
   return (
     <div aria-hidden="true" className={`relative ${className}`} style={{ width: WIDTH }}>
       <Slit className="top-0" />
       <div className="absolute inset-x-0 bottom-0.5 top-0.5 overflow-hidden bg-accent">
-        <svg key={at} width={WIDTH} height={reader + rows * PITCH} className="cinta-avanza absolute left-0 top-0 fill-bg">
-          <path d={feed} />
-          <path d={holes} />
+        <svg key={at} width={WIDTH} height={reader + rows * PITCH} className="cinta-avanza absolute left-0 top-0 stroke-bg" strokeLinecap="round">
+          <path d={feed} strokeWidth="3.8" />
+          <path d={holes} strokeWidth={HOLE} />
         </svg>
       </div>
       <div className="absolute -left-2 -right-2 rounded-full bg-[#0f0f0f]" style={{ top: reader - 17, height: 34 }}>
@@ -109,4 +110,21 @@ export function Tape({ at, reader, rows = 44, className = "" }: { at: number; re
 /** El tajo por el que la cinta entra y sale de la cartulina. */
 function Slit({ className }: { className: string }) {
   return <span className={`absolute -left-2.5 -right-2.5 z-[1] h-1 rounded-full bg-[#0f0f0f] ${className}`} />;
+}
+
+/** Una partida entera acostada, de la primera jugada a la última, entre `from` y `to`. */
+export function TapeStrip({ from, to, className = "" }: { from: number; to: number; className?: string }) {
+  let holes = "";
+  let feed = "";
+  for (let i = from; i < to; i++) {
+    const x = (i - from) * 10 + 5;
+    holes += dot(x, Math.round(TRACK[sampleMoves[i]] * 0.7));
+    feed += dot(x, 36);
+  }
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${(to - from) * 10} 73`} className={`block w-full bg-accent stroke-bg ${className}`} strokeLinecap="round">
+      <path d={feed} strokeWidth="1.6" />
+      <path d={holes} strokeWidth="6.8" />
+    </svg>
+  );
 }

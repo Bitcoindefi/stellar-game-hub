@@ -188,7 +188,7 @@ export function GameCard({
   /** Bajo un título de Web3: la etiqueta no repite "Web3". */
   compact?: boolean;
   sizes?: string;
-  /** La pieza grande de un estante: ocupa cuatro lugares. */
+  /** La pieza grande de un estante: ocupa cuatro lugares y su ventana llega hasta donde llegan los otros. */
   big?: boolean;
 }) {
   const lang = useLang();
@@ -198,9 +198,9 @@ export function GameCard({
   if (removed.has(game.id)) return null;
 
   return (
-    <article className="relative">
-      <Link href={`/games/${g.id}`} className="block rounded-(--radius-screen)">
-        <span className="ventana ventana-der block aspect-video">
+    <article className={`relative ${big ? "lg:grid lg:h-full lg:grid-rows-[minmax(0,1fr)_auto]" : ""}`}>
+      <Link href={`/games/${g.id}`} className={`block rounded-(--radius-screen) ${big ? "lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:grid lg:grid-rows-subgrid" : ""}`}>
+        <span className={`ventana ventana-der block aspect-video ${big ? "lg:aspect-auto" : ""}`}>
           <CoverArt game={g} alt="" priority={priority} sizes={sizes ?? (big ? "(min-width: 768px) 640px, 78vw" : undefined)} />
           {trailerOf(g.id) && <Trailer id={g.id} mode="hover" />}
           {rank !== undefined && (
@@ -209,11 +209,15 @@ export function GameCard({
             </span>
           )}
         </span>
-        <span className={`heading mt-3 block pr-2 ${big ? "text-[1.1875rem] lg:text-[2rem]" : "text-[1.1875rem]"}`}>{g.title}</span>
-        {footer === undefined && <span className={`mt-1 line-clamp-2 leading-snug text-muted ${big ? "text-[0.9375rem] lg:text-lg lg:leading-snug" : "text-[0.9375rem]"}`}>{g.tagline}</span>}
+        <span className="block">
+          <span className={`heading mt-3 block pr-2 ${big ? "text-[1.1875rem] lg:text-[2rem]" : "text-[1.1875rem]"}`}>{g.title}</span>
+          {footer === undefined && <span className={`mt-1 line-clamp-2 leading-snug text-muted ${big ? "text-[0.9375rem] lg:text-lg lg:leading-snug" : "text-[0.9375rem]"}`}>{g.tagline}</span>}
+        </span>
       </Link>
       {/* Mide lo mismo que la ventana, para apoyar la muesca en su esquina sin meter un link adentro de otro. */}
-      <span className="pointer-events-none absolute inset-x-0 top-0 block aspect-video overflow-hidden rounded-t-(--radius-screen)">
+      <span
+        className={`pointer-events-none absolute inset-x-0 top-0 block aspect-video overflow-hidden rounded-t-(--radius-screen) ${big ? "lg:relative lg:col-start-1 lg:row-start-1 lg:aspect-auto" : ""}`}
+      >
         <span className="muesca muesca-der pointer-events-auto">
           <PlayToken game={g} />
         </span>

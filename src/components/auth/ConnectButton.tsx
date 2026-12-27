@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { DemoPlayer } from "@/components/daily/Simulated";
@@ -80,6 +80,8 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const { connectWallet, connectCosmos, createPasskey, loginPasskey, startDemo, busy, error, clearError } = useAuth();
   const t = useT();
   const [name, setName] = useState("");
+  // Puede haber dos en la misma página: el de la barra y el del perfil.
+  const nameId = useId();
   const canPasskey = useSyncExternalStore(noopSubscribe, passkeysSupported, () => false);
 
   useEffect(() => {
@@ -143,11 +145,11 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                   if (name.trim()) attempt(() => createPasskey(name.trim()));
                 }}
               >
-                <label className="field-label" htmlFor="sgh-player-name">
+                <label className="field-label" htmlFor={nameId}>
                   {t.auth.namePlaceholder}
                 </label>
                 <input
-                  id="sgh-player-name"
+                  id={nameId}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={32}

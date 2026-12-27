@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const tabs = key && tab && !openGame ? TABS[key] : undefined;
 
   return (
-    <div className="cartulina flex min-h-dvh flex-col">
+    <div className="cartulina flex min-h-dvh flex-col overflow-x-clip">
       <a href="#contenido" className="btn btn-secondary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
         {t.nav.skip}
       </a>

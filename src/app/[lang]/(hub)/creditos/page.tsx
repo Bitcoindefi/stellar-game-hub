@@ -42,7 +42,7 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credito
   ].filter((group) => group.list.length > 0);
 
   return (
-    <div className="mx-auto max-w-[70rem]">
+    <div>
       <h1 className="title text-[2.75rem] md:text-[4rem]">{t.title}</h1>
       <p className="mt-2 max-w-[68ch] text-muted">{t.intro}</p>
 

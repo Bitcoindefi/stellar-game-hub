@@ -68,7 +68,7 @@
   --line-strong: #5b4f92;
   --text: #0f0f0f;
   --muted: #2d2745;
-  --faint: #40385f;
+  --faint: #332c4d;
   --hueco: #a295da;
   --canto: #8274c2;
   --on: #0f0f0f;
@@ -540,6 +540,17 @@ dialog::backdrop {
   }
   .link:hover {
     text-decoration-color: currentColor;
+  }
+  /* Con el dedo, un link suelto se toca en 44 px aunque el texto mida 20. */
+  @media (pointer: coarse) {
+    .link {
+      position: relative;
+    }
+    .link::after {
+      content: "";
+      position: absolute;
+      inset: -12px 0;
+    }
   }
 
   /* Panel: una lámina más clara, para contenido agrupado. */

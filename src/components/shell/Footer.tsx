@@ -1,13 +1,16 @@
 "use client";
 
-import { useT } from "@/components/i18n/I18nProvider";
+import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 
 const REPO = "https://github.com/Bitcoindefi/stellar-game-hub";
+/** La guía para sumar un juego, en el README de cada idioma. */
+const ADD_GAME = { en: "#add-your-game", es: "/blob/main/README.es.md#cómo-sumar-un-juego" };
 
 /** El pie: una base negra con el nombre a todo el ancho y los links que no son de todos los días. */
 export function Footer() {
   const t = useT();
+  const lang = useLang();
   const columns = [
     {
       title: t.ux.footer.play,
@@ -20,7 +23,7 @@ export function Footer() {
     {
       title: t.ux.footer.make,
       links: [
-        { href: `${REPO}#sumar-un-juego`, label: t.ux.footer.addGame },
+        { href: `${REPO}${ADD_GAME[lang]}`, label: t.ux.footer.addGame },
         { href: "/recursos", label: t.nav.resources },
         { href: "/modelos", label: t.nav.models },
       ],
@@ -42,7 +45,7 @@ export function Footer() {
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="heading text-[1.0625rem] text-[#f6f7f8]">{column.title}</p>
-              <ul className="mt-2">
+              <ul className="mt-1.5">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <FooterLink href={link.href}>{link.label}</FooterLink>
@@ -63,7 +66,7 @@ export function Footer() {
 }
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const className = "inline-flex min-h-9 items-center text-[0.9375rem] underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-[#fdda24] pointer-coarse:min-h-11";
+  const className = "inline-flex min-h-11 items-center text-[0.9375rem] underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-[#fdda24]";
   return href.startsWith("http") ? (
     <a href={href} target="_blank" rel="noreferrer" className={className}>
       {children}

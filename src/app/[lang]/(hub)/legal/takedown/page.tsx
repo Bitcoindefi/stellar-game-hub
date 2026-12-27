@@ -24,7 +24,7 @@ export default async function TakedownPage({ params }: PageProps<"/[lang]/legal/
   const t = getDictionary(lang).takedown;
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="max-w-[52rem]">
       <h1 className="title text-[2.75rem] md:text-[4rem]">{t.title}</h1>
       <p className="mt-2 max-w-[64ch] text-muted">{t.intro}</p>
 

@@ -59,12 +59,26 @@ export const en: Dictionary = {
       yours: "Yours goes here",
       yoursTitle: "Made a game?",
       yoursBody: "If it runs in a browser, it runs here.",
-      howTitle: "What this arcade does differently",
-      how: [
-        { title: "Your finger is the key", body: "Sign in with your fingerprint, your face or your device PIN. No email, no password, no extension. The account lives on Stellar's test network." },
-        { title: "A run is a tape", body: "In the Daily Challenge every move is punched. A contract reads the tape, plays the whole game again and writes down the score it got, not the one your browser claims." },
-        { title: "Every game in its own box", body: "It opens inside the page but can't see your session or your wallet. That's why anybody's game can be here." },
-      ],
+      tape: {
+        title: "This is a whole game",
+        moves: { unit: "moves", body: "One per hole. The column says which way the board slid." },
+        bytes: { unit: "bytes", body: "All the moves together. Add the starting board and anybody can play the exact same game again." },
+        score: {
+          unit: "points",
+          body: "What the tape gives when the contract plays it. Whatever your browser claims doesn't count.",
+          bodyOff: "What the tape gives every time it's played again, no matter who plays it.",
+        },
+      },
+      key: {
+        title: "Your finger is the key",
+        body: "Sign in with your fingerprint, your face or your device PIN. No email, no password, no extension. The account lives on Stellar's test network.",
+        link: "Get my account",
+      },
+      box: {
+        title: "Anybody's game fits here",
+        body: "Each one runs in its own box: it can't see your session or your wallet. That's why yours can be here too.",
+        link: "Add mine",
+      },
     },
     game: {
       gistTitle: "What you'll do",
