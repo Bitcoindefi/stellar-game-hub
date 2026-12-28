@@ -5,8 +5,10 @@ import { useT } from "@/components/i18n/I18nProvider";
 import type { Dictionary } from "@/lib/i18n";
 import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 import { HubError } from "@/lib/stellar/errors";
-import { connectWithWalletKit, disconnectWalletKit } from "@/lib/stellar/wallet-kit";
-import { connectCosmosWallet } from "@/lib/stellar/cosmos-wallet";
+import { connectWithWalletKit, disconnectWalletKit, signWithWalletKit } from "@/lib/stellar/wallet-kit";
+import { connectCosmosWallet, signWithCosmos } from "@/lib/stellar/cosmos-wallet";
+import { writePassportLink } from "@/lib/passport/link";
+import { provePassport } from "@/lib/passport/login";
 import {
   createPasskeyAccount,
   loginWithPasskey,
@@ -19,6 +21,8 @@ import {
  *  - wallet: cualquier wallet de Stellar vía Stellar Wallets Kit (G...)
  *  - cosmos: la Cosmos Pay Wallet, extensión o versión web (G...)
  *  - passkey: smart account con huella o PIN, sin extensión (C...)
+ * Con Stellar Passport se entra por una de las dos primeras: el jugador firma con
+ * la wallet que figura en su perfil, y el perfil queda vinculado a esa cuenta.
  * Sin sesión se juega igual como invitado; el progreso queda en "guest".
  */
 
@@ -44,6 +48,11 @@ type AuthState = {
   error: string | null;
   connectWallet: () => Promise<boolean>;
   connectCosmos: () => Promise<boolean>;
+  /**
+   * Entra con la wallet del perfil de Passport de ese usuario de GitHub. null si
+   * el hub no tiene la key de Passport.
+   */
+  connectPassport: ((username: string, via: "wallet" | "cosmos") => Promise<boolean>) | null;
   createPasskey: (name: string) => Promise<boolean>;
   loginPasskey: () => Promise<boolean>;
   /** Entra con un jugador inventado. null si no está el arcade falso, o sea, siempre en producción. */
@@ -79,16 +88,18 @@ function writeJson(key: string, value: unknown) {
 }
 
 /** El mensaje que ve el jugador, en su idioma. Nunca el texto crudo de una librería. */
-function errorMessage(e: unknown, t: Dictionary["auth"]) {
-  if (e instanceof HubError) return t.errors[e.code] ?? t.errorGeneric;
+function errorMessage(e: unknown, t: Dictionary["auth"], passport: Dictionary["passport"]) {
+  if (e instanceof HubError) return t.errors[e.code] ?? passport.errors[e.code] ?? t.errorGeneric;
   const msg = e instanceof Error ? e.message : String(e);
   if (/not ?allowed|cancel|abort|reject|denied/i.test(msg)) return t.errorCancelled;
   return t.errorGeneric;
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+/** `passport`: si el servidor tiene la key de Stellar Passport. */
+export function AuthProvider({ passport = false, children }: { passport?: boolean; children: React.ReactNode }) {
   const {
     auth: t,
+    passport: passportText,
     daily: { demoName },
   } = useT();
   const [session, setSession] = useState<Session | null>(null);
@@ -139,12 +150,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       adopt(await fn());
       return true;
     } catch (e) {
-      setError(errorMessage(e, t));
+      setError(errorMessage(e, t, passportText));
       return false;
     } finally {
       setBusy(false);
     }
-  }, [adopt, t]);
+  }, [adopt, t, passportText]);
 
   const value = useMemo<AuthState>(
     () => ({
@@ -158,6 +169,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         run(async () => ({ kind: "wallet", address: await connectWithWalletKit() })),
       connectCosmos: () =>
         run(async () => ({ kind: "cosmos", address: await connectCosmosWallet() })),
+      connectPassport: passport
+        ? (username, via) =>
+            run(async () => {
+              const address = via === "wallet" ? await connectWithWalletKit() : await connectCosmosWallet();
+              try {
+                const linked = await provePassport(username, address, (tx) =>
+                  via === "wallet" ? signWithWalletKit(tx, address) : signWithCosmos(tx, address),
+                );
+                writePassportLink(address, linked);
+                const name = linked.displayName?.trim().slice(0, 32);
+                if (name && !readJson<Profile>(profileKey(address))) writeJson(profileKey(address), { displayName: name });
+                return { kind: via, address };
+              } catch (e) {
+                // Sin la prueba no se entra: tampoco queda la wallet conectada.
+                if (via === "wallet") await disconnectWalletKit().catch(() => {});
+                throw e;
+              }
+            })
+        : null,
       createPasskey: (name) =>
         run(async () => {
           const address = await createPasskeyAccount(name);
@@ -185,7 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       clearError: () => setError(null),
     }),
-    [session, profileId, ready, profile, busy, error, run, adopt, demoName],
+    [session, profileId, ready, profile, busy, error, run, adopt, demoName, passport],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
