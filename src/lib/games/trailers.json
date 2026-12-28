@@ -163,10 +163,20 @@
     "webm": "/trailers/runa/trailer.webm",
     "mp4": "/trailers/runa/trailer.mp4",
     "poster": "/trailers/runa/poster.jpg",
-    "seconds": 15.2,
+    "seconds": 16.8,
     "alt": {
-      "es": "Un coloso de piedra y lava mira a un héroe de cabeza cuadrada. El héroe corre por una ciudad al amanecer, por el reino de neón que tiene enfrente, por un prado con mosquitos gigantes y al borde de un río de lava.",
-      "en": "A colossus of stone and lava looks down at a square-headed hero. The hero runs through a town at dawn, the neon kingdom across the way, a meadow with giant mosquitoes and along a river of lava."
+      "es": "Un coloso de piedra y lava mira a un héroe de cabeza cuadrada. El héroe corre por una ciudad al amanecer, voltea a espadazos a un mosquito gigante y sigue por el reino de neón que tiene enfrente y al borde de un río de lava.",
+      "en": "A colossus of stone and lava looks down at a square-headed hero. The hero runs through a town at dawn, cuts down a giant mosquito with a sword and goes on through the neon kingdom across the way and along a river of lava."
+    },
+    "sound": {
+      "webm": "/trailers/runa/full.webm",
+      "mp4": "/trailers/runa/full.mp4",
+      "poster": "/trailers/runa/full.jpg",
+      "seconds": 30.1,
+      "alt": {
+        "es": "Un héroe de cabeza cuadrada corre por una ciudad al amanecer, voltea a espadazos a un mosquito gigante en la pradera y termina frente al Coloso, una mole de piedra entre ríos de lava: esquiva lo que puede y le pega hasta quedar casi sin vida. Suenan la música, los golpes y la voz del Coloso.",
+        "en": "A square-headed hero runs through a town at dawn, cuts down a giant mosquito in the meadow and ends up facing the Colossus, a mass of stone among rivers of lava, dodging what it can and striking back until it is barely alive. You hear the music, the blows and the voice of the Colossus."
+      }
     }
   },
   "space-tokens": {
