@@ -109,6 +109,16 @@
       }
     }
   },
+  "neverball": {
+    "webm": "/trailers/neverball/trailer.webm",
+    "mp4": "/trailers/neverball/trailer.mp4",
+    "poster": "/trailers/neverball/poster.jpg",
+    "seconds": 16.6,
+    "alt": {
+      "es": "Una bola de metal rueda por un campo verde colgado del cielo que se inclina para todos lados. Junta monedas que estallan en estrellas y, con la número diez, se enciende la meta y entra. Después arranca otro nivel, con plataformas azules y un paso angosto.",
+      "en": "A metal ball rolls across a green field hung in the sky that tilts every which way. It picks up coins that burst into stars and, with the tenth, the goal lights up and the ball rolls in. Then another level starts, with blue platforms and a narrow crossing."
+    }
+  },
   "panal": {
     "webm": "/trailers/panal/trailer.webm",
     "mp4": "/trailers/panal/trailer.mp4",
