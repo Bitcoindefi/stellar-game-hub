@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Vercel devuelve la caché de compilación del build anterior, y una vez salió
+  // con las páginas nuevas y la hoja de estilos vieja. En producción se compila
+  // de cero: tarda un poco más y nunca mezcla dos versiones.
+  experimental: { turbopackFileSystemCacheForBuild: false },
   async redirects() {
     return [
       // En el origen de juegos (un alias de este deploy) sólo hay builds y
