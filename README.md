@@ -6,9 +6,11 @@ the game again and works out the score itself.**
 Live: **https://stellargame.vercel.app** · [Español](README.es.md) ·
 [Verified runs spec](docs/verified-runs.md) · [Bring your own game](contracts/README.md)
 
-![The replay of a verified Daily Challenge game](docs/images/daily-challenge.jpg)
+![A Daily Challenge game with the contract's stamp: verified, 1,744 points](docs/images/daily-challenge.jpg)
 
-*The replay of the first verified run, rebuilt from the moves that the contract stored.*
+*The Daily Challenge on the live site, right after the contract replayed the game. It is
+one of our test runs:
+[`d59092f9…f0bec250`](https://stellar.expert/explorer/testnet/tx/d59092f9f65391bfcc0e88214341109cc25ebfb6e785724c80b57e44f0bec250).*
 
 Any score that a browser reports can be faked in a minute with the developer
 tools. The usual fixes are a private server that everyone has to trust, or
