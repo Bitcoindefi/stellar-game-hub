@@ -9,6 +9,7 @@ To make a game, connect the MCP server at https://stellargame.vercel.app/mcp (St
 ## Make a game
 
 - [Guide](https://stellargame.vercel.app/agents/guide.md): order of work, size limits, what works inside the hub, how a game gets published. Read it first.
+- [Craft guide](https://stellargame.vercel.app/agents/craft.md): directing the model, playtests and a toolbox by game type (browser, 3D, pixel, HUD, motion, sound).
 - [Resource directory](https://stellargame.vercel.app/agents/resources.md): tools, catalogs and guides by stage, with their licenses and MCP servers.
 - [The hub's SDK](https://stellargame.vercel.app/agents/sdk.md): player's name, scores and achievements.
 - [Scores checked by a Stellar contract](https://stellargame.vercel.app/agents/stellar.md): which games fit and what to implement.

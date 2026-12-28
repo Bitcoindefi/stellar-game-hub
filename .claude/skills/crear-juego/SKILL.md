@@ -64,6 +64,12 @@ Reglas de uso:
   nunca va en el repo (es público): se configura en el scope local del
   usuario.
 
+### La guía de oficio
+
+Para dirigir mejor al modelo, armar playtests y tener una caja de herramientas
+por tipo de juego, leé [`public/agents/craft.md`](../../../public/agents/craft.md)
+(también servida como herramienta MCP `get_craft_guide`).
+
 ### Personajes 3D
 
 Si el juego lleva personajes 3D, seguí la regla "Personajes 3D para juegos" de

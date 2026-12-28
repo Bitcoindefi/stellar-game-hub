@@ -208,6 +208,7 @@ connect can start from [llms.txt](https://stellargame.vercel.app/llms.txt).
 | Tool | What it gives |
 |---|---|
 | `get_game_guide` | Order of work, size limits, what the sandbox allows, licenses |
+| `get_craft_guide` | Directing the model, playtests and a toolbox by game type |
 | `search_resources` | 48 tools and catalogs, each with its use and its license |
 | `search_3d_models` | Free low poly models from Polyfork |
 | `get_starter_game` | The source of Apagón, a small finished game |
