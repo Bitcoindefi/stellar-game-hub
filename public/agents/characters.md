@@ -43,17 +43,17 @@ If neither works, send the person to https://opengame.io/gcd to choose and downl
 ## 3. Take the files that fit
 
 A game uploaded to the hub can weigh 25 MB in total and 9 MB per file. A character with
-every animation inside is often close to 25 MB by itself, so don't use
+every animation inside weighs 14 to 25 MB, over the limit for one file, so don't use
 `model_with_animations` or `small.with_animations`. Take instead:
 
-- `small.glb` from `get_character`: the character alone, at about half the size. Look at
-  its `bytes` before you download it, and choose another one if it is over 9 MB.
+- `small.glb` from `get_character`: the character alone, usually 4 to 9 MB. Look at its
+  `bytes` before you download it, and choose another one if it is over 9 MB.
 - One GLB for each move the game uses, from `list_animations`: idle, run, jump. Most
   weigh a few hundred KB.
 
 Use one or two different characters, not ten. The same one can appear many times with
-other colors. Models can have more than 100,000 triangles: try the game on a phone, and
-simplify the model if it runs slowly.
+other colors. Most have 130,000 to 200,000 triangles, a lot for a phone: try the game
+on one, and simplify the model if it runs slowly.
 
 Download everything into the game's folder: inside the hub, a game can't load files from
 OpenGame or from a CDN.
