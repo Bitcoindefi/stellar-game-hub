@@ -36,11 +36,12 @@ async function enter(k, rival, scores = [1]) {
   await k.hold();
 }
 
-/** Deja pasar la pelea hasta `lead` segundos antes de que llegue la marca buscada. */
+/** Deja pasar la pelea hasta `lead` segundos antes de que llegue la marca buscada. Da "over" si el round termina antes. */
 const before = (k, lead, want) =>
   k.until(
     ({ lead, kind, ask, combo = 0, then, last }) => {
-      const { E } = window.__state();
+      const { E, modo } = window.__state();
+      if (modo !== "pelea") return "over";
       const [next, after] = E.cola;
       if (!next || next.k !== kind || next.at - E.tr > lead || E.combo < combo) return false;
       if (then && after?.k !== then) return false;
@@ -49,8 +50,37 @@ const before = (k, lead, want) =>
       return !last || 10 * times * E.bono >= E.rival;
     },
     { lead, ...want },
-    120_000,
+    300_000,
   );
+
+/** Entra contra `rival` y va hasta la marca buscada. Si la pelea termina sin que aparezca, empieza otra. */
+async function meet(k, rival, lead, want) {
+  for (let tries = 0; tries < 4; tries++) {
+    await enter(k, rival);
+    if ((await before(k, lead, want)) !== "over") return;
+  }
+  throw new Error(`Contra ${rival} no aparece esa marca.`);
+}
+
+const LONG = [
+  {
+    name: "beto",
+    seconds: 8,
+    from: 0.2,
+    ready: (k) => meet(k, "principiante", -0.5, { kind: "golpe", combo: 2, then: "golpe" }),
+  },
+  {
+    name: "ramos",
+    seconds: 10,
+    ready: (k) => meet(k, "boxeador", 1.9, { kind: "defensa", ask: "esquiva", combo: 2 }),
+  },
+  {
+    name: "niran",
+    seconds: 8,
+    ready: (k) => meet(k, "muaythai", 1.3, { kind: "defensa", ask: "check" }),
+  },
+  { name: "ko", seconds: 4.2, ready: (k) => before(k, 1.4, { kind: "golpe", last: true }) },
+];
 
 export const plan = {
   url: "https://martiall.vercel.app/#pelea",
@@ -59,6 +89,15 @@ export const plan = {
     en: "A ring drawn like a comic book and three fighters with rooster heads. Moves slide in along a lane and each one that lands on time bursts in color on the rival. One telegraphs his punch and gets dodged; the last one drops in slow motion: K.O.",
   },
   close: { paper: "#1a0f33", ink: "#ffd23f", accent: "#ff2a6d", title: "Martiall", seconds: 1.6 },
+  // Las mismas peleas, enteras: la campana, el público, los golpes y la voz que canta cada técnica.
+  full: {
+    close: { paper: "#1a0f33", ink: "#ffd23f", accent: "#ff2a6d", title: "Martiall", seconds: 2.4 },
+    alt: {
+      es: "Tres peleas en un ring dibujado como un cómic, contra rivales con cabeza de gallo. Las técnicas llegan por un carril, hay que cubrirse y esquivar lo que avisan, y el último cae: K.O. Suenan el público, los golpes y la voz que canta cada técnica.",
+      en: "Three fights in a ring drawn like a comic book, against rivals with rooster heads. Moves slide in along a lane, telegraphed punches have to be blocked or dodged, and the last rival goes down: K.O. You hear the crowd, the punches and the voice that calls each move in Spanish.",
+    },
+    shots: LONG,
+  },
   async before(k) {
     await k.page.addInitScript(() => {
       // Alguien que ya ganó las dos primeras peleas, con el dibujo de cómic siempre prendido.
@@ -76,34 +115,23 @@ export const plan = {
       name: "beto",
       seconds: 2.8,
       from: 0.2,
-      async ready(k) {
-        await enter(k, "principiante");
-        await before(k, -0.5, { kind: "golpe", combo: 2, then: "golpe" });
-      },
+      ready: (k) => meet(k, "principiante", -0.5, { kind: "golpe", combo: 2, then: "golpe" }),
     },
     {
       // Avisa el golpe, se lo esquiva y el que sigue pega más fuerte.
       name: "ramos",
       seconds: 5.2,
-      async ready(k) {
-        await enter(k, "boxeador");
-        await before(k, 1.9, { kind: "defensa", ask: "esquiva", combo: 2 });
-      },
+      ready: (k) => meet(k, "boxeador", 1.9, { kind: "defensa", ask: "esquiva", combo: 2 }),
     },
     {
       name: "niran",
       seconds: 2.4,
-      async ready(k) {
-        await enter(k, "muaythai");
-        await before(k, 1.3, { kind: "defensa", ask: "check" });
-      },
+      ready: (k) => meet(k, "muaythai", 1.3, { kind: "defensa", ask: "check" }),
     },
     {
       name: "ko",
       seconds: 3.4,
-      async ready(k) {
-        await before(k, 0.5, { kind: "golpe", last: true });
-      },
+      ready: (k) => before(k, 0.5, { kind: "golpe", last: true }),
     },
   ],
 };
