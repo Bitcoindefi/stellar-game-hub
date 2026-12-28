@@ -806,7 +806,7 @@ export const es = {
     title: "Recursos para crear juegos",
     metaTitle: "Recursos gratis para crear juegos web",
     metaDescription:
-      "33 recursos gratis para hacer juegos para el hub: íconos, UI, accesibilidad, easing, audio, shaders y un pipeline 3D de Blender a glTF/Three.js. Curados de @theozguratillay y @0xKense1.",
+      "38 recursos gratis para hacer juegos para el hub: íconos, UI, accesibilidad, easing, audio, shaders, un pipeline 3D de Blender a glTF/Three.js y herramientas para hacer un FPS en Godot.",
     intro:
       "Herramientas y guías gratis para cada etapa de un juego del hub: del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web. Cada link abre en otra pestaña; no alojamos nada, sólo apuntamos a la fuente.",
     count: (n: number) => `${n} recursos gratis, agrupados por etapa`,
@@ -844,6 +844,10 @@ export const es = {
         title: "Pipeline 3D: de Blender a la web",
         body: "13 repos open source para modelar, limpiar, riggear, simular y exportar a glTF/GLB, listos para Three.js.",
       },
+      godot: {
+        title: "Godot: 3D y FPS para la web",
+        body: "Un MCP para que tu agente de IA maneje Godot, armas de FPS, enemigos con árboles de comportamiento, cielo con día y noche, y tests. Ojo con el peso: un juego de Godot 4 pasa los 30 MB y no entra en Publicar. La guía explica cómo sumarlo igual.",
+      },
     },
     badges: {
       "open-source": "Open source",
@@ -855,7 +859,7 @@ export const es = {
     openLabel: (name: string) => `Abrir ${name} (se abre en otra pestaña)`,
     sourcesTitle: "De dónde sale esta lista",
     sourcesBody:
-      "Dos recomendaciones públicas, cada una creditada a su autor. El hub sólo las juntó, las ordenó por etapa y les sumó el cómo usarlas para un juego de la tienda.",
+      "Dos recomendaciones públicas, cada una creditada a su autor. El hub las juntó, las ordenó por etapa y les sumó el cómo usarlas para un juego de la tienda. Los repos de Godot los revisó el hub, a partir de una lista que no traía autor.",
     sourceCredit: (handle: string) => `Recopilado por ${handle} en X`,
   },
 

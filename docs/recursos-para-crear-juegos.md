@@ -1,22 +1,28 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 33 recursos gratis para hacer juegos web para **Stellar Game Hub**:
+Una guía de 38 recursos gratis para hacer juegos web para **Stellar Game Hub**:
 del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
 (web/2D/3D/terminal, HUD/UI, accesibilidad, audio procedural, pipeline de
-Blender a glTF/Three.js, trailers con FFmpeg, mercado y métricas).
+Blender a glTF/Three.js, un FPS en Godot, trailers con FFmpeg, mercado y
+métricas).
 
 La versión navegable, con los links a mano, está en la página **Recursos** del
 hub (`/recursos`, en la barra "Para creadores"). Los datos tipados viven en
 [`src/lib/gamedev/resources.ts`](../src/lib/gamedev/resources.ts).
 
 **De dónde sale esta lista.** Dos recomendaciones públicas, cada una creditada a
-su autor. El hub sólo las juntó, las ordenó por etapa y les sumó el cómo usarlas
+su autor. El hub las juntó, las ordenó por etapa y les sumó el cómo usarlas
 para un juego de la tienda:
 
 - **Fuente 1 — 20 sitios gratis**, recopilados por [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950).
 - **Fuente 2 — 13 repos open source** para el pipeline 3D, recopilados por
   [@0xKense1](https://x.com/0xKense1/status/2134300535754805653).
+
+A esas dos se suma una revisión propia:
+
+- **Fuente 3 — 5 repos para hacer un 3D o un FPS en Godot** que después corra en
+  la web, elegidos de una lista de 9 que no traía autor.
 
 No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
 Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
@@ -246,6 +252,103 @@ pesado offline en Blender y mandá a la web sólo el resultado optimizado.
 
 ---
 
+## Fuente 3 — Godot: 3D y FPS para la web (revisado por el hub)
+
+Sale de una lista de 9 repos para armar un FPS con un agente de IA que nos
+llegó sin autor. Si es tuya, avisanos y te damos el crédito. El 2026-12-28 los
+revisamos para una sola pregunta: **¿sirven para un juego que corre en el
+navegador, dentro del hub?** Miramos el código, la documentación, la licencia y
+las descargas de cada uno. No exportamos un juego con ellos: probá tu export
+temprano.
+
+Dos de los nueve ya estaban en esta guía: [Blender MCP](#fuente-2--13-repos-open-source-pipeline-3d-0xkense1)
+(modelos 3D) y [sfxr](#audio-y-música) (efectos de sonido, su código es
+[chr15m/jsfxr](https://github.com/chr15m/jsfxr)). Cinco se suman y dos quedan
+afuera.
+
+### Antes de elegir Godot: cuánto pesa y por dónde entra
+
+El motor de Godot 4.8 para la web, sin hilos, es un `godot.wasm` de **30,5 MB**
+sin comprimir, antes de sumar tu juego. Eso decide por dónde entra al hub:
+
+| Camino | ¿Entra un juego de Godot 4? |
+|---|---|
+| Subirlo en `/publicar` | **No** con el motor estándar: el tope es 25 MB por juego y 9 MB por archivo. Habría que compilar una plantilla recortada ([guía de Godot](https://docs.godotengine.org/en/stable/engine_details/development/compiling/optimizing_for_size.html)), y no lo probamos |
+| Alojarlo en tu sitio y sumarlo al catálogo | **Sí.** Es el camino recomendado: ver ["Cómo sumar un juego"](../README.es.md#cómo-sumar-un-juego). Tu sitio tiene que dejarse abrir en un iframe |
+
+Si querés publicar directo desde el navegador, hacé el juego con Three.js y un
+GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
+
+### Cómo exportar para que ande en el hub
+
+- **Renderer Compatibility.** Es el único que Godot tiene en la web. Elegilo al
+  crear el proyecto: lo que se ve bien en Forward+ puede no verse acá.
+- **Thread Support apagado.** El hub no manda los headers de aislamiento
+  (COOP/COEP), así que un juego con hilos no arranca.
+- **Extensions Support** sólo si usás una extensión compilada, como LimboAI.
+- **GDScript, no C#.** Godot 4 no exporta C# a la web.
+- **"Clic para empezar".** El navegador no captura el mouse ni deja sonar nada
+  hasta el primer clic.
+- **Sonidos ya grabados.** Sin hilos, Godot no genera audio por código: exportá
+  los efectos de [sfxr](https://sfxr.me) a WAV y sumalos al proyecto.
+- **Versión.** Con **Godot 4.7** coinciden los cinco de abajo.
+
+### Los que sumamos
+
+1. **Godot MCP** — <https://github.com/tugcantopaloglu/godot-mcp>
+   Deja que tu agente de IA maneje Godot: crear escenas, correr el juego, ver
+   los errores y exportar. MIT, Godot 4.4 o más nuevo.
+   *En el hub:* corre en tu máquina, no en el juego, así que no suma peso. En
+   Claude Code:
+
+   ```sh
+   claude mcp add godot --env GODOT_PATH=/ruta/a/godot -- npx --yes @tugcantopaloglu/godot-mcp
+   ```
+
+   Le da al agente control sobre tu proyecto: usalo con el proyecto en git.
+
+2. **Simple FPS Weapon System** — <https://github.com/Jeh3no/Godot-Simple-FPS-Weapon-System>
+   Personaje en primera persona y cinco armas de ejemplo (pistola, rifle,
+   escopeta, francotirador y lanzacohetes), con recarga, retroceso, explosión y
+   polígono de tiro. Todo en GDScript. MIT, Godot 4.4 a 4.7.
+   *En el hub:* la base más rápida para un FPS. Dos cuidados: los agujeros de
+   bala usan `Decal`, que en la web no se ve (cambialo por un quad con textura),
+   y algunos modelos piden crédito (CC BY): están en su README.
+
+3. **LimboAI** — <https://github.com/limbonaut/limboai>
+   Árboles de comportamiento y máquinas de estados para los enemigos, con editor
+   y depurador visual. MIT. La 1.8 va con Godot 4.6 y 4.7; la 1.9, con 4.8.
+   *En el hub:* bajá la versión **GDExtension**, que trae el binario web sin
+   hilos (de 1 a 2 MB), y prendé Extensions Support. La documentación de Godot dice que
+   esa opción pide los headers de aislamiento; en el código de la 4.8 el
+   chequeo es sólo para los hilos. Probá el export antes de armar toda la IA.
+
+4. **Sky3D** — <https://github.com/TokisanGames/Sky3D>
+   Cielo con ciclo de día y noche, sol, luna, nubes y niebla, en GDScript. MIT,
+   Godot 4.3 o más nuevo, con soporte para Compatibility.
+   *En el hub:* su README trae dos ajustes para Compatibility. Las nubes y los
+   reflejos son lo que más cuesta: bajalos para celular. La foto de la Vía
+   Láctea es CC BY 4.0 (ESO/S. Brunier) y va en los créditos.
+
+5. **GUT (Godot Unit Test)** — <https://github.com/bitwes/Gut>
+   Tests en GDScript, desde el editor o la consola. MIT. La 9.7 va con Godot 4.7.
+   *En el hub:* para que tu agente compruebe solo que el daño, la munición y el
+   puntaje dan lo que tienen que dar. Dejá `addons/gut` y los tests fuera del
+   export.
+
+### Los que quedaron afuera, y qué usar
+
+- **Terrain3D** ([repo](https://github.com/TokisanGames/Terrain3D)): terrenos
+  grandes. Es muy bueno en escritorio, pero su propia documentación dice que el
+  export web es muy experimental. *En su lugar:* modelá el mapa en Blender y
+  exportalo a GLB.
+- **maneki-vfx** ([repo](https://github.com/francosae/maneki-vfx)): explosiones
+  y efectos escritos por tu agente. Sus autores todavía no lo probaron con
+  Compatibility, el renderer de la web, y sólo hicieron pruebas de dibujo en
+  macOS. *En su lugar:* la explosión que trae Simple FPS Weapon System.
+
+---
+
 ## Checklist de creación para juegos del Hub
 
 Qué herramienta tocar en cada etapa. No hace falta usarlas todas: elegí según el
@@ -263,7 +366,8 @@ juego (2D, 3D, terminal).
 5. **Arte 3D (pipeline).** Base con **MakeHuman** → riggeá con **UniRig** →
    movimiento secundario con **Spring Bones** → limpiá con **PyMeshLab** /
    **MeshLib** → texturas por capas con **Ucupaint** → geometría procedural con
-   **geonodes** → automatizá con **Blender MCP**.
+   **geonodes** → automatizá con **Blender MCP**. Si el juego va en Godot, leé
+   primero [cuánto pesa y por dónde entra](#antes-de-elegir-godot-cuánto-pesa-y-por-dónde-entra).
 6. **Efectos.** Shaders de **Shadertoy** (aprendé con **The Book of Shaders**);
    humo/fuego con **Mantaflow** / **OpenVDB**, horneados; renders con **Cycles**.
 7. **Exportar a la web.** Pasá el 3D a **GLB** con **glTF Blender IO**,
@@ -290,7 +394,7 @@ juego (2D, 3D, terminal).
 - **Siempre** revisá la licencia antes de usar un asset en un juego que vas a
   publicar. Las más comunes acá: CC0 (sin atribución), CC BY (pide crédito),
   CC BY-SA (crédito + compartir igual). **Freesound** es archivo por archivo.
-- Los 13 repos de la Fuente 2 son **open source**, cada uno con su licencia:
+- Los 13 repos de la Fuente 2 y los 5 de la Fuente 3 son **open source**, cada uno con su licencia:
   leela antes de redistribuir o incluir su código.
 - Si tu juego entra al hub, su licencia y sus créditos van en la ficha y en
   [`/creditos`](https://stellargame.vercel.app/es/creditos) (ver

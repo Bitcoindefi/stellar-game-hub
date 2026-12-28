@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/recursos">
 }
 
 /**
- * Recursos de desarrollo de juegos para quien hace juegos para el hub: 33 sitios
+ * Recursos de desarrollo de juegos para quien hace juegos para el hub: 38 sitios
  * y repos gratis, agrupados por etapa, cada uno con un link a la fuente. El
  * "cómo usar cada uno" vive en la guía del repo; acá va la lista navegable.
  * Los datos salen de `src/lib/gamedev/resources.ts`.

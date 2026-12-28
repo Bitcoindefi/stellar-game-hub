@@ -790,7 +790,7 @@ export const en: Dictionary = {
     title: "Resources for making games",
     metaTitle: "Free resources for making web games",
     metaDescription:
-      "33 free resources for building games for the hub: icons, UI, accessibility, easing, audio, shaders and a 3D pipeline from Blender to glTF/Three.js. Curated from @theozguratillay and @0xKense1.",
+      "38 free resources for building games for the hub: icons, UI, accessibility, easing, audio, shaders, a 3D pipeline from Blender to glTF/Three.js and tools for making an FPS in Godot.",
     intro:
       "Free tools and guides for every stage of a hub game: from art and audio to game feel, accessibility and getting 3D onto the web. Every link opens in a new tab; we host nothing, we just point to the source.",
     count: (n: number) => `${n} free resources, grouped by stage`,
@@ -828,6 +828,10 @@ export const en: Dictionary = {
         title: "3D pipeline: from Blender to the web",
         body: "13 open source repos to model, clean, rig, simulate and export to glTF/GLB, ready for Three.js.",
       },
+      godot: {
+        title: "Godot: 3D and FPS games for the web",
+        body: "An MCP server so your AI agent can drive Godot, FPS weapons, enemies with behavior trees, a day and night sky, and tests. Mind the size: a Godot 4 game is over 30 MB and doesn't fit in Publish. The guide explains how to add it anyway.",
+      },
     },
     badges: {
       "open-source": "Open source",
@@ -839,7 +843,7 @@ export const en: Dictionary = {
     openLabel: (name: string) => `Open ${name} (opens in a new tab)`,
     sourcesTitle: "Where this list comes from",
     sourcesBody:
-      "Two public recommendations, each credited to its author. The hub only gathered them, ordered them by stage and added how to use them for a game in the store.",
+      "Two public recommendations, each credited to its author. The hub gathered them, ordered them by stage and added how to use them for a game in the store. The Godot repos were reviewed by the hub, from a list that came without an author.",
     sourceCredit: (handle: string) => `Compiled by ${handle} on X`,
   },
 

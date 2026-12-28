@@ -70,6 +70,15 @@ Si el juego lleva personajes 3D, seguí la regla "Personajes 3D para juegos" de
 [`AGENTS.md`](../../../AGENTS.md): primero la base de personajes de OpenGame
 (MCP `opengame-characters`), y nunca subir sus archivos a este repo.
 
+### Juegos en Godot, y FPS
+
+Por defecto, un juego propio va en HTML, canvas o Three.js. Si piden Godot, o un
+FPS con agente, leé antes "Godot: 3D y FPS para la web" en
+[`docs/recursos-para-crear-juegos.md`](../../../docs/recursos-para-crear-juegos.md):
+qué complementos sirven en la web, cuáles no, y cómo exportar. Lo que más
+importa: renderer Compatibility, sin hilos, y el motor solo ya pesa 30 MB, así
+que no entra en `/publicar`.
+
 ## 3. El build
 
 Un juego propio alojado por el hub vive en `public/games/<id>/` y arranca en

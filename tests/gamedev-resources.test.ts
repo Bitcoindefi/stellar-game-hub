@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   GAMEDEV_RESOURCES,
@@ -10,12 +11,13 @@ import {
 } from "@/lib/gamedev/resources";
 
 describe("recursos de desarrollo de juegos", () => {
-  it("están las dos fuentes: 20 sitios y 13 repos, 33 en total", () => {
-    expect(RESOURCE_COUNT).toBe(33);
-    expect(GAMEDEV_RESOURCES).toHaveLength(33);
+  it("están las dos fuentes, 20 sitios y 13 repos, más los 5 de Godot: 38 en total", () => {
+    expect(RESOURCE_COUNT).toBe(38);
+    expect(GAMEDEV_RESOURCES).toHaveLength(38);
     const bySource = (source: string) => GAMEDEV_RESOURCES.filter((r) => r.source === source).length;
     expect(bySource("theozguratillay")).toBe(20);
     expect(bySource("0xKense1")).toBe(13);
+    expect(bySource("hub")).toBe(5);
   });
 
   it("cada entrada es un link https válido, sin credenciales", () => {
@@ -43,7 +45,7 @@ describe("recursos de desarrollo de juegos", () => {
 
   it("cada entrada tiene nombre, categoría y fuente conocidas", () => {
     const categories = new Set<string>(RESOURCE_CATEGORIES);
-    const sources = new Set(Object.keys(RESOURCE_SOURCES));
+    const sources = new Set([...Object.keys(RESOURCE_SOURCES), "hub"]);
     for (const r of GAMEDEV_RESOURCES) {
       expect(r.name.trim(), r.id).not.toBe("");
       expect(categories.has(r.category), r.id).toBe(true);
@@ -67,6 +69,33 @@ describe("recursos de desarrollo de juegos", () => {
       expect(r.source, r.id).toBe("0xKense1");
       expect(r.badge, r.id).toBe("open-source");
     }
+  });
+});
+
+describe("repos de Godot", () => {
+  const godot = GAMEDEV_RESOURCES.filter((r) => r.category === "godot");
+
+  it("son de github.com, open source y revisados por el hub", () => {
+    expect(godot).toHaveLength(5);
+    for (const r of godot) {
+      expect(resourceHost(r.url), r.id).toBe("github.com");
+      expect(r.source, r.id).toBe("hub");
+      expect(r.badge, r.id).toBe("open-source");
+    }
+  });
+
+  it("no lista los que todavía no andan bien en la web", () => {
+    // Terrain3D: su export web es experimental. maneki-vfx: sin probar en el
+    // renderer Compatibility, el único de la web. La guía cuenta los dos casos.
+    const urls = GAMEDEV_RESOURCES.map((r) => r.url.toLowerCase());
+    for (const repo of ["tokisangames/terrain3d", "francosae/maneki-vfx"]) {
+      expect(urls.some((url) => url.endsWith(repo)), repo).toBe(false);
+    }
+  });
+
+  it("la guía explica cada uno, con su link", () => {
+    const guide = readFileSync("docs/recursos-para-crear-juegos.md", "utf8");
+    for (const r of godot) expect(guide, r.id).toContain(`<${r.url}>`);
   });
 });
 
