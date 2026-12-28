@@ -93,7 +93,9 @@ back to `navigator.language`. The hub is in Spanish and English.
 ## Art, sound and models
 
 Use `search_resources` for the directory of tools and `search_3d_models` for free 3D
-models. `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
+models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
+database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
+`generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.
 - Credit what asks for credit, inside the game or in its page.

@@ -39,5 +39,7 @@ Límites de su [licencia](https://github.com/opengamehq/game-character-database/
   GLB, FBX ni animaciones, ni los ofrezcas en `/modelos` ni en ninguna lista de
   descargas. Si un juego los necesita y su repo también es público, frená y
   preguntale al dueño cómo servirlos.
+- Por eso el MCP del hub no busca personajes ni devuelve sus archivos: `get_3d_characters`
+  le explica al agente cómo conectarse a OpenGame (`public/agents/characters.md`).
 - Un juego con identidad propia no pierde su estilo por usar un personaje de la
   base: adaptá colores, materiales y ropa a ese juego.
