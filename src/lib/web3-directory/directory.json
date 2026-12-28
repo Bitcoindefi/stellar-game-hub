@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T15:27:31.887Z",
+  "generatedAt": "2026-12-28T16:43:15.263Z",
   "sources": [
     {
       "id": "base",
@@ -16,7 +16,7 @@
     {
       "id": "cartridge",
       "found": 27,
-      "listed": 11,
+      "listed": 10,
       "error": null
     },
     {
@@ -454,20 +454,14 @@
       "source": "cartridge"
     },
     {
-      "name": "Dope Wars",
-      "url": "https://dopewars.game",
+      "name": "Dragark",
+      "url": "https://dragark.net",
       "chain": "Starknet",
       "source": "cartridge"
     },
     {
       "name": "Gaffer",
       "url": "https://gaffer.io",
-      "chain": "Starknet",
-      "source": "cartridge"
-    },
-    {
-      "name": "Glitch Bomb",
-      "url": "https://glitchbomb.game",
       "chain": "Starknet",
       "source": "cartridge"
     },
