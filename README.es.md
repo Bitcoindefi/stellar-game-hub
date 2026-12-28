@@ -177,6 +177,32 @@ etapa. La versión navegable está en `/recursos`
 3. Sacale capturas (ver abajo). Sin capturas usa su `cover.image` o una
    portada generada con sus dos colores y su glifo.
 
+### Conectar un agente de IA
+
+El hub tiene un servidor MCP público en `/api/mcp`: un dev lo suma una vez y su
+agente encuentra los recursos, sabe cómo instalar cada uno, conoce los límites
+para entrar al hub y genera efectos de sonido. En Claude Code:
+
+```sh
+claude mcp add --transport http stellar-game-hub https://stellargame.vercel.app/api/mcp
+```
+
+La página `/recursos` trae también las opciones para Codex, Cursor y otros, y
+`/llms.txt` resume lo mismo para un agente que llega sin conectarse.
+
+- **De dónde salen los datos.** De `src/lib/gamedev/resources.ts` y del texto de
+  cada recurso en la guía, unidos por la URL. Uno nuevo aparece solo; un test
+  falla si le falta su texto. Si es otro servidor MCP, sumale su configuración
+  en [`setup.ts`](src/lib/gamedev/setup.ts).
+- **Qué hace el hub y qué no.** Los sonidos los hace el hub, con
+  [jsfxr](https://github.com/chr15m/jsfxr) ([`sfx.ts`](src/lib/gamedev/sfx.ts)).
+  Lo que corre en la máquina del dev (Godot MCP, Blender MCP, los addons) lo
+  instala su agente con los pasos que recibe.
+- **Sin cuentas ni estado.** Es de sólo lectura y no guarda nada. Los sonidos
+  salen de su código en la URL (`/api/sfx/<código>.wav`) y quedan en la CDN.
+
+El servidor está en [`src/lib/mcp/server.ts`](src/lib/mcp/server.ts).
+
 ### Dónde va cada ficha
 
 Los juegos propios y los que aloja el hub tienen **un archivo cada uno**:

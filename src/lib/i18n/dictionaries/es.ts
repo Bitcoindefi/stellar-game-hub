@@ -811,6 +811,24 @@ export const es = {
       "Herramientas y guías gratis para cada etapa de un juego del hub: del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web. Cada link abre en otra pestaña; no alojamos nada, sólo apuntamos a la fuente.",
     count: (n: number) => `${n} recursos gratis, agrupados por etapa`,
     guideCta: "Leer la guía completa, con el cómo usar cada uno",
+    agent: {
+      title: "Conectá tu agente de IA",
+      body: "Sumalo una vez y tu agente ya puede usar estos recursos: elige el que le sirve a tu juego, sabe cómo instalarlo y genera efectos de sonido listos para bajar. Es gratis y no hace falta cuenta.",
+      run: "En la terminal",
+      inFile: (file: string) => `En ${file}`,
+      other: "Otro agente que acepte servidores MCP remotos",
+      otherHint: "Pegá esta dirección",
+      copy: "Copiar",
+      copied: "Copiado",
+      copyLabel: (name: string) => `Copiar lo de ${name}`,
+      tryTitle: "Después pedile, por ejemplo",
+      examples: [
+        "Buscá en Stellar Game Hub qué me sirve para los enemigos de mi juego.",
+        "Generá tres sonidos de salto y guardalos en mi proyecto.",
+        "¿Mi juego entra en el hub? Revisá los límites.",
+      ],
+      note: "Lo que corre en tu máquina, como Godot MCP o Blender MCP, lo instala tu agente con los pasos que le da el hub.",
+    },
     categories: {
       art: {
         title: "Arte, íconos y tipografías",

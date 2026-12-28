@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ConnectAgent } from "@/components/gamedev/ConnectAgent";
 import {
   RESOURCE_COUNT,
   RESOURCE_SOURCES,
@@ -47,7 +48,9 @@ export default async function ResourcesPage({ params }: PageProps<"/[lang]/recur
         </a>
       </div>
 
-      <div className="mt-10 flex flex-col gap-12">
+      <ConnectAgent />
+
+      <div className="mt-12 flex flex-col gap-12">
         {groups.map(({ category, items }) => {
           const label = t.categories[category];
           return (

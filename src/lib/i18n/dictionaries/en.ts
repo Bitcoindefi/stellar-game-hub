@@ -795,6 +795,24 @@ export const en: Dictionary = {
       "Free tools and guides for every stage of a hub game: from art and audio to game feel, accessibility and getting 3D onto the web. Every link opens in a new tab; we host nothing, we just point to the source.",
     count: (n: number) => `${n} free resources, grouped by stage`,
     guideCta: "Read the full guide, with how to use each one",
+    agent: {
+      title: "Connect your AI agent",
+      body: "Add it once and your agent can use these resources: it picks what fits your game, knows how to install it and generates sound effects ready to download. It's free and needs no account.",
+      run: "In the terminal",
+      inFile: (file: string) => `In ${file}`,
+      other: "Any other agent that takes remote MCP servers",
+      otherHint: "Paste this address",
+      copy: "Copy",
+      copied: "Copied",
+      copyLabel: (name: string) => `Copy the one for ${name}`,
+      tryTitle: "Then ask it, for example",
+      examples: [
+        "Look in Stellar Game Hub for something I can use for my game's enemies.",
+        "Generate three jump sounds and save them in my project.",
+        "Does my game fit in the hub? Check the limits.",
+      ],
+      note: "Whatever runs on your machine, such as Godot MCP or Blender MCP, is installed by your agent with the steps the hub gives it.",
+    },
     categories: {
       art: {
         title: "Art, icons and fonts",

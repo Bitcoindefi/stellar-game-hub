@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   // con las páginas nuevas y la hoja de estilos vieja. En producción se compila
   // de cero: tarda un poco más y nunca mezcla dos versiones.
   experimental: { turbopackFileSystemCacheForBuild: false },
+  // El servidor MCP y llms.txt leen la guía de recursos (src/lib/gamedev/guide.ts).
+  outputFileTracingIncludes: {
+    "/api/mcp": ["./docs/recursos-para-crear-juegos.md"],
+    "/llms.txt": ["./docs/recursos-para-crear-juegos.md"],
+  },
   async redirects() {
     return [
       // En el origen de juegos (un alias de este deploy) sólo hay builds y
