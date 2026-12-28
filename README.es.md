@@ -945,16 +945,26 @@ fondear con Friendbot.
 
 ### Stellar Passport
 
-Passport no ofrece "Sign in with Passport" para terceros: su API sólo lee
-perfiles de builder con una key de organización. El hub la usa para
-**vincular** el perfil: el jugador pone su usuario de GitHub y
-`/api/passport/[username]` comprueba en el servidor que la `stellar_address`
-del perfil sea la misma con la que entró. La dirección del perfil nunca llega
-al navegador, y si no coincide no se devuelve nada del perfil.
+Passport no ofrece "Sign in with Passport" para otros sitios: su API sólo lee
+perfiles de builder con una key de organización (revisado el 28 de diciembre de
+2026). El hub la usa de dos maneras:
 
-Se habilita con `STELLAR_PASSPORT_API_KEY` (key `pk_...`, sólo servidor, se
-crea en Admin, API Keys). Sin esa variable la tarjeta avisa que no está
-habilitada.
+- **Entrar.** El jugador escribe su usuario de GitHub en Passport y firma con la
+  wallet que figura en ese perfil. `/api/passport-login` arma el desafío
+  (SEP-10: una transacción que la red nunca aceptaría), comprueba la firma y
+  recién entonces compara la cuenta con la del perfil. Con el usuario o la
+  dirección de otro no se entra. La sesión es la de esa wallet, con el perfil ya
+  vinculado.
+- **Vincular.** Quien ya entró pone su usuario y `/api/passport/[username]`
+  comprueba que la `stellar_address` del perfil sea la misma con la que entró.
+
+La dirección del perfil nunca llega al navegador, y si no coincide no se
+devuelve nada del perfil. Una passkey creada en Passport no sirve acá: las
+passkeys funcionan sólo en el sitio que las creó.
+
+Las dos se habilitan con `STELLAR_PASSPORT_API_KEY` (key `pk_...`, sólo
+servidor, se crea en Admin, API Keys) y un deploy nuevo. Sin esa variable la
+opción de entrar no aparece y la tarjeta del perfil avisa que no está habilitada.
 
 ## Qué falta (fase 2)
 

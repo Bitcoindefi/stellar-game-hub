@@ -29,6 +29,16 @@ function WalletMark() {
   );
 }
 
+function PassportMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <circle cx="12" cy="10.5" r="3" />
+      <path d="M9 17h6" />
+    </svg>
+  );
+}
+
 /** `block`: el botón ocupa todo el ancho. El diálogo que abre va al lado en el DOM, así que no alcanza con estirar a los hijos del contenedor. */
 export function ConnectButton({ primary = false, block = false }: { primary?: boolean; block?: boolean } = {}) {
   const { session, profile, busy } = useAuth();
@@ -77,11 +87,14 @@ const noopSubscribe = () => () => {};
 
 function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { connectWallet, connectCosmos, createPasskey, loginPasskey, startDemo, busy, error, clearError } = useAuth();
+  const { connectWallet, connectCosmos, connectPassport, createPasskey, loginPasskey, startDemo, busy, error, clearError } = useAuth();
   const t = useT();
   const [name, setName] = useState("");
   // Puede haber dos en la misma página: el de la barra y el del perfil.
   const nameId = useId();
+  const passportId = useId();
+  const [passportOpen, setPassportOpen] = useState(false);
+  const [passportUser, setPassportUser] = useState("");
   const canPasskey = useSyncExternalStore(noopSubscribe, passkeysSupported, () => false);
 
   useEffect(() => {
@@ -105,6 +118,18 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const attempt = async (fn: () => Promise<boolean>) => {
     if (await fn()) onOpenChange(false);
   };
+
+  /**
+   * Los modales de las wallets se montan fuera de este <dialog>; con el diálogo
+   * abierto quedarían inertes, así que se cierra primero y se reabre sólo si la
+   * conexión falla, para mostrar por qué.
+   */
+  const attemptOutside = async (fn: () => Promise<boolean>) => {
+    onOpenChange(false);
+    if (!(await fn())) onOpenChange(true);
+  };
+
+  const githubUser = passportUser.trim().replace(/^@/, "");
 
   return (
     <dialog
@@ -179,13 +204,7 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             title={t.auth.walletTitle}
             body={t.auth.walletBody}
             disabled={busy}
-            onClick={async () => {
-              // El modal del kit se monta fuera de este <dialog>; con el diálogo
-              // abierto quedaría inerte, así que se cierra primero y se reabre
-              // sólo si la conexión falla, para mostrar por qué.
-              onOpenChange(false);
-              if (!(await connectWallet())) onOpenChange(true);
-            }}
+            onClick={() => attemptOutside(connectWallet)}
           />
           <ProviderButton
             icon={<CosmosMark />}
@@ -194,6 +213,57 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             disabled={busy}
             onClick={() => attempt(connectCosmos)}
           />
+          {connectPassport && (
+            <ProviderButton
+              icon={<PassportMark />}
+              title={t.auth.passportTitle}
+              body={t.auth.passportBody}
+              disabled={busy}
+              expanded={passportOpen}
+              controls={`${passportId}-form`}
+              onClick={() => setPassportOpen(!passportOpen)}
+            />
+          )}
+          {connectPassport && passportOpen && (
+            <form
+              id={`${passportId}-form`}
+              className="px-4 pb-1 pt-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (githubUser) void attemptOutside(() => connectPassport(githubUser, "wallet"));
+              }}
+            >
+              <p className="text-sm text-muted">{t.auth.passportHow}</p>
+              <label className="field-label mt-3" htmlFor={passportId}>
+                {t.passport.placeholder}
+              </label>
+              <input
+                id={passportId}
+                value={passportUser}
+                onChange={(e) => setPassportUser(e.target.value)}
+                maxLength={40}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="off"
+                className="input"
+              />
+              <button type="submit" disabled={busy || !githubUser} className="btn btn-primary btn-lg btn-block mt-3">
+                {t.auth.passportWallet}
+              </button>
+              <button
+                type="button"
+                disabled={busy || !githubUser}
+                onClick={() => attempt(() => connectPassport(githubUser, "cosmos"))}
+                className="btn btn-secondary btn-lg btn-block mt-2"
+              >
+                {t.auth.passportCosmos}
+              </button>
+              <a href="https://stellarpassport.xyz" target="_blank" rel="noreferrer" className="link mt-3 inline-block text-sm">
+                {t.passport.create}
+              </a>
+            </form>
+          )}
         </div>
 
         {busy && <p className="mt-4 text-sm text-muted">{t.auth.waiting}</p>}
@@ -212,12 +282,17 @@ function ProviderButton({
   title,
   body,
   disabled,
+  expanded,
+  controls,
   onClick,
 }: {
   icon: React.ReactNode;
   title: string;
   body: string;
   disabled: boolean;
+  /** Sólo para los que abren un formulario abajo. */
+  expanded?: boolean;
+  controls?: string;
   onClick: () => void;
 }) {
   return (
@@ -225,6 +300,8 @@ function ProviderButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-expanded={expanded}
+      aria-controls={expanded ? controls : undefined}
       className="flex w-full items-center gap-3 rounded-(--radius-screen) bg-surface px-4 py-3 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {icon}
