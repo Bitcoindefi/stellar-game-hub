@@ -217,6 +217,7 @@ connect can start from [llms.txt](https://stellargame.vercel.app/llms.txt).
 | `get_game_guide` | Order of work, size limits, what the sandbox allows, licenses |
 | `search_resources` | 48 tools and catalogs, each with its use and its license |
 | `search_3d_models` | Free low poly models from Polyfork |
+| `get_3d_characters` | How to connect [OpenGame's character database](https://opengame.io/gcd), which files fit in the hub and what the license allows |
 | `generate_sound` | Retro sound effects as WAV files, made on the hub with [jsfxr](https://github.com/chr15m/jsfxr) |
 | `get_starter_game` | The source of Apagón, a small finished game with verified scores |
 | `check_game` | What would break in the hub: size, paths, missing files, outside links |

@@ -484,6 +484,7 @@ claude mcp add --transport http stellar-game-hub https://stellargame.vercel.app/
 | [`src/lib/agents/tools.ts`](src/lib/agents/tools.ts) | Las herramientas, los prompts y los documentos |
 | [`src/lib/gamedev/sfx.ts`](src/lib/gamedev/sfx.ts) | Los efectos de sonido, hechos en el hub con [jsfxr](https://github.com/chr15m/jsfxr). Salen de su código, en `/api/sfx/<código>.wav`, y quedan en la CDN |
 | [`src/lib/gamedev/setup.ts`](src/lib/gamedev/setup.ts) | Los pasos para instalar los servidores MCP que corren en la máquina del dev (Godot, Blender) |
+| [`public/agents/characters.md`](public/agents/characters.md) | Personajes 3D: cómo conecta cada agente la base de OpenGame, qué archivos entran en el hub y qué no permite la licencia. El hub no busca ni guarda esos archivos |
 | [`src/lib/agents/check.ts`](src/lib/agents/check.ts) | El revisor: los mismos topes que la subida y lo que corta el sandbox |
 | [`src/lib/agents/prompt.ts`](src/lib/agents/prompt.ts) | El pedido para copiar |
 | [`public/agents/`](public/agents) | Las guías que lee un agente, en inglés |

@@ -147,7 +147,7 @@ export function hubTools(data: AgentData): Tool[] {
     {
       name: "search_3d_models",
       title: "Search free 3D models",
-      description: "Free low poly 3D models from Polyfork as GLB files, with triangles, size and links. Search with one simple noun.",
+      description: "Free low poly 3D models from Polyfork as GLB files, with triangles, size and links. Search with one simple noun. For a character that moves, use get_3d_characters.",
       inputSchema: object(
         {
           query: { type: "string", maxLength: 60, description: 'What to look for: "tree", "castle".' },
@@ -167,6 +167,14 @@ export function hubTools(data: AgentData): Tool[] {
         if (!("error" in found)) return modelsText(found);
         throw new ToolError(found.error === "busy" ? `Polyfork asks to wait. Try again in ${found.retryAfter} seconds.` : "Polyfork did not answer. Try again in a minute.");
       },
+    },
+    {
+      name: "get_3d_characters",
+      title: "Get 3D characters with animations",
+      description:
+        "Read this when a game needs a 3D person, creature or robot that moves. How to connect the OpenGame Game Character Database (more than 2,300 characters with a skeleton, 168 animations, free inside a game, no key), which files to take so the game fits in the hub, how to play them with Three.js, and what the license doesn't allow.",
+      inputSchema: NOTHING,
+      run: () => data.doc("characters"),
     },
     {
       name: "generate_sound",
@@ -305,7 +313,7 @@ function summary({ game, createdAt, sent, check }: CheckedTransaction) {
 
 const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
 
-Call get_game_guide first. Then search_resources and search_3d_models for assets, get_starter_game for the structure, and check_game before you say it is done.
+Call get_game_guide first. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_starter_game for the structure, and check_game before you say it is done.
 
 Everything here is public and read-only: no account, no key. generate_sound makes simple sound effects right here. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
 
@@ -341,6 +349,7 @@ export function hubServer(data: AgentData, version: string): McpServer {
       doc("guide", "Make a game for the hub", "Order of work, limits, what works inside the hub and how a game gets published."),
       doc("sdk", "The hub's SDK", "Player's name, scores, achievements and verified runs."),
       doc("stellar", "Scores checked by a Stellar contract", "Which games fit and what to implement."),
+      doc("characters", "3D characters for your game", "How to connect OpenGame's character database, which files fit in the hub and what the license allows."),
       { uri: "hub://directory", name: "directory", title: "Resource directory", description: "Every tool, catalog and guide, with its license.", mimeType: "text/markdown", read: async () => directoryText() },
     ],
   };

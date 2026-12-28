@@ -83,6 +83,17 @@ describe("herramientas del servidor MCP", () => {
     expect(await run("search_resources", { query: "opengame character" })).toContain("not even in a public repository");
   });
 
+  it("explica cómo usar los personajes de OpenGame sin repartir sus archivos", async () => {
+    const text = String(await run("get_3d_characters"));
+    const { mcp, licenseUrl } = GAMEDEV_RESOURCES.find((r) => r.id === "opengame-characters")!;
+    expect(text).toContain(mcp);
+    expect(text).toContain(licenseUrl);
+    expect(text).toContain(`${LIMITS.buildBytes / MB} MB in total and ${LIMITS.fileBytes / MB} MB per file`);
+    // Los archivos se piden a OpenGame: acá no va ningún link directo a uno.
+    expect(text).not.toMatch(/https:\/\/\S+\.(?:glb|fbx|zip)/);
+    expect(server.instructions).toContain("get_3d_characters");
+  });
+
   it("busca modelos y cuenta cuándo hay que esperar", async () => {
     expect(await run("search_3d_models", { query: "tree" })).toContain("https://cdn.polyfork.dev/x.glb");
     await expect(run("search_3d_models", { query: "busy" })).rejects.toThrow("30 seconds");
@@ -172,7 +183,7 @@ describe("el pedido para copiar", () => {
       expect(prompt).toContain("Un farero que sopla");
       expect(prompt).toContain(MCP_URL);
       expect(prompt).toContain("llms.txt");
-      for (const name of ["get_game_guide", "search_resources", "search_3d_models", "get_starter_game", "check_game"]) {
+      for (const name of ["get_game_guide", "search_resources", "search_3d_models", "get_3d_characters", "get_starter_game", "check_game"]) {
         expect(prompt).toContain(name);
         expect(server.tools.some((t) => t.name === name)).toBe(true);
       }
@@ -201,7 +212,9 @@ describe("los textos para agentes", () => {
   });
 
   it("nombran sólo herramientas que existen", () => {
-    const names = new Set(server.tools.map((t) => t.name));
+    // Las de la base de personajes de OpenGame, que nombra su guía.
+    const openGame = ["search_characters", "get_character", "list_animations"];
+    const names = new Set([...server.tools.map((t) => t.name), ...openGame]);
     for (const file of AGENT_TEXTS) for (const [, name] of publicText(file).matchAll(/`((?:get|search|check|list|verify)_[a-z0-9_]+)`/g)) expect(names.has(name), `${file}: ${name}`).toBe(true);
   });
 

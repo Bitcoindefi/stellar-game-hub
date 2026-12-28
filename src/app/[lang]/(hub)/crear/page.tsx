@@ -24,11 +24,12 @@ export default async function CreatePage({ params }: PageProps<"/[lang]/crear">)
   const { lang } = await params;
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang).create;
-  const { guide, directory, models, starter, check, stellar } = t.gets;
+  const { guide, directory, models, characters, starter, check, stellar } = t.gets;
   const gets = [
     { ...guide, link: null },
     { ...directory, title: directory.title(RESOURCE_COUNT), link: <Link href="/recursos" className="link">{directory.link}</Link> },
     { ...models, link: <Link href="/modelos" className="link">{models.link}</Link> },
+    { ...characters, link: <a href="https://opengame.io/gcd" target="_blank" rel="noopener" className="link">{characters.link}</a> },
     { ...starter, link: <a href={`/${STARTER_DIR}/index.html?lang=${lang}`} target="_blank" rel="noopener" className="link">{starter.link}</a> },
     { ...check, link: null },
     { ...stellar, link: dailyGame ? <Link href="/desafio" className="link">{stellar.link}</Link> : null },
