@@ -121,6 +121,36 @@ def t_2048():
     return s
 
 
+def t_apagon():
+    noche, ladrillo, piedra = "#121731", "#7d4250", "#c9a98a"
+    s = [rect(0, 0, W, H, noche)]
+    r = azar(17)
+    for _ in range(34):
+        x, y = next(r) * W, next(r) * 700
+        s.append(circ(x, y, 3 + next(r) * 5, "#fdf3dd"))
+    s.append(circ(1370, 190, 92, "#fdf3dd"))
+    s.append(circ(1328, 166, 84, noche))
+    # Los vecinos, que ya se durmieron.
+    for x, alto, ancho in ((-60, 420, 300), (1290, 360, 380), (210, 270, 260), (1130, 210, 240)):
+        s.append(rect(x, H - alto, ancho, alto, "#1d2446"))
+        s += [rect(x + 34 + i * 74, H - alto + 44 + j * 96, 40, 56, "#262f58", 18) for i in range(int((ancho - 60) / 74) + 1) for j in range(int(alto / 96)) if x + 34 + i * 74 + 40 < x + ancho - 16]
+    # El edificio: queda una cruz prendida, a un toque de la noche.
+    lado, x0, y0 = 620, CX - 310, 96
+    s += [rect(x0 - 34, y0 - 34, lado + 68, 46, piedra, 8), rect(x0, y0, lado, H - y0, ladrillo)]
+    luz = {(2, 2): "#ffd34d", (1, 2): "#ffc163", (3, 2): "#ffe08a", (2, 1): "#f7b04a", (2, 3): "#ffd34d"}
+    paso, ancho, alto = 116, 82, 100
+    for fila in range(5):
+        for col in range(5):
+            x, y = CX + (col - 2) * paso - ancho / 2, 150 + fila * 142
+            color = luz.get((fila, col), "#222b52")
+            marco = "#ffffff" if (fila, col) == (2, 2) else piedra
+            borde = 12 if (fila, col) == (2, 2) else 9
+            arco = lambda a, b, w, h: f"M{n(a)} {n(b + h)}V{n(b + w / 2)}A{n(w / 2)} {n(w / 2)} 0 0 1 {n(a + w)} {n(b + w / 2)}V{n(b + h)}Z"
+            s.append(camino(arco(x - borde, y - borde, ancho + 2 * borde, alto + 2 * borde), marco))
+            s.append(camino(arco(x, y, ancho, alto), color))
+    return s
+
+
 def t_panal():
     c = ["#e74c3c", "#f1c40f", "#3498db", "#2ecc71"]
     s = [rect(0, 0, W, H, "#ecf0f1"), poli(regular(CX, CY, 412, 6), "#d5dce0")]
@@ -713,7 +743,7 @@ def t_cosmic_coder():
 
 
 TAPAS = {
-    "2048": t_2048, "panal": t_panal, "a-dark-room": t_a_dark_room, "evolve": t_evolve, "particle-clicker": t_particle_clicker,
+    "2048": t_2048, "apagon": t_apagon, "panal": t_panal, "a-dark-room": t_a_dark_room, "evolve": t_evolve, "particle-clicker": t_particle_clicker,
     "cuatro-en-linea": t_cuatro_en_linea, "rompecabezas": t_rompecabezas, "neverball": t_neverball, "hex-a-hop": t_hex_a_hop,
     "passage": t_passage, "pingus": t_pingus,
     "chickenz": t_chickenz, "zkarcade": t_zkarcade, "kalien": t_kalien, "splicers": t_splicers, "zk-mastermind": t_zk_mastermind,

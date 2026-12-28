@@ -10,11 +10,6 @@ import { SITE_URL } from "@/lib/site";
  */
 
 const HEADERS = { ...CORS, "Cache-Control": "no-store" };
-/**
- * Las respuestas vacías van sin `no-store`: hay antivirus de Windows que, con ese
- * encabezado, las reescriben y no las cierran, y el cliente se queda esperando.
- */
-const EMPTY = CORS;
 
 const refuse = (status: number, message: string, headers: Record<string, string> = {}) =>
   Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message } }, { status, headers: { ...HEADERS, ...headers } });
@@ -24,7 +19,7 @@ export async function POST(request: Request) {
   const body = await readBody(request);
   if (body === null) return refuse(413, `The request is over ${MAX_BODY_BYTES} bytes. In check_game, send only the text files, and the size of the others.`);
   const reply = await handleMcp(mcpServer, request.headers, body);
-  return reply.body === null ? new Response(null, { status: reply.status, headers: EMPTY }) : Response.json(reply.body, { status: reply.status, headers: HEADERS });
+  return reply.body === null ? new Response(null, { status: reply.status, headers: HEADERS }) : Response.json(reply.body, { status: reply.status, headers: HEADERS });
 }
 
 /** No hay avisos del servidor que escuchar. A quien la abre en el navegador le dice qué es. */

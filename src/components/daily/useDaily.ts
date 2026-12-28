@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ArcadeError, getArcade, type Arcade, type ArcadeErrorCode, type Signer } from "@/lib/stellar/arcade";
 import { dealBoard, type Board } from "@/lib/daily/board";
-import { dailyGame } from "@/lib/daily/game";
+import { useDailyGame } from "./DailyGame";
 
 /** El código de un error del arcade; lo inesperado se anota en la consola y cuenta como falla genérica. */
 export function errorCode(e: unknown): ArcadeErrorCode {
@@ -22,13 +22,13 @@ export type Query<T> = { data: T | null; error: ArcadeErrorCode | null; loading:
  * vuelve a leer, y null quiere decir que todavía no hay nada que leer.
  */
 export function useArcadeQuery<T>(key: string | null, load: (arcade: Arcade, rules: string) => Promise<T>): Query<T> {
+  const id = useDailyGame()?.id;
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; data: T | null; error: ArcadeErrorCode | null } | null>(null);
-  const full = key === null ? null : `${key}|${attempt}`;
+  const full = key === null || id === undefined ? null : `${id}|${key}|${attempt}`;
 
   useEffect(() => {
-    if (full === null || !dailyGame) return;
-    const { id } = dailyGame;
+    if (full === null || id === undefined) return;
     let stale = false;
     (async () => {
       const arcade = await getArcade();
@@ -64,23 +64,24 @@ export type BoardQuery = {
 
 /** El tablero de hoy de una cuenta. Si nadie jugó todavía, abre el día. */
 export function useBoard(player: string | null): BoardQuery {
+  const id = useDailyGame()?.id;
   const [request, setRequest] = useState<{ n: number; payer?: Signer }>({ n: 0 });
   const [result, setResult] = useState<{ key: string; step: BoardQuery["step"]; board: Board | null; code: ArcadeErrorCode | null } | null>(null);
-  const key = player && `${player}|${request.n}`;
+  const key = player && id && `${id}|${player}|${request.n}`;
 
   useEffect(() => {
-    if (!key || !player || !dailyGame) return;
+    if (!key || !player || !id) return;
     let stale = false;
     const show = (step: BoardQuery["step"], board: Board | null, code: ArcadeErrorCode | null) => {
       if (!stale) setResult({ key, step, board, code });
     };
-    dealBoard(dailyGame.id, player, { payer: request.payer, onOpening: () => show("opening", null, null) })
+    dealBoard(id, player, { payer: request.payer, onOpening: () => show("opening", null, null) })
       .then((board) => show("ready", board, null))
       .catch((e) => show("error", null, errorCode(e)));
     return () => {
       stale = true;
     };
-  }, [key, player, request.payer]);
+  }, [key, id, player, request.payer]);
 
   const current = result?.key === key ? result : null;
   return {

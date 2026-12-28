@@ -69,18 +69,23 @@ direccion_re='C[A-Z2-7]{55}'
 huella_re='[0-9a-f]{64}'
 arcade="$(anotado arcade "$direccion_re")"
 rules_2048="$(anotado 2048 "$direccion_re")"
+rules_apagon="$(anotado apagon "$direccion_re")"
 studio="$(anotado studio "$direccion_re")"
 arcade_hash="$(anotado arcade "$huella_re")"
 rules_2048_hash="$(anotado rules-2048 "$huella_re")"
+rules_apagon_hash="$(anotado rules-lights-out "$huella_re")"
 studio_hash="$(anotado studio "$huella_re")"
 fecha="$(anotado deployedAt '[0-9TZ:-]+')"
 
-# `arcade` y las reglas van siempre juntos.
+# `arcade` y las reglas de 2048 van siempre juntos. Las de Apagón, no: `arcade`
+# recibe la dirección de las reglas en cada partida y no hay que tocarlo.
 falta_arcade="$reemplazar_arcade"
 { [ -n "$arcade" ] && [ -n "$rules_2048" ]; } || falta_arcade=si
+falta_apagon=no
+[ -n "$rules_apagon" ] || falta_apagon=si
 falta_studio="$reemplazar_studio"
 [ -n "$studio" ] || falta_studio=si
-if [ "$falta_arcade$falta_studio" = nono ]; then
+if [ "$falta_arcade$falta_apagon$falta_studio" = nonono ]; then
   echo "No falta nada: todos los contratos tienen dirección en ${salida#"$raiz"/}."
   exit 0
 fi
@@ -102,6 +107,9 @@ echo "Compilando..."
   if [ "$falta_arcade" = si ]; then
     stellar contract build --locked --package rules-2048
     stellar contract build --locked --package arcade
+  fi
+  if [ "$falta_apagon" = si ]; then
+    stellar contract build --locked --package rules-lights-out
   fi
   if [ "$falta_studio" = si ]; then
     stellar contract build --locked --package studio
@@ -145,10 +153,10 @@ anotar() {
 {
   "network": "testnet",
   "arcade": $(json "$arcade"),
-  "rules": { "2048": $(json "$rules_2048") },
+  "rules": { "2048": $(json "$rules_2048"), "apagon": $(json "$rules_apagon") },
   "studio": $(json "$studio"),
   "deployedAt": $(json "$fecha"),
-  "wasm": { "arcade": $(json "$arcade_hash"), "rules-2048": $(json "$rules_2048_hash"), "studio": $(json "$studio_hash") }
+  "wasm": { "arcade": $(json "$arcade_hash"), "rules-2048": $(json "$rules_2048_hash"), "rules-lights-out": $(json "$rules_apagon_hash"), "studio": $(json "$studio_hash") }
 }
 JSON
   mv "$salida.nuevo" "$salida"
@@ -187,6 +195,13 @@ if [ "$falta_arcade" = si ]; then
   stellar contract invoke --id "$arcade" --source-account "$identidad" "${red[@]}" \
     --send=yes -- open_day || sin_abrir=si
 fi
+if [ "$falta_apagon" = si ]; then
+  desplegar rules_lights_out
+  rules_apagon="$direccion" rules_apagon_hash="$hash"
+  fecha="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  anotar
+  extender "$rules_apagon" "$rules_apagon_hash"
+fi
 if [ "$falta_studio" = si ]; then
   desplegar studio
   studio="$direccion" studio_hash="$hash"
@@ -203,7 +218,7 @@ Lo que sigue:
   1. git add ${salida#"$raiz"/} && git commit -m "Contratos desplegados en testnet"
   2. Publicar el sitio: un push a main lo despliega. Hasta entonces el hub en vivo
      no conoce estos contratos.
-  3. Si se desplegó arcade: jugar la primera partida en /es/desafio, verificarla y
-     copiar el hash de la transacción.
+  3. Si se desplegó arcade o las reglas de un juego: jugar la primera partida en
+     /es/desafio o /es/desafio/apagon, verificarla y copiar el hash de la transacción.
   4. pnpm verify:run <hash>: la vuelve a jugar acá y la compara con el contrato.
 PASOS

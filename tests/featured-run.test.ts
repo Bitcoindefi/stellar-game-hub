@@ -37,23 +37,23 @@ describe("la partida que muestra la portada", () => {
 
   it("es la primera de la tabla de hoy", async () => {
     chain.tables.set(TODAY, [row(SAMPLE_RUN.score)]).set(TODAY - 1, [row(9_999)]);
-    expect(await featuredRun()).toEqual({ day: TODAY, player: PLAYER, score: SAMPLE_RUN.score, count: SAMPLE_RUN.count, seed: SAMPLE_RUN.seed, moves });
+    expect(await featuredRun("2048")).toEqual({ day: TODAY, player: PLAYER, score: SAMPLE_RUN.score, count: SAMPLE_RUN.count, seed: SAMPLE_RUN.seed, moves });
   });
 
   it("con la tabla de hoy vacía, la del último día con partidas", async () => {
     chain.tables.set(TODAY - 3, [row(SAMPLE_RUN.score)]);
-    expect((await featuredRun())?.day).toBe(TODAY - 3);
+    expect((await featuredRun("2048"))?.day).toBe(TODAY - 3);
   });
 
   it("no muestra nada si al volver a jugarla no da el puntaje del contrato", async () => {
     chain.tables.set(TODAY, [row(SAMPLE_RUN.score + 4)]);
     chain.score = SAMPLE_RUN.score + 4;
-    expect(await featuredRun()).toBeNull();
+    expect(await featuredRun("2048")).toBeNull();
   });
 
   it("no muestra nada si nadie jugó en la semana o si la red falla", async () => {
-    expect(await featuredRun()).toBeNull();
+    expect(await featuredRun("2048")).toBeNull();
     chain.fail = true;
-    expect(await featuredRun()).toBeNull();
+    expect(await featuredRun("2048")).toBeNull();
   });
 });

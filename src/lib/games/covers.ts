@@ -16,6 +16,7 @@ const COVERS: Record<string, "svg" | "webp"> = {
   runa: "webp",
   martiall: "webp",
   "2048": "svg",
+  apagon: "svg",
   panal: "svg",
   "a-dark-room": "svg",
   evolve: "svg",

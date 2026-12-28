@@ -5,12 +5,14 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { useEffect, useRef } from "react";
-import { badgeTiles } from "@/lib/daily/game";
+import { badgesIn, badgesOf } from "@/lib/daily/badges";
+import { dailyHref, dailyPlayHref } from "@/lib/daily/game";
 import type { StoredRun } from "@/lib/daily/runs";
 import { FAKE_ARCADE, explorerTxUrl, type ArcadeErrorCode, type Receipt } from "@/lib/stellar/arcade";
 import { shortAddress } from "@/lib/stellar/config";
 import { RunReplay } from "./BoardView";
 import { CheckIcon, Spinner } from "./icons";
+import { LightsRun } from "./LightsView";
 import { useArcadeQuery } from "./useDaily";
 import { useVerification, type VerifyState } from "./useVerification";
 
@@ -113,13 +115,28 @@ export function VerifyPanel({
         </div>
       )}
 
-      {state.step === "replaying" && <RunReplay seed={run.seed} moves={run.moves} count={run.count} className="mx-auto mt-4 w-44" />}
+      {state.step === "replaying" &&
+        (run.gameId === "apagon" ? (
+          <LightsRun
+            seed={run.seed}
+            moves={run.moves}
+            count={run.count}
+            className="mx-auto mt-4 w-44"
+            caption={(done) => (
+              <p aria-hidden="true" className="score mt-2 text-center text-sm text-muted">
+                {done} / {run.count}
+              </p>
+            )}
+          />
+        ) : (
+          <RunReplay seed={run.seed} moves={run.moves} count={run.count} className="mx-auto mt-4 w-44" />
+        ))}
 
       {state.step === "verified" && <Verified run={run} receipt={state.receipt} onPlayAgain={onPlayAgain} />}
 
       {state.step === "error" && (
         <div className="mt-4 flex flex-col gap-2">
-          <ErrorAction code={state.code} onRetry={retry} onVerify={verify} onFund={fund} onReconnect={reconnect} onPlay={state.code === "day_closed" ? onNewBoard : onPlayAgain} />
+          <ErrorAction gameId={run.gameId} code={state.code} onRetry={retry} onVerify={verify} onFund={fund} onReconnect={reconnect} onPlay={state.code === "day_closed" ? onNewBoard : onPlayAgain} />
           {!NO_RETRY.has(state.code) && <p className="mt-1 text-[0.8125rem] text-muted">{t.savedHere}</p>}
         </div>
       )}
@@ -136,6 +153,7 @@ const CALM = new Set<ArcadeErrorCode>(["no_account", "unconfirmed", "cancelled",
 const SIGN_AGAIN = new Set<ArcadeErrorCode>(["cancelled", "nobody_pays", "failed", "wallet_changed"]);
 
 function ErrorAction({
+  gameId,
   code,
   onRetry,
   onVerify,
@@ -143,6 +161,7 @@ function ErrorAction({
   onReconnect,
   onPlay,
 }: {
+  gameId: string;
   code: ArcadeErrorCode;
   onRetry: () => void;
   onVerify: () => void;
@@ -157,7 +176,7 @@ function ErrorAction({
         {t.playToday}
       </button>
     ) : (
-      <Link href="/desafio/jugar" className="btn btn-primary btn-lg btn-block">
+      <Link href={dailyPlayHref(gameId)} className="btn btn-primary btn-lg btn-block">
         {t.playToday}
       </Link>
     );
@@ -208,7 +227,7 @@ function announce(state: VerifyState, byWallet: boolean, t: DailyText): { title:
 function Verified({ run, receipt, onPlayAgain }: { run: StoredRun; receipt: Receipt; onPlayAgain?: () => void }) {
   const dict = useT();
   const t = dict.daily;
-  const badges = badgeTiles(receipt.newBadges);
+  const badges = badgesIn(badgesOf(run.gameId, dict), receipt.newBadges);
   // El puesto sale de volver a leer la tabla, ya con esta partida adentro.
   const { data: place } = useArcadeQuery(`puesto:${run.id}`, async (arcade) => (await arcade.top(run.rules, run.day)).findIndex((row) => row.player === run.player) + 1);
   // En el launcher de un celular va todo más junto: arriba tiene que entrar el ticket del juego, con su sello.
@@ -235,14 +254,14 @@ function Verified({ run, receipt, onPlayAgain }: { run: StoredRun; receipt: Rece
             )}
           </Fact>
         )}
-        {badges.length > 0 && <p className="w-full px-3 py-2.5">{t.newBadges(badges.map((n) => n.toLocaleString(dict.locale)).join(", "))}</p>}
+        {badges.length > 0 && <p className="w-full px-3 py-2.5">{t.newBadges(badges.map((badge) => badge.earned))}</p>}
       </dl>
       {onPlayAgain && (
         <div className="mt-4 grid gap-2 max-sm:grid-cols-2">
           <button type="button" onClick={onPlayAgain} className="btn btn-primary btn-lg max-sm:px-2">
             {t.playAgain}
           </button>
-          <Link href="/desafio" className="btn btn-secondary btn-lg max-sm:px-2">
+          <Link href={dailyHref(run.gameId)} className="btn btn-secondary btn-lg max-sm:px-2">
             {t.seeTable}
           </Link>
         </div>

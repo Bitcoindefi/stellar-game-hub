@@ -1,6 +1,7 @@
 import { dayOf } from "@/lib/daily/days";
 import { movesToText, replayRun } from "@/lib/daily/moves";
 import * as engine from "@/lib/replay/engine-2048";
+import * as lights from "@/lib/replay/engine-lights-out";
 import { ArcadeError, type Arcade, type ArcadeErrorCode, type Profile, type Receipt, type Row, type Run, type Submission, type Verified } from "./arcade";
 
 /**
@@ -19,7 +20,9 @@ export const FAKE_SCENARIO_KEY = "sgh:arcade-falso";
 
 type Scenario = ArcadeErrorCode | "ok" | "slow" | "unopened" | "unopened-wallet" | "empty" | "offline";
 
-const RULES = "CFALSO2048REGLAS";
+/** Las "reglas" de un juego llevan su id: es lo único que hace falta para volver a jugarlo. */
+const RULES = "CFALSO:";
+const gameOf = (rules: string) => (rules.startsWith(RULES) ? rules.slice(RULES.length) : "2048");
 const PLAYERS = 14;
 const LEDGER_MS = 5000;
 
@@ -56,6 +59,16 @@ export function autoplay(seed: string, limit: number): Omit<Run, "over"> & { ove
   return { score: game.score, count: moves.length, moves: movesToText(engine.encodeMoves(moves)), over: game.over };
 }
 
+/** Apagón, jugado con la solución más corta y `wasted` toques dobles al principio, que no cambian nada. */
+export function autoplayLights(seed: string, wasted: number): Omit<Run, "over"> & { over: boolean } {
+  const { solution } = lights.create(seed);
+  const cells = Array.from({ length: lights.CELLS }, (_, cell) => cell);
+  const wrong = cells.filter((cell) => !((solution >> cell) & 1)).slice(0, wasted);
+  const moves = [...wrong.flatMap((cell) => [cell, cell]), ...cells.filter((cell) => (solution >> cell) & 1)];
+  const { score, count, over } = lights.replay(seed, Uint8Array.from(moves), moves.length);
+  return { score, count, moves: movesToText(Uint8Array.from(moves)), over };
+}
+
 /** Una dirección con la forma de una de Stellar, que no es de nadie. */
 const fakeAddress = (n: number) => {
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -67,36 +80,40 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function fakeArcade(): Arcade {
   const opened = new Set<number>();
+  /** Las tablas que ya tienen a los jugadores inventados. */
+  const filled = new Set<string>();
   /** Desde cuándo se pueden leer los tableros de un día que se abrió recién: el contrato espera al ledger siguiente. */
   const readableAt = new Map<number, number>();
   const sameLedger = (day: number) => Date.now() < (readableAt.get(day) ?? 0);
   const runs = new Map<string, Run>();
   const profiles = new Map<string, Profile>();
-  const key = (day: number, player: string) => `${day}:${player}`;
-  const seedFor = (day: number, player: string) => seedOf(`${FAKE_MARK}:${day}:${player}`);
+  const table = (rules: string, day: number) => `${rules}|${day}|`;
+  const key = (rules: string, day: number, player: string) => `${table(rules, day)}${player}`;
+  const seedFor = (rules: string, day: number, player: string) => seedOf(`${FAKE_MARK}:${rules}:${day}:${player}`);
   const today = () => dayOf(Date.now());
 
-  function fill(day: number) {
-    if (opened.has(day)) return;
+  function fill(rules: string, day: number) {
     opened.add(day);
+    if (filled.has(table(rules, day))) return;
+    filled.add(table(rules, day));
     if (scenario() === "empty") return;
     for (let n = 1; n <= PLAYERS; n++) {
       const player = fakeAddress(n);
-      const { score, count, moves, over } = autoplay(seedFor(day, player), 60 + n * 45);
-      runs.set(key(day, player), { score, count, moves, over });
+      const seed = seedFor(rules, day, player);
+      runs.set(key(rules, day, player), gameOf(rules) === "apagon" ? autoplayLights(seed, n % 6) : autoplay(seed, 60 + n * 45));
     }
   }
 
-  function record(player: string, { day, moves, count }: Submission, commit: boolean): Verified {
-    const played = replayRun(seedFor(day, player), moves, count);
+  function record(player: string, { rules, day, moves, count }: Submission, commit: boolean): Verified {
+    const played = replayRun(gameOf(rules), seedFor(rules, day, player), moves, count);
     if (!played) throw new ArcadeError("illegal");
-    const before = profiles.get(player) ?? { best: 0, runs: 0, streak: 0, lastDay: day - 1, badges: 0 };
-    const best = runs.get(key(day, player));
+    const before = profiles.get(`${rules}|${player}`) ?? { best: 0, runs: 0, streak: 0, lastDay: day - 1, badges: 0 };
+    const best = runs.get(key(rules, day, player));
     const bestToday = !best || played.score > best.score;
     const streak = before.lastDay === day ? before.streak : before.lastDay === day - 1 ? before.streak + 1 : 1;
     if (commit) {
-      if (bestToday) runs.set(key(day, player), { score: played.score, count, moves, over: played.over });
-      profiles.set(player, {
+      if (bestToday) runs.set(key(rules, day, player), { score: played.score, count, moves, over: played.over });
+      profiles.set(`${rules}|${player}`, {
         best: Math.max(before.best, played.score),
         runs: before.runs + 1,
         streak,
@@ -118,39 +135,39 @@ export function fakeArcade(): Arcade {
 
   return {
     id: FAKE_MARK,
-    rulesOf: () => RULES,
+    rulesOf: (gameId) => `${RULES}${gameId}`,
     async day() {
       await online(120);
       return today();
     },
-    async boardSeed(_rules, day, player) {
+    async boardSeed(rules, day, player) {
       await online(250);
       if (scenario().startsWith("unopened") && (!opened.has(day) || sameLedger(day))) return null;
-      fill(day);
-      return seedFor(day, player);
+      fill(rules, day);
+      return seedFor(rules, day, player);
     },
     async openDay(payer) {
       await online(4000);
       if (scenario() === "unopened-wallet" && !payer) throw new ArcadeError("nobody_pays");
       readableAt.set(today(), Date.now() + LEDGER_MS);
-      fill(today());
+      opened.add(today());
     },
-    async top(_rules, day) {
+    async top(rules, day) {
       await online(500);
-      if (!scenario().startsWith("unopened")) fill(day);
+      if (!scenario().startsWith("unopened")) fill(rules, day);
       const rows: Row[] = [...runs]
-        .filter(([k]) => k.startsWith(`${day}:`))
-        .map(([k, run]) => ({ player: k.slice(k.indexOf(":") + 1), score: run.score, count: run.count }));
+        .filter(([k]) => k.startsWith(table(rules, day)))
+        .map(([k, run]) => ({ player: k.slice(table(rules, day).length), score: run.score, count: run.count }));
       return rows.sort((a, b) => b.score - a.score).slice(0, 20);
     },
-    async run(_rules, day, player) {
+    async run(rules, day, player) {
       await online(300);
-      fill(day);
-      return runs.get(key(day, player)) ?? null;
+      fill(rules, day);
+      return runs.get(key(rules, day, player)) ?? null;
     },
-    async profile(_rules, player) {
+    async profile(rules, player) {
       await online(300);
-      return profiles.get(player) ?? null;
+      return profiles.get(`${rules}|${player}`) ?? null;
     },
     async prepare(signer, submission) {
       await online(400);

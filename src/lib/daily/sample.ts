@@ -17,6 +17,17 @@ export const sampleMoves: number[] = engine.decodeMoves(
   SAMPLE_RUN.count,
 );
 
+/**
+ * La de Apagón: "shortest solution 5", también de las que el contrato vuelve a
+ * jugar en sus pruebas (contracts/vectors/lights-out.json). `moves` va en base64url.
+ */
+export const SAMPLE_LIGHTS = {
+  seed: "0ac146149da38c72dcb4b4b1227fe3dfed515888de63544424f75707089466bb",
+  moves: "AgQJCg4QFhc",
+  count: 8,
+  score: 100,
+} as const;
+
 /** Una partida lista para pasar por la cinta. */
 export type TapeRun = { seed: string; moves: number[]; count: number; score: number };
 

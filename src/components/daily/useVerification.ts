@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@/components/auth/AuthProvider";
+import { dailyGame } from "@/lib/daily/game";
 import { rememberProfile } from "@/lib/daily/profile-cache";
 import { sendExpired, updateRun, type StoredRun } from "@/lib/daily/runs";
 import { fundWithFriendbot } from "@/lib/stellar/account";
@@ -62,7 +63,8 @@ export function useVerification(run: StoredRun, session: Session | null) {
     (receipt: Receipt) => {
       updateRun(run.id, { state: "verified", hash: receipt.hash, receipt });
       show({ step: "verified", receipt });
-      // La racha de la portada sale de acá: se relee el perfil ya actualizado.
+      // La racha de la portada es la del juego principal, y sale de acá: se relee el perfil ya actualizado.
+      if (run.gameId !== dailyGame?.id) return;
       arcadeFor(run)
         .then((arcade) => arcade.profile(run.rules, run.player))
         .then((profile) => rememberProfile(run.player, profile))

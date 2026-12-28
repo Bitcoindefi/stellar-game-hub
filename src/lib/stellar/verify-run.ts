@@ -67,10 +67,10 @@ export type Check = {
  * red ya no lo tiene. Hace falta sólo cuando el contrato guarda otra partida:
  * que una transacción diga `submit` no alcanza para creer que llegó.
  */
-export async function checkRun(arcade: Pick<Arcade, "boardSeed" | "run">, sent: SentRun, published: number | null): Promise<Check> {
+export async function checkRun(arcade: Pick<Arcade, "boardSeed" | "run">, gameId: string, sent: SentRun, published: number | null): Promise<Check> {
   const [seed, best] = await Promise.all([arcade.boardSeed(sent.rules, sent.day, sent.player), arcade.run(sent.rules, sent.day, sent.player)]);
   if (!seed) return { outcome: "expired", local: null, stored: best?.score ?? null };
-  const local = replayRun(seed, sent.moves, sent.count);
+  const local = replayRun(gameId, seed, sent.moves, sent.count);
   const stored = best?.score ?? null;
   if (!local) return { outcome: "illegal", local, stored };
   if (!best) return { outcome: "expired", local, stored };
@@ -82,12 +82,18 @@ export async function checkRun(arcade: Pick<Arcade, "boardSeed" | "run">, sent: 
 const DIRECTIONS = ["up", "right", "down", "left"] as const;
 
 /**
- * La misma partida con la jugada del medio dada vuelta, para comprobar que el
+ * La misma partida con la jugada del medio cambiada, para comprobar que el
  * contrato no acepta una partida retocada (`pnpm verify:run <hash> --tamper`).
  */
-export function tamperRun(sent: SentRun): { moves: string; move: number; from: string; to: string } {
+export function tamperRun(gameId: string, sent: SentRun): { moves: string; move: number; from: string; to: string } {
   const packed = movesFromText(sent.moves);
   const index = Math.floor(sent.count / 2);
+  if (gameId === "apagon") {
+    const from = packed[index];
+    // La ventana de al lado: el edificio ya no queda a oscuras.
+    packed[index] = from % 5 === 4 ? from - 1 : from + 1;
+    return { moves: movesToText(packed), move: index + 1, from: `window ${from}`, to: `window ${packed[index]}` };
+  }
   const shift = (index % 4) * 2;
   const from = (packed[index >> 2] >> shift) & 3;
   // Dar vuelta el segundo bit cambia arriba por abajo y derecha por izquierda.
