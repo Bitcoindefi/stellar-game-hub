@@ -5,7 +5,7 @@ import { TapeStrip } from "@/components/daily/Tape";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { Fingerprint } from "@/components/shell/Fingerprint";
-import { CREATE_HREF } from "@/components/shell/nav";
+import { CREATE_HREF, PUBLISH_HREF } from "@/components/shell/nav";
 import { dailyGame } from "@/lib/daily/game";
 import type { FeaturedRun } from "@/lib/daily/featured";
 import { SAMPLE_RUN } from "@/lib/daily/sample";
@@ -127,9 +127,14 @@ function TwoDoors() {
             {t.box.title}
           </h2>
           <p className="mt-2.5 max-w-[42ch] text-muted">{t.box.body}</p>
-          <Link href={CREATE_HREF} className="btn btn-secondary mt-5">
-            {t.box.link}
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href={PUBLISH_HREF} className="btn btn-secondary">
+              {t.box.link}
+            </Link>
+            <Link href={CREATE_HREF} className="link">
+              {t.box.agent}
+            </Link>
+          </div>
         </div>
       </section>
     </div>

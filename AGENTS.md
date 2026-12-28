@@ -8,6 +8,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## El servidor MCP del hub (`/mcp`)
+
+Lo que recibe un agente de afuera está en `src/lib/agents` y `public/agents`. Es
+público y de sólo lectura: una herramienta nueva no escribe, no pide cuenta y no
+devuelve archivos de terceros, sólo links. Los textos van en inglés. Si cambiás un
+tope de subida, un permiso del sandbox o un recurso, corregí también la guía
+(`tests/agents.test.ts` compara los topes y los links).
+
 ## Personajes 3D para juegos: OpenGame primero
 
 Cuando un juego del hub necesite un personaje 3D o una animación, buscá primero

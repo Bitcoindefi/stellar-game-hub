@@ -1,0 +1,318 @@
+import { RESOURCE_CATEGORIES, type ResourceCategory } from "@/lib/gamedev/resources";
+import { searchGames } from "@/lib/games/catalog";
+import { genreLabel, localize } from "@/lib/games/i18n";
+import { isWeb3 } from "@/lib/games/labels";
+import type { GameManifest } from "@/lib/games/types";
+import { LOCALES, isLocale, localePath, type Locale } from "@/lib/i18n/config";
+import { MAX_PAGE, MODEL_KINDS, POLYFORK_LICENSE, parseSearch, type ModelResults, type ModelSearch } from "@/lib/models/polyfork";
+import type { ModelsFailure } from "@/lib/models/search";
+import { SITE_URL } from "@/lib/site";
+import type { Row } from "@/lib/stellar/arcade";
+import { VERDICTS, isTransactionHash, type CheckedTransaction } from "@/lib/stellar/verify-tx";
+import { LIMITS, MB } from "@/lib/studio/limits";
+import { checkGame, reportText, type GivenFile } from "./check";
+import { directoryText, findResources, resourcesText } from "./directory";
+import type { DocName } from "./files";
+import { ToolError, type McpServer, type Tool } from "./protocol";
+import { MAX_IDEA, MCP_NAME, buildPrompt, verifiedPrompt } from "./prompt";
+
+/**
+ * Lo que ofrece el servidor MCP del hub: lo que necesita un agente para hacer un
+ * juego con una persona. Todo es de sólo lectura y público: no hay cuenta, ni
+ * clave, ni nada que se guarde de quien pregunta.
+ *
+ * Lo que sale a buscar datos entra por `AgentData` (ver server.ts), así las
+ * pruebas no necesitan red.
+ */
+export type AgentData = {
+  doc(name: DocName): Promise<string>;
+  starter(): Promise<{ path: string; url: string; text: string }[]>;
+  models(search: ModelSearch): Promise<ModelResults | ModelsFailure>;
+  /** El catálogo, sin los juegos dados de baja. */
+  games(): Promise<GameManifest[]>;
+  /** Los juegos con puntajes que comprueba un contrato. */
+  verifiedGames: readonly string[];
+  /** La tabla de un juego en un día; sin día, la de hoy. */
+  leaderboard(gameId: string, day: number | null): Promise<{ day: number; rows: Row[] }>;
+  /** Una frase con el motivo si ese hash no manda una partida. */
+  verify(hash: string): Promise<CheckedTransaction | string>;
+};
+
+type Args = Record<string, unknown>;
+
+function text(args: Args, name: string, { max, required = false }: { max: number; required?: boolean }): string {
+  const value = args[name];
+  if (value === undefined || value === null || value === "") {
+    if (required) throw new ToolError(`Missing "${name}".`);
+    return "";
+  }
+  if (typeof value !== "string") throw new ToolError(`"${name}" must be text.`);
+  if (value.length > max) throw new ToolError(`"${name}" is too long: ${max} characters at most.`);
+  return value.trim();
+}
+
+function oneOf<T extends string>(args: Args, name: string, options: readonly T[]): T | undefined {
+  const value = text(args, name, { max: 60 });
+  if (!value) return undefined;
+  if (!(options as readonly string[]).includes(value)) throw new ToolError(`"${name}" must be one of: ${options.join(", ")}.`);
+  return value as T;
+}
+
+const langOf = (args: Args): Locale => {
+  const value = args.lang;
+  return isLocale(value) ? value : "en";
+};
+
+const LANG = { type: "string", enum: [...LOCALES], description: "Language of the answer. Defaults to en." };
+const object = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, ...(required.length > 0 ? { required } : {}), additionalProperties: false });
+const NOTHING = object({});
+/** Cuántos juegos se listan de una vez. */
+const MOST_GAMES = 60;
+
+const FENCE: Record<string, string> = { html: "html", css: "css", js: "js", svg: "xml" };
+
+/** Hasta cuánto texto se revisa por pedido. La ruta corta antes si el cuerpo es más grande. */
+export const MAX_CHECK_BYTES = 2 * MB;
+
+function readFiles(args: Args): GivenFile[] {
+  if (!Array.isArray(args.files) || args.files.length === 0) throw new ToolError('Send "files": a list of { path, content } or { path, size }.');
+  if (args.files.length > LIMITS.files * 2) throw new ToolError(`Too many files: the hub takes ${LIMITS.files} at most.`);
+  return args.files.map((file: unknown, i) => {
+    const { path, content, size } = (file ?? {}) as Record<string, unknown>;
+    if (typeof path !== "string" || path === "") throw new ToolError(`File ${i + 1} has no "path".`);
+    if (content !== undefined && typeof content !== "string") throw new ToolError(`${path}: "content" must be the text of the file.`);
+    if (size !== undefined && (typeof size !== "number" || !Number.isFinite(size) || size < 0)) throw new ToolError(`${path}: "size" must be a number of bytes.`);
+    return { path: path.replace(/^\.\//, ""), content, size };
+  });
+}
+
+function modelsText({ models, total, page, hasMore, query }: ModelResults): string {
+  if (models.length === 0) return `No free models for "${query}". Try one simple noun in English, such as "tree" or "house".`;
+  const rows = models.map((m) => {
+    const facts = [m.kind, m.triangles && `${m.triangles} triangles`, m.size && `${m.size.x} x ${m.size.y} x ${m.size.z} m`, m.rigged && "with a skeleton"].filter(Boolean).join(", ");
+    return `- ${m.title} (${facts})\n  GLB: ${m.glb}\n  Page: ${m.page}`;
+  });
+  return [
+    `${total} free models on Polyfork for "${query || "everything"}", page ${page}.${hasMore ? ` Ask for page ${page + 1} to see more.` : ""}`,
+    rows.join("\n"),
+    `Download the GLB and keep it in the game's folder: a game can't load it from another site. Check the license and its credit line on each model's page and at ${POLYFORK_LICENSE}.`,
+  ].join("\n\n");
+}
+
+function gamesText(found: GameManifest[], total: number, lang: Locale): string {
+  if (found.length === 0) return `No games match. The hub has ${total}.`;
+  const rows = found.slice(0, MOST_GAMES).map((game) => {
+    const { title, tagline, genres, author, license } = localize(game, lang);
+    return `- ${title} [${game.id}], by ${author.name}. ${tagline} ${genres.map((genre) => genreLabel(genre, lang)).join(", ")}.${isWeb3(game) ? " Uses a blockchain." : ""}${license ? ` License: ${license}.` : ""}\n  ${SITE_URL}${localePath(lang, `/games/${game.id}`)}`;
+  });
+  const more = found.length > MOST_GAMES ? ` These are the first ${MOST_GAMES}: search to see the others.` : "";
+  return [`${found.length} of the ${total} games in the hub.${more}`, rows.join("\n")].join("\n\n");
+}
+
+const dateOf = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
+
+export function hubTools(data: AgentData): Tool[] {
+  const verified = data.verifiedGames;
+  return [
+    {
+      name: "get_game_guide",
+      title: "Guide: make a game for the hub",
+      description: "Read this first. How to make a web game for Stellar Game Hub: the order of work, what a game can and can't do inside the hub, size limits, what a good game does, licenses and how it gets published.",
+      inputSchema: NOTHING,
+      run: () => data.doc("guide"),
+    },
+    {
+      name: "search_resources",
+      title: "Search the resource directory",
+      description:
+        "Tools, catalogs and guides for making games, almost all free: interface references, 3D characters, icons, palettes, fonts, sounds, music, shaders, level editors, Blender tools. Each one says what it is for, its license and, when it has one, the address of its own MCP server. Without a query it returns the whole directory.",
+      inputSchema: object({
+        query: { type: "string", maxLength: 80, description: 'Words to look for, in English or Spanish: "sound", "skeleton", "icons".' },
+        category: { type: "string", enum: [...RESOURCE_CATEGORIES], description: "agent: the ones you can connect to over MCP." },
+        lang: LANG,
+      }),
+      async run(args) {
+        const query = text(args, "query", { max: 80 });
+        const category = oneOf<ResourceCategory>(args, "category", RESOURCE_CATEGORIES);
+        const found = findResources({ query, category });
+        if (found.length === 0) return `Nothing for "${query}"${category ? ` in ${category}` : ""}. Try one word, or a category: ${RESOURCE_CATEGORIES.join(", ")}.`;
+        return resourcesText(found, langOf(args));
+      },
+    },
+    {
+      name: "search_3d_models",
+      title: "Search free 3D models",
+      description: "Free low poly 3D models from Polyfork as GLB files, with triangles, size and links. Search with one simple noun.",
+      inputSchema: object(
+        {
+          query: { type: "string", maxLength: 60, description: 'What to look for: "tree", "castle".' },
+          kind: { type: "string", enum: [...MODEL_KINDS] },
+          page: { type: "integer", minimum: 1, maximum: MAX_PAGE },
+        },
+        ["query"],
+      ),
+      openWorld: true,
+      async run(args) {
+        const query = text(args, "query", { max: 60, required: true });
+        const params = new URLSearchParams({ q: query, lang: "en" });
+        const kind = oneOf(args, "kind", MODEL_KINDS);
+        if (kind) params.set("kind", kind);
+        if (args.page !== undefined) params.set("page", String(args.page));
+        const found = await data.models(parseSearch(params));
+        if (!("error" in found)) return modelsText(found);
+        throw new ToolError(found.error === "busy" ? `Polyfork asks to wait. Try again in ${found.retryAfter} seconds.` : "Polyfork did not answer. Try again in a minute.");
+      },
+    },
+    {
+      name: "get_starter_game",
+      title: "Get the example game",
+      description: "The complete source of Apagón, a small finished game of the hub: five files, no build step. Use its structure (rules apart, texts in two languages, sound, input, saving, calls to the hub) and give your game its own rules, name and art.",
+      inputSchema: NOTHING,
+      async run() {
+        const files = await data.starter();
+        return [
+          "Apagón, by Stellar Game Hub. MIT license. The code is yours to use; the name and the drawings are of this game, so make your own.",
+          ...files.map((f) => `## ${f.path}\n${f.url}\n\n\`\`\`${FENCE[f.path.split(".").pop() ?? ""] ?? ""}\n${f.text.trimEnd()}\n\`\`\``),
+        ].join("\n\n");
+      },
+    },
+    {
+      name: "get_sdk",
+      title: "Get the hub's SDK reference",
+      description: "How a game of the hub's catalog reads the player's name and sends scores, achievements and verified runs.",
+      inputSchema: NOTHING,
+      run: () => data.doc("sdk"),
+    },
+    {
+      name: "get_stellar_guide",
+      title: "Guide: scores checked by a Stellar contract",
+      description: "How to make the scores of a game verifiable: the contract plays the run again and works out the score. Says which games fit, the interface to implement and what to be careful with.",
+      inputSchema: NOTHING,
+      run: () => data.doc("stellar"),
+    },
+    {
+      name: "check_game",
+      title: "Check a game's files",
+      description:
+        "Checks the files of a game before publishing: size, paths and types that the hub accepts, links to missing files, things loaded from other sites, and what the hub's sandbox blocks. Send the text of the HTML, CSS and JavaScript files; for images, sound and models, the path and the size are enough. It reads the files, it doesn't run or keep them. You can also use it with files of any static web game.",
+      inputSchema: object(
+        {
+          files: {
+            type: "array",
+            minItems: 1,
+            items: object(
+              {
+                path: { type: "string", description: 'From the root of the game: "index.html", "art/ship.png".' },
+                content: { type: "string", description: "The text of the file." },
+                size: { type: "integer", minimum: 0, description: "Bytes, for a file whose text you don't send." },
+              },
+              ["path"],
+            ),
+          },
+        },
+        ["files"],
+      ),
+      async run(args) {
+        const files = readFiles(args);
+        return reportText(checkGame(files), files.length);
+      },
+    },
+    {
+      name: "list_games",
+      title: "List the hub's games",
+      description: "The games in the hub, with their author, license and page. Useful to see what already exists before you choose an idea.",
+      inputSchema: object({ query: { type: "string", maxLength: 80, description: "A title, a genre or an author." }, lang: LANG }),
+      async run(args) {
+        const query = text(args, "query", { max: 80 });
+        const all = await data.games();
+        const lang = langOf(args);
+        return gamesText(query ? searchGames(query, all, lang) : all, all.length, lang);
+      },
+    },
+    ...(verified.length > 0
+      ? [
+          {
+            name: "get_leaderboard",
+            title: "Read a verified scores table",
+            description: "The best runs of a day in a game whose scores are checked by a Stellar contract, read from the contract on testnet.",
+            inputSchema: object({
+              game: { type: "string", enum: [...verified], description: `Defaults to ${verified[0]}.` },
+              day: { type: "integer", minimum: 0, description: "Days since 1970-01-01, UTC. Defaults to today." },
+            }),
+            openWorld: true,
+            async run(args: Args) {
+              const game = oneOf(args, "game", verified) ?? verified[0];
+              const asked = args.day;
+              if (asked !== undefined && !(Number.isInteger(asked) && (asked as number) >= 0 && (asked as number) < 2 ** 32)) throw new ToolError('"day" must be a whole number of days since 1970-01-01.');
+              const { day, rows } = await data.leaderboard(game, asked === undefined ? null : (asked as number));
+              const title = `${game}, day ${day} (${dateOf(day)}, UTC)`;
+              if (rows.length === 0) return `${title}: no verified runs in the contract. It keeps each day for 30 days.`;
+              return [title, ...rows.map((r, i) => `${i + 1}. ${r.score} points in ${r.count} moves, ${r.player}`)].join("\n");
+            },
+          },
+          {
+            name: "verify_run",
+            title: "Verify a run",
+            description: "Checks the transaction of a verified run without trusting the hub's page: takes the moves from Stellar's testnet, plays them again and compares the score with the one in the contract.",
+            inputSchema: object({ hash: { type: "string", pattern: "^[0-9a-fA-F]{64}$", description: "The hash of the transaction." } }, ["hash"]),
+            openWorld: true,
+            async run(args: Args) {
+              const hash = text(args, "hash", { max: 100, required: true }).toLowerCase();
+              if (!isTransactionHash(hash)) throw new ToolError("A transaction hash has 64 hexadecimal characters.");
+              const found = await data.verify(hash);
+              if (typeof found === "string") throw new ToolError(`Nothing to verify: ${found}.`);
+              const { game, createdAt, sent, score, stored, verdict } = summary(found);
+              return [verdict, "", `Game: ${game}`, `Sent: ${createdAt}`, `Player: ${sent.player}`, `Day: ${sent.day} (${dateOf(sent.day)})`, `Moves: ${sent.count}`, `Score, played again now: ${score}`, `Score in the contract: ${stored}`].join("\n");
+            },
+          },
+        ]
+      : []),
+  ];
+}
+
+function summary({ game, createdAt, sent, check }: CheckedTransaction) {
+  return { game, createdAt, sent, score: check.local?.score ?? "none", stored: check.stored ?? "none", verdict: VERDICTS[check.outcome] };
+}
+
+const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
+
+Call get_game_guide first. Then search_resources and search_3d_models for assets, get_starter_game for the structure, and check_game before you say it is done.
+
+Everything here is public and read-only: no account, no key. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
+
+export function hubServer(data: AgentData, version: string): McpServer {
+  const doc = (name: DocName, title: string, description: string) => ({ uri: `hub://${name}`, name, title, description, mimeType: "text/markdown", read: () => data.doc(name) });
+  return {
+    info: { name: MCP_NAME, title: "Stellar Game Hub", version, websiteUrl: SITE_URL },
+    instructions: INSTRUCTIONS,
+    tools: hubTools(data),
+    prompts: [
+      {
+        name: "create_game",
+        title: "Create a game",
+        description: "Make a web game for Stellar Game Hub, from an idea to a folder ready to publish.",
+        arguments: [
+          { name: "idea", description: `What the game is about. Without it, the agent suggests three. ${MAX_IDEA} characters at most.` },
+          { name: "lang", description: "es or en." },
+        ],
+        build: ({ idea = "", lang }) => buildPrompt({ idea, lang: isLocale(lang) ? lang : "en" }),
+      },
+      {
+        name: "add_verified_scores",
+        title: "Add verified scores",
+        description: "Have a Stellar contract check the scores of a game you already have.",
+        arguments: [
+          { name: "rules", description: "The rules of the game, in a few lines. Without them, the agent reads them from the code." },
+          { name: "lang", description: "es or en." },
+        ],
+        build: ({ rules = "", lang }) => verifiedPrompt({ rules, lang: isLocale(lang) ? lang : "en" }),
+      },
+    ],
+    resources: [
+      doc("guide", "Make a game for the hub", "Order of work, limits, what works inside the hub and how a game gets published."),
+      doc("sdk", "The hub's SDK", "Player's name, scores, achievements and verified runs."),
+      doc("stellar", "Scores checked by a Stellar contract", "Which games fit and what to implement."),
+      { uri: "hub://directory", name: "directory", title: "Resource directory", description: "Every tool, catalog and guide, with its license.", mimeType: "text/markdown", read: async () => directoryText() },
+    ],
+  };
+}

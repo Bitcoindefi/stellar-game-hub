@@ -4,7 +4,8 @@
 the game again and works out the score itself.**
 
 Live: **https://stellargame.vercel.app** · [Español](README.es.md) ·
-[Verified runs spec](docs/verified-runs.md) · [Bring your own game](contracts/README.md)
+[Verified runs spec](docs/verified-runs.md) · [Bring your own game](contracts/README.md) ·
+[Make one with an agent](#make-a-game-with-an-agent)
 
 ![A Daily Challenge game with the contract's stamp: verified, 1,744 points](docs/images/daily-challenge.jpg)
 
@@ -190,6 +191,35 @@ To report scores to the hub, a game includes one script and calls
 ```html
 <script src="https://stellargame.vercel.app/sdk/hub-sdk.js"></script>
 ```
+
+## Make a game with an agent
+
+The hub is also an MCP server, so a coding agent can help someone make a web game for
+it. It is public and read-only: no account, no key, nothing to install.
+
+```sh
+claude mcp add --transport http stellar-game-hub https://stellargame.vercel.app/mcp
+```
+
+[stellargame.vercel.app/en/crear](https://stellargame.vercel.app/en/crear) has the prompt
+to copy, and how to connect Claude, Codex, Gemini CLI and VS Code. An agent that can't
+connect can start from [llms.txt](https://stellargame.vercel.app/llms.txt).
+
+| Tool | What it gives |
+|---|---|
+| `get_game_guide` | Order of work, size limits, what the sandbox allows, licenses |
+| `search_resources` | 48 tools and catalogs, each with its use and its license |
+| `search_3d_models` | Free low poly models from Polyfork |
+| `get_starter_game` | The source of Apagón, a small finished game |
+| `check_game` | What would break in the hub: size, paths, missing files, outside links |
+| `get_sdk`, `get_stellar_guide` | Player's name and scores, and how to have a contract check them |
+| `list_games` | What is already in the hub |
+| `get_leaderboard`, `verify_run` | The scores table, read from the contract, and a run played again |
+
+It also has two prompts: `create_game` and `add_verified_scores`. The code is in
+[`src/lib/agents`](src/lib/agents): the protocol is written by hand, with no SDK, and
+speaks the current version of MCP and the three before it. To try it on your computer,
+run the hub and use `http://localhost:3000/mcp`.
 
 ## What else is in the hub
 

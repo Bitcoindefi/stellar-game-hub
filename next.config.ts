@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   // con las páginas nuevas y la hoja de estilos vieja. En producción se compila
   // de cero: tarda un poco más y nunca mezcla dos versiones.
   experimental: { turbopackFileSystemCacheForBuild: false },
+  // El servidor MCP lee estos archivos del disco para entregarlos como texto
+  // (ver src/lib/agents/files.ts).
+  outputFileTracingIncludes: { "/mcp": ["./public/agents/**/*", "./public/games/apagon/**/*"] },
   async redirects() {
     return [
       // En el origen de juegos (un alias de este deploy) sólo hay builds y

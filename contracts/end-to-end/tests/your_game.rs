@@ -7,7 +7,7 @@ use common::{pack, play_corner, Hub, TODAY};
 use soroban_sdk::testutils::{Deployer as _, Ledger as _};
 
 /// The example draws each board by pressing the cells that the first 25 bits of
-/// the seed say, so pressing them again is a solution.
+/// the seed say, so pressing them again is a solution. It may not be the shortest.
 fn solution(seed: [u8; 32]) -> Vec<u8> {
     let pressed = u32::from_be_bytes(seed[..4].try_into().unwrap());
     (0..25).filter(|cell| pressed >> cell & 1 == 1).collect()
@@ -25,7 +25,8 @@ fn a_new_game_gets_its_own_table() {
         let verified = hub
             .arcade
             .submit(player, game, &TODAY, &hub.bytes(&presses), &count);
-        assert_eq!(verified.score, u64::from(101 - count));
+        // 100 points for the shortest solution, and one less for each extra press.
+        assert!(verified.score <= 100 && verified.score > u64::from(100 - count));
         assert!(verified.best_today);
     }
     let table = hub.arcade.top(game, &TODAY);

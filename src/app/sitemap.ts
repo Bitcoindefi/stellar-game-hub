@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(dailyGame ? [{ path: "/desafio", priority: 0.8, changeFrequency: "weekly" as const }] : []),
     { path: "/web3", priority: 0.6, changeFrequency: "weekly" },
     { path: "/web3/otras-cadenas", priority: 0.5, changeFrequency: "weekly" },
+    { path: "/crear", priority: 0.7, changeFrequency: "weekly" },
     { path: "/modelos", priority: 0.5, changeFrequency: "weekly" },
     { path: "/recursos", priority: 0.4, changeFrequency: "monthly" },
     { path: "/creditos", priority: 0.3, changeFrequency: "monthly" },

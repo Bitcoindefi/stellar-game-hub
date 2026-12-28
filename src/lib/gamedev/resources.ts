@@ -4,21 +4,25 @@
  * Dos listas de recomendaciones públicas, cada una creditada a su autor:
  *   - 20 sitios gratis de @theozguratillay (arte, UI, audio, aprendizaje, mercado).
  *   - 13 repos open source de @0xKense1 para el pipeline 3D (Blender a glTF/Three.js).
- * Y una revisión del hub (`source: "hub"`):
+ * Los que suma el hub (`source: "hub"`):
  *   - 5 repos para hacer un juego 3D o un FPS en Godot que después corra en la web.
  *     Los que se descartaron, y por qué, están en la guía.
+ *   - 10 más: catálogos y herramientas que un agente puede usar por MCP, y repos
+ *     para Blender.
  *
  * Es un módulo de datos tipado y neutro al idioma: nombres propios y URLs. Las
  * etiquetas de cada categoría y los textos de la página viven en los
- * diccionarios (`src/lib/i18n`). La guía larga, con el "cómo usar cada uno" para
- * juegos del hub, está en `docs/recursos-para-crear-juegos.md`.
+ * diccionarios (`src/lib/i18n`), y para qué sirve cada recurso, en `uses.ts`. La
+ * guía larga está en `docs/recursos-para-crear-juegos.md`.
+ *
+ * Es la misma lista que reparte el servidor MCP del hub (src/lib/agents).
  *
  * Un test (tests/gamedev-resources.test.ts) exige que cada entrada sea un link
  * https válido, sin ids ni URLs repetidas, con una categoría y una fuente
  * conocidas.
  */
 
-/** Las dos recomendaciones públicas que arman esta lista, con su autor. */
+/** Las dos recomendaciones públicas, con su autor. */
 export const RESOURCE_SOURCES = {
   theozguratillay: {
     handle: "@theozguratillay",
@@ -35,6 +39,7 @@ export type ResourceSource = keyof typeof RESOURCE_SOURCES | "hub";
 
 /** Las categorías, en el orden en que se muestran. */
 export const RESOURCE_CATEGORIES = [
+  "agent",
   "art",
   "ui",
   "feel",
@@ -49,7 +54,20 @@ export const RESOURCE_CATEGORIES = [
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
 
 /** Nota corta de licencia o tipo. El texto lo pone el diccionario, por idioma. */
-export type ResourceBadge = "open-source" | "cc-by" | "open-license" | "free-book" | "per-file-license";
+export type ResourceBadge =
+  | "open-source"
+  | "cc-by"
+  | "open-license"
+  | "free-book"
+  | "per-file-license"
+  /** Gratis adentro de un juego; los archivos no se vuelven a publicar. */
+  | "in-game-only"
+  /** De uso libre, salvo revender los archivos. */
+  | "free-use"
+  /** Pide una cuenta propia y gasta créditos. */
+  | "paid-account"
+  /** Sin una licencia estándar a la vista: hay que leerla o preguntar. */
+  | "check-license";
 
 export type GamedevResource = {
   /** Slug estable: key de React y de los tests. */
@@ -62,13 +80,24 @@ export type GamedevResource = {
   source: ResourceSource;
   /** Nota corta de licencia o tipo, cuando ayuda a dar crédito o a decidir. */
   badge?: ResourceBadge;
+  /** Su servidor MCP, para conectarlo a un agente. */
+  mcp?: string;
+  /** La página con su licencia, si no está a la vista en `url`. */
+  licenseUrl?: string;
 };
 
 /**
- * Los 38 recursos. El orden dentro de cada categoría sigue el de su fuente.
+ * Los recursos. El orden dentro de cada categoría sigue el de su fuente.
  * No agregar nada sin su URL exacta: el test valida cada link.
  */
 export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
+  // --- Lo que un agente puede usar solo, por MCP ---
+  { id: "opengame-gui", name: "OpenGame: Game UI Database", url: "https://opengame.io/gui", category: "agent", source: "hub", badge: "free-use", mcp: "https://gui.opengame.io/mcp", licenseUrl: "https://github.com/opengamehq/game-ui-database/blob/main/LICENSE.md" },
+  { id: "opengame-characters", name: "OpenGame: Game Character Database", url: "https://opengame.io/gcd", category: "agent", source: "hub", badge: "in-game-only", mcp: "https://characters.opengame.io/mcp", licenseUrl: "https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md" },
+  { id: "polyfork", name: "Polyfork", url: "https://polyfork.dev", category: "agent", source: "hub", badge: "open-license", mcp: "https://polyfork.dev/mcp", licenseUrl: "https://polyfork.dev/licensing" },
+  { id: "tripo", name: "Tripo", url: "https://www.tripo3d.ai", category: "agent", source: "hub", badge: "paid-account", mcp: "https://msapi.tripo3d.ai/mcp" },
+  { id: "elevenlabs", name: "ElevenLabs", url: "https://elevenlabs.io/sound-effects", category: "agent", source: "hub", badge: "paid-account", mcp: "https://api.elevenlabs.io/v1/mcp" },
+
   // --- Arte, íconos y tipografías ---
   { id: "game-icons", name: "Game-icons.net", url: "https://game-icons.net", category: "art", source: "theozguratillay", badge: "cc-by" },
   { id: "lospec", name: "Lospec", url: "https://lospec.com", category: "art", source: "theozguratillay" },
@@ -117,6 +146,12 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "cycles", name: "Cycles", url: "https://github.com/blender/cycles", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
   { id: "ffmpeg", name: "FFmpeg", url: "https://github.com/FFmpeg/FFmpeg", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
   { id: "gltf-blender-io", name: "glTF Blender IO", url: "https://github.com/KhronosGroup/glTF-Blender-IO", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+  // Los que suma el hub.
+  { id: "procedural-animation-skill", name: "Procedural Animation Skill", url: "https://github.com/remi-kailli/blender-procedural-animation-skill", category: "pipeline3d", source: "hub", badge: "check-license" },
+  { id: "gamerig", name: "GameRig", url: "https://github.com/Arminando/GameRig", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "expy-kit", name: "Expy Kit", url: "https://github.com/pKrime/Expy-Kit", category: "pipeline3d", source: "hub", badge: "check-license" },
+  { id: "pymeshfix", name: "PyMeshFix", url: "https://github.com/pyvista/pymeshfix", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "camera-shakify", name: "Camera Shakify", url: "https://github.com/EatTheFuture/camera_shakify", category: "pipeline3d", source: "hub", badge: "check-license" },
 
   // --- Godot: 3D y FPS para la web (repos open source, revisados por el hub) ---
   { id: "godot-mcp", name: "Godot MCP", url: "https://github.com/tugcantopaloglu/godot-mcp", category: "godot", source: "hub", badge: "open-source" },

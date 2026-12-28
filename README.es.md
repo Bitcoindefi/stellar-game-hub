@@ -20,6 +20,9 @@ cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 - **Juegos de la comunidad** (`/comunidad`, `/publicar`, `/estudio`): cualquiera
   con una cuenta del hub sube su juego web y lo firma en Stellar. Se publica
   cuando lo aprueba el dueño (ver "Juegos de la comunidad").
+- **Crear con un agente** (`/crear`, `/mcp`): el pedido para copiar y un servidor
+  MCP que le da a tu agente la guía, los recursos, un juego de ejemplo y un
+  revisor (ver "Crear un juego con un agente").
 - **Launcher**: cada juego corre en un iframe aislado, con HUD de puntaje,
   reinicio y pantalla completa.
 - **Cuenta**: entrás con una passkey (smart account, sin extensiones), con la
@@ -161,7 +164,7 @@ o, si es open source, alojado por el hub (ver "Juegos open source alojados").
 
 ¿Estás empezando un juego? La guía
 [`docs/recursos-para-crear-juegos.md`](docs/recursos-para-crear-juegos.md) junta
-38 recursos gratis (arte, UI, accesibilidad, easing, audio, shaders, un
+48 recursos, casi todos gratis (arte, UI, accesibilidad, easing, audio, shaders, un
 pipeline 3D de Blender a glTF/Three.js y herramientas para hacer un FPS en
 Godot), cada uno con el cómo usarlo para un juego del hub y un checklist por
 etapa. La versión navegable está en `/recursos`
@@ -462,7 +465,32 @@ tiene dos partes:
   `src/lib/web3-directory/directory.json`. Para sumar una fuente: un lector en
   `src/lib/web3-directory/parse.ts` (con su test) y su entrada en `SOURCES`.
 
-### Crear un juego propio (con referencias de interfaz)
+### Crear un juego con un agente
+
+El hub es también un servidor MCP público y de sólo lectura, en
+`https://stellargame.vercel.app/mcp`: sin cuenta, sin clave y sin instalar nada.
+La página [`/crear`](https://stellargame.vercel.app/es/crear) arma el pedido para
+copiar y dice cómo conectarlo en cada agente. El que no se conecta por MCP puede
+empezar por [`llms.txt`](public/llms.txt).
+
+```sh
+claude mcp add --transport http stellar-game-hub https://stellargame.vercel.app/mcp
+```
+
+| Dónde | Qué hay |
+|---|---|
+| [`src/app/mcp/route.ts`](src/app/mcp/route.ts) | La dirección: origen, tamaño del pedido y CORS |
+| [`src/lib/agents/protocol.ts`](src/lib/agents/protocol.ts) | El protocolo, sin SDK: la versión actual y las tres anteriores |
+| [`src/lib/agents/tools.ts`](src/lib/agents/tools.ts) | Las herramientas, los prompts y los documentos |
+| [`src/lib/agents/check.ts`](src/lib/agents/check.ts) | El revisor: los mismos topes que la subida y lo que corta el sandbox |
+| [`src/lib/agents/prompt.ts`](src/lib/agents/prompt.ts) | El pedido para copiar |
+| [`public/agents/`](public/agents) | Las guías que lee un agente, en inglés |
+| [`src/lib/gamedev/`](src/lib/gamedev) | El directorio de recursos, el mismo de `/recursos` |
+
+Una herramienta nueva va en `tools.ts` y no escribe nada: el servidor no sabe quién
+pregunta. Para probarlo acá, levantá el hub y conectá `http://localhost:3000/mcp`.
+
+### Crear un juego propio en este repo (con referencias de interfaz)
 
 Para hacer un juego nuevo con un agente, el repo trae dos cosas:
 

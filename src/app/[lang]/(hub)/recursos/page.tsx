@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Link } from "@/components/i18n/Link";
 import {
   RESOURCE_COUNT,
   RESOURCE_SOURCES,
   groupedResources,
   resourceHost,
 } from "@/lib/gamedev/resources";
+import { RESOURCE_USES } from "@/lib/gamedev/uses";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/config";
 import { localeAlternates } from "@/lib/i18n/metadata";
@@ -25,10 +27,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/recursos">
 }
 
 /**
- * Recursos de desarrollo de juegos para quien hace juegos para el hub: 38 sitios
- * y repos gratis, agrupados por etapa, cada uno con un link a la fuente. El
- * "cómo usar cada uno" vive en la guía del repo; acá va la lista navegable.
- * Los datos salen de `src/lib/gamedev/resources.ts`.
+ * Recursos de desarrollo de juegos para quien hace juegos para el hub, agrupados
+ * por etapa, cada uno con para qué sirve y un link a la fuente. Los datos salen
+ * de `src/lib/gamedev`, los mismos que reparte el servidor MCP.
  */
 export default async function ResourcesPage({ params }: PageProps<"/[lang]/recursos">) {
   const { lang } = await params;
@@ -45,6 +46,9 @@ export default async function ResourcesPage({ params }: PageProps<"/[lang]/recur
         <a href={GUIDE_URL} target="_blank" rel="noopener" className="link">
           {t.guideCta}
         </a>
+        <Link href="/crear" className="link">
+          {t.agentCta}
+        </Link>
       </div>
 
       <div className="mt-10 flex flex-col gap-12">
@@ -65,13 +69,15 @@ export default async function ResourcesPage({ params }: PageProps<"/[lang]/recur
                       className="group flex h-full items-start justify-between gap-3 rounded-(--radius-panel) bg-surface p-4 transition-colors duration-[var(--tap-fast)] ease-(--ease-out) hover:bg-surface-2"
                     >
                       <span className="min-w-0">
-                        <span className="heading block truncate text-base text-text">{r.name}</span>
-                        <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">{resourceHost(r.url)}</span>
+                        <span className="heading block text-base text-text">{r.name}</span>
+                        <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">
+                          {resourceHost(r.url)}
+                          {r.badge && <span className="font-semibold">{` · ${t.badges[r.badge]}`}</span>}
+                        </span>
+                        <span className="mt-2 block text-sm text-text">{RESOURCE_USES[r.id][lang]}</span>
+                        {r.mcp && <span className="mt-2 block text-[0.8125rem] font-semibold text-muted">{t.mcpLabel}</span>}
                       </span>
-                      <span className="flex shrink-0 items-center gap-2">
-                        {r.badge && <span className="text-[0.8125rem] font-semibold text-muted">{t.badges[r.badge]}</span>}
-                        <ExternalIcon />
-                      </span>
+                      <ExternalIcon />
                     </a>
                   </li>
                 ))}

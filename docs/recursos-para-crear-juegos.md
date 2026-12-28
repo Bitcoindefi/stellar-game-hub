@@ -1,6 +1,6 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 38 recursos gratis para hacer juegos web para **Stellar Game Hub**:
+Una guía de 48 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
 del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
 (web/2D/3D/terminal, HUD/UI, accesibilidad, audio procedural, pipeline de
@@ -8,21 +8,22 @@ Blender a glTF/Three.js, un FPS en Godot, trailers con FFmpeg, mercado y
 métricas).
 
 La versión navegable, con los links a mano, está en la página **Recursos** del
-hub (`/recursos`, en la barra "Para creadores"). Los datos tipados viven en
-[`src/lib/gamedev/resources.ts`](../src/lib/gamedev/resources.ts).
+hub (`/recursos`, en Crear). Los datos viven en [`src/lib/gamedev`](../src/lib/gamedev), y
+son los mismos que el hub le da a un agente por MCP (`search_resources`, ver
+["Crear un juego con un agente"](../README.es.md#crear-un-juego-con-un-agente)).
 
 **De dónde sale esta lista.** Dos recomendaciones públicas, cada una creditada a
-su autor. El hub las juntó, las ordenó por etapa y les sumó el cómo usarlas
+su autor, y lo que fue sumando el hub. Acá se juntaron, se ordenaron por etapa y se
+les agregó cómo usarlas
 para un juego de la tienda:
 
-- **Fuente 1 — 20 sitios gratis**, recopilados por [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950).
-- **Fuente 2 — 13 repos open source** para el pipeline 3D, recopilados por
+- **Fuente 1: 20 sitios gratis**, recopilados por [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950).
+- **Fuente 2: 13 repos open source** para el pipeline 3D, recopilados por
   [@0xKense1](https://x.com/0xKense1/status/2134300535754805653).
-
-A esas dos se suma una revisión propia:
-
-- **Fuente 3 — 5 repos para hacer un 3D o un FPS en Godot** que después corra en
-  la web, elegidos de una lista de 9 que no traía autor.
+- **Fuente 3: 5 repos para hacer un 3D o un FPS en Godot** que después corra en
+  la web, elegidos y revisados por el hub de una lista de 9 que no traía autor.
+- **Lo que sumó el hub: 10** más, entre catálogos para conectar a un agente y
+  herramientas de Blender.
 
 No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
 Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
@@ -30,25 +31,25 @@ juego, sobre todo si lo vas a publicar o vender.
 
 ---
 
-## Fuente 1 — 20 sitios gratis (@theozguratillay)
+## Fuente 1: 20 sitios gratis (@theozguratillay)
 
 ### Arte, íconos y tipografías
 
-1. **Game-icons.net** — <https://game-icons.net>
+1. **Game-icons.net**: <https://game-icons.net>
    Más de 4.000 íconos de juegos vectoriales con licencia CC BY 3.0.
    *En el hub:* úsalos para el HUD, los botones de acción, los logros y la
    portada de la ficha. Son SVG, así que se tiñen con `currentColor` y pesan
    nada. **Dales crédito** (CC BY): una línea en los créditos del juego y en
    [`/creditos`](https://stellargame.vercel.app/es/creditos).
 
-2. **Lospec** — <https://lospec.com>
+2. **Lospec**: <https://lospec.com>
    Paletas y herramientas de pixel art. El Palette List tiene cientos de paletas
    listas para copiar en hex.
-   *En el hub:* fijá una paleta chica (8–16 colores) al empezar un juego 2D para
+   *En el hub:* fijá una paleta chica (de 8 a 16 colores) al empezar un juego 2D para
    que todo el arte y el HUD combinen. Recordá que el launcher es de fondo negro
    y superficies sólidas: elegí una paleta que se lea sobre oscuro.
 
-3. **Google Fonts** — <https://fonts.google.com>
+3. **Google Fonts**: <https://fonts.google.com>
    Tipografías de licencia abierta, usables en juegos gratis o pagos.
    *En el hub:* para el juego adentro del iframe podés cargar la fuente que
    quieras. Ojo: **el hub en sí no carga fuentes** (usa la del sistema), así que
@@ -57,14 +58,14 @@ juego, sobre todo si lo vas a publicar o vender.
 
 ### UI, HUD y accesibilidad
 
-4. **Game UI Database** — <https://gameuidatabase.com>
+4. **Game UI Database**: <https://gameuidatabase.com>
    Miles de pantallas reales de UI/HUD/menús/inventarios, filtrables por tipo.
    *En el hub:* antes de dibujar tu HUD, mirá cómo resuelven el puntaje, las
    vidas o el inventario juegos del mismo género. El hub ya te pone el marco
    (puntaje, reinicio, pantalla completa); tu HUD va adentro y no debería pelear
    con el del launcher.
 
-5. **Game Accessibility Guidelines** — <https://gameaccessibilityguidelines.com>
+5. **Game Accessibility Guidelines**: <https://gameaccessibilityguidelines.com>
    Guía punto por punto de accesibilidad, en tres niveles (básico, intermedio,
    avanzado).
    *En el hub:* apuntá por lo menos a todo el nivel **básico**: controles
@@ -75,7 +76,7 @@ juego, sobre todo si lo vas a publicar o vender.
 
 ### Game feel, animación y shaders
 
-6. **Easings.net** — <https://easings.net>
+6. **Easings.net**: <https://easings.net>
    Catálogo visual de curvas de easing con su fórmula y su `cubic-bezier`.
    *En el hub:* el "juice" de un juego está en cómo se mueven las cosas. Copiá
    una curva de acá para tus tweens. El hub ya define sus curvas como tokens en
@@ -83,26 +84,26 @@ juego, sobre todo si lo vas a publicar o vender.
    `--ease-in-out`): seguí ese mismo lenguaje. **Respetá `prefers-reduced-motion`**:
    si el usuario lo pide, cortá las animaciones.
 
-7. **Shadertoy** — <https://shadertoy.com>
+7. **Shadertoy**: <https://shadertoy.com>
    Miles de shaders GLSL con el código fuente a la vista.
    *En el hub:* para fondos, transiciones o efectos (agua, fuego, glow) en un
    juego WebGL/Three.js. Adaptá el fragment shader a tu motor. Cuidá el costo en
    GPU: muchos juegos del hub se juegan en celular.
 
-8. **The Book of Shaders** — <https://thebookofshaders.com>
+8. **The Book of Shaders**: <https://thebookofshaders.com>
    Libro gratis para aprender shaders desde cero (fragment shaders, ruido, SDF).
    *En el hub:* si Shadertoy te queda grande, empezá acá. Te da la base para
    escribir tus propios efectos en vez de copiar y pegar.
 
 ### Niveles, mundo y algoritmos
 
-9. **Tiled (mapeditor.org)** — <https://mapeditor.org>
+9. **Tiled (mapeditor.org)**: <https://mapeditor.org>
    Editor de niveles 2D open source; exporta a JSON/TMX.
    *En el hub:* diseñá tus mapas de tiles acá y cargalos en tu motor (Phaser,
    PixiJS, canvas propio). Mantené el tileset y el JSON dentro del build para que
    el juego cargue sin pedir nada afuera.
 
-10. **Red Blob Games** — <https://redblobgames.com>
+10. **Red Blob Games**: <https://redblobgames.com>
     Guías interactivas de pathfinding (A\*), hex grids y mapas procedurales.
     *En el hub:* la referencia para IA de movimiento, tableros hexagonales o
     generación de niveles. Las explicaciones son interactivas y van directo al
@@ -110,18 +111,18 @@ juego, sobre todo si lo vas a publicar o vender.
 
 ### Audio y música
 
-11. **sfxr (jsfxr)** — <https://sfxr.me>
+11. **sfxr (jsfxr)**: <https://sfxr.me>
     Generador de efectos de sonido retro en un clic (salto, moneda, explosión).
     *En el hub:* la forma más rápida de tener SFX propios y libres. Exportá WAV,
     convertilos a un formato liviano (ver FFmpeg) y guardalos en el build.
 
-12. **BeepBox** — <https://beepbox.co>
+12. **BeepBox**: <https://beepbox.co>
     Música chiptune en el navegador, sin instalar nada. Exporta WAV/MP3 y a
     archivo propio.
     *En el hub:* loops de fondo livianos. El audio tuyo es libre; cuidá no
     pasarte de peso para que el juego arranque rápido en el iframe.
 
-13. **Freesound** — <https://freesound.org>
+13. **Freesound**: <https://freesound.org>
     Biblioteca enorme de efectos de sonido.
     *En el hub:* **la licencia es archivo por archivo** (CC0, CC BY, etc.).
     Revisala en cada descarga y, si pide crédito, anotalo en los créditos del
@@ -129,17 +130,17 @@ juego, sobre todo si lo vas a publicar o vender.
 
 ### Aprender y arquitectura
 
-14. **Game Developer** — <https://gamedeveloper.com>
+14. **Game Developer**: <https://gamedeveloper.com>
     Postmortems de desarrolladores sobre qué salió bien y qué no.
     *En el hub:* leé postmortems de juegos del tamaño del tuyo antes de arrancar,
     para no repetir errores conocidos de alcance y tiempo.
 
-15. **GDC Vault (gratis)** — <https://gdcvault.com/free>
+15. **GDC Vault (gratis)**: <https://gdcvault.com/free>
     Archivo gratuito de charlas de la Game Developers Conference.
     *En el hub:* charlas de diseño, código y producción. Buscá las de juegos web
     o de jam para ideas que entren en un alcance chico.
 
-16. **Game Programming Patterns** — <https://gameprogrammingpatterns.com>
+16. **Game Programming Patterns**: <https://gameprogrammingpatterns.com>
     Libro gratis online sobre patrones de arquitectura para juegos (game loop,
     component, state, object pool).
     *En el hub:* la referencia para ordenar el código de tu juego. Un **game
@@ -148,31 +149,31 @@ juego, sobre todo si lo vas a publicar o vender.
 
 ### Practicar, mercado y marketing
 
-17. **itch.io Game Jams** — <https://itch.io/jams>
+17. **itch.io Game Jams**: <https://itch.io/jams>
     Game jams (muchas semanales) para practicar y, sobre todo, **terminar**
     juegos.
     *En el hub:* un juego de jam, acotado y completo, es un candidato ideal para
     la tienda. Si es web y open source, mirá cómo se aloja en
     ["Juegos open source alojados"](../README.es.md#juegos-open-source-alojados).
 
-18. **SteamDB** — <https://steamdb.info>
+18. **SteamDB**: <https://steamdb.info>
     Historial de jugadores y precios en Steam.
     *En el hub:* para dimensionar un género antes de invertir meses. Dato de
     mercado, no una promesa.
 
-19. **Gamalytic** — <https://gamalytic.com>
+19. **Gamalytic**: <https://gamalytic.com>
     Estimaciones de ventas en Steam.
     *En el hub:* complementa a SteamDB con estimaciones de ingresos. Tomalo como
     orden de magnitud.
 
-20. **How To Market A Game** — <https://howtomarketagame.com>
+20. **How To Market A Game**: <https://howtomarketagame.com>
     Referencia de marketing indie (lo que funciona y lo que no).
     *En el hub:* para pensar la página, el trailer y el lanzamiento. El trailer
     lo armás con FFmpeg (abajo); la captura de la ficha, con `pnpm capture:screens`.
 
 ---
 
-## Fuente 2 — 13 repos open source: pipeline 3D (@0xKense1)
+## Fuente 2: 13 repos open source: pipeline 3D (@0xKense1)
 
 Flujo de trabajo de **Blender a la web**: modelar → limpiar → riggear → animar
 → texturizar → simular → renderizar → **exportar a glTF/GLB** para Three.js.
@@ -180,69 +181,69 @@ Para un juego del hub, el destino casi siempre es un **GLB** liviano que carga
 Three.js dentro del iframe; o un **MP4/trailer** para la ficha. Hacé el trabajo
 pesado offline en Blender y mandá a la web sólo el resultado optimizado.
 
-1. **Blender MCP** — <https://github.com/ahujasid/mcp-for-blender>
+1. **Blender MCP**: <https://github.com/ahujasid/mcp-for-blender>
    Deja que Claude opere dentro de Blender para modelar, posar y renderizar.
    *En el hub:* automatizá tareas repetidas del pipeline (armar variantes, posar,
    preparar renders) con un agente, sin salir de Blender.
 
-2. **PyMeshLab** — <https://github.com/cnr-isti-vclab/PyMeshLab>
+2. **PyMeshLab**: <https://github.com/cnr-isti-vclab/PyMeshLab>
    Une cientos de piezas sueltas en una malla limpia, con Python.
    *En el hub:* ideal para limpiar modelos bajados o generados antes de exportar.
    Menos vértices y una topología sana = GLB más liviano y mejor FPS.
 
-3. **MeshLib** — <https://github.com/MeshInspector/MeshLib>
+3. **MeshLib**: <https://github.com/MeshInspector/MeshLib>
    Reparación rápida, booleanas y remeshing de modelos con agujeros o
    solapamientos.
    *En el hub:* arreglá mallas rotas (huecos, caras invertidas) que romperían el
    export a glTF o se verían mal en Three.js.
 
-4. **UniRig** — <https://github.com/VAST-AI-Research/UniRig>
+4. **UniRig**: <https://github.com/VAST-AI-Research/UniRig>
    Modelo de IA para rigging automático de esqueletos en personajes 3D.
    *En el hub:* ponele huesos a un personaje rápido para después animarlo y
    exportarlo con sus animaciones a GLB.
 
-5. **MakeHuman** — <https://github.com/makehumancommunity/makehuman>
+5. **MakeHuman**: <https://github.com/makehumancommunity/makehuman>
    Cuerpos humanos base, gratis, para personajes y equipamiento.
    *En el hub:* arrancá tus personajes de una base limpia y ya proporcionada, en
    vez de modelar desde cero.
 
-6. **Spring Bones** — <https://github.com/artellblender/springbones>
+6. **Spring Bones**: <https://github.com/artellblender/springbones>
    Huesos con inercia y rebote para capas, telas, pelo y accesorios.
    *En el hub:* dale movimiento secundario (pelo, capa) al personaje. Hornealo a
    la animación antes de exportar, porque Three.js no corre el addon.
 
-7. **Ucupaint** — <https://github.com/ucupumar/ucupaint>
+7. **Ucupaint**: <https://github.com/ucupumar/ucupaint>
    Pintura y apilado de capas de texturas dentro de Blender.
    *En el hub:* manejá las texturas por capas y **horneá** el resultado a un
    atlas chico. Menos texturas y más chicas cargan antes en el navegador.
 
-8. **Mantaflow** — <https://github.com/tum-pbs/mantaflow>
+8. **Mantaflow**: <https://github.com/tum-pbs/mantaflow>
    Simulador de humo y fuego integrado en Blender.
    *En el hub:* para efectos de humo/fuego **renderizados** (sprites, texturas o
    video). En vivo en la web es muy caro: hornealo a un flipbook o un clip.
 
-9. **OpenVDB** — <https://github.com/AcademySoftwareFoundation/openvdb>
+9. **OpenVDB**: <https://github.com/AcademySoftwareFoundation/openvdb>
    Formato volumétrico para humo/fuego, compatible con Blender, Houdini y Unreal.
    *En el hub:* el formato donde viven esas simulaciones de volumen antes de
    renderizarlas a algo que la web pueda mostrar.
 
-10. **geonodes** — <https://github.com/al1brn/geonodes>
+10. **geonodes**: <https://github.com/al1brn/geonodes>
     Geometry Nodes de Blender escritos en Python (p. ej. rayos procedurales).
     *En el hub:* generá geometría procedural (rayos, vegetación, estructuras) por
     código y después exportá la malla resultante a GLB.
 
-11. **Cycles** — <https://github.com/blender/cycles>
+11. **Cycles**: <https://github.com/blender/cycles>
     El motor path tracer en GPU de Blender.
     *En el hub:* para renders de alta calidad: el ícono de la tienda, el arte de
     la ficha o los frames de un trailer. No corre en la web; es trabajo offline.
 
-12. **FFmpeg** — <https://github.com/FFmpeg/FFmpeg>
+12. **FFmpeg**: <https://github.com/FFmpeg/FFmpeg>
     Convierte carpetas de frames renderizados en video 4K, trailers o previews.
     *En el hub:* juntá los frames de Cycles en un **trailer MP4**, convertí/comprimí
     el audio de sfxr/BeepBox/Freesound a un formato liviano, y generá previews.
     La herramienta de todos los días para audio y video del juego.
 
-13. **glTF Blender IO** — <https://github.com/KhronosGroup/glTF-Blender-IO>
+13. **glTF Blender IO**: <https://github.com/KhronosGroup/glTF-Blender-IO>
     Exporta modelos/personajes con rig y animaciones a glTF/GLB para Three.js,
     Godot y Unreal.
     *En el hub:* **el último paso** del pipeline. Exportá a **GLB** (todo en un
@@ -252,7 +253,7 @@ pesado offline en Blender y mandá a la web sólo el resultado optimizado.
 
 ---
 
-## Fuente 3 — Godot: 3D y FPS para la web (revisado por el hub)
+## Fuente 3: Godot: 3D y FPS para la web (revisado por el hub)
 
 Sale de una lista de 9 repos para armar un FPS con un agente de IA que nos
 llegó sin autor. Si es tuya, avisanos y te damos el crédito. El 2026-12-28 los
@@ -261,7 +262,7 @@ navegador, dentro del hub?** Miramos el código, la documentación, la licencia 
 las descargas de cada uno. No exportamos un juego con ellos: probá tu export
 temprano.
 
-Dos de los nueve ya estaban en esta guía: [Blender MCP](#fuente-2--13-repos-open-source-pipeline-3d-0xkense1)
+Dos de los nueve ya estaban en esta guía: [Blender MCP](#fuente-2-13-repos-open-source-pipeline-3d-0xkense1)
 (modelos 3D) y [sfxr](#audio-y-música) (efectos de sonido, su código es
 [chr15m/jsfxr](https://github.com/chr15m/jsfxr)). Cinco se suman y dos quedan
 afuera.
@@ -295,7 +296,7 @@ GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
 
 ### Los que sumamos
 
-1. **Godot MCP** — <https://github.com/tugcantopaloglu/godot-mcp>
+1. **Godot MCP**: <https://github.com/tugcantopaloglu/godot-mcp>
    Deja que tu agente de IA maneje Godot: crear escenas, correr el juego, ver
    los errores y exportar. MIT, Godot 4.4 o más nuevo.
    *En el hub:* corre en tu máquina, no en el juego, así que no suma peso. En
@@ -307,7 +308,7 @@ GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
 
    Le da al agente control sobre tu proyecto: usalo con el proyecto en git.
 
-2. **Simple FPS Weapon System** — <https://github.com/Jeh3no/Godot-Simple-FPS-Weapon-System>
+2. **Simple FPS Weapon System**: <https://github.com/Jeh3no/Godot-Simple-FPS-Weapon-System>
    Personaje en primera persona y cinco armas de ejemplo (pistola, rifle,
    escopeta, francotirador y lanzacohetes), con recarga, retroceso, explosión y
    polígono de tiro. Todo en GDScript. MIT, Godot 4.4 a 4.7.
@@ -315,7 +316,7 @@ GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
    bala usan `Decal`, que en la web no se ve (cambialo por un quad con textura),
    y algunos modelos piden crédito (CC BY): están en su README.
 
-3. **LimboAI** — <https://github.com/limbonaut/limboai>
+3. **LimboAI**: <https://github.com/limbonaut/limboai>
    Árboles de comportamiento y máquinas de estados para los enemigos, con editor
    y depurador visual. MIT. La 1.8 va con Godot 4.6 y 4.7; la 1.9, con 4.8.
    *En el hub:* bajá la versión **GDExtension**, que trae el binario web sin
@@ -323,14 +324,14 @@ GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
    esa opción pide los headers de aislamiento; en el código de la 4.8 el
    chequeo es sólo para los hilos. Probá el export antes de armar toda la IA.
 
-4. **Sky3D** — <https://github.com/TokisanGames/Sky3D>
+4. **Sky3D**: <https://github.com/TokisanGames/Sky3D>
    Cielo con ciclo de día y noche, sol, luna, nubes y niebla, en GDScript. MIT,
    Godot 4.3 o más nuevo, con soporte para Compatibility.
    *En el hub:* su README trae dos ajustes para Compatibility. Las nubes y los
    reflejos son lo que más cuesta: bajalos para celular. La foto de la Vía
    Láctea es CC BY 4.0 (ESO/S. Brunier) y va en los créditos.
 
-5. **GUT (Godot Unit Test)** — <https://github.com/bitwes/Gut>
+5. **GUT (Godot Unit Test)**: <https://github.com/bitwes/Gut>
    Tests en GDScript, desde el editor o la consola. MIT. La 9.7 va con Godot 4.7.
    *En el hub:* para que tu agente compruebe solo que el daño, la munición y el
    puntaje dan lo que tienen que dar. Dejá `addons/gut` y los tests fuera del
@@ -346,6 +347,45 @@ GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
   y efectos escritos por tu agente. Sus autores todavía no lo probaron con
   Compatibility, el renderer de la web, y sólo hicieron pruebas de dibujo en
   macOS. *En su lugar:* la explosión que trae Simple FPS Weapon System.
+
+---
+## Lo que sumó el hub
+
+### Para conectar a tu agente
+
+Tienen servidor MCP: tu agente busca ahí solo.
+
+1. **OpenGame: Game UI Database**: <https://opengame.io/gui> (`https://gui.opengame.io/mcp`)
+   Pantallas de juego en sets completos: menú, HUD, pausa y resultados con un mismo
+   estilo. Uso libre, salvo revenderlas.
+   *En el hub:* referencia de orden y tamaños, no arte del juego.
+2. **OpenGame: Game Character Database**: <https://opengame.io/gcd> (`https://characters.opengame.io/mcp`)
+   Personajes 3D en GLB, con esqueleto y animaciones que se intercambian.
+   *En el hub:* van adentro de un juego, gratis. Los archivos sueltos no se vuelven a
+   publicar, tampoco en un repo público.
+3. **Polyfork**: <https://polyfork.dev> (`https://polyfork.dev/mcp`)
+   Modelos low poly gratis en GLB.
+   *En el hub:* también se buscan desde `/modelos`.
+4. **Tripo**: <https://www.tripo3d.ai> (`https://msapi.tripo3d.ai/mcp`)
+   Hace un modelo 3D a partir de una imagen, con esqueleto y texturas. Pide cuenta y
+   gasta créditos.
+   *En el hub:* buscá antes un modelo ya hecho.
+5. **ElevenLabs**: <https://elevenlabs.io/sound-effects> (`https://api.elevenlabs.io/v1/mcp`)
+   Efectos de sonido, música y voces. Pide cuenta y gasta créditos.
+   *En el hub:* para sonidos simples alcanza con sfxr.
+
+### Para Blender
+
+6. **Procedural Animation Skill**: <https://github.com/remi-kailli/blender-procedural-animation-skill>
+   Una skill para que un agente anime en Blender con código. Revisá la licencia.
+7. **GameRig**: <https://github.com/Arminando/GameRig>
+   Esqueletos para juegos, sobre Rigify.
+8. **Expy Kit**: <https://github.com/pKrime/Expy-Kit>
+   Pasa animaciones de un esqueleto a otro. Revisá la licencia.
+9. **PyMeshFix**: <https://github.com/pyvista/pymeshfix>
+   Cierra agujeros y arregla mallas rotas antes de exportar.
+10. **Camera Shakify**: <https://github.com/EatTheFuture/camera_shakify>
+    Temblor de cámara natural, para tráilers y escenas. Revisá la licencia.
 
 ---
 

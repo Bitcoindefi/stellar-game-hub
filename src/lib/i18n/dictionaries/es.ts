@@ -1,3 +1,4 @@
+import { create } from "./create/es";
 import { studioEs } from "./studio/es";
 
 /**
@@ -50,7 +51,7 @@ export const es = {
   /** Lo de la interfaz de la tienda: navegación, portada, fichas y estados vacíos. */
   ux: {
     nav: { games: "Juegos", daily: "Diario", boards: "Ranking", library: "Biblioteca", create: "Crear" },
-    tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas", publish: "Publicar" },
+    tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas", agent: "Con tu agente", publish: "Publicar" },
     home: {
       h1: "Fichines sin fichas",
       h1Size: "text-[16vw] md:text-[min(10vw,7.75rem,17svh)]",
@@ -84,6 +85,7 @@ export const es = {
         title: "Acá entra el juego de cualquiera",
         body: "Cada uno corre en su caja: no ve tu sesión ni tu wallet. Por eso el tuyo también puede estar.",
         link: "Sumar el mío",
+        agent: "Hacer uno con tu agente",
       },
     },
     game: {
@@ -806,12 +808,18 @@ export const es = {
     title: "Recursos para crear juegos",
     metaTitle: "Recursos gratis para crear juegos web",
     metaDescription:
-      "38 recursos gratis para hacer juegos para el hub: íconos, UI, accesibilidad, easing, audio, shaders, un pipeline 3D de Blender a glTF/Three.js y herramientas para hacer un FPS en Godot.",
+      "Recursos para hacer juegos web, casi todos gratis: íconos, interfaces, personajes, audio, shaders y 3D de Blender a la web. Varios se conectan directo a tu agente.",
     intro:
-      "Herramientas y guías gratis para cada etapa de un juego del hub: del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web. Cada link abre en otra pestaña; no alojamos nada, sólo apuntamos a la fuente.",
-    count: (n: number) => `${n} recursos gratis, agrupados por etapa`,
+      "Herramientas y guías para cada etapa de un juego, casi todas gratis: del arte y el audio al pasaje de 3D a la web. No alojamos nada: cada link abre su sitio en otra pestaña.",
+    count: (n: number) => `${n} recursos, agrupados por etapa`,
+    agentCta: "Dárselos a mi agente",
+    mcpLabel: "Se conecta por MCP",
     guideCta: "Leer la guía completa, con el cómo usar cada uno",
     categories: {
+      agent: {
+        title: "Para conectar a tu agente",
+        body: "Catálogos y herramientas con servidor MCP: tu agente busca ahí solo, sin que copies nada a mano.",
+      },
       art: {
         title: "Arte, íconos y tipografías",
         body: "Lo visual: íconos con licencia clara, paletas de pixel art y fuentes abiertas para el HUD y los menús.",
@@ -842,7 +850,7 @@ export const es = {
       },
       pipeline3d: {
         title: "Pipeline 3D: de Blender a la web",
-        body: "13 repos open source para modelar, limpiar, riggear, simular y exportar a glTF/GLB, listos para Three.js.",
+        body: "Repos para modelar, limpiar, poner esqueleto, simular y exportar a GLB, listos para Three.js.",
       },
       godot: {
         title: "Godot: 3D y FPS para la web",
@@ -855,11 +863,15 @@ export const es = {
       "open-license": "Licencia abierta",
       "free-book": "Libro gratis",
       "per-file-license": "Licencia por archivo",
+      "in-game-only": "Sólo dentro del juego",
+      "free-use": "Gratis, sin revender",
+      "paid-account": "Con cuenta y créditos",
+      "check-license": "Revisá la licencia",
     },
     openLabel: (name: string) => `Abrir ${name} (se abre en otra pestaña)`,
     sourcesTitle: "De dónde sale esta lista",
     sourcesBody:
-      "Dos recomendaciones públicas, cada una creditada a su autor. El hub las juntó, las ordenó por etapa y les sumó el cómo usarlas para un juego de la tienda. Los repos de Godot los revisó el hub, a partir de una lista que no traía autor.",
+      "Dos recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
     sourceCredit: (handle: string) => `Recopilado por ${handle} en X`,
   },
 
@@ -976,6 +988,9 @@ export const es = {
     body: "No hay internet. Los juegos se cargan de la red cada vez que los abrís, también los que aloja el hub, así que necesitan conexión. Tu biblioteca y tu progreso siguen guardados en este dispositivo.",
     library: "Ver tu biblioteca",
   },
+
+  /** Hacer un juego con un agente: /crear. */
+  create,
 
   /* studio */
   studio: studioEs,

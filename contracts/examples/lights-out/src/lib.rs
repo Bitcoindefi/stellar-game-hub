@@ -5,6 +5,9 @@
 //! presses as possible.
 //!
 //! Every move is one byte, the cell that gets pressed: `row * 5 + column`.
+//!
+//! The hub plays it as Apagón (`public/games/apagon`), with the same rules in
+//! JavaScript in `src/lib/replay/engine-lights-out.js`.
 
 #![no_std]
 
@@ -13,10 +16,27 @@ use verified_run::{Outcome, Rules};
 
 const SIZE: u32 = 5;
 const CELLS: u32 = SIZE * SIZE;
+const ALL: u32 = (1 << CELLS) - 1;
 const MAX_PRESSES: u32 = 100;
-/// Every 5 by 5 board that has a solution has one of 15 presses or fewer.
-const PERFECT: u32 = 15;
+/// The shortest solution of a board is worth this. Every extra press takes one
+/// away, so no board is luckier than another.
+const PERFECT: u32 = 100;
 const BADGE_PERFECT: u32 = 1;
+
+/// Sets of cells that change nothing when they are all pressed. This is why
+/// every board has four solutions, one for each.
+const QUIET: [u32; 4] = [
+    0,
+    0b10101_10101_00000_10101_10101,
+    0b11011_00000_11011_00000_11011,
+    0b01110_10101_11011_10101_01110,
+];
+
+/// A contract that nobody uses gets archived, so every run keeps this one
+/// alive for a week. In ledgers, at 5 seconds each.
+const DAY: u32 = 17_280;
+const CONTRACT_TTL: u32 = 7 * DAY;
+const CONTRACT_RENEWAL: u32 = CONTRACT_TTL - DAY;
 
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -41,10 +61,13 @@ pub struct LightsOut;
 impl Rules for LightsOut {
     /// Replays a game of Lights Out. Fewer presses score higher.
     fn replay(env: Env, seed: BytesN<32>, moves: Bytes, count: u32) -> Outcome {
+        env.storage()
+            .instance()
+            .extend_ttl(CONTRACT_RENEWAL, CONTRACT_TTL);
         match play(&seed.to_array(), &moves, count) {
-            Ok(()) => Outcome {
-                score: u64::from(MAX_PRESSES + 1 - count),
-                badges: if count <= PERFECT { BADGE_PERFECT } else { 0 },
+            Ok(shortest) => Outcome {
+                score: u64::from(PERFECT + shortest - count),
+                badges: if count == shortest { BADGE_PERFECT } else { 0 },
                 over: true,
             },
             Err(error) => panic_with_error!(&env, error),
@@ -52,14 +75,16 @@ impl Rules for LightsOut {
     }
 }
 
-fn play(seed: &[u8; 32], moves: &Bytes, count: u32) -> Result<(), Error> {
+/// Plays the run, and returns the length of the shortest solution.
+fn play(seed: &[u8; 32], moves: &Bytes, count: u32) -> Result<u32, Error> {
     if count == 0 || count > MAX_PRESSES {
         return Err(Error::WrongCount);
     }
     if moves.len() != count {
         return Err(Error::WrongLength);
     }
-    let mut lights = first_board(seed);
+    let solution = first_solution(seed);
+    let mut lights = after(solution);
     for cell in moves.iter().map(u32::from) {
         if cell >= CELLS {
             return Err(Error::NoSuchCell);
@@ -70,7 +95,7 @@ fn play(seed: &[u8; 32], moves: &Bytes, count: u32) -> Result<(), Error> {
         lights ^= press(cell);
     }
     if lights == 0 {
-        Ok(())
+        Ok(shortest(solution))
     } else {
         Err(Error::NotSolved)
     }
@@ -78,17 +103,28 @@ fn play(seed: &[u8; 32], moves: &Bytes, count: u32) -> Result<(), Error> {
 
 /// The board comes from pressing random cells of a dark one, so it always has a
 /// solution: pressing the same cells again.
-fn first_board(seed: &[u8; 32]) -> u32 {
-    let pressed = u32::from_be_bytes([seed[0], seed[1], seed[2], seed[3]]);
-    let lights = (0..CELLS)
-        .filter(|cell| pressed >> cell & 1 == 1)
-        .fold(0, |lights, cell| lights ^ press(cell));
-    // Some combinations cancel out, and a dark board has nothing to play.
-    if lights == 0 {
-        press(CELLS / 2)
+fn first_solution(seed: &[u8; 32]) -> u32 {
+    let cells = u32::from_be_bytes([seed[0], seed[1], seed[2], seed[3]]) & ALL;
+    // The quiet sets leave the board dark, and there would be nothing to play.
+    if after(cells) == 0 {
+        1 << (CELLS / 2)
     } else {
-        lights
+        cells
     }
+}
+
+/// The lights that are on after pressing these cells of a dark board.
+fn after(cells: u32) -> u32 {
+    (0..CELLS)
+        .filter(|cell| cells >> cell & 1 == 1)
+        .fold(0, |lights, cell| lights ^ press(cell))
+}
+
+/// How many presses the shortest of the four solutions takes.
+fn shortest(solution: u32) -> u32 {
+    QUIET.iter().fold(CELLS, |best, quiet| {
+        best.min((solution ^ quiet).count_ones())
+    })
 }
 
 /// The lights that a press flips, one bit per cell.
@@ -112,7 +148,7 @@ fn press(cell: u32) -> u32 {
 
 #[cfg(test)]
 mod test {
-    use super::{Error, LightsOut};
+    use super::{after, shortest, Error, LightsOut, ALL, CELLS, QUIET};
     use soroban_sdk::{testutils::EnvTestConfig, Bytes, BytesN, Env};
     use verified_run::RulesClient;
 
@@ -140,9 +176,9 @@ mod test {
 
     #[test]
     fn solving_the_board_scores() {
-        assert_eq!(replay(&[24, 0, 7], 3), Ok((98, 1)));
+        assert_eq!(replay(&[24, 0, 7], 3), Ok((100, 1)));
         // Pressing a cell twice wastes two presses, but it is legal.
-        assert_eq!(replay(&[3, 24, 0, 3, 7], 5), Ok((96, 1)));
+        assert_eq!(replay(&[3, 24, 0, 3, 7], 5), Ok((98, 0)));
     }
 
     #[test]
@@ -153,5 +189,34 @@ mod test {
         assert_eq!(replay(&[24, 25, 7], 3), Err(Error::NoSuchCell));
         assert_eq!(replay(&[24, 0, 7, 7, 7], 5), Err(Error::AlreadySolved));
         assert_eq!(replay(&[24, 0], 2), Err(Error::NotSolved));
+    }
+
+    /// The four quiet sets are all there are: with them, the 2^25 sets of cells
+    /// make 2^23 different boards. So `shortest` cannot miss a solution.
+    #[test]
+    fn a_board_has_exactly_four_solutions() {
+        for quiet in QUIET {
+            assert_eq!(after(quiet), 0);
+        }
+        // Gaussian elimination: how many presses are not a mix of the others.
+        let mut rows = [0; CELLS as usize];
+        for (cell, row) in rows.iter_mut().enumerate() {
+            *row = after(1 << cell);
+        }
+        let mut rank = 0;
+        for bit in 0..CELLS {
+            let Some(found) = (rank..rows.len()).find(|&i| rows[i] >> bit & 1 == 1) else {
+                continue;
+            };
+            rows.swap(rank, found);
+            for i in 0..rows.len() {
+                if i != rank && rows[i] >> bit & 1 == 1 {
+                    rows[i] ^= rows[rank];
+                }
+            }
+            rank += 1;
+        }
+        assert_eq!(rank, 23);
+        assert_eq!(shortest(ALL), 9);
     }
 }

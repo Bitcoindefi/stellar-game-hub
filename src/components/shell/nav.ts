@@ -25,6 +25,7 @@ export const TABS: Partial<Record<NavKey, Tab[]>> = {
     { href: "/web3/otras-cadenas", label: (t) => t.ux.tabs.others },
   ],
   create: [
+    { href: "/crear", label: (t) => t.ux.tabs.agent },
     ...(STUDIO_ON
       ? [
           { href: "/publicar", label: (t: Dictionary) => t.ux.tabs.publish },
@@ -38,6 +39,8 @@ export const TABS: Partial<Record<NavKey, Tab[]>> = {
 
 /** Adónde lleva "crear" en todo el hub: la primera pestaña del grupo. */
 export const CREATE_HREF = TABS.create![0].href;
+/** Adónde lleva "sumar el mío", para quien ya tiene su juego. */
+export const PUBLISH_HREF = STUDIO_ON ? "/publicar" : CREATE_HREF;
 
 export const NAV: { key: NavKey; href: string; icon: () => React.ReactNode }[] = [
   { key: "games", href: "/explorar", icon: IconGames },

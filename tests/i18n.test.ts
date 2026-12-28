@@ -104,7 +104,8 @@ describe("diccionarios", () => {
     const { switchLanguage, otherLanguage, ...nav } = en.nav;
     expect(switchLanguage).toBe("Cambiar a español");
     expect(otherLanguage).toBe("Español");
-    expect(JSON.stringify({ ...en, nav })).not.toMatch(/[áéíóúñ¿¡]/i);
+    // Apagón es el nombre de un juego: no se traduce.
+    expect(JSON.stringify({ ...en, nav }).replaceAll("Apagón", "")).not.toMatch(/[áéíóúñ¿¡]/i);
   });
 
   it("los plurales cambian con la cantidad", () => {

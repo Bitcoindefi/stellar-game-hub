@@ -15,7 +15,7 @@ who published each game that people upload to the hub.
 | [`rules-2048`](rules-2048/src/lib.rs) | The rules of 2048. No state. |
 | [`studio`](studio/src/lib.rs) | Who published which build of a game, signed by its author. |
 | [`verified-run`](verified-run/src/lib.rs) | The interfaces. The only thing your game depends on. |
-| [`examples/lights-out`](examples/lights-out/src/lib.rs) | A complete game in one file, to copy from. |
+| [`examples/lights-out`](examples/lights-out/src/lib.rs) | The rules of Apagón: a complete game in one file, to copy from. |
 | [`vectors`](vectors) | Runs that both the JavaScript engine and the compiled contract must agree on. |
 | [`end-to-end`](end-to-end/tests) | Tests of the compiled contracts together: cheating, vectors and budget. |
 
@@ -59,9 +59,9 @@ pub struct LightsOut;
 impl Rules for LightsOut {
     fn replay(env: Env, seed: BytesN<32>, moves: Bytes, count: u32) -> Outcome {
         match play(&seed.to_array(), &moves, count) {
-            Ok(()) => Outcome {
-                score: u64::from(MAX_PRESSES + 1 - count),
-                badges: if count <= PERFECT { BADGE_PERFECT } else { 0 },
+            Ok(shortest) => Outcome {
+                score: u64::from(PERFECT + shortest - count),
+                badges: if count == shortest { BADGE_PERFECT } else { 0 },
                 over: true,
             },
             Err(error) => panic_with_error!(&env, error),
@@ -70,7 +70,7 @@ impl Rules for LightsOut {
 }
 ```
 
-The [whole file](examples/lights-out/src/lib.rs), with its tests, is about 160
+The [whole file](examples/lights-out/src/lib.rs), with its tests, is about 220
 lines. For a contract outside this repo, depend on the interface like this:
 
 ```toml
@@ -100,7 +100,7 @@ What a rules contract has to get right:
   `opt-level = "s"` and one `#[inline(never)]` cut it by 40 %.
 - **Write the same rules twice.** The game that people play is usually not in
   Rust. Generate runs with it and replay them in the contract, as
-  [`vectors/generate.mjs`](vectors/generate.mjs) does. Watch out for floating
+  [`vectors/generate-lights-out.mjs`](vectors/generate-lights-out.mjs) does. Watch out for floating
   point: contracts do not have it.
 
 ### 2. Play it on the arcade

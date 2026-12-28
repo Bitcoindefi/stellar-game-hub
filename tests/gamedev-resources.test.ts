@@ -9,15 +9,26 @@ import {
   resourceHost,
   resourcesByCategory,
 } from "@/lib/gamedev/resources";
+import { RESOURCE_USES } from "@/lib/gamedev/uses";
 
 describe("recursos de desarrollo de juegos", () => {
-  it("están las dos fuentes, 20 sitios y 13 repos, más los 5 de Godot: 38 en total", () => {
-    expect(RESOURCE_COUNT).toBe(38);
-    expect(GAMEDEV_RESOURCES).toHaveLength(38);
+  it("están las dos recomendaciones y lo que sumó el hub: 20, 13 y 15", () => {
+    expect(RESOURCE_COUNT).toBe(48);
+    expect(GAMEDEV_RESOURCES).toHaveLength(48);
     const bySource = (source: string) => GAMEDEV_RESOURCES.filter((r) => r.source === source).length;
     expect(bySource("theozguratillay")).toBe(20);
     expect(bySource("0xKense1")).toBe(13);
-    expect(bySource("hub")).toBe(5);
+    expect(bySource("hub")).toBe(15);
+  });
+
+  it("cada uno dice para qué sirve, en los dos idiomas y sin sobrantes", () => {
+    expect(Object.keys(RESOURCE_USES).sort()).toEqual(GAMEDEV_RESOURCES.map((r) => r.id).sort());
+    for (const r of GAMEDEV_RESOURCES) for (const lang of ["es", "en"] as const) expect(RESOURCE_USES[r.id][lang].length, `${r.id} ${lang}`).toBeGreaterThan(20);
+  });
+
+  it("los servidores MCP y las licencias son direcciones https", () => {
+    for (const { id, mcp, licenseUrl } of GAMEDEV_RESOURCES) for (const url of [mcp, licenseUrl]) if (url) expect(new URL(url).protocol, id).toBe("https:");
+    for (const r of GAMEDEV_RESOURCES.filter((r) => r.category === "agent")) expect(r.mcp, r.id).toBeTruthy();
   });
 
   it("cada entrada es un link https válido, sin credenciales", () => {
@@ -53,7 +64,7 @@ describe("recursos de desarrollo de juegos", () => {
     }
   });
 
-  it("las URLs de las fuentes son los posts de X, en https", () => {
+  it("las dos recomendaciones llevan a su post en X", () => {
     for (const { handle, url } of Object.values(RESOURCE_SOURCES)) {
       expect(handle).toMatch(/^@/);
       expect(new URL(url).protocol).toBe("https:");
@@ -62,11 +73,11 @@ describe("recursos de desarrollo de juegos", () => {
   });
 
   it("los 13 repos del pipeline 3D son de github.com y están marcados open source", () => {
-    const repos = GAMEDEV_RESOURCES.filter((r) => r.category === "pipeline3d");
+    const repos = GAMEDEV_RESOURCES.filter((r) => r.source === "0xKense1");
     expect(repos).toHaveLength(13);
     for (const r of repos) {
       expect(resourceHost(r.url), r.id).toBe("github.com");
-      expect(r.source, r.id).toBe("0xKense1");
+      expect(r.category, r.id).toBe("pipeline3d");
       expect(r.badge, r.id).toBe("open-source");
     }
   });

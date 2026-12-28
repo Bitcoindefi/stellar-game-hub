@@ -1,0 +1,161 @@
+/* --night goes from 0 (every window on) to 1 (all dark): the whole street reads it. */
+:root {
+  --night: 0;
+  --brick: color-mix(in oklab, #c2563f, #3b2740 calc(var(--night) * 88%));
+  --brick-line: color-mix(in oklab, #a34431, #2f1f36 calc(var(--night) * 88%));
+  --stone: color-mix(in oklab, #ecd3a8, #55476a calc(var(--night) * 82%));
+  --pane: #222b52;
+  --size: min(74vw, calc((100dvh - 15.5rem) * 0.72), 30rem);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #121731;
+  color: #fdf3dd;
+  font: 600 1rem/1.35 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+#street { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+
+/* The building */
+#building { position: relative; width: var(--size); }
+#building::before { /* cornice */
+  content: "";
+  position: absolute;
+  inset: 0 -3.5% auto;
+  height: calc(var(--size) * 0.045);
+  background: var(--stone);
+  border-radius: 3px;
+  z-index: 1;
+}
+#sign {
+  position: absolute;
+  inset: auto 0 100%;
+  display: flex;
+  justify-content: center;
+  gap: 1.5%;
+  padding-bottom: calc(var(--size) * 0.03);
+  /* The legs that hold the letters. */
+  background: repeating-linear-gradient(90deg, transparent 0 11%, #0c1024 11% 12%) bottom / 84% 34% no-repeat;
+}
+#sign b {
+  width: 12.5%;
+  aspect-ratio: 0.86;
+  display: grid;
+  place-items: center;
+  background: #0c1024;
+  border-radius: 4px;
+  color: #ffd34d;
+  font-size: calc(var(--size) * 0.12);
+  font-weight: 900;
+  line-height: 1;
+  transition: color 0.5s;
+}
+.solved #sign b { color: #39406b; }
+#windows {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(var(--size) * 0.042) calc(var(--size) * 0.036);
+  padding: calc(var(--size) * 0.095) calc(var(--size) * 0.055) calc(var(--size) * 0.055);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 calc(var(--size) * 0.0225), var(--brick-line) calc(var(--size) * 0.0225) calc(var(--size) * 0.025)),
+    var(--brick);
+}
+.window {
+  position: relative;
+  aspect-ratio: 0.94;
+  padding: 0;
+  border: calc(var(--size) * 0.011) solid var(--stone);
+  border-bottom-width: calc(var(--size) * 0.024);
+  border-radius: calc(var(--size) * 0.09) calc(var(--size) * 0.09) 3px 3px;
+  background: var(--pane);
+  overflow: hidden;
+  transition: transform 0.16s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+.window::before { /* the light */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--lamp);
+  opacity: 0;
+  transition: opacity 0.2s var(--wait, 0s);
+}
+.window.on::before { opacity: 1; }
+.window svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #1c1f3f;
+  opacity: 0.32;
+  transition: opacity 0.2s var(--wait, 0s);
+}
+.window.on svg { opacity: 1; }
+.window:active { transform: scale(0.93); }
+.window:focus-visible { outline: 3px solid #fff; outline-offset: 2px; z-index: 2; }
+@media (hover: hover) {
+  .window:hover { transform: scale(1.045); }
+}
+.replaying .window, .solved .window { cursor: default; transform: none; }
+.window.pressed { animation: press 0.32s; }
+@keyframes press { 35% { transform: scale(0.88); } }
+
+#ground {
+  display: flex;
+  gap: 5%;
+  height: calc(var(--size) * 0.17);
+  padding: calc(var(--size) * 0.02) 5.5% 0;
+  background: var(--brick);
+  border-top: calc(var(--size) * 0.014) solid var(--stone);
+}
+.shop, .door { flex: 1; background: #0f142c; }
+.shop { flex: 1.7; border-top: calc(var(--size) * 0.045) solid #2f8f83; border-radius: 3px 3px 0 0; }
+.shop:last-child { border-color: #d9a441; }
+.door { border: solid var(--stone); border-width: calc(var(--size) * 0.011) calc(var(--size) * 0.011) 0; border-radius: 50% 50% 0 0 / 42% 42% 0 0; }
+
+/* The sidewalk: what to do, how it is going, and the buttons */
+#sidewalk {
+  position: relative;
+  padding: 0.8rem max(1rem, env(safe-area-inset-left)) calc(0.9rem + env(safe-area-inset-bottom));
+  background: #2a2f4d;
+  border-top: 5px solid #424971;
+}
+#message { min-height: 2.7em; display: grid; place-items: center; text-align: center; text-wrap: balance; }
+#hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; max-width: 44rem; margin: 0.5rem auto 0; }
+dl { display: flex; gap: 1.4rem; }
+dt { font-size: 0.875rem; font-weight: 400; color: #c3c8e6; }
+dd { font-size: 1.6rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+#buttons { display: flex; flex: 1; justify-content: flex-end; gap: 0.5rem; }
+#buttons button { min-height: 2.9rem; padding: 0 1rem; border: 0; border-radius: 6px; background: #424971; }
+#buttons #next { background: #ffd34d; color: #1c1f3f; font-weight: 900; }
+#buttons #sound { width: 2.9rem; padding: 0; display: grid; place-items: center; }
+#sound svg { width: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed="false"] .waves, #sound[aria-pressed="true"] .cross { display: none; }
+#buttons button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#buttons [hidden] { display: none; }
+
+@media (max-width: 30rem) {
+  #hud { justify-content: center; }
+  dl { width: 100%; justify-content: space-around; text-align: center; }
+  #buttons { justify-content: center; }
+}
+/* A phone on its side: the sidewalk goes next to the building. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  :root { --size: min(calc((100dvh - 3.4rem) * 0.8), 46vw); }
+  body { flex-direction: row; }
+  #sidewalk { width: 40%; border-top: 0; border-left: 5px solid #424971; display: flex; flex-direction: column; justify-content: center; }
+  #hud { flex-direction: column; }
+  dl { width: 100%; justify-content: space-around; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; animation: none !important; }
+}

@@ -1,4 +1,5 @@
 import type { Dictionary } from "./es";
+import { create } from "./create/en";
 import { studioEn } from "./studio/en";
 
 /** Interface copy in English. Same keys as `es.ts`; TypeScript enforces it. */
@@ -45,7 +46,7 @@ export const en: Dictionary = {
 
   ux: {
     nav: { games: "Games", daily: "Daily", boards: "Scores", library: "Library", create: "Create" },
-    tabs: { all: "Games", stellar: "On Stellar", others: "Other chains", publish: "Publish" },
+    tabs: { all: "Games", stellar: "On Stellar", others: "Other chains", agent: "With your agent", publish: "Publish" },
     home: {
       h1: "An arcade with no coin slot",
       h1Size: "text-[12.2vw] md:text-[min(6.8vw,6.4rem)]",
@@ -79,6 +80,7 @@ export const en: Dictionary = {
         title: "Anybody's game fits here",
         body: "Each one runs in its own box: it can't see your session or your wallet. That's why yours can be here too.",
         link: "Add mine",
+        agent: "Make one with your agent",
       },
     },
     game: {
@@ -790,12 +792,18 @@ export const en: Dictionary = {
     title: "Resources for making games",
     metaTitle: "Free resources for making web games",
     metaDescription:
-      "38 free resources for building games for the hub: icons, UI, accessibility, easing, audio, shaders, a 3D pipeline from Blender to glTF/Three.js and tools for making an FPS in Godot.",
+      "Resources for making web games, almost all free: icons, interfaces, characters, audio, shaders and 3D from Blender to the web. Several connect straight to your agent.",
     intro:
-      "Free tools and guides for every stage of a hub game: from art and audio to game feel, accessibility and getting 3D onto the web. Every link opens in a new tab; we host nothing, we just point to the source.",
-    count: (n: number) => `${n} free resources, grouped by stage`,
+      "Tools and guides for every stage of a game, almost all free: from art and audio to getting 3D onto the web. We host nothing: every link opens its own site in a new tab.",
+    count: (n: number) => `${n} resources, grouped by stage`,
+    agentCta: "Give them to my agent",
+    mcpLabel: "Connects over MCP",
     guideCta: "Read the full guide, with how to use each one",
     categories: {
+      agent: {
+        title: "To connect to your agent",
+        body: "Catalogs and tools with an MCP server: your agent searches them on its own, with nothing to copy by hand.",
+      },
       art: {
         title: "Art, icons and fonts",
         body: "The visuals: icons with a clear license, pixel art palettes and open fonts for the HUD and menus.",
@@ -826,7 +834,7 @@ export const en: Dictionary = {
       },
       pipeline3d: {
         title: "3D pipeline: from Blender to the web",
-        body: "13 open source repos to model, clean, rig, simulate and export to glTF/GLB, ready for Three.js.",
+        body: "Repos to model, clean, rig, simulate and export to GLB, ready for Three.js.",
       },
       godot: {
         title: "Godot: 3D and FPS games for the web",
@@ -839,11 +847,15 @@ export const en: Dictionary = {
       "open-license": "Open license",
       "free-book": "Free book",
       "per-file-license": "Per-file license",
+      "in-game-only": "Inside the game only",
+      "free-use": "Free, no reselling",
+      "paid-account": "Account and credits",
+      "check-license": "Check the license",
     },
     openLabel: (name: string) => `Open ${name} (opens in a new tab)`,
     sourcesTitle: "Where this list comes from",
     sourcesBody:
-      "Two public recommendations, each credited to its author. The hub gathered them, ordered them by stage and added how to use them for a game in the store. The Godot repos were reviewed by the hub, from a list that came without an author.",
+      "Two public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
     sourceCredit: (handle: string) => `Compiled by ${handle} on X`,
   },
 
@@ -960,6 +972,8 @@ export const en: Dictionary = {
     body: "There's no internet connection. Games load from the network every time you open them, including the ones the hub hosts, so they need a connection. Your library and progress are still saved on this device.",
     library: "See your library",
   },
+
+  create,
 
   /* studio */
   studio: studioEn,

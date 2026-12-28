@@ -1,0 +1,33 @@
+# Stellar Game Hub
+
+> A store of free web games that open in the page, with no account and no install. It also helps people make their own game with a coding agent: a guide, a directory of free resources, a complete example and a files checker.
+
+The site is in Spanish (/es) and English (/en).
+
+To make a game, connect the MCP server at https://stellargame.vercel.app/mcp (Streamable HTTP, no account, read-only). If you can't, the pages below have the same guides and the directory.
+
+## Make a game
+
+- [Guide](https://stellargame.vercel.app/agents/guide.md): order of work, size limits, what works inside the hub, how a game gets published. Read it first.
+- [Resource directory](https://stellargame.vercel.app/agents/resources.md): tools, catalogs and guides by stage, with their licenses and MCP servers.
+- [The hub's SDK](https://stellargame.vercel.app/agents/sdk.md): player's name, scores and achievements.
+- [Scores checked by a Stellar contract](https://stellargame.vercel.app/agents/stellar.md): which games fit and what to implement.
+
+## Example game: Apagón
+
+- [Play it](https://stellargame.vercel.app/games/apagon/index.html)
+- [index.html](https://stellargame.vercel.app/games/apagon/index.html): the page, to read its source
+- [rules.js](https://stellargame.vercel.app/games/apagon/rules.js): the rules, with no drawing
+- [game.js](https://stellargame.vercel.app/games/apagon/game.js): drawing, input, sound, saving and texts
+- [style.css](https://stellargame.vercel.app/games/apagon/style.css)
+
+## For people
+
+- [Make a game with your agent](https://stellargame.vercel.app/en/crear): the prompt to copy and how to connect
+- [Publish a game](https://stellargame.vercel.app/en/publicar)
+- [Free 3D models](https://stellargame.vercel.app/en/modelos)
+
+## Optional
+
+- [Source code](https://github.com/Bitcoindefi/stellar-game-hub)
+- [How runs are verified](https://github.com/Bitcoindefi/stellar-game-hub/blob/main/docs/verified-runs.md)

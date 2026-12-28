@@ -1,0 +1,71 @@
+import { GAMEDEV_RESOURCES, RESOURCE_CATEGORIES, groupedResources, type GamedevResource, type ResourceCategory } from "@/lib/gamedev/resources";
+import { RESOURCE_USES } from "@/lib/gamedev/uses";
+import { normalize } from "@/lib/games/labels";
+import { getDictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/config";
+
+/** El directorio de recursos, en el texto que lee un agente. */
+
+/** Lo que tiene que saber de cada nota de licencia, sin abrir la página. */
+const MEANING: Record<Locale, Partial<Record<NonNullable<GamedevResource["badge"]>, string>>> = {
+  en: {
+    "cc-by": "credit the author",
+    "in-game-only": "free inside a game; never share the files on their own, not even in a public repository",
+    "paid-account": "needs the person's own account and spends credits: ask first",
+    "check-license": "no standard license found: read it or ask the author first",
+    "per-file-license": "each file has its own license",
+    "free-use": "free to use, except reselling the files",
+  },
+  es: {
+    "cc-by": "nombrá al autor",
+    "in-game-only": "gratis adentro de un juego; nunca compartas los archivos sueltos, tampoco en un repo público",
+    "paid-account": "pide una cuenta propia de la persona y gasta créditos: preguntá antes",
+    "check-license": "sin una licencia estándar: leela o preguntale al autor antes",
+    "per-file-license": "cada archivo tiene su licencia",
+    "free-use": "de uso libre, salvo revender los archivos",
+  },
+};
+
+function entry(r: GamedevResource, lang: Locale): string {
+  const badge = r.badge && `${getDictionary(lang).resources.badges[r.badge]}${MEANING[lang][r.badge] ? ` (${MEANING[lang][r.badge]})` : ""}`;
+  return [
+    `### ${r.name} [${r.id}]`,
+    RESOURCE_USES[r.id][lang],
+    `- ${lang === "es" ? "Sitio" : "Site"}: ${r.url}`,
+    ...(r.mcp ? [`- MCP: ${r.mcp}`] : []),
+    ...(badge ? [`- ${lang === "es" ? "Licencia" : "License"}: ${badge}`] : []),
+    ...(r.licenseUrl ? [`- ${lang === "es" ? "Texto de la licencia" : "License text"}: ${r.licenseUrl}`] : []),
+  ].join("\n");
+}
+
+const heading = (category: ResourceCategory, lang: Locale) => `## ${getDictionary(lang).resources.categories[category].title} [${category}]`;
+
+/** Los recursos que nombran todas las palabras buscadas, en cualquiera de los dos idiomas. */
+export function findResources({ query = "", category }: { query?: string; category?: ResourceCategory }): GamedevResource[] {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  return GAMEDEV_RESOURCES.filter((r) => {
+    if (category && r.category !== category) return false;
+    if (words.length === 0) return true;
+    const titles = (["es", "en"] as const).map((lang) => getDictionary(lang).resources.categories[r.category]).flatMap(({ title, body }) => [title, body]);
+    const text = normalize([r.id, r.name, r.category, RESOURCE_USES[r.id].es, RESOURCE_USES[r.id].en, ...titles].join(" "));
+    return words.every((word) => text.includes(word));
+  });
+}
+
+export function resourcesText(found: readonly GamedevResource[], lang: Locale): string {
+  return RESOURCE_CATEGORIES.flatMap((category) => {
+    const items = found.filter((r) => r.category === category);
+    return items.length === 0 ? [] : [heading(category, lang), ...items.map((r) => entry(r, lang))];
+  }).join("\n\n");
+}
+
+/** El directorio entero, para /agents/resources.md y el recurso hub://directory. */
+export function directoryText(): string {
+  const count = groupedResources().reduce((n, g) => n + g.items.length, 0);
+  return [
+    "# Resources for making web games",
+    `${count} tools, catalogs and guides, by stage. Stellar Game Hub hosts none of them: each link goes to its own site. Read the license of every file before you use it.`,
+    resourcesText(GAMEDEV_RESOURCES, "en"),
+    "",
+  ].join("\n\n");
+}

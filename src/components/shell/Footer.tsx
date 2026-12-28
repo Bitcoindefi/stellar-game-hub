@@ -23,6 +23,7 @@ export function Footer() {
     {
       title: t.ux.footer.make,
       links: [
+        { href: "/crear", label: t.ux.tabs.agent },
         { href: `${REPO}${ADD_GAME[lang]}`, label: t.ux.footer.addGame },
         { href: "/recursos", label: t.nav.resources },
         { href: "/modelos", label: t.nav.models },

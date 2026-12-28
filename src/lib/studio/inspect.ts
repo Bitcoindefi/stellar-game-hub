@@ -43,7 +43,7 @@ const PATTERNS: readonly [Exclude<Note["code"], "external_hosts" | "similar_name
 /** Sitios que no dicen nada: espacios de nombres y licencias que cualquier build arrastra. */
 const HARMLESS = /(^|\.)(w3\.org|github\.com|githubusercontent\.com|mozilla\.org|apache\.org|opensource\.org|creativecommons\.org|gnu\.org|npmjs\.com|example\.com|localhost)$/;
 
-function hostsIn(text: string): string[] {
+export function hostsIn(text: string): string[] {
   const hosts = new Set<string>();
   for (const [, host] of text.matchAll(/(?:https?|wss?):\/\/([a-z0-9.-]{3,80})/gi)) {
     const clean = host.toLowerCase().replace(/\.+$/, "");
