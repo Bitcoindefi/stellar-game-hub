@@ -96,7 +96,7 @@ function errorMessage(e: unknown, t: Dictionary["auth"], passport: Dictionary["p
 }
 
 /** `passport`: si el servidor tiene la key de Stellar Passport. */
-export function AuthProvider({ passport = false, children }: { passport?: boolean; children: React.ReactNode }) {
+export function AuthProvider({ passport = false, children }: Readonly<{ passport?: boolean; children: React.ReactNode }>) {
   const {
     auth: t,
     passport: passportText,

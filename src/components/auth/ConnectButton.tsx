@@ -230,7 +230,7 @@ function SignInDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
               className="px-4 pb-1 pt-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (githubUser) attemptOutside(() => connectPassport(githubUser, "wallet"));
+                if (githubUser) void attemptOutside(() => connectPassport(githubUser, "wallet"));
               }}
             >
               <p className="text-sm text-muted">{t.auth.passportHow}</p>
