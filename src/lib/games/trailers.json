@@ -29,6 +29,16 @@
       "en": "Red and blue discs drop into a seven-column board. Red closes four in a row and wins; another game starts and red wins again."
     }
   },
+  "evolve": {
+    "webm": "/trailers/evolve/trailer.webm",
+    "mp4": "/trailers/evolve/trailer.mp4",
+    "poster": "/trailers/evolve/poster.jpg",
+    "seconds": 14.6,
+    "alt": {
+      "es": "Una pantalla oscura llena de números. Se recorre una ciudad entera, con cabañas, minas y bibliotecas de a decenas, sus oficios y su mercado. Después, el principio de todo: una célula junta ARN y ADN hasta tener membrana, orgánulos y núcleo.",
+      "en": "A dark screen full of numbers. A whole city scrolls by, with cabins, mines and libraries by the dozen, its trades and its market. Then, where it all began: a cell gathers RNA and DNA until it has a membrane, organelles and a nucleus."
+    }
+  },
   "hex-a-hop": {
     "webm": "/trailers/hex-a-hop/trailer.webm",
     "mp4": "/trailers/hex-a-hop/trailer.mp4",
