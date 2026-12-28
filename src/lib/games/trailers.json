@@ -53,19 +53,19 @@
     "webm": "/trailers/human-vs-bots/trailer.webm",
     "mp4": "/trailers/human-vs-bots/trailer.mp4",
     "poster": "/trailers/human-vs-bots/poster.jpg",
-    "seconds": 16.8,
+    "seconds": 19.6,
     "alt": {
-      "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, una isla de casillas: ciudades con campos sembrados, soldados azules que atacan máquinas en la frontera y el sol que cierra el día.",
-      "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then an island of tiles: cities with ploughed fields, blue soldiers attacking machines at the border and a sun that ends the day."
+      "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, una isla de casillas: la visita a una ermitaña, ciudades con campos sembrados, la pelea con las máquinas en la frontera y el sol que cierra el día.",
+      "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then an island of tiles: a visit to a hermit, cities with ploughed fields, the fight against the machines at the border and a sun that ends the day."
     },
     "sound": {
       "webm": "/trailers/human-vs-bots/full.webm",
       "mp4": "/trailers/human-vs-bots/full.mp4",
       "poster": "/trailers/human-vs-bots/full.jpg",
-      "seconds": 32.3,
+      "seconds": 34.9,
       "alt": {
-        "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, la isla: ciudades con campos sembrados, autos azules que embisten a las máquinas en la frontera, el sol que cierra el día, el rival que contesta y otra mañana de pelea. Suenan la música del juego, los golpes y los avisos de cada turno.",
-        "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then the island: cities with ploughed fields, blue cars ramming machines at the border, a sun that ends the day, the rival's answer and another morning of fighting. You hear the game's music, the hits and the sounds of every turn."
+        "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, la isla: la visita a una ermitaña, ciudades con campos sembrados, la pelea con las máquinas en la frontera, el sol que cierra el día, el rival que contesta y otra mañana de pelea. Suenan la música del juego, los golpes y los avisos de cada turno.",
+        "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then the island: a visit to a hermit, cities with ploughed fields, the fight against the machines at the border, a sun that ends the day, the rival's answer and another morning of fighting. You hear the game's music, the hits and the sounds of every turn."
       }
     }
   },
