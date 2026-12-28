@@ -67,6 +67,16 @@
     "alt": {
       "es": "Un gatito de papel cambia de pelaje, de manchas y de orejas. Después pasea por un pueblo con vecinos y nieve, pesca en un lago, trepa edificios de toldo en toldo, espanta ratones de la huerta y apila cajas.",
       "en": "A paper kitten changes its coat, its patches and its ears. Then it strolls through a snowy town full of neighbors, fishes in a lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes."
+    },
+    "sound": {
+      "webm": "/trailers/katsociety/full.webm",
+      "mp4": "/trailers/katsociety/full.mp4",
+      "poster": "/trailers/katsociety/full.jpg",
+      "seconds": 34,
+      "alt": {
+        "es": "Un gatito de papel cambia de pelaje, de manchas y de orejas. Llega a un pueblo nevado donde los vecinos le dan la bienvenida, saca un pez del lago, trepa edificios de toldo en toldo, espanta ratones de la huerta y apila cajas. Suenan la música del juego y las voces de los gatos.",
+        "en": "A paper kitten changes its coat, its patches and its ears. It arrives in a snowy town where the neighbors welcome it, pulls a fish out of the lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes. You hear the game's music and the cats talking in Spanish."
+      }
     }
   },
   "martiall": {
