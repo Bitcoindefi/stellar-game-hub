@@ -50,7 +50,8 @@ export const plan = {
     },
     {
       name: "map",
-      seconds: 2.4,
+      // Hasta que la pantalla empieza a apagarse para abrir el nivel.
+      seconds: 1.9,
       crop,
       async ready(k) {
         await k.hold();
@@ -67,7 +68,6 @@ export const plan = {
         await k.sleep(300);
         await k.page.mouse.click(528, 350);
         await k.sleep(300);
-        await k.snap("m3");
         await k.page.mouse.click(528, 350);
         await k.sleep(300);
       },
@@ -80,12 +80,10 @@ export const plan = {
       async ready(k) {
         await k.hold();
         await k.sleep(2500);
-        await k.snap("m4");
       },
       async play(k) {
         await hop(k, HIVE);
         await k.sleep(1900);
-        await k.snap("m5");
       },
     },
   ],

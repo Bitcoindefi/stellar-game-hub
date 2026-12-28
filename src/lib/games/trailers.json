@@ -29,6 +29,16 @@
       "en": "Red and blue discs drop into a seven-column board. Red closes four in a row and wins; another game starts and red wins again."
     }
   },
+  "hex-a-hop": {
+    "webm": "/trailers/hex-a-hop/trailer.webm",
+    "mp4": "/trailers/hex-a-hop/trailer.mp4",
+    "poster": "/trailers/hex-a-hop/poster.jpg",
+    "seconds": 16.3,
+    "alt": {
+      "es": "Una nena salta por baldosas verdes sobre el mar, y cada una se rompe cuando la deja atrás. Cuando no queda ninguna, el nivel está resuelto y se abre el siguiente.",
+      "en": "A girl hops across green tiles over the sea, and each one breaks as she leaves it. When none are left the level is solved and the next one opens."
+    }
+  },
   "human-vs-bots": {
     "webm": "/trailers/human-vs-bots/trailer.webm",
     "mp4": "/trailers/human-vs-bots/trailer.mp4",
@@ -37,6 +47,16 @@
     "alt": {
       "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, una isla de casillas: ciudades con campos sembrados, soldados azules que atacan máquinas en la frontera y el sol que cierra el día.",
       "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then an island of tiles: cities with ploughed fields, blue soldiers attacking machines at the border and a sun that ends the day."
+    },
+    "sound": {
+      "webm": "/trailers/human-vs-bots/full.webm",
+      "mp4": "/trailers/human-vs-bots/full.mp4",
+      "poster": "/trailers/human-vs-bots/full.jpg",
+      "seconds": 32.3,
+      "alt": {
+        "es": "Una exploradora de sombrero y un robot de ojos rojos se miran en la portada. Después, la isla: ciudades con campos sembrados, autos azules que embisten a las máquinas en la frontera, el sol que cierra el día, el rival que contesta y otra mañana de pelea. Suenan la música del juego, los golpes y los avisos de cada turno.",
+        "en": "An explorer in a hat and a red-eyed robot face each other on the cover. Then the island: cities with ploughed fields, blue cars ramming machines at the border, a sun that ends the day, the rival's answer and another morning of fighting. You hear the game's music, the hits and the sounds of every turn."
+      }
     }
   },
   "katsociety": {
@@ -57,6 +77,16 @@
     "alt": {
       "es": "Un ring dibujado como un cómic y tres peleadores con cabeza de gallo. Las técnicas llegan por un carril y cada una que entra a tiempo estalla en colores sobre el rival. Uno avisa su golpe y se lo esquiva; el último cae en cámara lenta: K.O.",
       "en": "A ring drawn like a comic book and three fighters with rooster heads. Moves slide in along a lane and each one that lands on time bursts in color on the rival. One telegraphs his punch and gets dodged; the last one drops in slow motion: K.O."
+    },
+    "sound": {
+      "webm": "/trailers/martiall/full.webm",
+      "mp4": "/trailers/martiall/full.mp4",
+      "poster": "/trailers/martiall/full.jpg",
+      "seconds": 32.2,
+      "alt": {
+        "es": "Tres peleas en un ring dibujado como un cómic, contra rivales con cabeza de gallo. Las técnicas llegan por un carril, hay que cubrirse y esquivar lo que avisan, y el último cae: K.O. Suenan el público, los golpes y la voz que canta cada técnica.",
+        "en": "Three fights in a ring drawn like a comic book, against rivals with rooster heads. Moves slide in along a lane, telegraphed punches have to be blocked or dodged, and the last rival goes down: K.O. You hear the crowd, the punches and the voice that calls each move in Spanish."
+      }
     }
   },
   "panal": {
