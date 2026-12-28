@@ -29,6 +29,16 @@
       "en": "Red and blue discs drop into a seven-column board. Red closes four in a row and wins; another game starts and red wins again."
     }
   },
+  "evolve": {
+    "webm": "/trailers/evolve/trailer.webm",
+    "mp4": "/trailers/evolve/trailer.mp4",
+    "poster": "/trailers/evolve/poster.jpg",
+    "seconds": 14.6,
+    "alt": {
+      "es": "Una pantalla oscura llena de números. Se recorre una ciudad entera, con cabañas, minas y bibliotecas de a decenas, sus oficios y su mercado. Después, el principio de todo: una célula junta ARN y ADN hasta tener membrana, orgánulos y núcleo.",
+      "en": "A dark screen full of numbers. A whole city scrolls by, with cabins, mines and libraries by the dozen, its trades and its market. Then, where it all began: a cell gathers RNA and DNA until it has a membrane, organelles and a nucleus."
+    }
+  },
   "hex-a-hop": {
     "webm": "/trailers/hex-a-hop/trailer.webm",
     "mp4": "/trailers/hex-a-hop/trailer.mp4",
@@ -67,6 +77,16 @@
     "alt": {
       "es": "Un gatito de papel cambia de pelaje, de manchas y de orejas. Después pasea por un pueblo con vecinos y nieve, pesca en un lago, trepa edificios de toldo en toldo, espanta ratones de la huerta y apila cajas.",
       "en": "A paper kitten changes its coat, its patches and its ears. Then it strolls through a snowy town full of neighbors, fishes in a lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes."
+    },
+    "sound": {
+      "webm": "/trailers/katsociety/full.webm",
+      "mp4": "/trailers/katsociety/full.mp4",
+      "poster": "/trailers/katsociety/full.jpg",
+      "seconds": 34,
+      "alt": {
+        "es": "Un gatito de papel cambia de pelaje, de manchas y de orejas. Llega a un pueblo nevado donde los vecinos le dan la bienvenida, saca un pez del lago, trepa edificios de toldo en toldo, espanta ratones de la huerta y apila cajas. Suenan la música del juego y las voces de los gatos.",
+        "en": "A paper kitten changes its coat, its patches and its ears. It arrives in a snowy town where the neighbors welcome it, pulls a fish out of the lake, climbs buildings from awning to awning, chases mice out of the garden and stacks boxes. You hear the game's music and the cats talking in Spanish."
+      }
     }
   },
   "martiall": {
@@ -87,6 +107,16 @@
         "es": "Tres peleas en un ring dibujado como un cómic, contra rivales con cabeza de gallo. Las técnicas llegan por un carril, hay que cubrirse y esquivar lo que avisan, y el último cae: K.O. Suenan el público, los golpes y la voz que canta cada técnica.",
         "en": "Three fights in a ring drawn like a comic book, against rivals with rooster heads. Moves slide in along a lane, telegraphed punches have to be blocked or dodged, and the last rival goes down: K.O. You hear the crowd, the punches and the voice that calls each move in Spanish."
       }
+    }
+  },
+  "neverball": {
+    "webm": "/trailers/neverball/trailer.webm",
+    "mp4": "/trailers/neverball/trailer.mp4",
+    "poster": "/trailers/neverball/poster.jpg",
+    "seconds": 16.6,
+    "alt": {
+      "es": "Una bola de metal rueda por un campo verde colgado del cielo que se inclina para todos lados. Junta monedas que estallan en estrellas y, con la número diez, se enciende la meta y entra. Después arranca otro nivel, con plataformas azules y un paso angosto.",
+      "en": "A metal ball rolls across a green field hung in the sky that tilts every which way. It picks up coins that burst into stars and, with the tenth, the goal lights up and the ball rolls in. Then another level starts, with blue platforms and a narrow crossing."
     }
   },
   "panal": {
@@ -143,10 +173,20 @@
     "webm": "/trailers/runa/trailer.webm",
     "mp4": "/trailers/runa/trailer.mp4",
     "poster": "/trailers/runa/poster.jpg",
-    "seconds": 15.2,
+    "seconds": 16.8,
     "alt": {
-      "es": "Un coloso de piedra y lava mira a un héroe de cabeza cuadrada. El héroe corre por una ciudad al amanecer, por el reino de neón que tiene enfrente, por un prado con mosquitos gigantes y al borde de un río de lava.",
-      "en": "A colossus of stone and lava looks down at a square-headed hero. The hero runs through a town at dawn, the neon kingdom across the way, a meadow with giant mosquitoes and along a river of lava."
+      "es": "Un coloso de piedra y lava mira a un héroe de cabeza cuadrada. El héroe corre por una ciudad al amanecer, voltea a espadazos a un mosquito gigante y sigue por el reino de neón que tiene enfrente y al borde de un río de lava.",
+      "en": "A colossus of stone and lava looks down at a square-headed hero. The hero runs through a town at dawn, cuts down a giant mosquito with a sword and goes on through the neon kingdom across the way and along a river of lava."
+    },
+    "sound": {
+      "webm": "/trailers/runa/full.webm",
+      "mp4": "/trailers/runa/full.mp4",
+      "poster": "/trailers/runa/full.jpg",
+      "seconds": 30.1,
+      "alt": {
+        "es": "Un héroe de cabeza cuadrada corre por una ciudad al amanecer, voltea a espadazos a un mosquito gigante en la pradera y termina frente al Coloso, una mole de piedra entre ríos de lava: esquiva lo que puede y le pega hasta quedar casi sin vida. Suenan la música, los golpes y la voz del Coloso.",
+        "en": "A square-headed hero runs through a town at dawn, cuts down a giant mosquito in the meadow and ends up facing the Colossus, a mass of stone among rivers of lava, dodging what it can and striking back until it is barely alive. You hear the music, the blows and the voice of the Colossus."
+      }
     }
   },
   "space-tokens": {

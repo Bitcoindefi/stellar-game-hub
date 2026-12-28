@@ -22,36 +22,14 @@ function fasterWorker() {
   };
 }
 
-/** Abre el guardado, cambiado antes por `edit`, y espera a ver la ciudad. */
-async function load(k, edit) {
+/** Abre el guardado y espera a ver la ciudad. */
+async function load(k) {
   await k.until(() => Boolean(window.LZString && window.importGame));
   await k
-    .eval(
-      ([save, edit]) => {
-        const { compressToBase64, decompressFromBase64 } = window.LZString;
-        const state = JSON.parse(decompressFromBase64(save));
-        new Function("state", edit)(state);
-        window.importGame(compressToBase64(JSON.stringify(state)));
-      },
-      [SAVE, `(${edit})(state)`],
-    )
+    .eval((save) => window.importGame(save), SAVE)
     .catch(() => {}); // Importar recarga la página.
   await k.sleep(2500);
   await k.until(() => [...document.querySelectorAll("#mainColumn a, #mainColumn span")].some((el) => el.textContent.trim() === "Research" && el.offsetParent));
-}
-
-/** Toca los botones que se pueden pagar, de a uno por latido. */
-async function buy(k, ms, beat, pick) {
-  for (let t = 0; t < ms; t += beat) {
-    await k.eval(
-      ([pick, n]) => {
-        const open = [...document.querySelectorAll(".action:not(.cna):not(.cnam)")].filter((el) => new RegExp(pick).test(el.id) && el.offsetParent);
-        open[n % open.length]?.querySelector("a.button, a")?.click();
-      },
-      [pick, t / beat],
-    );
-    await k.sleep(beat);
-  }
 }
 
 /** La célula: junta ARN, lo pasa a ADN y se compra cada paso de la evolución apenas alcanza. */
@@ -60,15 +38,11 @@ async function evolve(k, ms, beat, clicks) {
     await k.eval((clicks) => {
       const tap = (el) => el?.querySelector("a.button, a")?.click();
       const count = (el) => Number(el.querySelector(".count")?.textContent ?? 0);
-      const amount = (name) => {
-        const [now, max] = (document.getElementById(`cnt${name}`)?.textContent ?? "0/1").replace(/,/g, "").split("/").map(parseFloat);
-        return now / max;
-      };
+      for (let i = 0; i < clicks; i++) tap(document.getElementById("evolution-rna"));
+      for (let i = 0; i < clicks / 3; i++) tap(document.getElementById("evolution-dna"));
       const steps = [...document.querySelectorAll('.action[id^="evolution-"]')].filter((el) => el.offsetParent && !/-(rna|dna|sentience|bunker)$/.test(el.id));
       // De lo que se compra muchas veces, primero lo que menos hay: así aparece todo.
-      const next = steps.sort((a, b) => count(a) - count(b))[0];
-      if (next && !/\bcnam?\b/.test(next.className)) return tap(next);
-      for (let i = 0; i < clicks; i++) tap(document.getElementById(amount("RNA") > 0.45 && amount("DNA") < 0.9 ? "evolution-dna" : "evolution-rna"));
+      tap(steps.filter((el) => !/\bcnam?\b/.test(el.className)).sort((a, b) => count(a) - count(b))[0]);
     }, clicks);
     await k.sleep(beat);
   }
@@ -80,8 +54,8 @@ const section = (k, name) => k.eval((name) => [...document.querySelectorAll("#ma
 export const plan = {
   scale: 2,
   alt: {
-    es: "Una pantalla oscura llena de números. Una célula junta ARN y ADN hasta tener membrana, orgánulos y núcleo; después una aldea se vuelve ciudad: cabañas, minas y bibliotecas se suman de a decenas.",
-    en: "A dark screen full of numbers. A cell gathers RNA and DNA until it has a membrane, organelles and a nucleus; then a village becomes a city, as cabins, mines and libraries add up by the dozen.",
+    es: "Una pantalla oscura llena de números. Se recorre una ciudad entera, con cabañas, minas y bibliotecas de a decenas, sus oficios y su mercado. Después, el principio de todo: una célula junta ARN y ADN hasta tener membrana, orgánulos y núcleo.",
+    en: "A dark screen full of numbers. A whole city scrolls by, with cabins, mines and libraries by the dozen, its trades and its market. Then, where it all began: a cell gathers RNA and DNA until it has a membrane, organelles and a nucleus.",
   },
   close: { paper: "#282828", ink: "#fabd2f", accent: "#fabd2f" },
   before: (k) => k.page.addInitScript(fasterWorker),
@@ -89,55 +63,44 @@ export const plan = {
   viewport: { width: 900, height: 506 },
   shots: [
     {
+      // La ciudad entera, de punta a punta.
       name: "city",
-      seconds: 5.4,
+      seconds: 4,
       async ready(k) {
-        await load(k, (state) => {
-          // La misma ciudad cuando era seis veces más chica, con todos trabajando: se la ve crecer de nuevo.
-          for (const building of Object.values(state.city)) if (building?.count > 1) building.count = Math.ceil(building.count / 6);
-          for (const resource of Object.values(state.resource)) if (resource?.max > 0) resource.amount = resource.max;
-          const jobs = { farmer: 16, lumberjack: 12, quarry_worker: 12, miner: 9, coal_miner: 6, cement_worker: 6, professor: 5, banker: 2 };
-          for (const [job, workers] of Object.entries(jobs)) state.civic[job].workers = workers;
-          state.civic.d_job = "lumberjack";
-        });
-        await k.snap("ciudad0");
-        await k.eval(() => (window.__turbo = 60));
+        await load(k);
+        // En el margen, para que ningún cartel de ayuda tape los edificios.
+        await k.page.mouse.move(830, 300);
       },
       async play(k) {
-        await buy(k, 5400, 100, "^city-(?!food|lumber$|stone$|slave|s_alter|biodome|horseshoe)");
-        await k.snap("ciudad1");
+        await k.sleep(600);
+        for (let t = 0; t < 3000; t += 33) {
+          await k.page.mouse.wheel(0, 7);
+          await k.sleep(33);
+        }
       },
     },
     {
       name: "sections",
       seconds: 3.2,
-      async ready(k) {
-        await load(k, () => {});
-      },
       async play(k) {
         for (const name of ["Civics", "Research", "Resources", "Stats"]) {
           await section(k, name);
-          await k.sleep(400);
-          await k.snap(`s_${name}`);
-          await k.sleep(400);
+          await k.sleep(800);
         }
       },
     },
     {
+      // El principio de todo: una partida nueva, con el reloj del juego diez veces más rápido.
       name: "soup",
-      seconds: 5,
+      seconds: 6,
+      speed: 2,
       fresh: {},
       async ready(k) {
         await k.sleep(1500);
         await k.eval(() => (window.__turbo = 10));
-        await evolve(k, 6000, 60, 6);
-        await k.snap("sopa0");
+        await evolve(k, 2000, 66, 9);
       },
-      async play(k) {
-        await evolve(k, 5000, 66, 6);
-        await k.snap("sopa1");
-        console.log(await k.eval(() => [...document.querySelectorAll(".action")].map((el) => `${el.id}.${el.className}`).join(" | ")));
-      },
+      play: (k) => evolve(k, 12_000, 66, 9),
     },
   ],
 };
