@@ -4,7 +4,7 @@ A verified run is a game score that no one has to vouch for. The player sends
 the list of moves, and a Soroban contract plays the game again from the start
 and works out the score itself. A run that is not legal is rejected.
 
-The first game is 2048, as the hub's Daily Challenge.
+The hub's Daily Challenge has two games: 2048 and Apagón.
 
 ## What it proves, and what it does not
 
@@ -18,7 +18,8 @@ The first game is 2048, as the hub's Daily Challenge.
 
 | Contract | State | Job |
 |---|---|---|
-| `rules-2048` | none | Replays one run and returns its result. |
+| `rules-2048` | none | Replays one run of 2048 and returns its result. |
+| `rules-lights-out` | none | The same, for Apagón. |
 | `arcade` | seeds, tables, replays, profiles | Hands out boards, calls the rules contract and records the result. |
 
 A table is identified by the address of its rules contract. There is no
@@ -113,6 +114,28 @@ The JavaScript version is [`src/lib/replay/engine-2048.js`](../src/lib/replay/en
 - **Illegal runs.** No moves, more than 8,000 moves, a move that does not
   change the board, a move after the end, or a wrong encoding.
 - **Badges.** Bits 0 to 4: reached 512, 1024, 2048, 4096 and 8192.
+
+## Apagón rules
+
+A building of 5 by 5 windows. Pressing one flips it and the ones above, below, left
+and right of it. The goal is to turn every window off with the fewest presses. The
+JavaScript version is [`public/games/apagon/rules.js`](../public/games/apagon/rules.js)
+and the contract is
+[`contracts/examples/lights-out`](../contracts/examples/lights-out/src/lib.rs).
+
+- **Cells.** Cell `row * 5 + column`, from the top left.
+- **Start.** The low 25 bits of the first 4 bytes of the seed, big endian: one bit per
+  cell. The building starts dark and the cells whose bit is 1 are pressed. If that
+  leaves it dark, only the one in the middle is pressed.
+- **Goal.** Every board has four solutions. The goal is the number of presses of the
+  shortest one.
+- **End.** Every window is off. The run has to reach the end: one that leaves a window
+  on is not legal.
+- **Score.** 100, minus one for each press over the goal.
+- **Moves.** One byte per press, the number of the cell.
+- **Illegal runs.** No presses, more than 100, a cell that does not exist, a press after
+  the end, a building that is not dark at the end, or a wrong length.
+- **Badges.** Bit 0: solved with the fewest presses possible.
 
 ## Messages between a game and the hub
 

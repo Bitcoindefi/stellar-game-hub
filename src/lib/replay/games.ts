@@ -5,7 +5,7 @@ import * as lightsOut from "./engine-lights-out";
  * Los juegos que un contrato sabe volver a jugar, con el mismo motor que usa
  * cada uno. Es lo único que el Desafío diario necesita saber de las reglas:
  * cuántas jugadas puede haber, cómo viajan y qué puntaje dan. Cómo sumar uno
- * está en contracts/examples/README.md.
+ * está en contracts/README.md, "Show it in the hub".
  */
 
 /** Lo que sale de volver a jugar una partida. */

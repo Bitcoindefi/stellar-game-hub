@@ -14,9 +14,9 @@ cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 - **Web3**: aparte, los juegos que tocan una cadena: `/web3` (Stellar, con el
   podio de ZK Gaming y filtros de wallet, red y gasto) y `/web3/otras-cadenas`.
   Cada ficha dice qué pide antes de jugar (ver "Juegos y Web3").
-- **Desafío diario** (`/desafio`): un tablero de 2048 por día y por cuenta. Al
-  terminar, un contrato de Stellar vuelve a jugar la partida y calcula el
-  puntaje (ver "Desafío diario").
+- **Desafío diario** (`/desafio`): un tablero por día y por cuenta, de 2048 o de
+  Apagón (`/desafio/apagon`). Al terminar, un contrato de Stellar vuelve a jugar
+  la partida y calcula el puntaje (ver "Desafío diario").
 - **Juegos de la comunidad** (`/comunidad`, `/publicar`, `/estudio`): cualquiera
   con una cuenta del hub sube su juego web y lo firma en Stellar. Se publica
   cuando lo aprueba el dueño (ver "Juegos de la comunidad").
@@ -547,7 +547,7 @@ StellarHub.achievement("score-500"); // id declarado en el manifiesto
 Un juego con partidas verificadas ([`docs/verified-runs.md`](docs/verified-runs.md))
 recibe además `daily` y `replay` en `onInit` (cada uno, o null) y manda la
 partida entera al terminar. Si el tablero no estaba listo, `daily` llega null y
-`onInit` se vuelve a llamar cuando está. Hoy lo usa 2048:
+`onInit` se vuelve a llamar cuando está. Hoy lo usan 2048 y Apagón:
 
 ```js
 StellarHub.onInit(({ daily, replay }) => {
@@ -689,19 +689,19 @@ no se sirve en el origen del hub.
 
 ## Desafío diario
 
-Un tablero de 2048 por día. Las reglas, los contratos y los mensajes entre el
-juego y el hub están en [`docs/verified-runs.md`](docs/verified-runs.md); acá va
-lo que hace el hub:
+Un tablero por día de cada juego: 2048 (`/desafio`) y Apagón (`/desafio/apagon`).
+Las reglas, los contratos y los mensajes entre el juego y el hub están en
+[`docs/verified-runs.md`](docs/verified-runs.md); acá va lo que hace el hub:
 
-1. **Reparte el tablero.** `/desafio/jugar` lee del contrato la semilla de esa
-   cuenta y ese día, y se la pasa al juego. Si nadie jugó todavía, el hub abre el
-   día solo, apenas entra alguien con cuenta: no hace falta firmar, y mientras
+1. **Reparte el tablero.** `/desafio/jugar` (o `/desafio/apagon/jugar`) lee del
+   contrato la semilla de esa cuenta y ese día, y se la pasa al juego. Si nadie jugó
+   todavía, el hub abre el día solo, apenas entra alguien con cuenta: no hace falta firmar, y mientras
    tanto se puede practicar. Un invitado también puede practicar, pero se le avisa
    antes que ese tablero no es de su cuenta y no se va a poder verificar.
-2. **Vuelve a jugar la partida** con el motor compartido
-   ([`engine-2048.js`](src/lib/replay/engine-2048.js)) antes de pedir nada. El
+2. **Vuelve a jugar la partida** con las reglas del juego
+   ([`replay/games.ts`](src/lib/replay/games.ts)) antes de pedir nada. El
    puntaje que dice el juego no se usa, y la partida (`sgh:run`) se acepta sólo de
-   un build alojado con `sdk` y `hostedSdk`, para el tablero que este mismo
+   un build alojado con `sdk` (y `hostedSdk`, si es de terceros), para el tablero que este mismo
    launcher repartió.
 3. **La guarda en el dispositivo** ([`runs.ts`](src/lib/daily/runs.ts)) hasta que
    se verifica o vence su día, aunque se cancele la firma o se corte la red.
@@ -957,7 +957,7 @@ habilitada.
 ## Qué falta (fase 2)
 
 - Récords y logros **on-chain** para todos los juegos: hoy están en el contrato
-  los del Desafío diario de 2048. Los demás viven en `localStorage` por cuenta, y
+  los del Desafío diario de 2048 y de Apagón. Los demás viven en `localStorage` por cuenta, y
   su ranking confía en lo que reporta el navegador. Cada juego que se sume
   necesita su propio contrato de reglas.
 - Conectar Runa al ranking (su sitio se publica a mano, fuera de Git).
