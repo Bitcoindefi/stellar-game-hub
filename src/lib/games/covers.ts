@@ -34,7 +34,6 @@ const COVERS: Record<string, "svg" | "webp"> = {
   "zk-mastermind": "svg",
   "lantern-chess": "svg",
   "zk-seep": "svg",
-  "zk-scotland-yard": "svg",
   zkombat: "svg",
   "alpha-duel": "svg",
   "battle-zero": "svg",

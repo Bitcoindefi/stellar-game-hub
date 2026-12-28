@@ -144,12 +144,6 @@ const SITES_EN: Record<string, GameText> = {
       "The game of discarding cards by color and number, with hidden hands: every play is proven without revealing the rest of your cards.",
     features: ["Hidden hands with ZK"],
   },
-  "zk-scotland-yard": {
-    tagline: "Hide or hunt: the fugitive's position is secret.",
-    description:
-      "A chase board game: one player hides and the rest hunt. The fugitive's position stays hidden and every move is proven with ZK.",
-    features: ["Hidden positions with ZK"],
-  },
   "veilstar-brawl": {
     tagline: "Fights where your 10-move plan is secret.",
     description:

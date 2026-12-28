@@ -290,12 +290,6 @@
     ],
     "tall": "/screens/zk-mastermind/tall.jpg"
   },
-  "zk-scotland-yard": {
-    "wide": [
-      "/screens/zk-scotland-yard/wide-1.jpg"
-    ],
-    "tall": "/screens/zk-scotland-yard/tall.jpg"
-  },
   "zk-seep": {
     "wide": [
       "/screens/zk-seep/wide-1.jpg"

@@ -579,22 +579,6 @@ def t_zk_seep():
     return s[:2] + cartas + [palo("d", 170, 170, 1.5, "#0c4a30"), palo("c", 1430, 170, 1.5, "#0c4a30"), palo("t", 120, 640, 1.2, "#0c4a30"), palo("p", 1490, 620, 1.2, "#0c4a30")]
 
 
-def t_zk_scotland_yard():
-    s = [rect(0, 0, W, H, "#101317")]
-    pts = [(110, 140), (380, 90), (650, 200), (960, 110), (1250, 180), (1500, 90), (210, 400), (500, 430), (800, 450), (1110, 400), (1420, 420), (120, 720), (400, 760), (690, 720), (980, 760), (1260, 690), (1500, 780)]
-    lin = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (0, 6), (6, 7), (7, 8), (8, 9), (9, 10), (6, 11), (11, 12), (12, 13), (13, 14), (14, 15), (15, 16), (2, 7), (3, 9), (4, 10), (7, 12), (8, 13), (8, 14), (9, 15), (2, 8), (5, 10), (10, 16)]
-    for k, (a, b) in enumerate(lin):
-        s.append(linea([pts[a], pts[b]], ["#2b7f96", "#8a5a34", "#3a424d"][k % 3], 14))
-    rastro = [0, 6, 7, 8]
-    s.append(linea([pts[i] for i in rastro], "#e8a45c", 12, stroke_dasharray="2 34"))
-    for i, (x, y) in enumerate(pts):
-        if i != 8:
-            s += [circ(x, y, 34, "#101317"), circ(x, y, 27, "#46c3dd" if i in (3, 13, 15) else "#d8cbb8")]
-    # El que se escapa: sombrero, solapas y nada en el medio.
-    s += ['<clipPath id="q"><circle cx="800" cy="450" r="206"/></clipPath>', circ(800, 450, 228, "#101317"), circ(800, 450, 214, "#e8a45c"), camino("M590 700C600 570 690 528 740 520L800 580L860 520C910 528 1000 570 1010 700Z", "#101317", clip_path="url(#q)"), camino("M668 398H932C940 420 900 436 800 436C700 436 660 420 668 398Z", "#101317"), camino("M706 396C704 330 722 284 758 286C780 288 790 300 800 300C810 300 820 288 842 286C878 284 896 330 894 396Z", "#101317"), rect(706, 372, 188, 22, "#c0392b"), circ(764, 478, 13, "#101317"), circ(836, 478, 13, "#101317")]
-    return s
-
-
 def t_zkombat():
     s = [rect(0, 0, W, H, "#0d3c44"), poli([(0, 0), (900, 0), (700, H), (0, H)], "#d8412f")]
     for k in range(16):
@@ -747,7 +731,7 @@ TAPAS = {
     "cuatro-en-linea": t_cuatro_en_linea, "rompecabezas": t_rompecabezas, "neverball": t_neverball, "hex-a-hop": t_hex_a_hop,
     "passage": t_passage, "pingus": t_pingus,
     "chickenz": t_chickenz, "zkarcade": t_zkarcade, "kalien": t_kalien, "splicers": t_splicers, "zk-mastermind": t_zk_mastermind,
-    "lantern-chess": t_lantern_chess, "zk-seep": t_zk_seep, "zk-scotland-yard": t_zk_scotland_yard, "zkombat": t_zkombat,
+    "lantern-chess": t_lantern_chess, "zk-seep": t_zk_seep, "zkombat": t_zkombat,
     "alpha-duel": t_alpha_duel, "battle-zero": t_battle_zero, "stellar-explorer": t_stellar_explorer, "zero-trust": t_zero_trust,
     "fren-pet": t_fren_pet, "pixels": t_pixels, "xray-games": t_xray_games, "stellar-poker": t_stellar_poker, "cosmic-coder": t_cosmic_coder,
 }
