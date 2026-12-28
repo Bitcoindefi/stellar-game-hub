@@ -12,6 +12,10 @@ Live: **https://stellargame.vercel.app** · [Español](README.es.md) ·
 one of our test runs:
 [`d59092f9…f0bec250`](https://stellar.expert/explorer/testnet/tx/d59092f9f65391bfcc0e88214341109cc25ebfb6e785724c80b57e44f0bec250).*
 
+**[Watch the 87-second demo](https://stellargame.vercel.app/demo.mp4)** ([file](public/demo.mp4)).
+It has captions and no sound. It was recorded on the live site: a script plays,
+with a simulated passkey, and the long waits are shortened.
+
 Any score that a browser reports can be faked in a minute with the developer
 tools. The usual fixes are a private server that everyone has to trust, or
 leaving the leaderboard open to cheats. This project takes a third way: the
@@ -128,6 +132,15 @@ the contract stored:
 
 ```sh
 pnpm verify:run 954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
+```
+
+Then try to cheat. With `--tamper`, the same command changes one move of that run
+and asks the rules contract on testnet, which rejects it. Nothing is signed.
+
+```sh
+pnpm verify:run 954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8 --tamper
+# Same run, with move 52 changed from right to left. Asking the rules contract on testnet...
+# REJECTED by the contract, error 5: a move does not change the board.
 ```
 
 ## Add your game

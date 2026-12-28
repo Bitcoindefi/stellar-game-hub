@@ -1,5 +1,5 @@
 import { Address, FeeBumpTransaction, TransactionBuilder, scValToNative } from "@stellar/stellar-sdk";
-import { movesToText, replayRun, type LocalReplay } from "@/lib/daily/moves";
+import { movesFromText, movesToText, replayRun, type LocalReplay } from "@/lib/daily/moves";
 import { isAddress } from "@/lib/rankings/model";
 import type { Arcade } from "./arcade";
 import { stellar } from "./config";
@@ -77,4 +77,20 @@ export async function checkRun(arcade: Pick<Arcade, "boardSeed" | "run">, sent: 
   if (best.moves === sent.moves && best.count === sent.count) return { outcome: best.score === local.score ? "match" : "mismatch", local, stored };
   if (best.score < local.score) return { outcome: published === null ? "unconfirmed" : "mismatch", local, stored };
   return { outcome: published === null ? "unconfirmed" : published === local.score ? "improved" : "mismatch", local, stored };
+}
+
+const DIRECTIONS = ["up", "right", "down", "left"] as const;
+
+/**
+ * La misma partida con la jugada del medio dada vuelta, para comprobar que el
+ * contrato no acepta una partida retocada (`pnpm verify:run <hash> --tamper`).
+ */
+export function tamperRun(sent: SentRun): { moves: string; move: number; from: string; to: string } {
+  const packed = movesFromText(sent.moves);
+  const index = Math.floor(sent.count / 2);
+  const shift = (index % 4) * 2;
+  const from = (packed[index >> 2] >> shift) & 3;
+  // Dar vuelta el segundo bit cambia arriba por abajo y derecha por izquierda.
+  packed[index >> 2] ^= 2 << shift;
+  return { moves: movesToText(packed), move: index + 1, from: DIRECTIONS[from], to: DIRECTIONS[from ^ 2] };
 }

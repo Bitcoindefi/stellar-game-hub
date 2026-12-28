@@ -33,7 +33,8 @@ top 20, stored runs, streaks and badges. The repo includes a complete example ga
 in one file.
 
 **Check it yourself.** `pnpm verify:run <hash>` downloads a transaction, replays
-the game on your computer and compares it with what the contract stored.
+the game on your computer and compares it with what the contract stored. Add
+`--tamper` and it changes one move and asks the contract, which rejects the run.
 
 **What it does not do.** It proves that a run is legal, not that a person played
 it. There are no prizes or tokens. It runs on testnet, the contracts have not
@@ -60,17 +61,21 @@ links the exact starting commit.
 - `studio` on testnet: https://stellar.expert/explorer/testnet/contract/CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J
 - A verified run: https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
 
-## Optional video, 90 seconds
+## Video
 
-1. 0:00. A normal leaderboard, on a local copy. Open the console, send a fake
-   score, it appears.
-   "This is how most web leaderboards work."
-2. 0:12. The Daily Challenge. Sign in with a passkey, no extension.
-3. 0:22. Play a few seconds, cut to the end of the game.
-4. 0:32. Press Verify on Stellar, one touch. The result shows the score that the
-   contract worked out, with the link to the transaction.
-5. 0:48. Open the table and watch someone else's run, move by move.
-6. 1:00. Terminal: `pnpm verify:run <hash>` gives the same score. Then the same
-   run with one move changed, rejected.
-7. 1:15. The Lights Out example: one Rust function, and your game has the same.
-8. 1:25. Link and closing line: "Don't trust the score. Replay it."
+https://stellargame.vercel.app/demo.mp4 (87 seconds, captions, no sound)
+
+1. 0:00. A common leaderboard, on an example page. One line in the console and the
+   cheater is first.
+2. 0:08. The Daily Challenge on the live site. Sign in with a passkey.
+3. 0:18. Play the board of the day.
+4. 0:27. Approve once. The contract plays the game again and works out the score.
+5. 0:40. The transaction: the list of moves, and no score.
+6. 0:46. The leaderboard, and the run played back move by move.
+7. 0:58. `pnpm verify:run <hash> --tamper`: the same score, and then the same run
+   with one move changed, rejected.
+8. 1:09. The Lights Out example: the rules of a game as one Rust function.
+9. 1:15. The rest of the hub, and the links.
+
+A script plays, with a simulated passkey, and the long waits are shortened. The run
+is https://stellar.expert/explorer/testnet/tx/08f3dd926bd6f7d2012949266bb16054f761b9b8060ef68230e5eb12d52e8845

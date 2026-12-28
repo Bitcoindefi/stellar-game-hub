@@ -2,8 +2,9 @@ import { Account, Address, Contract, Keypair, StrKey, TransactionBuilder, native
 import { describe, expect, it } from "vitest";
 import { submitArgs } from "@/lib/stellar/arcade-chain";
 import { autoplay } from "@/lib/stellar/arcade-fake";
+import { movesFromText, replayRun } from "@/lib/daily/moves";
 import { stellar } from "@/lib/stellar/config";
-import { checkRun, runInTransaction, type SentRun } from "@/lib/stellar/verify-run";
+import { checkRun, runInTransaction, tamperRun, type SentRun } from "@/lib/stellar/verify-run";
 
 const contract = (n: number) => StrKey.encodeContract(Buffer.alloc(32, n));
 const ARCADE = contract(1);
@@ -89,5 +90,18 @@ describe("la comparación con el contrato", () => {
   it("sin semilla o sin partida, no se puede comprobar", async () => {
     expect((await checkRun(arcadeWith(null, null), sent(), null)).outcome).toBe("expired");
     expect((await checkRun(arcadeWith(null), sent(), null)).outcome).toBe("expired");
+  });
+});
+
+describe("la partida retocada", () => {
+  const direction = (moves: string, i: number) => (movesFromText(moves)[i >> 2] >> ((i % 4) * 2)) & 3;
+  it("cambia una sola jugada, por la contraria, y dice cuál", () => {
+    const { moves, move, from, to } = tamperRun(sent());
+    const changed = Array.from({ length: played.count }, (_, i) => i).filter((i) => direction(moves, i) !== direction(played.moves, i));
+    expect(changed).toEqual([move - 1]);
+    expect([from, to].sort()).toEqual(["up", "down"].includes(from) ? ["down", "up"] : ["left", "right"]);
+  });
+  it("no vuelve a dar el mismo puntaje", () => {
+    expect(replayRun(SEED, tamperRun(sent()).moves, played.count)?.score).not.toBe(played.score);
   });
 });
