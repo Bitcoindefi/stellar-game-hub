@@ -4,6 +4,9 @@
  * Dos listas de recomendaciones públicas, cada una creditada a su autor:
  *   - 20 sitios gratis de @theozguratillay (arte, UI, audio, aprendizaje, mercado).
  *   - 13 repos open source de @0xKense1 para el pipeline 3D (Blender a glTF/Three.js).
+ * Y una revisión del hub (`source: "hub"`):
+ *   - 5 repos para hacer un juego 3D o un FPS en Godot que después corra en la web.
+ *     Los que se descartaron, y por qué, están en la guía.
  *
  * Es un módulo de datos tipado y neutro al idioma: nombres propios y URLs. Las
  * etiquetas de cada categoría y los textos de la página viven en los
@@ -27,7 +30,8 @@ export const RESOURCE_SOURCES = {
   },
 } as const;
 
-export type ResourceSource = keyof typeof RESOURCE_SOURCES;
+/** De qué lista sale un recurso. "hub": lo revisó el hub, sin un post que acreditar. */
+export type ResourceSource = keyof typeof RESOURCE_SOURCES | "hub";
 
 /** Las categorías, en el orden en que se muestran. */
 export const RESOURCE_CATEGORIES = [
@@ -39,6 +43,7 @@ export const RESOURCE_CATEGORIES = [
   "learning",
   "market",
   "pipeline3d",
+  "godot",
 ] as const;
 
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
@@ -60,7 +65,7 @@ export type GamedevResource = {
 };
 
 /**
- * Los 33 recursos. El orden dentro de cada categoría sigue el de su fuente.
+ * Los 38 recursos. El orden dentro de cada categoría sigue el de su fuente.
  * No agregar nada sin su URL exacta: el test valida cada link.
  */
 export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
@@ -112,6 +117,13 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "cycles", name: "Cycles", url: "https://github.com/blender/cycles", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
   { id: "ffmpeg", name: "FFmpeg", url: "https://github.com/FFmpeg/FFmpeg", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
   { id: "gltf-blender-io", name: "glTF Blender IO", url: "https://github.com/KhronosGroup/glTF-Blender-IO", category: "pipeline3d", source: "0xKense1", badge: "open-source" },
+
+  // --- Godot: 3D y FPS para la web (repos open source, revisados por el hub) ---
+  { id: "godot-mcp", name: "Godot MCP", url: "https://github.com/tugcantopaloglu/godot-mcp", category: "godot", source: "hub", badge: "open-source" },
+  { id: "simple-fps-weapon-system", name: "Simple FPS Weapon System", url: "https://github.com/Jeh3no/Godot-Simple-FPS-Weapon-System", category: "godot", source: "hub", badge: "open-source" },
+  { id: "limboai", name: "LimboAI", url: "https://github.com/limbonaut/limboai", category: "godot", source: "hub", badge: "open-source" },
+  { id: "sky3d", name: "Sky3D", url: "https://github.com/TokisanGames/Sky3D", category: "godot", source: "hub", badge: "open-source" },
+  { id: "gut", name: "GUT (Godot Unit Test)", url: "https://github.com/bitwes/Gut", category: "godot", source: "hub", badge: "open-source" },
 ];
 
 /** Cantidad total de recursos. Útil para el intro de la página y los tests. */
