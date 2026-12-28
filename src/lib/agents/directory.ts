@@ -1,4 +1,5 @@
 import { GAMEDEV_RESOURCES, RESOURCE_CATEGORIES, groupedResources, type GamedevResource, type ResourceCategory } from "@/lib/gamedev/resources";
+import { LOCAL_MCP, setupText } from "@/lib/gamedev/setup";
 import { RESOURCE_USES } from "@/lib/gamedev/uses";
 import { normalize } from "@/lib/games/labels";
 import { getDictionary } from "@/lib/i18n";
@@ -34,6 +35,7 @@ function entry(r: GamedevResource, lang: Locale): string {
     `- ${lang === "es" ? "Sitio" : "Site"}: ${r.url}`,
     ...(r.mcp ? [`- MCP: ${r.mcp}`] : []),
     ...(badge ? [`- ${lang === "es" ? "Licencia" : "License"}: ${badge}`] : []),
+    ...(LOCAL_MCP[r.id] ? [setupText(LOCAL_MCP[r.id])] : []),
     ...(r.licenseUrl ? [`- ${lang === "es" ? "Texto de la licencia" : "License text"}: ${r.licenseUrl}`] : []),
   ].join("\n");
 }

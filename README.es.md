@@ -482,6 +482,8 @@ claude mcp add --transport http stellar-game-hub https://stellargame.vercel.app/
 | [`src/app/mcp/route.ts`](src/app/mcp/route.ts) | La dirección: origen, tamaño del pedido y CORS |
 | [`src/lib/agents/protocol.ts`](src/lib/agents/protocol.ts) | El protocolo, sin SDK: la versión actual y las tres anteriores |
 | [`src/lib/agents/tools.ts`](src/lib/agents/tools.ts) | Las herramientas, los prompts y los documentos |
+| [`src/lib/gamedev/sfx.ts`](src/lib/gamedev/sfx.ts) | Los efectos de sonido, hechos en el hub con [jsfxr](https://github.com/chr15m/jsfxr). Salen de su código, en `/api/sfx/<código>.wav`, y quedan en la CDN |
+| [`src/lib/gamedev/setup.ts`](src/lib/gamedev/setup.ts) | Los pasos para instalar los servidores MCP que corren en la máquina del dev (Godot, Blender) |
 | [`src/lib/agents/check.ts`](src/lib/agents/check.ts) | El revisor: los mismos topes que la subida y lo que corta el sandbox |
 | [`src/lib/agents/prompt.ts`](src/lib/agents/prompt.ts) | El pedido para copiar |
 | [`public/agents/`](public/agents) | Las guías que lee un agente, en inglés |
