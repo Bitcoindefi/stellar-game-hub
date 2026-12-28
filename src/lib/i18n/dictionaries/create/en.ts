@@ -32,7 +32,7 @@ export const create: typeof es = {
   gets: {
     guide: { title: "The guide", body: "What a game can do inside the hub, how much it can weigh and what makes a good one." },
     directory: { title: (count: number) => `${count} resources`, body: "Screens and characters from OpenGame, icons, sounds, fonts and Blender tools. Each with its license.", link: "See the directory" },
-    models: { title: "3D models", body: "It searches Polyfork's free catalog and downloads the file.", link: "Search models" },
+    models: { title: "3D models and sounds", body: "It searches Polyfork's free catalog and makes sound effects: jumps, coins, hits.", link: "Search models" },
     starter: { title: "A whole game", body: "Apagón: five small files, nothing to compile, to see how it's made.", link: "Play Apagón" },
     check: { title: "A checker", body: "Before publishing, it says what would break in the hub: missing files, things loaded from other sites, sizes." },
     stellar: { title: "Scores on Stellar", body: "If your game can be replayed move by move, how to have a contract check the score.", link: "See one working" },
