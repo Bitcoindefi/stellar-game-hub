@@ -1,7 +1,8 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 48 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
-del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web.
+Una guía de 68 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
+del arte y el audio al game feel, la accesibilidad, el pasaje de 3D a la web y
+los motores y librerías para armar el juego en sí.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
 (web/2D/3D/terminal, HUD/UI, accesibilidad, audio procedural, pipeline de
 Blender a glTF/Three.js, un FPS en Godot, trailers con FFmpeg, mercado y
@@ -12,7 +13,7 @@ hub (`/recursos`, en Crear). Los datos viven en [`src/lib/gamedev`](../src/lib/g
 son los mismos que el hub le da a un agente por MCP (`search_resources`, ver
 ["Crear un juego con un agente"](../README.es.md#crear-un-juego-con-un-agente)).
 
-**De dónde sale esta lista.** Dos recomendaciones públicas, cada una creditada a
+**De dónde sale esta lista.** Tres recomendaciones públicas, cada una creditada a
 su autor, y lo que fue sumando el hub. Acá se juntaron, se ordenaron por etapa y se
 les agregó cómo usarlas
 para un juego de la tienda:
@@ -22,6 +23,9 @@ para un juego de la tienda:
   [@0xKense1](https://x.com/0xKense1/status/2134300535754805653).
 - **Fuente 3: 5 repos para hacer un 3D o un FPS en Godot** que después corra en
   la web, elegidos y revisados por el hub de una lista de 9 que no traía autor.
+- **Fuente 4: 20 repos para armar el juego web en sí** (motores, calidad visual,
+  mundos procedurales, controles y publicación), recopilados por
+  [@JamesDa55049936](https://x.com/JamesDa55049936/status/2138417351460864376).
 - **Lo que sumó el hub: 10** más, entre catálogos para conectar a un agente y
   herramientas de Blender.
 
@@ -349,6 +353,149 @@ GLB liviano (Fuente 2). Para un FPS chico alcanza y carga mucho antes.
   macOS. *En su lugar:* la explosión que trae Simple FPS Weapon System.
 
 ---
+
+## Fuente 4: 20 repos para armar el juego web (@JamesDa55049936)
+
+Las otras fuentes son arte, audio y pipeline 3D. Esta es el otro lado: los
+**motores y librerías** con los que un agente arma el juego en sí. La idea del
+post es simple: antes de gastar miles de tokens haciendo a mano un sistema de
+colisiones, un efecto de luz o un generador de mapas, **buscá la rueda ya hecha
+en GitHub** y combiná piezas maduras.
+
+Casi todos son permisivos (MIT, Apache 2.0, zlib). **La excepción es LYGIA**,
+con licencia no comercial: léela antes de publicar o vender (ver
+[Licencias y crédito](#licencias-y-crédito)).
+
+### Motores y frameworks web
+
+1. **Three.js**: <https://github.com/mrdoob/three.js>
+   El motor 3D más usado en el navegador. MIT.
+   *En el hub:* la base del camino recomendado para un 3D que subís como página:
+   carga un GLB liviano (ver Fuente 2) y corre dentro del iframe, sin pedir nada
+   afuera.
+
+2. **Babylon.js**: <https://github.com/BabylonJS/Babylon.js>
+   Motor 3D completo, con física, materiales y editor. Apache 2.0.
+   *En el hub:* más pesado que Three.js; conviene si de verdad usás lo que trae.
+   Medí cuánto suma al peso de Publicar antes de comprometerte.
+
+3. **PlayCanvas**: <https://github.com/playcanvas/engine>
+   Motor de juegos web pensado para cargar rápido en el celular. MIT.
+   *En el hub:* buena opción para 3D que tiene que arrancar livianito en teléfono.
+
+4. **LittleJS**: <https://github.com/KilledByAPixel/LittleJS>
+   Motor 2D chico y rápido para pixel art y plataformas. MIT.
+   *En el hub:* entra entero en el tope de Publicar (25 MB) sin pelear con el peso.
+
+5. **Q1K3**: <https://github.com/phoboslab/q1k3>
+   El código de un FPS minúsculo hecho para una jam de 13 KB. MIT.
+   *En el hub:* referencia de cómo cabe un shooter entero en poquísimo. Léelo, no
+   es una librería para importar.
+
+### Calidad visual: posproceso, shaders y VFX
+
+6. **Postprocessing**: <https://github.com/pmndrs/postprocessing>
+   Glow, profundidad de campo y color de cine sobre Three.js. Licencia zlib.
+   *En el hub:* sumá un efecto por vez y medí el FPS en celular; el posproceso es
+   lo primero que baja los cuadros.
+
+7. **LYGIA**: <https://github.com/patriciogonzalezvivo/lygia>
+   Biblioteca enorme de shaders: agua, luz, materiales, ruido.
+   **Licencia Prosperity: NO comercial** (prueba de 30 días).
+   *En el hub:* para un juego gratis y sin fines de lucro, se puede. Para un juego
+   **pago o comercial**, pedile una licencia al autor o usá otra cosa. No la trates
+   como MIT.
+
+8. **00GameDevs VFX**: <https://github.com/00vchannel/00GameDevs-VFX-Library>
+   Biblioteca de efectos: explosiones, rayos, magia. MIT.
+   *En el hub:* probá el peso y la licencia de cada efecto antes de meterlo.
+
+9. **WebGL Fluid Simulation**: <https://github.com/PavelDoGreat/WebGL-Fluid-Simulation>
+   Simulación de fluido en tiempo real para estelas, humo y agua. MIT.
+   *En el hub:* es cara en GPU: bajá la resolución para el celular.
+
+### Mundos y terreno procedural
+
+10. **WaveFunctionCollapse**: <https://github.com/mxgmn/WaveFunctionCollapse>
+    Genera mapas y niveles a partir de un ejemplo chico. **El código es MIT, pero
+    las imágenes de muestra quedan fuera de la licencia.**
+    *En el hub:* usá el algoritmo con tus propios tiles; no reuses las imágenes de
+    ejemplo sin aclarar su origen.
+
+11. **EZ-Tree**: <https://github.com/dgreenheck/ez-tree>
+    Genera árboles y bosques en GLB para Three.js, con parámetros. MIT.
+    *En el hub:* exportá y horneá; no generes miles de árboles en vivo en el celular.
+
+12. **Procedural Terrains**: <https://github.com/ZyFou/ProceduralTerrains>
+    Montañas y terreno procedural en Three.js. MIT.
+    *En el hub:* buen punto de partida para un mundo abierto chico; cuidá los
+    polígonos en teléfono.
+
+13. **Spark**: <https://github.com/sparkjsdev/spark>
+    Escenas reales con gaussian splatting en la web. MIT.
+    *En el hub:* los archivos son pesados; medí cuánto tardan en cargar antes de
+    apostar por esto, sobre todo con el tope de Publicar.
+
+### Controles, física y feel
+
+14. **Rapier**: <https://github.com/dimforge/rapier>
+    Física de verdad: colisiones, gravedad y cuerpos rígidos, en WebAssembly.
+    Apache 2.0.
+    *En el hub:* sumala cuando el control ya se siente bien, no antes. Es el combo
+    clásico con Three.js.
+
+15. **Camera Controls**: <https://github.com/yomotsu/camera-controls>
+    Cámara que sigue al jugador con suavidad, para Three.js. MIT.
+    *En el hub:* apuntala a un objetivo estable que sigue al cuerpo, no al cuerpo
+    que rebota con cada paso.
+
+16. **ZzFX**: <https://github.com/KilledByAPixel/ZzFX>
+    Genera efectos de disparo, salto y explosión en una línea, sin archivos. MIT.
+    *En el hub:* suena recién después del primer toque o tecla, que es regla del
+    navegador y del hub. Alternativa liviana a sfxr cuando no querés cargar WAV.
+
+17. **Anime.js**: <https://github.com/juliangarnier/anime>
+    Animación de menús, barras de vida y transiciones del HUD. MIT.
+    *En el hub:* reusá las curvas de easing del hub (`globals.css`) y **respetá
+    `prefers-reduced-motion`**.
+
+18. **nipplejs**: <https://github.com/yoannmoinet/nipplejs>
+    Joystick virtual para jugar en el celular con el pulgar. MIT.
+    *En el hub:* súmalo temprano: muchos juegos del hub se juegan en teléfono.
+
+### Multijugador y publicación
+
+19. **Trystero**: <https://github.com/dmotz/trystero>
+    Multijugador P2P sin servidor propio. MIT.
+    *En el hub:* sólo si el juego vive en **tu** sitio. El sandbox del hub bloquea
+    WebSockets y pedidos afuera, así que un juego subido es de a uno.
+
+20. **vite-plugin-singlefile**: <https://github.com/richardtallent/vite-plugin-singlefile>
+    Empaqueta todo el juego en un solo HTML. MIT.
+    *En el hub:* encaja justo con lo que pide Publicar: archivos propios, sin pedidos
+    afuera. El resultado se sube directo.
+
+### Prompt para combinar (plantilla)
+
+El post trae un ejemplo de cómo pedírselo a un agente. Es una plantilla:
+cambiá el género y los efectos, y mantené las dos últimas frases (probar y
+empaquetar).
+
+> Usando **Three.js + Rapier + Postprocessing + ZzFX**, desarrollá un
+> **\<género, p. ej. juego de carreras de motos de agua\>**.
+> Que tenga **\<mecánicas, p. ej. olas dinámicas, derrape con salpicaduras,
+> colisiones reales, nitro, cámara en tercera persona, rivales con IA y tabla de
+> tiempos\>**.
+> **Priorizá reusar librerías open source maduras** y que ande en computadora y
+> celular. Cuando esté, abrí el navegador, jugalo solo, sacá capturas, revisá el
+> FPS y los problemas de colisión, seguí optimizando, y al final empaquetalo como
+> una página web lista para compartir.
+
+Cuidados para el hub: cambiá LYGIA por otra cosa si el juego es comercial;
+dejá el multijugador (Trystero) sólo para un juego alojado en tu sitio, no para
+uno subido a Publicar.
+
+---
 ## Lo que sumó el hub
 
 ### Para conectar a tu agente
@@ -436,10 +583,19 @@ juego (2D, 3D, terminal).
   CC BY-SA (crédito + compartir igual). **Freesound** es archivo por archivo.
 - Los 13 repos de la Fuente 2 y los 5 de la Fuente 3 son **open source**, cada uno con su licencia:
   leela antes de redistribuir o incluir su código.
+- Los 20 repos de la **Fuente 4** son casi todos permisivos (MIT, Apache 2.0,
+  zlib), con **dos salvedades** que verificamos leyendo su licencia:
+  - **LYGIA** usa la **Prosperity Public License 3.0.0**, que es **no comercial**:
+    permite uso sin fines de lucro y una prueba comercial de 30 días. Para un
+    juego pago o comercial hay que pedirle una licencia al autor. No es open
+    source en el sentido habitual; no la trates como MIT.
+  - **WaveFunctionCollapse** tiene el código en **MIT**, pero sus imágenes y tiles
+    de muestra quedan **fuera de la licencia**: usá tus propios assets.
 - Si tu juego entra al hub, su licencia y sus créditos van en la ficha y en
   [`/creditos`](https://stellargame.vercel.app/es/creditos) (ver
   ["Créditos, licencias y bajas"](../README.es.md#créditos-licencias-y-bajas)).
 
-Gracias a [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950)
-y a [@0xKense1](https://x.com/0xKense1/status/2134300535754805653) por las dos
-listas que arman esta guía.
+Gracias a [@theozguratillay](https://x.com/theozguratillay/status/2134227253055684950),
+a [@0xKense1](https://x.com/0xKense1/status/2134300535754805653) y a
+[@JamesDa55049936](https://x.com/JamesDa55049936/status/2138417351460864376) por las
+tres listas que arman esta guía.

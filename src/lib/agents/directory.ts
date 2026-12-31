@@ -15,6 +15,7 @@ const MEANING: Record<Locale, Partial<Record<NonNullable<GamedevResource["badge"
     "check-license": "no standard license found: read it or ask the author first",
     "per-file-license": "each file has its own license",
     "free-use": "free to use, except reselling the files",
+    "noncommercial": "noncommercial license: a paid or commercial game needs the author's permission",
   },
   es: {
     "cc-by": "nombrá al autor",
@@ -23,6 +24,7 @@ const MEANING: Record<Locale, Partial<Record<NonNullable<GamedevResource["badge"
     "check-license": "sin una licencia estándar: leela o preguntale al autor antes",
     "per-file-license": "cada archivo tiene su licencia",
     "free-use": "de uso libre, salvo revender los archivos",
+    "noncommercial": "licencia no comercial: un juego pago o comercial necesita permiso del autor",
   },
 };
 

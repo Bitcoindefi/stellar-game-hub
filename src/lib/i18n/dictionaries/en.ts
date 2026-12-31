@@ -840,6 +840,26 @@ export const en: Dictionary = {
         title: "Godot: 3D and FPS games for the web",
         body: "An MCP server so your AI agent can drive Godot, FPS weapons, enemies with behavior trees, a day and night sky, and tests. Mind the size: a Godot 4 game is over 30 MB and doesn't fit in Publish. The guide explains how to add it anyway.",
       },
+      engine: {
+        title: "Web engines and frameworks",
+        body: "The base of the game itself: 3D and 2D engines that run in the browser, plus a tiny FPS to read. Reuse a mature engine before writing your own.",
+      },
+      visual: {
+        title: "Visual quality: postprocessing, shaders and VFX",
+        body: "Glow, depth of field, shaders and ready-made effects so the game doesn't look cheap. Add one at a time and measure the FPS on a phone.",
+      },
+      world: {
+        title: "Procedural worlds and terrain",
+        body: "Generate maps, trees, mountains and real scenes instead of modeling everything by hand. Bake the result and ship it light.",
+      },
+      controls: {
+        title: "Controls, physics and feel",
+        body: "Real physics, a smooth camera, procedural sound, HUD animation and a mobile joystick: the juice that makes a game feel good.",
+      },
+      ship: {
+        title: "Multiplayer and shipping",
+        body: "P2P multiplayer (only on your own site) and packing the whole game into a single HTML file. The hub sandbox blocks outside requests.",
+      },
     },
     badges: {
       "open-source": "Open source",
@@ -849,13 +869,14 @@ export const en: Dictionary = {
       "per-file-license": "Per-file license",
       "in-game-only": "Inside the game only",
       "free-use": "Free, no reselling",
+      "noncommercial": "Noncommercial",
       "paid-account": "Account and credits",
       "check-license": "Check the license",
     },
     openLabel: (name: string) => `Open ${name} (opens in a new tab)`,
     sourcesTitle: "Where this list comes from",
     sourcesBody:
-      "Two public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
+      "Three public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
     sourceCredit: (handle: string) => `Compiled by ${handle} on X`,
   },
 

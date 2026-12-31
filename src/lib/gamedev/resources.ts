@@ -1,9 +1,11 @@
 /**
  * Recursos de desarrollo de juegos, curados para quien hace juegos para el hub.
  *
- * Dos listas de recomendaciones públicas, cada una creditada a su autor:
+ * Tres listas de recomendaciones públicas, cada una creditada a su autor:
  *   - 20 sitios gratis de @theozguratillay (arte, UI, audio, aprendizaje, mercado).
  *   - 13 repos open source de @0xKense1 para el pipeline 3D (Blender a glTF/Three.js).
+ *   - 20 repos de @JamesDa55049936 para armar el juego web en sí: motores,
+ *     calidad visual, mundos procedurales, controles y publicación.
  * Los que suma el hub (`source: "hub"`):
  *   - 5 repos para hacer un juego 3D o un FPS en Godot que después corra en la web.
  *     Los que se descartaron, y por qué, están en la guía.
@@ -22,7 +24,7 @@
  * conocidas.
  */
 
-/** Las dos recomendaciones públicas, con su autor. */
+/** Las recomendaciones públicas, cada una con su autor. */
 export const RESOURCE_SOURCES = {
   theozguratillay: {
     handle: "@theozguratillay",
@@ -31,6 +33,10 @@ export const RESOURCE_SOURCES = {
   "0xKense1": {
     handle: "@0xKense1",
     url: "https://x.com/0xKense1/status/2134300535754805653",
+  },
+  JamesDa55049936: {
+    handle: "@JamesDa55049936",
+    url: "https://x.com/JamesDa55049936/status/2138417351460864376",
   },
 } as const;
 
@@ -49,6 +55,11 @@ export const RESOURCE_CATEGORIES = [
   "market",
   "pipeline3d",
   "godot",
+  "engine",
+  "visual",
+  "world",
+  "controls",
+  "ship",
 ] as const;
 
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
@@ -64,6 +75,8 @@ export type ResourceBadge =
   | "in-game-only"
   /** De uso libre, salvo revender los archivos. */
   | "free-use"
+  /** Licencia no comercial: hay que pagar o pedir permiso para publicar o vender. */
+  | "noncommercial"
   /** Pide una cuenta propia y gasta créditos. */
   | "paid-account"
   /** Sin una licencia estándar a la vista: hay que leerla o preguntar. */
@@ -159,6 +172,33 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "limboai", name: "LimboAI", url: "https://github.com/limbonaut/limboai", category: "godot", source: "hub", badge: "open-source" },
   { id: "sky3d", name: "Sky3D", url: "https://github.com/TokisanGames/Sky3D", category: "godot", source: "hub", badge: "open-source" },
   { id: "gut", name: "GUT (Godot Unit Test)", url: "https://github.com/bitwes/Gut", category: "godot", source: "hub", badge: "open-source" },
+
+  // --- Armar el juego web: 20 repos de @JamesDa55049936 ---
+  // Motores y frameworks web.
+  { id: "threejs", name: "Three.js", url: "https://github.com/mrdoob/three.js", category: "engine", source: "JamesDa55049936", badge: "open-source" },
+  { id: "babylonjs", name: "Babylon.js", url: "https://github.com/BabylonJS/Babylon.js", category: "engine", source: "JamesDa55049936", badge: "open-source" },
+  { id: "playcanvas", name: "PlayCanvas", url: "https://github.com/playcanvas/engine", category: "engine", source: "JamesDa55049936", badge: "open-source" },
+  { id: "littlejs", name: "LittleJS", url: "https://github.com/KilledByAPixel/LittleJS", category: "engine", source: "JamesDa55049936", badge: "open-source" },
+  { id: "q1k3", name: "Q1K3", url: "https://github.com/phoboslab/q1k3", category: "engine", source: "JamesDa55049936", badge: "open-source" },
+  // Calidad visual: posproceso, shaders y VFX.
+  { id: "postprocessing", name: "Postprocessing", url: "https://github.com/pmndrs/postprocessing", category: "visual", source: "JamesDa55049936", badge: "open-source" },
+  { id: "lygia", name: "LYGIA", url: "https://github.com/patriciogonzalezvivo/lygia", category: "visual", source: "JamesDa55049936", badge: "noncommercial", licenseUrl: "https://github.com/patriciogonzalezvivo/lygia/blob/main/LICENSE" },
+  { id: "gamedevs-vfx", name: "00GameDevs VFX", url: "https://github.com/00vchannel/00GameDevs-VFX-Library", category: "visual", source: "JamesDa55049936", badge: "open-source" },
+  { id: "webgl-fluid", name: "WebGL Fluid Simulation", url: "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation", category: "visual", source: "JamesDa55049936", badge: "open-source" },
+  // Mundos y terreno procedural.
+  { id: "wave-function-collapse", name: "WaveFunctionCollapse", url: "https://github.com/mxgmn/WaveFunctionCollapse", category: "world", source: "JamesDa55049936", badge: "open-source" },
+  { id: "ez-tree", name: "EZ-Tree", url: "https://github.com/dgreenheck/ez-tree", category: "world", source: "JamesDa55049936", badge: "open-source" },
+  { id: "procedural-terrains", name: "Procedural Terrains", url: "https://github.com/ZyFou/ProceduralTerrains", category: "world", source: "JamesDa55049936", badge: "open-source" },
+  { id: "spark", name: "Spark", url: "https://github.com/sparkjsdev/spark", category: "world", source: "JamesDa55049936", badge: "open-source" },
+  // Controles, física y feel.
+  { id: "rapier", name: "Rapier", url: "https://github.com/dimforge/rapier", category: "controls", source: "JamesDa55049936", badge: "open-source" },
+  { id: "camera-controls", name: "Camera Controls", url: "https://github.com/yomotsu/camera-controls", category: "controls", source: "JamesDa55049936", badge: "open-source" },
+  { id: "zzfx", name: "ZzFX", url: "https://github.com/KilledByAPixel/ZzFX", category: "controls", source: "JamesDa55049936", badge: "open-source" },
+  { id: "animejs", name: "Anime.js", url: "https://github.com/juliangarnier/anime", category: "controls", source: "JamesDa55049936", badge: "open-source" },
+  { id: "nipplejs", name: "nipplejs", url: "https://github.com/yoannmoinet/nipplejs", category: "controls", source: "JamesDa55049936", badge: "open-source" },
+  // Multijugador y publicación.
+  { id: "trystero", name: "Trystero", url: "https://github.com/dmotz/trystero", category: "ship", source: "JamesDa55049936", badge: "open-source" },
+  { id: "vite-plugin-singlefile", name: "vite-plugin-singlefile", url: "https://github.com/richardtallent/vite-plugin-singlefile", category: "ship", source: "JamesDa55049936", badge: "open-source" },
 ];
 
 /** Cantidad total de recursos. Útil para el intro de la página y los tests. */

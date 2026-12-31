@@ -200,4 +200,84 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     es: "Tests para Godot: tu agente comprueba solo que el daño y el puntaje dan lo que tienen que dar. Dejalos fuera del export.",
     en: "Tests for Godot: your agent can check by itself that damage and score come out right. Leave them out of the export.",
   },
+  threejs: {
+    es: "El motor 3D más usado en el navegador. Es la base de un juego que publicás como página: carga un GLB liviano y corre dentro del iframe. MIT.",
+    en: "The most used 3D engine in the browser. The base for a game you publish as a page: it loads a light GLB and runs inside the iframe. MIT.",
+  },
+  babylonjs: {
+    es: "Motor 3D completo, con física, materiales y editor. Más pesado que Three.js: elegilo si de verdad usás lo que trae. Apache 2.0.",
+    en: "A full 3D engine, with physics, materials and an editor. Heavier than Three.js: pick it if you really use what it brings. Apache 2.0.",
+  },
+  playcanvas: {
+    es: "Motor de juegos web, pensado para que carguen rápido en el celular. Bueno para 3D que tiene que arrancar livianito. MIT.",
+    en: "A web game engine, built so games load fast on phones. Good for 3D that has to start light. MIT.",
+  },
+  littlejs: {
+    es: "Motor 2D chico y rápido para pixel art y plataformas. Entra entero en el tope de Publicar sin pelearse con el peso. MIT.",
+    en: "A tiny, fast 2D engine for pixel art and platformers. It fits whole under the Publish size cap without a weight fight. MIT.",
+  },
+  q1k3: {
+    es: "El código de un FPS minúsculo, hecho para una jam de 13 KB. Léelo para ver cómo cabe un shooter entero en poquísimo. MIT.",
+    en: "The source of a tiny FPS, built for a 13 KB jam. Read it to see how a whole shooter fits in almost nothing. MIT.",
+  },
+  postprocessing: {
+    es: "Glow, profundidad de campo y color de cine sobre Three.js. Sumá un efecto por vez y medí el FPS en celular. Licencia zlib.",
+    en: "Glow, depth of field and cinematic color on top of Three.js. Add one effect at a time and measure FPS on a phone. zlib license.",
+  },
+  lygia: {
+    es: "Biblioteca enorme de shaders: agua, luz, ruido. OJO: su licencia Prosperity es NO comercial (prueba de 30 días). Para un juego pago, pedí permiso o buscá otra cosa.",
+    en: "A huge shader library: water, light, noise. WARNING: its Prosperity license is noncommercial (30-day trial). For a paid game, get permission or use something else.",
+  },
+  "gamedevs-vfx": {
+    es: "Explosiones, rayos y efectos mágicos ya hechos para la web. Probá el peso y la licencia de cada efecto antes de meterlo. MIT.",
+    en: "Explosions, lightning and magic effects ready for the web. Test each effect's weight and license before you drop it in. MIT.",
+  },
+  "webgl-fluid": {
+    es: "Simulación de fluido en tiempo real para estelas, humo y agua. Es cara en GPU: bajá la resolución para el celular. MIT.",
+    en: "Real-time fluid simulation for trails, smoke and water. It's GPU-heavy: lower the resolution for phones. MIT.",
+  },
+  "wave-function-collapse": {
+    es: "Genera mapas y niveles a partir de un ejemplo chico. El código es MIT, pero las imágenes de muestra no entran en la licencia: usá las tuyas.",
+    en: "Generates maps and levels from a small example. The code is MIT, but the sample images aren't covered by the license: use your own.",
+  },
+  "ez-tree": {
+    es: "Genera árboles y bosques en GLB para Three.js, con parámetros. Exportá y horneá: no generes miles de árboles en vivo. MIT.",
+    en: "Generates trees and forests as GLB for Three.js, with parameters. Export and bake: don't generate thousands of trees live. MIT.",
+  },
+  "procedural-terrains": {
+    es: "Montañas y terreno procedural en Three.js. Buen punto de partida para un mundo abierto chico; cuidá los polígonos en celular. MIT.",
+    en: "Mountains and procedural terrain in Three.js. A good start for a small open world; watch the polygon count on phones. MIT.",
+  },
+  spark: {
+    es: "Escenas reales con gaussian splatting en la web. Son archivos pesados: medí cuánto tardan en cargar antes de apostar por esto. MIT.",
+    en: "Real scenes with gaussian splatting on the web. The files are heavy: measure load time before you bet on this. MIT.",
+  },
+  rapier: {
+    es: "Física de verdad: colisiones, gravedad y cuerpos rígidos, en WebAssembly. Sumala cuando el control ya se siente bien. Apache 2.0.",
+    en: "Real physics: collisions, gravity and rigid bodies, in WebAssembly. Add it once the controller already feels right. Apache 2.0.",
+  },
+  "camera-controls": {
+    es: "Cámara que sigue al jugador con suavidad, para Three.js. Apuntala a un objetivo estable, no al cuerpo que rebota. MIT.",
+    en: "A camera that follows the player smoothly, for Three.js. Aim it at a stable target, not the body that bobs. MIT.",
+  },
+  zzfx: {
+    es: "Genera efectos de disparo, salto y explosión en una línea, sin archivos. Suena después del primer toque, como pide el navegador. MIT.",
+    en: "Generates shot, jump and explosion sounds in one line, no files. It plays after the first tap, as the browser requires. MIT.",
+  },
+  animejs: {
+    es: "Animación de menús, barras de vida y transiciones del HUD. Reusá las curvas de easing del hub y respetá prefers-reduced-motion. MIT.",
+    en: "Animates menus, health bars and HUD transitions. Reuse the hub's easing curves and honor prefers-reduced-motion. MIT.",
+  },
+  nipplejs: {
+    es: "Joystick virtual para jugar en el celular con el pulgar. Súmalo temprano: muchos juegos del hub se juegan en teléfono. MIT.",
+    en: "A virtual joystick to play on phones with your thumb. Add it early: many hub games are played on a phone. MIT.",
+  },
+  trystero: {
+    es: "Multijugador P2P sin servidor propio. Sólo si el juego vive en tu sitio: el sandbox del hub bloquea WebSockets, así que lo subido es de a uno. MIT.",
+    en: "P2P multiplayer with no server of your own. Only if the game lives on your site: the hub sandbox blocks WebSockets, so uploads are single player. MIT.",
+  },
+  "vite-plugin-singlefile": {
+    es: "Empaqueta todo el juego en un solo HTML. Encaja con el hub, que pide archivos propios y sin pedidos afuera. MIT.",
+    en: "Bundles the whole game into a single HTML file. It fits the hub, which wants plain files and no outside requests. MIT.",
+  },
 };

@@ -856,6 +856,26 @@ export const es = {
         title: "Godot: 3D y FPS para la web",
         body: "Un MCP para que tu agente de IA maneje Godot, armas de FPS, enemigos con árboles de comportamiento, cielo con día y noche, y tests. Ojo con el peso: un juego de Godot 4 pasa los 30 MB y no entra en Publicar. La guía explica cómo sumarlo igual.",
       },
+      engine: {
+        title: "Motores y frameworks web",
+        body: "La base del juego en sí: motores 3D y 2D que corren en el navegador, más un FPS minúsculo para leer. Reusá un motor maduro antes de escribir el tuyo.",
+      },
+      visual: {
+        title: "Calidad visual: posproceso, shaders y VFX",
+        body: "Glow, profundidad de campo, shaders y efectos ya hechos para que el juego no se vea barato. Sumá uno por vez y medí el FPS en celular.",
+      },
+      world: {
+        title: "Mundos y terreno procedural",
+        body: "Generá mapas, árboles, montañas y escenas reales en vez de modelar todo a mano. Horneá el resultado y mandalo liviano a la web.",
+      },
+      controls: {
+        title: "Controles, física y feel",
+        body: "Física de verdad, cámara suave, sonido procedural, animación del HUD y joystick para celular: el jugo que hace que un juego se sienta bien.",
+      },
+      ship: {
+        title: "Multijugador y publicación",
+        body: "Multijugador P2P (sólo en tu propio sitio) y empaquetar todo el juego en un solo HTML. El sandbox del hub bloquea los pedidos afuera.",
+      },
     },
     badges: {
       "open-source": "Open source",
@@ -865,13 +885,14 @@ export const es = {
       "per-file-license": "Licencia por archivo",
       "in-game-only": "Sólo dentro del juego",
       "free-use": "Gratis, sin revender",
+      "noncommercial": "No comercial",
       "paid-account": "Con cuenta y créditos",
       "check-license": "Revisá la licencia",
     },
     openLabel: (name: string) => `Abrir ${name} (se abre en otra pestaña)`,
     sourcesTitle: "De dónde sale esta lista",
     sourcesBody:
-      "Dos recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
+      "Tres recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
     sourceCredit: (handle: string) => `Recopilado por ${handle} en X`,
   },
 
