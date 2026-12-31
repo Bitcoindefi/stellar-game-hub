@@ -72,7 +72,7 @@ links the exact starting commit.
 
 ## Video
 
-https://stellargame.vercel.app/demo.mp4 (87 seconds, captions, no sound)
+https://stellargame.vercel.app/demo.mp4 (87 seconds, captions and an AI voice)
 
 1. 0:00. A common leaderboard, on an example page. One line in the console and the
    cheater is first.
