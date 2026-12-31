@@ -14,8 +14,9 @@ one of our test runs:
 [`d59092f9…f0bec250`](https://stellar.expert/explorer/testnet/tx/d59092f9f65391bfcc0e88214341109cc25ebfb6e785724c80b57e44f0bec250).*
 
 **[Watch the 87-second demo](https://stellargame.vercel.app/demo.mp4)** ([file](public/demo.mp4)).
-It has captions and no sound. It was recorded on the live site: a script plays,
-with a simulated passkey, and the long waits are shortened.
+It has captions and an AI voice (ElevenLabs) that reads them. It was recorded on
+the live site: a script plays, with a simulated passkey, and the long waits are
+shortened.
 
 Any score that a browser reports can be faked in a minute with the developer
 tools. The usual fixes are a private server that everyone has to trust, or
