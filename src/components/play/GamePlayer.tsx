@@ -398,7 +398,7 @@ export function GamePlayer({
           <span className="hidden sm:inline">{t.exitShort}</span>
         </Link>
         <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{heading ?? game.title}</p>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {action}
           {/* El tablero del día y las repeticiones tienen su propio recorrido. En un celular guarda además reiniciar, pestaña y reportar. */}
           {!played && <NextGames game={game} tabHref={external && !blocked && open ? src : null} onRestart={!blocked && open ? restart : null} />}
