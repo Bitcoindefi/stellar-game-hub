@@ -1,3 +1,4 @@
+import { WEB_CATEGORY_LABELS } from "@/lib/gamedev/web-libraries";
 import type { Dictionary } from "./es";
 import { create } from "./create/en";
 import { studioEn } from "./studio/en";
@@ -840,26 +841,9 @@ export const en: Dictionary = {
         title: "Godot: 3D and FPS games for the web",
         body: "An MCP server so your AI agent can drive Godot, FPS weapons, enemies with behavior trees, a day and night sky, and tests. Mind the size: a Godot 4 game is over 30 MB and doesn't fit in Publish. The guide explains how to add it anyway.",
       },
-      engine: {
-        title: "Web engines and frameworks",
-        body: "The base of the game itself: 3D and 2D engines that run in the browser, plus a tiny FPS to read. Reuse a mature engine before writing your own.",
-      },
-      visual: {
-        title: "Visual quality: postprocessing, shaders and VFX",
-        body: "Glow, depth of field, shaders and ready-made effects so the game doesn't look cheap. Add one at a time and measure the FPS on a phone.",
-      },
-      world: {
-        title: "Procedural worlds and terrain",
-        body: "Generate maps, trees, mountains and real scenes instead of modeling everything by hand. Bake the result and ship it light.",
-      },
-      controls: {
-        title: "Controls, physics and feel",
-        body: "Real physics, a smooth camera, procedural sound, HUD animation and a mobile joystick: the juice that makes a game feel good.",
-      },
-      ship: {
-        title: "Multiplayer and shipping",
-        body: "P2P multiplayer (only on your own site) and packing the whole game into a single HTML file. The hub sandbox blocks outside requests.",
-      },
+      // The five categories for the @JamesDa55049936 repos get their title and
+      // body from the same table where those repos are defined.
+      ...WEB_CATEGORY_LABELS.en,
     },
     badges: {
       "open-source": "Open source",

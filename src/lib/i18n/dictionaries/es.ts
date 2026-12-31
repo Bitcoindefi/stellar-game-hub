@@ -1,3 +1,4 @@
+import { WEB_CATEGORY_LABELS } from "@/lib/gamedev/web-libraries";
 import { create } from "./create/es";
 import { studioEs } from "./studio/es";
 
@@ -856,26 +857,9 @@ export const es = {
         title: "Godot: 3D y FPS para la web",
         body: "Un MCP para que tu agente de IA maneje Godot, armas de FPS, enemigos con árboles de comportamiento, cielo con día y noche, y tests. Ojo con el peso: un juego de Godot 4 pasa los 30 MB y no entra en Publicar. La guía explica cómo sumarlo igual.",
       },
-      engine: {
-        title: "Motores y frameworks web",
-        body: "La base del juego en sí: motores 3D y 2D que corren en el navegador, más un FPS minúsculo para leer. Reusá un motor maduro antes de escribir el tuyo.",
-      },
-      visual: {
-        title: "Calidad visual: posproceso, shaders y VFX",
-        body: "Glow, profundidad de campo, shaders y efectos ya hechos para que el juego no se vea barato. Sumá uno por vez y medí el FPS en celular.",
-      },
-      world: {
-        title: "Mundos y terreno procedural",
-        body: "Generá mapas, árboles, montañas y escenas reales en vez de modelar todo a mano. Horneá el resultado y mandalo liviano a la web.",
-      },
-      controls: {
-        title: "Controles, física y feel",
-        body: "Física de verdad, cámara suave, sonido procedural, animación del HUD y joystick para celular: el jugo que hace que un juego se sienta bien.",
-      },
-      ship: {
-        title: "Multijugador y publicación",
-        body: "Multijugador P2P (sólo en tu propio sitio) y empaquetar todo el juego en un solo HTML. El sandbox del hub bloquea los pedidos afuera.",
-      },
+      // Las cinco categorías de los repos de @JamesDa55049936 traen su título y
+      // texto desde la misma tabla donde se definen esos repos.
+      ...WEB_CATEGORY_LABELS.es,
     },
     badges: {
       "open-source": "Open source",

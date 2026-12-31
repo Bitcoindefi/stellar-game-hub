@@ -65,3 +65,41 @@ export const WEB_GAME_LIBRARIES: readonly GamedevResource[] = rows.map((r) => r.
 export const WEB_GAME_LIBRARY_USES: Readonly<Record<string, Record<Locale, string>>> = Object.fromEntries(
   rows.map((r) => [r.resource.id, r.uses]),
 );
+
+/**
+ * Las etiquetas de las cinco categorías nuevas (título y texto), en los dos
+ * idiomas, en la misma tabla compacta. Los diccionarios (es.ts, en.ts) las
+ * meten con un spread en `resources.categories`, así el texto no se repite con
+ * la misma estructura en los dos archivos.
+ *
+ * Columnas, separadas por `|`: categoría, título y texto en español, y título y
+ * texto en inglés.
+ */
+const CATEGORY_TABLE = `
+engine|Motores y frameworks web|La base del juego en sí: motores 3D y 2D que corren en el navegador, más un FPS minúsculo para leer. Reusá un motor maduro antes de escribir el tuyo.|Web engines and frameworks|The base of the game itself: 3D and 2D engines that run in the browser, plus a tiny FPS to read. Reuse a mature engine before writing your own.
+visual|Calidad visual: posproceso, shaders y VFX|Glow, profundidad de campo, shaders y efectos ya hechos para que el juego no se vea barato. Sumá uno por vez y medí el FPS en celular.|Visual quality: postprocessing, shaders and VFX|Glow, depth of field, shaders and ready-made effects so the game doesn't look cheap. Add one at a time and measure the FPS on a phone.
+world|Mundos y terreno procedural|Generá mapas, árboles, montañas y escenas reales en vez de modelar todo a mano. Horneá el resultado y mandalo liviano a la web.|Procedural worlds and terrain|Generate maps, trees, mountains and real scenes instead of modeling everything by hand. Bake the result and ship it light.
+controls|Controles, física y feel|Física de verdad, cámara suave, sonido procedural, animación del HUD y joystick para celular: el jugo que hace que un juego se sienta bien.|Controls, physics and feel|Real physics, a smooth camera, procedural sound, HUD animation and a mobile joystick: the juice that makes a game feel good.
+ship|Multijugador y publicación|Multijugador P2P (sólo en tu propio sitio) y empaquetar todo el juego en un solo HTML. El sandbox del hub bloquea los pedidos afuera.|Multiplayer and shipping|P2P multiplayer (only on your own site) and packing the whole game into a single HTML file. The hub sandbox blocks outside requests.
+`;
+
+type CategoryLabel = { title: string; body: string };
+/** Las cinco categorías que aportan estos repos. Son un subconjunto de ResourceCategory. */
+type WebCategory = "engine" | "visual" | "world" | "controls" | "ship";
+
+const categoryRows = CATEGORY_TABLE.trim()
+  .split("\n")
+  .map((line) => {
+    const [category, esTitle, esBody, enTitle, enBody] = line.split("|");
+    return { category: category as WebCategory, es: { title: esTitle, body: esBody }, en: { title: enTitle, body: enBody } };
+  });
+
+/**
+ * Las etiquetas por idioma, con las cinco claves exactas, para meter con spread
+ * en `resources.categories` de cada diccionario sin repetir su estructura en los
+ * dos archivos. Las claves literales se preservan en el tipo del diccionario.
+ */
+export const WEB_CATEGORY_LABELS: Record<Locale, Record<WebCategory, CategoryLabel>> = {
+  es: Object.fromEntries(categoryRows.map((r) => [r.category, r.es])) as Record<WebCategory, CategoryLabel>,
+  en: Object.fromEntries(categoryRows.map((r) => [r.category, r.en])) as Record<WebCategory, CategoryLabel>,
+};
