@@ -1,0 +1,10 @@
+/* Lo común al índice y a cada rompecabezas. De Stellar Game Hub (MIT). */
+:root { --paper: #f4f1ea; --board: #ebe6db; --card: #fff; --ink: #1f2937; --soft: #4b5563; --line: #cfc8b9; --mark: #1f2937; --tap: 44px; color-scheme: light; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }

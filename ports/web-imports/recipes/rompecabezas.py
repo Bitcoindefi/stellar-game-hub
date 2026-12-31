@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-from common import HUB_SRC, SHIM, Edit, Game, insert_shim
+from common import HUB_SRC, Edit, Game, insert_shim
 
 # Simon Tatham's Puzzles: el build web oficial (WebAssembly) de
 # https://www.chiark.greenend.org.uk/~sgtatham/puzzles/, una página por
@@ -23,38 +24,10 @@ def puzzle_title(name: str) -> str:
     return m.group(1).strip() if m else name.capitalize()
 
 
-def puzzles_index() -> str:
-    items = "\n".join(f'      <li><a href="js/{n}.html">{puzzle_title(n)}</a></li>' for n in PUZZLES)
-    return f"""<!doctype html>
-<html lang="es">
-<head>
-{SHIM}
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rompecabezas de Simon Tatham</title>
-<style>
-  body {{ margin: 0; background: #f4f1ea; color: #1f2937; font: 16px/1.5 system-ui, sans-serif; padding: 20px; }}
-  main {{ max-width: 56rem; margin: 0 auto; }}
-  h1 {{ font-size: 1.35rem; margin: 0 0 .25rem; }}
-  p {{ margin: 0 0 1rem; color: #4b5563; }}
-  ul {{ list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .5rem; }}
-  a {{ display: block; padding: .7rem .8rem; border: 1px solid #d6d0c4; border-radius: .5rem; background: #fff; color: inherit; text-decoration: none; font-weight: 600; }}
-  a:hover, a:focus-visible {{ border-color: #1f2937; }}
-  footer {{ margin-top: 1.25rem; font-size: .85rem; color: #6b7280; }}
-</style>
-</head>
-<body>
-<main>
-  <h1>Rompecabezas de Simon Tatham <span lang="en">/ Simon Tatham's Puzzles</span></h1>
-  <p>Elegí uno. Cada rompecabezas tiene sus instrucciones abajo del tablero. <span lang="en">Pick one. Each puzzle has its instructions below the board.</span></p>
-  <ul>
-{items}
-  </ul>
-  <footer>Simon Tatham's Portable Puzzle Collection, versión 20261129.8291b01. MIT. Ver LICENCE y UPSTREAM.txt.</footer>
-</main>
-</body>
-</html>
-"""
+# Lo propio del hub: el índice, los textos en español e inglés y la pantalla de
+# cada rompecabezas. Se copia entero en el build, con la misma ruta.
+EXTRA = Path(__file__).resolve().parents[1] / "extra" / "rompecabezas"
+OWN = {f.relative_to(EXTRA).as_posix(): f.read_text(encoding="utf-8") for f in sorted(EXTRA.rglob("*")) if f.is_file() and f.suffix != ".webp"}
 
 
 def puzzle_edits() -> list[Edit]:
@@ -62,6 +35,18 @@ def puzzle_edits() -> list[Edit]:
     for n in PUZZLES:
         f = f"js/{n}.html"
         out.append(Edit(f, '<a href="../">Back to main puzzles page</a>', '<a href="../index.html">Back to the puzzle list</a>'))
+        # La página original sigue entera. hub/play.js corre antes que el
+        # rompecabezas (que carga con defer) y le arma la pantalla.
+        out.append(
+            Edit(
+                f,
+                f'<script defer type="text/javascript" src="{n}.js"></script>\n',
+                '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+                f'<script defer type="text/javascript" src="{n}.js"></script>\n'
+                '<link rel="stylesheet" href="../hub/base.css">\n<link rel="stylesheet" href="../hub/play.css">\n',
+            )
+        )
+        out.append(Edit(f, "\n</body>\n", '\n<script charset="utf-8" src="../hub/texts.js"></script>\n<script charset="utf-8" src="../hub/play.js"></script>\n</body>\n'))
     return out
 
 
@@ -71,6 +56,29 @@ def puzzle_edits() -> list[Edit]:
 HALIBUT = os.environ.get("HALIBUT") or (
     "/root/hub-tools/halibut/root/usr/bin/halibut" if Path("/root/hub-tools/halibut/root/usr/bin/halibut").exists() else "halibut"
 )
+
+
+# Para leer el manual en el celular: sin esto la letra sale diminuta.
+DOC_HEAD = (
+    '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+    "<style>body{max-width:46rem;margin:0 auto;padding:8px 16px 32px;background:#f4f1ea;color:#1f2937;"
+    "font:16px/1.5 system-ui,sans-serif;overflow-wrap:break-word}pre{overflow-x:auto}</style>\n"
+)
+
+
+def finish(out: Path):
+    """Lo que va después de copiar y editar: los dibujos de los tableros y el manual."""
+    for image in sorted(EXTRA.rglob("*.webp")):
+        target = out / image.relative_to(EXTRA)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(image, target)
+        os.chmod(target, 0o644)
+    puzzles_docs(out)
+    for page in sorted((out / "doc").glob("*.html")):
+        text = page.read_text(encoding="utf-8")
+        if text.count("</head>") != 1:
+            raise SystemExit(f"doc/{page.name}: no encontré el </head>")
+        page.write_text(text.replace("</head>", DOC_HEAD + "</head>"), encoding="utf-8")
 
 
 def puzzles_docs(out: Path):
@@ -118,11 +126,12 @@ GAME = Game(
     license_commit=PUZZLES_COMMIT,
     shim=[f"js/{n}.html" for n in PUZZLES],
     edits=puzzle_edits(),
-    extra={"index.html": puzzles_index()} if PUZZLES else {},
-    post=puzzles_docs,
+    extra=OWN if PUZZLES else {},
+    post=finish,
     changes=[
-        "Suma index.html, propio del hub (MIT), para elegir un rompecabezas.",
-        "Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). \"Full instructions\" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas y carga /sdk/hosted-shim.js, así sus links a otros sitios se abren en otra pestaña.",
+        "Suma index.html y hub/, propios del hub (MIT): el índice con el dibujo de cada tablero, los nombres y las reglas en español e inglés, y la pantalla de cada rompecabezas.",
+        "Cada página carga hub/play.js, que le arma la pantalla: el tablero ocupa el lugar que hay, los botones quedan abajo, se puede jugar con el dedo (arrastrar, y el toque largo como clic derecho), los que se escriben traen sus números, y la partida se guarda sola. El rompecabezas (js/<nombre>.js y .wasm) es el original, sin tocar.",
+        "Suma doc/, el manual del proyecto armado con Halibut desde puzzles.but en el commit de arriba (MIT, como el resto). \"Full instructions\" lo abre adentro del juego; cada capítulo tiene un link de vuelta a su rompecabezas, el ancho del celular y carga /sdk/hosted-shim.js, así sus links a otros sitios se abren en otra pestaña.",
         "\"Back\" vuelve al índice del hub.",
     ],
     notes=[
