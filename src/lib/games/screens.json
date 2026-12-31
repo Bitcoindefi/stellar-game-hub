@@ -223,9 +223,18 @@
   "rompecabezas": {
     "wide": [
       "/screens/rompecabezas/wide-1.jpg",
-      "/screens/rompecabezas/wide-2.jpg"
+      "/screens/rompecabezas/wide-2.jpg",
+      "/screens/rompecabezas/wide-3.jpg"
     ],
-    "tall": "/screens/rompecabezas/tall.jpg"
+    "tall": "/screens/rompecabezas/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/rompecabezas/wide-1.jpg",
+        "/screens/en/rompecabezas/wide-2.jpg",
+        "/screens/en/rompecabezas/wide-3.jpg"
+      ],
+      "tall": "/screens/en/rompecabezas/tall.jpg"
+    }
   },
   "runa": {
     "wide": [
