@@ -9,13 +9,13 @@ export const game: GameManifest = {
   title: "Rompecabezas de Simon Tatham",
   tagline: "Cuarenta rompecabezas de lógica, sin azar ni trampas.",
   description:
-    "La colección clásica de Simon Tatham: Mines, Bridges, Solo y decenas más, cada uno con tableros nuevos generados al momento y siempre con una solución que se saca razonando. Es el build web oficial del proyecto, con un índice del hub para elegir.",
+    "La colección clásica de Simon Tatham: Mines, Bridges, Solo y decenas más, cada uno con tableros nuevos generados al momento y siempre con una solución que se saca razonando. La partida se guarda sola, así que podés dejarla y seguir después. Es el build web oficial del proyecto, con la pantalla y las reglas en español que le sumó el hub.",
   genres: ["Puzzle"],
   entry: "/games/rompecabezas/index.html",
   controls:
-    "Clic o toque en el tablero; algunos usan clic derecho (en el celular, mantené apretado) o el teclado. Las instrucciones de cada uno están abajo del tablero.",
+    "Tocá o hacé clic en el tablero. Los botones de abajo cambian lo que hace cada toque; también sirve el toque largo, o el clic derecho en la compu. En Reglas está cómo se juega cada uno.",
   orientation: "any",
-  touch: "partial",
+  touch: "yes",
   author: { name: "Simon Tatham", url: "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/" },
   license: "MIT",
   licenseUrl: "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/licence.html",
@@ -41,12 +41,12 @@ export const en: GameText = {
   holder: "Simon Tatham and contributors",
   tagline: "Forty logic puzzles, no luck and no tricks.",
   description:
-    "Simon Tatham's classic collection: Mines, Bridges, Solo and dozens more, each with fresh boards generated on the spot and always a solution you can reason out. It's the project's official web build, with a hub index to pick from.",
+    "Simon Tatham's classic collection: Mines, Bridges, Solo and dozens more, each with fresh boards generated on the spot and always a solution you can reason out. Your board saves itself, so you can leave it and come back. It's the project's official web build, on a screen the hub made for phones too.",
   controls:
-    "Click or tap the board; some puzzles use right-click (on a phone, press and hold) or the keyboard. Each one has its instructions below the board.",
+    "Tap or click the board. The buttons below change what each tap does; press and hold works too, or right-click on a computer. Rules tells you how each one is played.",
 };
 
 /** Cómo se captura (scripts/capture-screens.ts). */
 export const capture: CaptureSettings = {
-  steps: [{ click: /^net$/i }, { wait: 5000 }, { shot: true }],
+  steps: [{ click: /^(red|net)\s/i }, { wait: 2500 }, { shot: true }, { click: /^‹/ }, { wait: 1000 }, { click: /^(sudoku|solo)\s/i }, { wait: 2500 }, { shot: true }],
 };

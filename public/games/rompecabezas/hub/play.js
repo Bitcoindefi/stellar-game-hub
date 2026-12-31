@@ -107,6 +107,18 @@
   ready.replaceChildren(original.desc, original.seed);
   if (original.status) ready.append(original.status);
 
+  // El juego lee de la página con qué tamaño arranca y las preferencias de
+  // fábrica: tableros que se tocan bien en una pantalla angosta, y la casilla
+  // elegida sigue elegida después de cada anotación.
+  var small = { pattern: "10x10", filling: "9x7", loopy: "7x7t0de" };
+  var setup = [];
+  if (small[id] && innerWidth < 600) {
+    var first = {};
+    first[id.toUpperCase() + "_DEFAULT"] = small[id];
+    setup.push(make("script", { type: "application/json", className: "environment", textContent: JSON.stringify(first) }));
+  }
+  if (info.modes === H.list.solo.modes || id === "undead") setup.push(make("script", { type: "text/plain", className: "preferences", textContent: "pencil-keep-highlight=true\n" }));
+
   document.querySelectorAll("head style").forEach(function (style) { style.remove(); });
   document.documentElement.lang = H.lang;
   document.title = H.name(id);
@@ -119,7 +131,7 @@
     make("div", { id: "puzzlecanvascontain" }, [wait, canvas]),
     status, tools,
     make("nav", { className: "bar" }, [bar[0], bar[1], openOptions, fresh]),
-    rulesBox, optionsBox, make("div", { hidden: true }, [ready])
+    rulesBox, optionsBox, make("div", { hidden: true }, [ready].concat(setup))
   );
   canvas.setAttribute("aria-label", H.name(id));
 
@@ -144,6 +156,8 @@
     var box = byId("dlgform");
     if (!box || box.dataset.hub) return;
     box.dataset.hub = "1";
+    var heading = box.querySelector("h2");
+    if (heading.textContent.indexOf(info.en[0]) === 0) heading.textContent = H.translate(H.name(id) + heading.textContent.slice(info.en[0].length));
     translateIn(box);
     box.querySelectorAll('input[type="button"]').forEach(function (b) { b.value = b.value === "OK" ? ui.ok : ui.cancel; });
   }).observe(document.body, { childList: true });
@@ -151,7 +165,9 @@
   var toastTimer;
   function toast(text) {
     var node = document.querySelector(".toast") || document.body.appendChild(make("p", { className: "toast", role: "alert" }));
-    node.textContent = H.translate(String(text));
+    // Los avisos de un valor que no va son decenas y vienen en inglés.
+    var shown = H.translate(String(text));
+    node.textContent = shown === String(text) && ui.refused ? ui.refused : shown;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { node.remove(); }, 4000);
   }
@@ -253,6 +269,7 @@
         return b;
       }()));
       keys.classList.toggle("words", info.keys === "monsters");
+      keys.classList.toggle("many", all.length > 6);
       dispatchEvent(new Event("resize"));
     };
     draw();

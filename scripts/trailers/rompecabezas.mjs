@@ -21,26 +21,17 @@ async function puzzle(k, name, id) {
   await k.page.goto(`${base}/games/rompecabezas/js/${name}.html?v=${Math.random()}#${id}`);
   await k.until(() => window.Module?.calledRun && document.getElementById("puzzlecanvas").width > 0);
   await k.sleep(400);
-  // El tablero, a buen tamaño: es la manija que tiene el juego para agrandarlo.
-  const box = await k.page.locator("#puzzlecanvas").boundingBox();
-  const grow = 470 / box.height;
-  const handle = await k.page.locator("#resizehandle").boundingBox();
-  await k.page.mouse.move(handle.x + 3, handle.y + 3);
-  await k.page.mouse.down();
-  await k.page.mouse.move(handle.x + 3 + (box.width * (grow - 1)) / 2, handle.y + 3 + box.height * (grow - 1), { steps: 4 });
-  await k.page.mouse.up();
+  // Sólo el tablero, a buen tamaño y en el medio.
+  await k.page.addStyleTag({ content: ".top,.status,.tools,.bar{display:none!important}body{max-width:none;padding:0}#puzzlecanvascontain{flex:none;height:470px;margin:125px 0}" });
+  await k.eval(() => dispatchEvent(new Event("resize")));
   await k.sleep(300);
-  await k.eval(() => {
-    const canvas = document.getElementById("puzzlecanvas");
-    window.scrollTo(0, canvas.getBoundingClientRect().top + window.scrollY - (window.innerHeight - canvas.getBoundingClientRect().height) / 2);
-  });
   k.board = await k.page.locator("#puzzlecanvas").boundingBox();
 }
 
 /** La solución que da el botón "Solve", como texto. */
 async function solution(k, name, id) {
   await puzzle(k, name, id);
-  await k.click(/^Solve/);
+  await k.eval(() => document.getElementById("solve").click());
   await k.sleep(300);
   return (await k.eval(saveFile)).split("\n").at(-2);
 }
@@ -134,7 +125,7 @@ export const plan = {
         await puzzle(k, "mines", id);
         await k.clickAt(...at(6, 6));
         await k.sleep(400);
-        await k.click(/^Solve/);
+        await k.eval(() => document.getElementById("solve").click());
         await k.sleep(300);
         const solved = await k.eval(asText);
         await puzzle(k, "mines", id);

@@ -234,21 +234,21 @@ window.HubPuzzles = (function () {
   var ui = {
     es: {
       title: "Rompecabezas", lead: "Cuarenta para elegir, con tableros nuevos cada vez.", by: "De Simon Tatham, licencia MIT",
-      resume: "Seguí donde quedaste", all: "Todos", rules: "Cómo se juega", options: "Opciones", close: "Cerrar",
+      resume: "Seguí donde quedaste", all: "Todos", rules: "Reglas", options: "Opciones", close: "Cerrar",
       newGame: "Nuevo", undo: "Deshacer", redo: "Rehacer", restart: "Empezar de nuevo", solve: "Ver la solución", prefs: "Preferencias",
       level: "Tamaño y dificultad", specific: "Abrir por código", random: "Abrir por semilla",
       erase: "Borrar", touch: "Cada toque", ghost: "Fantasma", vampire: "Vampiro", zombie: "Zombi",
       tap: "Un toque", hold: "Toque largo", click: "Clic", right: "Clic derecho", manual: "Manual completo (en inglés)", loading: "Preparando el tablero…",
-      failed: "Este navegador no pudo abrir el rompecabezas. Probá con uno más nuevo.", ok: "Listo", cancel: "Cancelar",
+      failed: "Este navegador no pudo abrir el rompecabezas. Probá con uno más nuevo.", ok: "Listo", cancel: "Cancelar", refused: "Ese valor no sirve para este rompecabezas.",
     },
     en: {
       title: "Puzzles", lead: "Forty to choose from, with a new board every time.", by: "By Simon Tatham, MIT license",
-      resume: "Pick up where you left off", all: "All", rules: "How to play", options: "Options", close: "Close",
+      resume: "Pick up where you left off", all: "All", rules: "Rules", options: "Options", close: "Close",
       newGame: "New", undo: "Undo", redo: "Redo", restart: "Start over", solve: "Show the solution", prefs: "Preferences",
       level: "Size and difficulty", specific: "Open by game ID", random: "Open by random seed",
       erase: "Erase", touch: "Each tap", ghost: "Ghost", vampire: "Vampire", zombie: "Zombie",
       tap: "Tap", hold: "Press and hold", click: "Click", right: "Right-click", manual: "Full manual", loading: "Setting up the board…",
-      failed: "This browser couldn't open the puzzle. Try a newer one.", ok: "Done", cancel: "Cancel",
+      failed: "This browser couldn't open the puzzle. Try a newer one.", ok: "Done", cancel: "Cancel", refused: "",
     },
   };
 
@@ -265,8 +265,11 @@ window.HubPuzzles = (function () {
     [/\bBasic\b/, "Básico"], [/\bEasy\b/, "Fácil"], [/\bNormal\b/, "Normal"], [/\bMedium\b/, "Medio"], [/\bTricky\b/, "Con trampa"], [/\bHard\b/, "Difícil"], [/\bExpert\b/, "Experto"], [/\bRecursive\b/, "Imposible"], [/\bAmbiguous\b/, "Con dudas"], [/\bJigsaw\b/, "Irregular"], [/\bKiller\b/, "Con sumas"],
     [/\bmines\b/, "minas"], [/\bballs\b/, "bolas"], [/\bcolours\b/, "colores"], [/\bregions of size\b/, "zonas de"], [/\bregions\b/, "zonas"], [/\bpoints\b/, "puntos"], [/\brows only\b/, "solo filas"], [/\bOrder (\d)/, "Hasta el $1"], [/\bAdjacent\b/, "Consecutivos"], [/, multiplication only/, ", solo multiplicar"], [/, strip clues/, ", menos pistas"], [/, free ends/, ", puntas libres"], [/\bwrapping\b/, "sin bordes"], [/\bno barriers\b/, "sin barreras"], [/\borientable\b/, "con orientación"],
     [/\bTetrahedron\b/, "Tetraedro"], [/\bCube\b/, "Cubo"], [/\bOctahedron\b/, "Octaedro"], [/\bIcosahedron\b/, "Icosaedro"], [/\bCrosses\b/, "Cruces"], [/\bCross\b/, "Cruz"], [/\bOctagon\b/, "Octógono"], [/\bRandom\b/, "Al azar"], [/\bSquares\b/, "Cuadrados"], [/\bTriangular\b/, "Triángulos"], [/\bHoneycomb\b/, "Panal"],
+    [/\beasy\b/, "fácil"], [/\bmedium\b/, "medio"], [/\btricky\b/, "con trampa"], [/\bhard\b/, "difícil"], [/^Unequal: /, "Signos: "], [/^Unequal$/, "Signos"], [/^Size: /, ""], [/^Standard$/, "Común"], [/^Super$/, "Súper"], [/, rotating (\dx\d) blocks/, ", grupos de $1"], [/\bKites\b/, "Cometas"], [/\bHats\b/, "Sombreros"], [/\bSpectres\b/, "Espectros"],
+    [/^None$/, "Ninguna"], [/^(\d)-way diagonal mirror$/, "Espejo diagonal de $1"], [/^(\d)-way mirror$/, "Espejo de $1"], [/^(\d)-way rotation(al)?$/, "Giro de $1"],
+    [/^"X" \(require every number in each main diagonal\)$/, "X: sin repetir en las dos diagonales"], [/^Irregular \(irregularly shaped sub-blocks\)$/, "Bloques irregulares"], [/^Con sumas \(digit sums\)$/, "Zonas con sumas"],
     [/^Width$/, "Ancho"], [/^Height$/, "Alto"], [/^Grid size$/, "Tamaño"], [/^Difficulty$/, "Dificultad"], [/^Grid type$/, "Tipo de grilla"], [/^Mines$/, "Minas"], [/^Ensure solubility$/, "Que siempre se pueda resolver"], [/^Ensure unique solution$/, "Una sola solución"], [/^Colours$/, "Colores"], [/^No\. of colours$/, "Cantidad de colores"], [/^No\. of balls$/, "Cantidad de bolas"], [/^Number of points$/, "Cantidad de puntos"], [/^Walls wrap around$/, "Sin bordes"], [/^Mode$/, "Modo"], [/^Symmetry$/, "Simetría"], [/^Extra moves permitted$/, "Jugadas de más"], [/^Allow duplicates$/, "Permitir repetidos"], [/^Allow blanks$/, "Permitir huecos"], [/^Multiplication only$/, "Solo multiplicar"], [/^Number of shuffling moves$/, "Cuánto se mezcla"], [/^Barrier probability$/, "Probabilidad de barreras"], [/^Columns of sub-blocks$/, "Columnas de bloques"], [/^Rows of sub-blocks$/, "Filas de bloques"], [/^Game ID$/, "Código"], [/^Game random seed$/, "Semilla"], [/^Keyboard shortcuts without Ctrl$/, "Atajos de teclado sin Ctrl"], [/^Keep mouse highlight after changing a pencil mark$/, "Seguir en la casilla después de anotar"],
-    [/ configuration$/, ": a medida"], [/ preferences$/, ": preferencias"], [/^Enter a game ID$/, "Código"],
+    [/ configuration$/, ": a medida"], [/ preferences$/, ": preferencias"], [/ game selection$/, ": abrir por código"], [/ random selection$/, ": abrir por semilla"],
     [/^No game set up to solve$/, "Todavía no hay nada para resolver."], [/^Solution not known.*/, "No se conoce la solución de este tablero."], [/^Game has not been started yet$/, "Empezá a jugar primero."], [/^(Puzzle|Game) is already solved$/, "Ya está resuelto."], [/^This game does not support the Solve operation$/, "Este rompecabezas no muestra la solución."],
   ];
 
