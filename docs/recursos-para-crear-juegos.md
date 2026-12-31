@@ -363,7 +363,7 @@ colisiones, un efecto de luz o un generador de mapas, **buscá la rueda ya hecha
 en GitHub** y combiná piezas maduras.
 
 Casi todos son permisivos (MIT, Apache 2.0, zlib). **La excepción es LYGIA**,
-con licencia no comercial: léela antes de publicar o vender (ver
+con licencia no comercial: leela antes de publicar o vender (ver
 [Licencias y crédito](#licencias-y-crédito)).
 
 ### Motores y frameworks web

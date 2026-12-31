@@ -34,15 +34,15 @@ a longer prompt.
   ask for it: name the engine and libraries, then the genre, then the mechanics,
   then two standing rules: "favor mature open-source libraries" and "when it's
   done, open the browser, playtest it yourself, screenshot it, check FPS and
-  collisions, keep optimizing, and package it as a single shareable page". Those
-  last two sentences are the whole reason to reuse: they leave you tokens to
-  spend on feel instead of plumbing.
+  collisions, keep optimizing, and package it as a single shareable page". Reuse
+  is what makes that possible: the tokens you don't spend reinventing physics or
+  shaders go into feel and self-playtesting instead.
 - Check the license before you ship, not after. Most of these are permissive
-  (MIT, Apache-2.0, zlib). Two are not: LYGIA is under the Prosperity license,
-  which is noncommercial (a 30-day commercial trial only), so swap it for
-  something else in a paid game or get a license from the author; and
-  WaveFunctionCollapse ships MIT code but its sample images and tiles are outside
-  the license, so bring your own art. Inside the hub, keep multiplayer
+  (MIT, Apache-2.0, zlib). Watch two in particular: LYGIA is the real exception,
+  under the Prosperity license, which is noncommercial (a 30-day commercial trial
+  only), so swap it for something else in a paid game or get a license from the
+  author; and WaveFunctionCollapse ships MIT code, but its sample images and tiles
+  are outside that license, so bring your own art. Inside the hub, keep multiplayer
   (Trystero) for a game hosted on its own site: the sandbox blocks WebSockets and
   outside requests, so an uploaded game is single player.
 

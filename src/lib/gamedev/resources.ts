@@ -182,7 +182,7 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "q1k3", name: "Q1K3", url: "https://github.com/phoboslab/q1k3", category: "engine", source: "JamesDa55049936", badge: "open-source" },
   // Calidad visual: posproceso, shaders y VFX.
   { id: "postprocessing", name: "Postprocessing", url: "https://github.com/pmndrs/postprocessing", category: "visual", source: "JamesDa55049936", badge: "open-source" },
-  { id: "lygia", name: "LYGIA", url: "https://github.com/patriciogonzalezvivo/lygia", category: "visual", source: "JamesDa55049936", badge: "noncommercial", licenseUrl: "https://github.com/patriciogonzalezvivo/lygia/blob/main/LICENSE" },
+  { id: "lygia", name: "LYGIA", url: "https://github.com/patriciogonzalezvivo/lygia", category: "visual", source: "JamesDa55049936", badge: "noncommercial", licenseUrl: "https://github.com/patriciogonzalezvivo/lygia/blob/main/LICENSE.md" },
   { id: "gamedevs-vfx", name: "00GameDevs VFX", url: "https://github.com/00vchannel/00GameDevs-VFX-Library", category: "visual", source: "JamesDa55049936", badge: "open-source" },
   { id: "webgl-fluid", name: "WebGL Fluid Simulation", url: "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation", category: "visual", source: "JamesDa55049936", badge: "open-source" },
   // Mundos y terreno procedural.
