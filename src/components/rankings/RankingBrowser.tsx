@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { DailyGame } from "@/components/daily/DailyGame";
 import { DailyTable } from "@/components/daily/DailyTable";
 import { SourceTag } from "@/components/daily/SourceTag";
 import { useNow } from "@/components/daily/useDaily";
@@ -10,8 +11,9 @@ import { Link } from "@/components/i18n/Link";
 import { CoverArt } from "@/components/games/CoverArt";
 import { GameIcon, GameRows } from "@/components/games/GameCard";
 import { dayOf } from "@/lib/daily/days";
-import { dailyGame } from "@/lib/daily/game";
+import { dailyGame, dailyGames, dailyHref, dailyPlayHref, dailyRankingHref, getDailyGame, hasVerifiedRuns } from "@/lib/daily/game";
 import { genreLabel } from "@/lib/games/i18n";
+import type { GameManifest } from "@/lib/games/types";
 import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 import { gamesInScope, parseScope, rankedGames, rankingGenres, scopeQuery, type RankingScope } from "@/lib/rankings/scope";
 import { Leaderboard } from "./Leaderboard";
@@ -36,7 +38,7 @@ type ScopeItem = { key: string; href: string; label: string; active: boolean; ic
  * compartir. Arriba se elige la tabla con etiquetas; abajo va la tabla. Si
  * está vacía, se ofrecen los juegos que suman a esa tabla, listos para jugar.
  *
- * Aparte va la tabla del Desafío diario (`?verificado=1`), que es otra cosa: sus
+ * Aparte van las del Desafío diario (`?verificado=1`, o el id del juego), que son otra cosa: sus
  * puntajes los calculó un contrato, y los demás los informa el navegador de cada
  * jugador. Cada tabla dice de qué tipo es, y nunca se mezclan ni se suman.
  */
@@ -47,7 +49,9 @@ export function RankingBrowser() {
   const { session, ready } = useAuth();
   const params = useSearchParams();
   const scope = parseScope(new URLSearchParams(params.toString()));
-  const verified = dailyGame !== null && params.has("verificado");
+  const asked = params.get("verificado");
+  /** El juego de la tabla verificada que se ve. null si se ve una de las otras. */
+  const verified = asked === null ? null : (getDailyGame(asked) ?? dailyGame);
   const game = scope.kind === "game" ? scope.game : null;
 
   const genres = scope.kind === "genre" && !activeGenres.includes(scope.genre) ? [...activeGenres, scope.genre] : activeGenres;
@@ -80,7 +84,7 @@ export function RankingBrowser() {
         {dailyGame && (
           <ScopeList
             label={FAKE_ARCADE ? dict.daily.simulatedTag : dict.daily.rankingGroup}
-            items={[{ key: "verificado", href: "/ranking?verificado=1", label: dict.daily.rankingItem(dailyGame.title), active: verified }]}
+            items={dailyGames.map((g) => ({ key: g.id, href: dailyRankingHref(g.id), label: dict.daily.rankingItem(g.title), active: verified?.id === g.id }))}
           />
         )}
         <ScopeList label={t.byCategory} items={categories} />
@@ -91,7 +95,9 @@ export function RankingBrowser() {
       </nav>
 
       {verified ? (
-        <VerifiedRanking />
+        <DailyGame id={verified.id}>
+          <VerifiedRanking game={verified} />
+        </DailyGame>
       ) : (
         <section aria-labelledby="ranking-title" className="max-w-3xl">
           <div className="flex items-center gap-4">
@@ -112,10 +118,10 @@ export function RankingBrowser() {
             )}
           </div>
 
-          {game && game.id === dailyGame?.id && (
+          {game && hasVerifiedRuns(game) && (
             <p className="mt-4 text-sm text-muted">
               {dict.daily.rankingAlso}{" "}
-              <Link href="/ranking?verificado=1" className="link">
+              <Link href={dailyRankingHref(game.id)} className="link">
                 {dict.daily.seeTable}
               </Link>
             </p>
@@ -151,7 +157,7 @@ export function RankingBrowser() {
 }
 
 /** La tabla del día, con puntajes que calculó un contrato. */
-function VerifiedRanking() {
+function VerifiedRanking({ game }: { game: GameManifest }) {
   const {
     daily: t,
     ranking: { play },
@@ -162,11 +168,11 @@ function VerifiedRanking() {
       <div className="flex items-center gap-4">
         <div className="min-w-0">
           <h2 id="ranking-title" className="heading text-[1.625rem]">
-            {t.name}
+            {dailyGames.length > 1 ? `${t.name}: ${game.title}` : t.name}
           </h2>
           <p className="mt-0.5 text-sm text-muted">{FAKE_ARCADE ? t.simRankingHow : t.rankingHow}</p>
         </div>
-        <Link href="/desafio/jugar" aria-label={t.playToday} className="btn btn-primary ml-auto shrink-0">
+        <Link href={dailyPlayHref(game.id)} aria-label={t.playToday} className="btn btn-primary ml-auto shrink-0">
           {play}
         </Link>
       </div>
@@ -175,7 +181,7 @@ function VerifiedRanking() {
       </div>
       <p className="mt-5 max-w-[68ch] text-sm text-muted">
         {t.howPrizes}{" "}
-        <Link href="/desafio" className="link">
+        <Link href={dailyHref(game.id)} className="link">
           {t.rankingLink}
         </Link>
       </p>

@@ -86,7 +86,8 @@ export function openableUrl(raw: unknown): string | null {
   }
 }
 
-export function parseHubMessage(data: unknown): HubMessage | null {
+/** `gameId`: de qué juego viene. Sin él no se acepta ninguna partida: cuánto ocupa una jugada depende del juego. */
+export function parseHubMessage(data: unknown, gameId?: string): HubMessage | null {
   if (!data || typeof data !== "object") return null;
   const m = data as Record<string, unknown>;
   switch (m.type) {
@@ -106,7 +107,7 @@ export function parseHubMessage(data: unknown): HubMessage | null {
     }
     case "sgh:run": {
       const { day, moves, count, score } = m;
-      if (!Number.isInteger(day) || (day as number) < 0 || !isMoveCount(count) || !isPackedMoves(moves, count)) return null;
+      if (gameId === undefined || !Number.isInteger(day) || (day as number) < 0 || !isMoveCount(gameId, count) || !isPackedMoves(gameId, moves, count)) return null;
       if (!isScore(score) || !Number.isInteger(score)) return null;
       return { type: "sgh:run", day: day as number, moves, count, score };
     }

@@ -1,4 +1,5 @@
 import { RESOURCE_CATEGORIES, type ResourceCategory } from "@/lib/gamedev/resources";
+import { SOUND_KINDS, newSound, parseSound, soundEditor, soundPath, type SoundKind } from "@/lib/gamedev/sfx";
 import { searchGames } from "@/lib/games/catalog";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
@@ -109,6 +110,10 @@ function gamesText(found: GameManifest[], total: number, lang: Locale): string {
   return [`${found.length} of the ${total} games in the hub.${more}`, rows.join("\n")].join("\n\n");
 }
 
+const SOUND_NAMES = Object.keys(SOUND_KINDS) as SoundKind[];
+/** Cuántos sonidos se piden de una vez. */
+const MOST_SOUNDS = 5;
+
 const dateOf = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
 
 export function hubTools(data: AgentData): Tool[] {
@@ -150,7 +155,7 @@ export function hubTools(data: AgentData): Tool[] {
     {
       name: "search_3d_models",
       title: "Search free 3D models",
-      description: "Free low poly 3D models from Polyfork as GLB files, with triangles, size and links. Search with one simple noun.",
+      description: "Free low poly 3D models from Polyfork as GLB files, with triangles, size and links. Search with one simple noun. For a character that moves, use get_3d_characters.",
       inputSchema: object(
         {
           query: { type: "string", maxLength: 60, description: 'What to look for: "tree", "castle".' },
@@ -169,6 +174,38 @@ export function hubTools(data: AgentData): Tool[] {
         const found = await data.models(parseSearch(params));
         if (!("error" in found)) return modelsText(found);
         throw new ToolError(found.error === "busy" ? `Polyfork asks to wait. Try again in ${found.retryAfter} seconds.` : "Polyfork did not answer. Try again in a minute.");
+      },
+    },
+    {
+      name: "get_3d_characters",
+      title: "Get 3D characters with animations",
+      description:
+        "Read this when a game needs a 3D person, creature or robot that moves. How to connect the OpenGame Game Character Database (more than 2,300 characters with a skeleton, 168 animations, free inside a game, no key), which files to take so the game fits in the hub, how to play them with Three.js, and what the license doesn't allow.",
+      inputSchema: NOTHING,
+      run: () => data.doc("characters"),
+    },
+    {
+      name: "generate_sound",
+      title: "Generate retro sound effects",
+      description: `Makes 8-bit style sound effects for a game, with jsfxr. Free to use, no credit needed. Returns WAV links to download into the game's folder. Kinds: ${SOUND_NAMES.map((kind) => `${kind} (${SOUND_KINDS[kind].use})`).join(", ")}. To get closer to one the person liked, pass its code as variation_of.`,
+      inputSchema: object({
+        kind: { type: "string", enum: SOUND_NAMES, description: "What the sound is for. Not needed with variation_of." },
+        variation_of: { type: "string", maxLength: 200, description: "The code of an earlier sound, to get others like it." },
+        count: { type: "integer", minimum: 1, maximum: MOST_SOUNDS, description: "How many, to choose from. Defaults to 3." },
+      }),
+      async run(args) {
+        const kind = oneOf<SoundKind>(args, "kind", SOUND_NAMES);
+        const code = text(args, "variation_of", { max: 200 });
+        const original = code ? parseSound(code) : null;
+        if (code && !original) throw new ToolError('"variation_of" is not the code of a sound. Use one that this tool gave you.');
+        if (!original && !kind) throw new ToolError(`Send "kind" (${SOUND_NAMES.join(", ")}) or "variation_of".`);
+        const count = args.count ?? 3;
+        if (!Number.isInteger(count) || (count as number) < 1 || (count as number) > MOST_SOUNDS) throw new ToolError(`"count" must be a whole number from 1 to ${MOST_SOUNDS}.`);
+        const sounds = Array.from({ length: count as number }, () => newSound(original ? { variationOf: original } : { kind: kind! }));
+        return [
+          ...sounds.map((s, i) => `${i + 1}. ${s.seconds} seconds\n   WAV: ${SITE_URL}${soundPath(s.code)}\n   Change it by hand: ${soundEditor(s.code)}\n   Code: ${s.code}`),
+          "Download the files into the game's folder: a game can't load them from another site. You can't hear them, so let the person choose.",
+        ].join("\n\n");
       },
     },
     {
@@ -284,9 +321,9 @@ function summary({ game, createdAt, sent, check }: CheckedTransaction) {
 
 const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
 
-Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_starter_game for the structure, and check_game before you say it is done.
+Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_starter_game for the structure, and check_game before you say it is done.
 
-Everything here is public and read-only: no account, no key. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
+Everything here is public and read-only: no account, no key. generate_sound makes simple sound effects right here. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
 
 export function hubServer(data: AgentData, version: string): McpServer {
   const doc = (name: DocName, title: string, description: string) => ({ uri: `hub://${name}`, name, title, description, mimeType: "text/markdown", read: () => data.doc(name) });
@@ -321,6 +358,7 @@ export function hubServer(data: AgentData, version: string): McpServer {
       doc("craft", "Build a game with AI", "Directing the model, playtests and a toolbox by game type."),
       doc("sdk", "The hub's SDK", "Player's name, scores, achievements and verified runs."),
       doc("stellar", "Scores checked by a Stellar contract", "Which games fit and what to implement."),
+      doc("characters", "3D characters for your game", "How to connect OpenGame's character database, which files fit in the hub and what the license allows."),
       { uri: "hub://directory", name: "directory", title: "Resource directory", description: "Every tool, catalog and guide, with its license.", mimeType: "text/markdown", read: async () => directoryText() },
     ],
   };

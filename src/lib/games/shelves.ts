@@ -11,7 +11,7 @@ export type ShelfKey = "quick" | "long" | "classics";
 
 const SHELVES: Record<ShelfKey, string[]> = {
   /** Se entienden en diez segundos y se cierran sin culpa. */
-  quick: ["2048", "panal", "cuatro-en-linea", "rompecabezas"],
+  quick: ["2048", "apagon", "panal", "cuatro-en-linea", "rompecabezas"],
   /** Crecen mientras los mirás, y cuando no. */
   long: ["a-dark-room", "evolve", "particle-clicker", "space-tokens"],
   /** Salieron para escritorio hace años. */

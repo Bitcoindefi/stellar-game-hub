@@ -28,6 +28,20 @@
     ],
     "tall": "/screens/alpha-duel/tall.jpg"
   },
+  "apagon": {
+    "wide": [
+      "/screens/apagon/wide-1.jpg",
+      "/screens/apagon/wide-2.jpg"
+    ],
+    "tall": "/screens/apagon/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/apagon/wide-1.jpg",
+        "/screens/en/apagon/wide-2.jpg"
+      ],
+      "tall": "/screens/en/apagon/tall.jpg"
+    }
+  },
   "battle-zero": {
     "wide": [
       "/screens/battle-zero/wide-1.jpg"
@@ -275,12 +289,6 @@
       "/screens/zk-mastermind/wide-2.jpg"
     ],
     "tall": "/screens/zk-mastermind/tall.jpg"
-  },
-  "zk-scotland-yard": {
-    "wide": [
-      "/screens/zk-scotland-yard/wide-1.jpg"
-    ],
-    "tall": "/screens/zk-scotland-yard/tall.jpg"
   },
   "zk-seep": {
     "wide": [

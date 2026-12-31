@@ -7,6 +7,7 @@ import { ServiceWorker } from "@/components/shell/ServiceWorker";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { localeAlternates } from "@/lib/i18n/metadata";
+import { passportKey } from "@/lib/passport/profile";
 import { SITE_IMAGE, SITE_URL } from "@/lib/site";
 import "../globals.css";
 
@@ -56,7 +57,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} className={`h-full ${sacabocado.variable}`}>
       <body className="min-h-full">
         <I18nProvider lang={lang}>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider passport={passportKey() !== null}>{children}</AuthProvider>
         </I18nProvider>
         <ServiceWorker />
       </body>

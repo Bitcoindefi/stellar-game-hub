@@ -41,7 +41,7 @@ sequenceDiagram
     participant P as Player
     participant H as Hub (browser)
     participant A as arcade contract
-    participant R as rules-2048 contract
+    participant R as rules contract of the game
     H->>A: open_day() (first signed-in player of the day)
     H->>A: board_seed(player), one ledger later
     A-->>H: the board that belongs to this player
@@ -109,12 +109,13 @@ that the JavaScript engine must agree on too.
 
 ## On Stellar testnet
 
-Deployed on December 27, 2026:
+Deployed on December 27 and 28, 2026:
 
 | Contract | Address |
 |---|---|
 | `arcade` | [`CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM`](https://stellar.expert/explorer/testnet/contract/CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM) |
 | `rules-2048` | [`CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P`](https://stellar.expert/explorer/testnet/contract/CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P) |
+| `rules-lights-out`, the rules of Apagón | [`CD42MVFMVXT5WVF7LEFFARYM35ILQRG7MEQL22REJ76FEEJB2KA2VFCC`](https://stellar.expert/explorer/testnet/contract/CD42MVFMVXT5WVF7LEFFARYM35ILQRG7MEQL22REJ76FEEJB2KA2VFCC) |
 | `studio` ([spec](docs/studio.md)) | [`CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J`](https://stellar.expert/explorer/testnet/contract/CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J) |
 
 The addresses and the SHA-256 of each wasm are in
@@ -125,9 +126,12 @@ explains how to check that they were built from this code.
 The first run verified on the live site is
 [`954b5db8…dc5b49b8`](https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8):
 102 moves, 760 points. It is a test run of ours: a script played it in the hub,
-with a simulated fingerprint reader.
+with a simulated fingerprint reader. The first one of Apagón is
+[`093a27cc…107103f1`](https://stellar.expert/explorer/testnet/tx/093a27cc8432e61a6609c05768813a1616bf0d8e798ec72407d766b6107103f1):
+9 presses, 100 points. It is ours too, signed like a browser wallet does, with the
+account that deployed the contracts.
 
-Check that run, or any other, without trusting this site. This downloads the
+Check those runs, or any other, without trusting this site. This downloads the
 transaction, replays the game on your computer and compares the result with what
 the contract stored:
 
@@ -149,8 +153,11 @@ pnpm verify:run 954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
 **With verified scores.** [`contracts/README.md`](contracts/README.md) has the
 interface, a complete example game in one file
 ([Lights Out](contracts/examples/lights-out/src/lib.rs)) and what a rules
-contract has to get right. The contracts work for any game today. The hub's own
-screens, including the replay, only know 2048.
+contract has to get right. That example is live: it is the contract that checks
+[Apagón](https://stellargame.vercel.app/en/desafio/apagon), the second game of the
+Daily Challenge, and `arcade` did not change to take it. The contracts work for any
+game. The hub's own screens show the games listed in
+[`src/lib/replay/games.ts`](src/lib/replay/games.ts).
 
 **To the store, from your browser.** Drop your game's folder in `/publicar`, fill
 in its page and sign it with your hub account. The signature goes to the
@@ -211,7 +218,9 @@ connect can start from [llms.txt](https://stellargame.vercel.app/llms.txt).
 | `get_craft_guide` | Directing the model, playtests and a toolbox by game type |
 | `search_resources` | 68 tools and catalogs, each with its use and its license |
 | `search_3d_models` | Free low poly models from Polyfork |
-| `get_starter_game` | The source of Apagón, a small finished game |
+| `get_3d_characters` | How to connect [OpenGame's character database](https://opengame.io/gcd), which files fit in the hub and what the license allows |
+| `generate_sound` | Retro sound effects as WAV files, made on the hub with [jsfxr](https://github.com/chr15m/jsfxr) |
+| `get_starter_game` | The source of Apagón, a small finished game with verified scores |
 | `check_game` | What would break in the hub: size, paths, missing files, outside links |
 | `get_sdk`, `get_stellar_guide` | Player's name and scores, and how to have a contract check them |
 | `list_games` | What is already in the hub |
@@ -249,8 +258,9 @@ the browser. It had no contract of its own. This was built during the hackathon:
 
 | What | Where |
 |---|---|
-| `arcade` and `rules-2048` contracts, the interfaces and an example game | [`contracts/`](contracts) |
+| `arcade`, `rules-2048` and `rules-lights-out` contracts, and the interfaces | [`contracts/`](contracts) |
 | The Daily Challenge: 2048 with a recorded run, and replays | [`ports/web-imports/extra/2048`](ports/web-imports/extra/2048), [`src/lib/replay`](src/lib/replay) |
+| Apagón, a game of our own: four files, no dependencies | [`public/games/apagon`](public/games/apagon) |
 | Verifying from the browser with a passkey, leaderboards, streaks and badges | [`src/lib/stellar`](src/lib/stellar), [`src/components/daily`](src/components/daily) |
 | `pnpm verify:run` | [`scripts/verify-run.ts`](scripts/verify-run.ts) |
 | 8 open source games and 3 web ports, with a reproducible importer | [`ports/`](ports) |
@@ -261,7 +271,7 @@ the browser. It had no contract of its own. This was built during the hackathon:
 
 ## Not finished
 
-- One game has verified scores: 2048. The other rankings are still reported by
+- Two games have verified scores: 2048 and Apagón. The other rankings are still reported by
   the browser, and the site says so.
 - Testnet only. If the network is reset, leaderboards and badges are lost.
 - The public testnet relayer only accepts requests from its own site. Until the

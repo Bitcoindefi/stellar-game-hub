@@ -282,7 +282,7 @@ export function GamePlayer({
     const onMessage = (event: MessageEvent) => {
       const frameWindow = frameRef.current?.contentWindow ?? null;
       if (frameWindow === null || event.source !== frameWindow) return;
-      const msg = parseHubMessage(event.data);
+      const msg = parseHubMessage(event.data, game.id);
       if (!msg) return;
       const decision = frameMessageDecision({
         source: event.source,

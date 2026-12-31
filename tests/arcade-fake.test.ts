@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayOf } from "@/lib/daily/days";
 import { replayRun } from "@/lib/daily/moves";
-import { FAKE_MARK, autoplay, fakeArcade } from "@/lib/stellar/arcade-fake";
+import { FAKE_MARK, autoplay, autoplayLights, fakeArcade } from "@/lib/stellar/arcade-fake";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -54,7 +54,7 @@ describe("el arcade falso sigue las reglas", () => {
     for (const row of top.slice(0, 3)) {
       const seed = (await now(arcade.boardSeed("R", day, row.player)))!;
       const run = (await now(arcade.run("R", day, row.player)))!;
-      expect(replayRun(seed, run.moves, run.count)?.score).toBe(row.score);
+      expect(replayRun("2048", seed, run.moves, run.count)?.score).toBe(row.score);
     }
   });
 
@@ -124,5 +124,19 @@ describe("el arcade falso sigue las reglas", () => {
     expect(await send(150)).toMatchObject({ bestToday: true, streak: 1 });
     expect(await send(40)).toMatchObject({ bestToday: false, streak: 1 });
     expect(await now(arcade.profile("R", signer.address))).toMatchObject({ runs: 2, streak: 1, lastDay: day });
+  });
+
+  it("cada juego tiene su tablero, su tabla y su perfil", async () => {
+    const arcade = fakeArcade();
+    const day = dayOf(Date.now());
+    const [tiles, lights] = [arcade.rulesOf("2048")!, arcade.rulesOf("apagon")!];
+    const seed = (await now(arcade.boardSeed(lights, day, signer.address)))!;
+    expect(seed).not.toBe(await now(arcade.boardSeed(tiles, day, signer.address)));
+    const top = await now(arcade.top(lights, day));
+    expect(Math.max(...top.map((row) => row.score))).toBe(100);
+    const prepared = await now(arcade.prepare(signer, { rules: lights, day, ...autoplayLights(seed, 0) }));
+    expect(await now(prepared.send(() => {}))).toMatchObject({ score: 100, newBadges: 1 });
+    expect(await now(arcade.profile(lights, signer.address))).toMatchObject({ best: 100, runs: 1, badges: 1 });
+    expect(await now(arcade.profile(tiles, signer.address))).toBeNull();
   });
 });

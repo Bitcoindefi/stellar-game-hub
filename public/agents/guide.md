@@ -59,6 +59,10 @@ The game runs in a sandboxed frame.
 
 Wrap storage in `try`/`catch`: a browser can refuse it, and the game has to go on.
 
+The window can measure 0 by 0 when your script first runs inside the frame. Don't
+divide by its size or start the first drawing until it has one, and lay everything out
+again on `resize`.
+
 The hub adds `?lang=es` or `?lang=en` to the address of the game. Use it, and fall
 back to `navigator.language`. The hub is in Spanish and English.
 
@@ -66,9 +70,14 @@ back to `navigator.language`. The hub is in Spanish and English.
 
 - **It explains itself by playing.** The first thing on screen is the game, with at
   most one sentence. No menu before the first move if it can be avoided.
+- **It gives people time to learn.** Someone who has never played it should last about a
+  minute. With the rules in a file of their own, a short script can play them hundreds
+  of times and tell you how long a game lasts and where it ends.
 - **It answers every action** within a tenth of a second, with something that moves
   and something that sounds.
-- **It works with a finger and with a keyboard.** Touch targets of 44 px or more.
+- **It works with a finger and with a keyboard.** Touch targets of 44 px or more. Answer when
+  the finger lands (`pointerdown`), not when it lifts: it feels quicker. Apagón shows how to do
+  it without breaking the keyboard.
   Nothing that only appears when the mouse is over it.
 - **It fits any screen**, from 320 px wide to a big monitor, upright and sideways,
   without scrolling.
@@ -87,7 +96,9 @@ back to `navigator.language`. The hub is in Spanish and English.
 ## Art, sound and models
 
 Use `search_resources` for the directory of tools and `search_3d_models` for free 3D
-models. Then:
+models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
+database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
+`generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.
 - Credit what asks for credit, inside the game or in its page.

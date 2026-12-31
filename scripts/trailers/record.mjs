@@ -37,7 +37,8 @@ const GPU_ARGS = ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform
 function moveAnimations({ ms, first }) {
   const held = (window.__held ??= new Set());
   for (const animation of document.getAnimations()) {
-    if (animation.playState === "finished") continue;
+    // Las que siguen al desplazamiento de la página no dependen del reloj.
+    if (animation.playState === "finished" || animation.timeline !== document.timeline) continue;
     let at = Number(animation.currentTime ?? 0);
     if (!held.has(animation)) {
       held.add(animation);

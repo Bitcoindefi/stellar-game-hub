@@ -2,6 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
+import { readPassportLink, subscribePassportLink, writePassportLink } from "@/lib/passport/link";
+import type { PassportProfile } from "@/lib/passport/profile";
 
 /**
  * Tarjeta para vincular el perfil de Stellar Passport del jugador. El servidor
@@ -9,61 +11,9 @@ import { useT } from "@/components/i18n/I18nProvider";
  * jugador entró; el vínculo queda guardado en este navegador.
  */
 
-type PassportProfile = {
-  githubUsername: string;
-  displayName: string | null;
-  avatarUrl: string | null;
-  roleTitle: string | null;
-  scfTier: string | null;
-  bio: string | null;
-  projects: number | null;
-};
-
-type Linked = PassportProfile & { verifiedAt: number };
-
-const key = (address: string) => `sgh:passport:${address}`;
-const EVENT = "sgh:passport-changed";
-
-let cacheKey = "";
-let cacheRaw: string | null = null;
-let cacheVal: Linked | null = null;
-
-function read(address: string): Linked | null {
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(key(address));
-  } catch {
-    return null;
-  }
-  if (key(address) === cacheKey && raw === cacheRaw) return cacheVal;
-  cacheKey = key(address);
-  cacheRaw = raw;
-  try {
-    cacheVal = raw ? (JSON.parse(raw) as Linked) : null;
-  } catch {
-    cacheVal = null;
-  }
-  return cacheVal;
-}
-
-function write(address: string, value: Linked | null) {
-  try {
-    if (value) window.localStorage.setItem(key(address), JSON.stringify(value));
-    else window.localStorage.removeItem(key(address));
-  } catch {
-    // Storage bloqueado: el vínculo no persiste, pero la verificación ya se hizo.
-  }
-  window.dispatchEvent(new Event(EVENT));
-}
-
-function subscribe(cb: () => void) {
-  window.addEventListener(EVENT, cb);
-  return () => window.removeEventListener(EVENT, cb);
-}
-
 export function PassportLink({ address }: { address: string }) {
   const t = useT().passport;
-  const linked = useSyncExternalStore(subscribe, () => read(address), () => null);
+  const linked = useSyncExternalStore(subscribePassportLink, () => readPassportLink(address), () => null);
   const [username, setUsername] = useState("");
   const [state, setState] = useState<"idle" | "checking">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +27,7 @@ export function PassportLink({ address }: { address: string }) {
       );
       const data = (await res.json()) as { verified?: boolean; reason?: string; error?: string; profile?: PassportProfile };
       if (data.verified && data.profile) {
-        write(address, { ...data.profile, verifiedAt: Date.now() });
+        writePassportLink(address, data.profile);
         setUsername("");
       } else {
         setError(t.errors[data.error ?? data.reason ?? ""] ?? t.fallbackError);
@@ -115,7 +65,7 @@ export function PassportLink({ address }: { address: string }) {
                 .join(", ")}
             </p>
           </div>
-          <button type="button" onClick={() => write(address, null)} className="btn btn-get">
+          <button type="button" onClick={() => writePassportLink(address, null)} className="btn btn-get">
             {t.unlink}
           </button>
         </div>

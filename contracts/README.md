@@ -15,7 +15,7 @@ who published each game that people upload to the hub.
 | [`rules-2048`](rules-2048/src/lib.rs) | The rules of 2048. No state. |
 | [`studio`](studio/src/lib.rs) | Who published which build of a game, signed by its author. |
 | [`verified-run`](verified-run/src/lib.rs) | The interfaces. The only thing your game depends on. |
-| [`examples/lights-out`](examples/lights-out/src/lib.rs) | The rules of Apagón: a complete game in one file, to copy from. |
+| [`examples/lights-out`](examples/lights-out/src/lib.rs) | The rules of Apagón, the second game of the Daily Challenge: complete, in one file, to copy from. |
 | [`vectors`](vectors) | Runs that both the JavaScript engine and the compiled contract must agree on. |
 | [`end-to-end`](end-to-end/tests) | Tests of the compiled contracts together: cheating, vectors and budget. |
 
@@ -117,6 +117,24 @@ top(rules, day)                               the 20 best of the day
 this with Lights Out. `board_seed` returns nothing until the ledger after the one
 that opened the day, about 5 seconds later.
 
+### 3. Show it in the hub
+
+Optional: your own site can call `arcade` too. The hub shows the games it knows, and
+Apagón is the one to copy from:
+
+1. The game receives its board in `onInit` and sends the run with `submitRun`, from the
+   [SDK](https://stellargame.vercel.app/agents/sdk.md).
+2. [`replay/games.ts`](../src/lib/replay/games.ts): how to replay a run with the game's
+   own rules, before asking for a signature.
+3. [`arcade.testnet.json`](../src/lib/stellar/arcade.testnet.json): the address of the
+   rules contract.
+4. [`daily/game.ts`](../src/lib/daily/game.ts) and two short pages, like the ones in
+   [`desafio/apagon`](<../src/app/[lang]/desafio/apagon>).
+5. Its texts, in [`dictionaries`](../src/lib/i18n/dictionaries), and what its badges are
+   called, in [`daily/badges.ts`](../src/lib/daily/badges.ts).
+
+The leaderboard, the replays, the streaks, the profile and `pnpm verify:run` come with that.
+
 ## Reference
 
 `arcade` fails with one of these:
@@ -170,7 +188,7 @@ The limits of a testnet transaction, for comparison: 400,000,000 instructions,
 41,943,040 bytes of memory and 132,096 bytes written. A test fails if the
 longest run goes over a quarter of the first two.
 
-`arcade` is 8,701 bytes of wasm, and `rules-2048` 3,820.
+`arcade` is 8,701 bytes of wasm, `rules-2048` 3,820 and `rules-lights-out` 2,243.
 
 ### What it costs in XLM
 
@@ -193,7 +211,7 @@ Not in that table:
 
 - Opening a day costs 0.005 XLM.
 - Keeping the contracts alive costs 0.12 XLM a day: 0.08 for `arcade` and 0.04 for
-  `rules-2048`. `deploy-testnet.sh` pays for the first 90 days. If nobody buys more
+  `rules-2048`. Each rules contract adds its own. `deploy-testnet.sh` pays for the first 90 days. If nobody buys more
   time, from then on whoever opens the day and the first run of that day pay it.
 
 These are estimates. The tests send the transactions to the compiled contracts,
@@ -241,7 +259,7 @@ cargo test -p end-to-end --test budget --test fee -- --nocapture
   tries it.
 - **That a rules contract is honest.** Its author decides what a run is worth,
   and may have kept the power to upgrade it. Look at the code behind the address.
-  The one in `rules-2048` cannot be upgraded.
+  The ones in `rules-2048` and `rules-lights-out` cannot be upgraded.
 - **That signing for an unknown game is safe.** A hostile rules contract can ask
   for the player's signature for something else, such as moving tokens. It gets
   nothing unless the player signs it: the authorization of an honest run is a
@@ -305,8 +323,9 @@ stellar contract info hash --wasm target/wasm32v1-none/release/arcade.wasm
 stellar contract info hash --id <address of arcade> --network testnet
 ```
 
-The two hashes must be the same. Repeat with `rules_2048.wasm` and the address of
-the rules, and with `studio.wasm` and the address of `studio`. The hash depends on the compiler, so use the versions above:
+The two hashes must be the same. Repeat with `rules_2048.wasm` and
+`rules_lights_out.wasm` and the addresses of the rules, and with `studio.wasm` and the
+address of `studio`. The hash depends on the compiler, so use the versions above:
 `stellar contract info meta --id <address> --network testnet` shows the ones that
 a deployed contract was built with.
 

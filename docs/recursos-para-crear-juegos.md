@@ -509,7 +509,8 @@ Tienen servidor MCP: tu agente busca ahí solo.
 2. **OpenGame: Game Character Database**: <https://opengame.io/gcd> (`https://characters.opengame.io/mcp`)
    Personajes 3D en GLB, con esqueleto y animaciones que se intercambian.
    *En el hub:* van adentro de un juego, gratis. Los archivos sueltos no se vuelven a
-   publicar, tampoco en un repo público.
+   publicar, tampoco en un repo público. La herramienta `get_3d_characters` del hub le
+   explica a un agente cómo conectarla y qué archivos entran en el tope de Publicar.
 3. **Polyfork**: <https://polyfork.dev> (`https://polyfork.dev/mcp`)
    Modelos low poly gratis en GLB.
    *En el hub:* también se buscan desde `/modelos`.

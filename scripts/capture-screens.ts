@@ -74,7 +74,6 @@ const RECIPES: Record<string, CaptureStep[]> = {
   "case-closed": [{ click: /solo investigation/i }, { wait: 7000 }, SHOT, { click: /select kit/i }, { wait: 8000 }, SHOT],
   "zk-throne": [{ click: /enter the throne/i }, { wait: 7000 }, SHOT, { click: /1 trial/i }, { wait: 7000 }, SHOT],
   "xray-games": [{ click: /enter arcade/i }, { wait: 7000 }, SHOT, { click: /^practice$/i }, { wait: 9000 }, SHOT],
-  "zk-scotland-yard": [{ click: /enter game/i }, { wait: 7000 }, SHOT],
   zkombat: [{ click: /^enter$/i }, { wait: 5000 }, SHOT],
   chickenz: [{ click: /play tutorial/i }, { wait: 12000 }, SHOT, { hold: ["ArrowRight", 1500] }, SHOT],
   cyberbrawl: [{ press: "Escape" }, { clickAt: [0.827, 0.096] }, { wait: 2500 }, SHOT],

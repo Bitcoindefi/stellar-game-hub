@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { verifiableUntil } from "@/lib/daily/days";
+import { dailyGames, getDailyGame } from "@/lib/daily/game";
 import { useStoredRuns } from "@/lib/daily/runs";
+import { DailyGame } from "./DailyGame";
 import { useNow } from "./useDaily";
 import { VerifyPanel } from "./VerifyPanel";
 
@@ -48,6 +50,7 @@ export function PendingRuns() {
                     {r.score.toLocaleString(dict.locale)} <span className="font-normal text-muted">{t.points}</span>
                   </span>
                   <span className="block truncate text-[0.8125rem] text-muted">
+                    {dailyGames.length > 1 && `${getDailyGame(r.gameId)?.title ?? r.gameId} · `}
                     {t.moves(r.count.toLocaleString(dict.locale))}
                     {" · "}
                     {r.state === "sent" ? t.pendingSent : t.pendingLeft(Math.floor((verifiableUntil(r.day) - now) / 3_600_000))}
@@ -59,7 +62,9 @@ export function PendingRuns() {
               </div>
               {open && (
                 <div className="mt-3 max-w-md border-t border-line pt-4">
-                  <VerifyPanel key={r.id} run={r} inline />
+                  <DailyGame id={r.gameId}>
+                    <VerifyPanel key={r.id} run={r} inline />
+                  </DailyGame>
                 </div>
               )}
             </li>

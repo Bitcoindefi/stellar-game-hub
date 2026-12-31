@@ -11,6 +11,7 @@ import { movesFromText } from "@/lib/daily/moves";
 import { sampleTape, type TapeRun } from "@/lib/daily/sample";
 import * as engine from "@/lib/replay/engine-2048";
 import { shortAddress } from "@/lib/stellar/config";
+import { useDailyGame } from "./DailyGame";
 import { useNow } from "./useDaily";
 
 /** La partida que pasa por la cinta: la del contrato si hay, y si no, la de muestra. */
@@ -23,6 +24,7 @@ export function RunCredit({ featured, className = "" }: { featured: FeaturedRun;
   const dict = useT();
   const t = dict.ux.tape;
   const now = useNow();
+  const gameId = useDailyGame()?.id ?? "";
   const ago = now === null ? null : dayOf(now) - featured.day;
   const title = ago === 0 ? t.today : ago === 1 ? t.yesterday : t.lastBest;
   return (
@@ -32,7 +34,7 @@ export function RunCredit({ featured, className = "" }: { featured: FeaturedRun;
         {/* Las uniones invisibles evitan que la dirección se corte en los puntos suspensivos. */}
         {t.verifiedBy(shortAddress(featured.player).replace("…", "\u2060…\u2060"))}
       </p>
-      <Link href={replayHref(featured.day, featured.player)} className="btn btn-get mt-2">
+      <Link href={replayHref(gameId, featured.day, featured.player)} className="btn btn-get mt-2">
         <IconPlay size={12} />
         {t.watch}
       </Link>

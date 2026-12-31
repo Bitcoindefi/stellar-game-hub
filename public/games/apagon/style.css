@@ -5,7 +5,7 @@
   --brick-line: color-mix(in oklab, #a34431, #2f1f36 calc(var(--night) * 88%));
   --stone: color-mix(in oklab, #ecd3a8, #55476a calc(var(--night) * 82%));
   --pane: #222b52;
-  --size: min(74vw, calc((100dvh - 15.5rem) * 0.72), 30rem);
+  --size: min(76vw, calc((100dvh - 15.5rem) * 0.72), 30rem);
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }

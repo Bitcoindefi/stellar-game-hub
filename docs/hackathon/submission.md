@@ -16,25 +16,26 @@ server believes it. Stellar Game Hub adds verified runs. The player sends the
 list of moves, and a Soroban contract plays the whole game again from the start.
 The score is whatever the contract works out. An illegal run is rejected.
 
-**Try it.** Open the Daily Challenge, sign in with a passkey, play 2048 and
-approve once at the end. There is no extension to install, no seed phrase and no
+**Try it.** Open the Daily Challenge, sign in with a passkey, play 2048 or Apagón
+and approve once at the end. There is no extension to install, no seed phrase and no
 fee. Your score, streak and badges are stored on Stellar testnet, and anyone can
 press play and watch your run move by move.
 
 **How it is built.** `arcade` draws a seed once a day with the network's
 randomness and derives a different board for each player, so copying a public run
-does not help. It then calls a rules contract, `rules-2048`, that replays the
+does not help. It then calls the rules contract of the game, which replays the
 moves. The first run on the live site, by a new player with a passkey account,
-was charged 0.040 XLM. Neither contract has an administrator.
+was charged 0.040 XLM. None of these contracts has an administrator.
 
 **For game developers.** There is nothing to register. Write one Rust function
 with the rules of your game, deploy it, and `arcade` gives it daily boards, a
-top 20, stored runs, streaks and badges. The repo includes a complete example game
-in one file.
+top 20, stored runs, streaks and badges. The repo includes a complete example, the
+rules of Apagón, in one file. That same contract checks the second game of the Daily
+Challenge, and `arcade` did not change to take it.
 
 **For people who make games with an agent.** The hub is also an MCP server, at
 https://stellargame.vercel.app/mcp, with no account and no key. It gives a coding agent
-the guide, 48 resources with their licenses, a complete example game, a checker,
+the guide, 48 resources with their licenses, the source of Apagón, a checker,
 and the way to have a contract check the scores of the new game.
 
 **Check it yourself.** `pnpm verify:run <hash>` downloads a transaction, replays
@@ -43,7 +44,7 @@ the game on your computer and compares it with what the contract stored. Add
 
 **What it does not do.** It proves that a run is legal, not that a person played
 it. There are no prizes or tokens. It runs on testnet, the contracts have not
-been audited, and today only 2048 has verified scores.
+been audited, and today two games have verified scores: 2048 and Apagón.
 
 **Beyond the challenge.** The hub is also a store of games that open in the browser,
 with trailers recorded from real play. Authors can sign their game with their
@@ -64,8 +65,10 @@ links the exact starting commit.
 - Code: https://github.com/Bitcoindefi/stellar-game-hub
 - `arcade` on testnet: https://stellar.expert/explorer/testnet/contract/CATUVE3YRHNKJBNVC33XHV27YNDL7RXV2GQ6UTKS47BRJUXR7TAVBHHM
 - `rules-2048` on testnet: https://stellar.expert/explorer/testnet/contract/CDBZKXQ65436C5GSD2P554QAWFV5GGTJB55WQH4XO7M57SNP4VN3WB5P
+- `rules-lights-out`, the rules of Apagón, on testnet: https://stellar.expert/explorer/testnet/contract/CD42MVFMVXT5WVF7LEFFARYM35ILQRG7MEQL22REJ76FEEJB2KA2VFCC
 - `studio` on testnet: https://stellar.expert/explorer/testnet/contract/CAWXZTXEW5OCOEHNC44OLWMPZAAIWLVKNR5FQ76ZPKYC5SOJ5SLL3M7J
-- A verified run: https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
+- A verified run of 2048: https://stellar.expert/explorer/testnet/tx/954b5db821905c95714b114351d8e8e03bc027a41d00aab2d102a50adc5b49b8
+- A verified run of Apagón: https://stellar.expert/explorer/testnet/tx/093a27cc8432e61a6609c05768813a1616bf0d8e798ec72407d766b6107103f1
 
 ## Video
 

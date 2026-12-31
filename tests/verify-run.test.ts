@@ -1,7 +1,7 @@
 import { Account, Address, Contract, Keypair, StrKey, TransactionBuilder, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 import { submitArgs } from "@/lib/stellar/arcade-chain";
-import { autoplay } from "@/lib/stellar/arcade-fake";
+import { autoplay, autoplayLights } from "@/lib/stellar/arcade-fake";
 import { movesFromText, replayRun } from "@/lib/daily/moves";
 import { stellar } from "@/lib/stellar/config";
 import { checkRun, runInTransaction, tamperRun, type SentRun } from "@/lib/stellar/verify-run";
@@ -67,41 +67,49 @@ describe("la partida que viaja en una transacción", () => {
 describe("la comparación con el contrato", () => {
   const same = { score: played.score, moves: played.moves, count: played.count };
   it("coincide cuando el contrato guardó esa partida con ese puntaje", async () => {
-    expect(await checkRun(arcadeWith(same), sent(), null)).toMatchObject({ outcome: "match", stored: played.score, local: { score: played.score } });
+    expect(await checkRun(arcadeWith(same), "2048", sent(), null)).toMatchObject({ outcome: "match", stored: played.score, local: { score: played.score } });
   });
   it("avisa si el contrato guardó otro puntaje para las mismas jugadas", async () => {
-    expect((await checkRun(arcadeWith({ ...same, score: played.score + 4 }), sent(), null)).outcome).toBe("mismatch");
+    expect((await checkRun(arcadeWith({ ...same, score: played.score + 4 }), "2048", sent(), null)).outcome).toBe("mismatch");
   });
   it("una partida superada sigue siendo legal; una mejor que la guardada no puede pasar", async () => {
     const better = autoplay(SEED, 200);
     const longer = sent({ moves: better.moves, count: better.count });
-    expect((await checkRun(arcadeWith(better), sent(), played.score)).outcome).toBe("improved");
-    expect((await checkRun(arcadeWith(better), sent(), played.score + 4)).outcome).toBe("mismatch");
-    expect((await checkRun(arcadeWith(same), longer, better.score)).outcome).toBe("mismatch");
+    expect((await checkRun(arcadeWith(better), "2048", sent(), played.score)).outcome).toBe("improved");
+    expect((await checkRun(arcadeWith(better), "2048", sent(), played.score + 4)).outcome).toBe("mismatch");
+    expect((await checkRun(arcadeWith(same), "2048", longer, better.score)).outcome).toBe("mismatch");
   });
   it("sin el evento del contrato no da por recibida una partida que el contrato no guarda", async () => {
     const better = autoplay(SEED, 120);
-    expect((await checkRun(arcadeWith(better), sent(), null)).outcome).toBe("unconfirmed");
-    expect((await checkRun(arcadeWith(same), sent({ moves: better.moves, count: better.count }), null)).outcome).toBe("unconfirmed");
+    expect((await checkRun(arcadeWith(better), "2048", sent(), null)).outcome).toBe("unconfirmed");
+    expect((await checkRun(arcadeWith(same), "2048", sent({ moves: better.moves, count: better.count }), null)).outcome).toBe("unconfirmed");
   });
   it("en otro tablero la partida no es legal", async () => {
-    expect((await checkRun(arcadeWith(same, "3c".repeat(32)), sent(), null)).outcome).toBe("illegal");
+    expect((await checkRun(arcadeWith(same, "3c".repeat(32)), "2048", sent(), null)).outcome).toBe("illegal");
   });
   it("sin semilla o sin partida, no se puede comprobar", async () => {
-    expect((await checkRun(arcadeWith(null, null), sent(), null)).outcome).toBe("expired");
-    expect((await checkRun(arcadeWith(null), sent(), null)).outcome).toBe("expired");
+    expect((await checkRun(arcadeWith(null, null), "2048", sent(), null)).outcome).toBe("expired");
+    expect((await checkRun(arcadeWith(null), "2048", sent(), null)).outcome).toBe("expired");
   });
 });
 
 describe("la partida retocada", () => {
   const direction = (moves: string, i: number) => (movesFromText(moves)[i >> 2] >> ((i % 4) * 2)) & 3;
   it("cambia una sola jugada, por la contraria, y dice cuál", () => {
-    const { moves, move, from, to } = tamperRun(sent());
+    const { moves, move, from, to } = tamperRun("2048", sent());
     const changed = Array.from({ length: played.count }, (_, i) => i).filter((i) => direction(moves, i) !== direction(played.moves, i));
     expect(changed).toEqual([move - 1]);
     expect([from, to].sort()).toEqual(["up", "down"].includes(from) ? ["down", "up"] : ["left", "right"]);
   });
   it("no vuelve a dar el mismo puntaje", () => {
-    expect(replayRun(SEED, tamperRun(sent()).moves, played.count)?.score).not.toBe(played.score);
+    expect(replayRun("2048", SEED, tamperRun("2048", sent()).moves, played.count)?.score).not.toBe(played.score);
+  });
+  it("en Apagón, con un toque corrido el edificio no queda a oscuras", async () => {
+    const dark = autoplayLights(SEED, 1);
+    const run = sent({ moves: dark.moves, count: dark.count });
+    expect(await checkRun(arcadeWith(dark), "apagon", run, null)).toMatchObject({ outcome: "match", stored: 98 });
+    const { moves, move, from, to } = tamperRun("apagon", run);
+    expect(replayRun("apagon", SEED, moves, dark.count)).toBeNull();
+    expect([move, from === to]).toEqual([Math.floor(dark.count / 2) + 1, false]);
   });
 });
