@@ -1,4 +1,5 @@
-import { generalGames, getGame } from "./catalog";
+import type { PlayerProgress } from "@/lib/progress";
+import { games, generalGames, getGame, relatedGames, shelfOf } from "./catalog";
 import { trailerOf } from "./trailers";
 import type { GameManifest } from "./types";
 
@@ -30,4 +31,24 @@ export function shelf(key: ShelfKey): GameManifest[] {
   if (key !== "classics") return pick(SHELVES[key]);
   const placed = new Set([...Object.values(SHELVES).flat(), ...FEATURED]);
   return [...pick(SHELVES.classics), ...generalGames.filter((g) => !placed.has(g.id))];
+}
+
+/**
+ * Qué jugar después de este, sin volver a la tienda: primero los parecidos,
+ * después los que se entienden al vuelo. Los que el jugador todavía no abrió
+ * van adelante, y en una pantalla táctil los que se juegan bien con el dedo.
+ * Como los parecidos, no salen de la sección: un juego de "Juegos" nunca lleva
+ * a uno Web3. Tampoco ofrece uno que no abre adentro del hub.
+ */
+export function nextGames(
+  game: GameManifest,
+  { progress = {}, removed = new Set(), touch = false, limit = 4 }: { progress?: PlayerProgress; removed?: ReadonlySet<string>; touch?: boolean; limit?: number } = {},
+): GameManifest[] {
+  const mine = shelfOf(game);
+  const pool = new Set([...relatedGames(game, games.length), ...shelf("quick"), ...heroGames, ...games]);
+  const later = (g: GameManifest) => (progress[g.id]?.plays ? 2 : 0) + (touch && g.touch !== "yes" ? 1 : 0);
+  return [...pool]
+    .filter((g) => g.id !== game.id && shelfOf(g) === mine && g.embeddable !== false && !removed.has(g.id))
+    .sort((a, b) => later(a) - later(b))
+    .slice(0, limit);
 }

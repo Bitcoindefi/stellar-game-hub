@@ -2,11 +2,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { boardAfter, SAMPLE_RUN, sampleTape } from "@/lib/daily/sample";
-import { games, generalGames, getGame } from "@/lib/games/catalog";
+import { games, generalGames, getGame, shelfOf } from "@/lib/games/catalog";
 import { coverIds, coverOf } from "@/lib/games/covers";
 import { gistIds, gistOf } from "@/lib/games/gist";
 import { galleryImages, getScreens } from "@/lib/games/screens";
-import { heroGames, shelf, type ShelfKey } from "@/lib/games/shelves";
+import { heroGames, nextGames, shelf, type ShelfKey } from "@/lib/games/shelves";
 import { trailerFor, trailerOf } from "@/lib/games/trailers";
 import { communityGameIn, whereAmI } from "@/components/shell/nav";
 
@@ -51,6 +51,37 @@ describe("estantes de la portada", () => {
   it("ningún juego de la sección Juegos queda afuera de la portada", () => {
     const shown = new Set([...keys.flatMap((key) => shelf(key)), ...heroGames].map((g) => g.id));
     expect(generalGames.filter((g) => !shown.has(g.id)).map((g) => g.id)).toEqual([]);
+  });
+});
+
+describe("otro juego, desde el launcher", () => {
+  const played = { plays: 1, bestScore: 0, lastPlayedAt: 1, achievements: {} };
+
+  it("todos ofrecen otros, de su misma sección y que abren en el hub", () => {
+    for (const game of games) {
+      const next = nextGames(game);
+      expect(next.length, game.id).toBeGreaterThan(0);
+      expect(next.length, game.id).toBeLessThanOrEqual(4);
+      expect(new Set(next.map((g) => g.id)).size, game.id).toBe(next.length);
+      for (const g of next) {
+        expect(g.id).not.toBe(game.id);
+        expect(shelfOf(g), `${game.id} -> ${g.id}`).toBe(shelfOf(game));
+        expect(g.embeddable, `${game.id} -> ${g.id}`).not.toBe(false);
+      }
+    }
+  });
+
+  it("los que ya abriste van después, y una baja no aparece", () => {
+    const game = getGame("panal")!;
+    const [first, second] = nextGames(game);
+    expect(nextGames(game, { progress: { [first.id]: played } }).map((g) => g.id)).not.toContain(first.id);
+    expect(nextGames(game, { removed: new Set([second.id]) }).map((g) => g.id)).not.toContain(second.id);
+    const all = Object.fromEntries(games.map((g) => [g.id, played]));
+    expect(nextGames(game, { progress: all })).toHaveLength(4);
+  });
+
+  it("en una pantalla táctil van adelante los que se juegan con el dedo", () => {
+    for (const game of generalGames) expect(nextGames(game, { touch: true }).map((g) => g.touch), game.id).toEqual(["yes", "yes", "yes", "yes"]);
   });
 });
 

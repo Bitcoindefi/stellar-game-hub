@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -1,22 +1,22 @@
+@@ -1,22 +1,23 @@
  <!DOCTYPE HTML>
  <html>
  <head>
@@ -21,6 +21,7 @@
 -    <script src="https://unpkg.com/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
 -    <script src="https://unpkg.com/sortablejs@1.10.2/Sortable.min.js" integrity="sha384-6qM1TfKo1alBw3Uw9AWXnaY5h0G3ScEjxtUm4TwRJm7HRmDX8UfiDleTAEEg5vIe" crossorigin="anonymous"></script>
 -    <script src="https://unpkg.com/chart.js@3.8.2/dist/chart.min.js" integrity="sha384-z7c1KnSCkMpfoib43Lq1v2pokQC8cdqBWmH2qiyH2KkmNv60hACtZUjoCEkp1Y08" crossorigin="anonymous"></script>
++    <link rel="stylesheet" type="text/css" href="evolve/hub-phone.css">
 +    <script src="lib/vendor/jquery-3.6.3.min.js"></script>
 +    <script src="lib/vendor/vue-2.7.14.min.js"></script>
 +    <script src="lib/vendor/buefy-0.9.22.min.js"></script>
@@ -30,7 +31,7 @@
      <script src="lib/lz-string.min.js"></script>
      <script src="evolve/main.js" type="module"></script>
  </head>
-@@ -53,12 +53,5 @@
+@@ -53,12 +54,5 @@
      </style>
      <div class="loading"><div class="lds-dual-ring"></div></div>
  

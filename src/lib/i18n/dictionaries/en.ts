@@ -345,6 +345,9 @@ export const en: Dictionary = {
   },
 
   play: {
+    another: "Another game",
+    anotherTitle: "Play another one",
+    allGames: "See all games",
     report: "Report",
     reportLabel: "Report this game or request its removal",
     exit: (title) => `Leave ${title}`,

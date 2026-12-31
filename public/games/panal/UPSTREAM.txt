@@ -18,7 +18,10 @@ Cambios del hub:
   - Saca la descripción y las etiquetas og:/twitter: con el nombre y la comparación con otro juego.
   - Saca Google Analytics (index.html y js/initialization.js), el script de anuncios (adsbygoogle), el script remoto http://hextris.io/a.js y el aviso de cada puntaje a un servidor de los autores (js/main.js).
   - Saca los botones para compartir en redes y los de las tiendas de apps (y sus imágenes y vendor/rrssb.min.js), y los links a la versión paga sin anuncios de la pantalla de pausa (js/view.js).
-  - En "HOW TO PLAY" (js/main.js) cambia los links a las tiendas de apps y al sitio de Hextris por un link al código fuente.
+  - En las instrucciones cambia los links a las tiendas de apps y al sitio de Hextris por un link al código fuente.
+  - Suma los textos en español e inglés (js/hub-texts.js, con ?lang=es|en) y los usa en la pantalla de inicio, las instrucciones, la pausa y el final.
+  - Al terminar, un botón "Jugar de nuevo" en el centro reemplaza al ícono sin texto (index.html, js/input.js y style/hub.css).
+  - Guarda la partida a medias al salir o cambiar de pestaña, y la pausa (js/initialization.js): el original usaba el aviso "unload", que los navegadores ya no mandan.
   - Saca el link al web manifest y la hoja de Google Fonts por http (la fuente Exo 2 ya viene en style/fonts).
   - Sólo copia las fuentes que usa la hoja de estilos (Exo 2).
   - Suma style/fonts/OFL.txt (Exo 2) y style/fa/fonts/OFL.txt (Font Awesome): la SIL OFL 1.1 tiene que viajar con la fuente.

@@ -1,0 +1,284 @@
+/*
+ * A Dark Room en pantallas angostas. Lo suma Stellar Game Hub, con la misma
+ * licencia que el juego (MPL-2.0). El original mide 920px de ancho fijo: acá
+ * todo va en una sola columna, con los avisos arriba y los depósitos abajo.
+ * El mismo corte (939px) está en script/hub-phone.js.
+ */
+@media (max-width: 939px) {
+	:root {
+		--page: min(100vw - 24px, 460px);
+	}
+	body {
+		height: auto;
+		min-height: 100%;
+	}
+	div#wrapper {
+		width: var(--page);
+		padding: 10px 0 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* Los avisos: arriba y siempre del mismo alto, para que los botones no salten. */
+	div#notifications {
+		order: -1;
+		position: relative;
+		top: 0;
+		width: 100%;
+		height: 104px;
+		margin-bottom: 14px;
+	}
+	div#notifications div.notification {
+		margin-bottom: 6px;
+	}
+
+	div#content {
+		height: auto;
+	}
+	div#content:has(#spacePanel) {
+		min-height: 700px;
+	}
+	div#outerSlider {
+		position: relative;
+		display: flex;
+		align-items: flex-start;
+	}
+	div#outerSlider > div {
+		float: none;
+		flex: none;
+		width: var(--page);
+		height: auto;
+	}
+	div#main {
+		height: var(--main-height, 420px) !important;
+	}
+	div#header {
+		height: auto;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 10px;
+		padding-bottom: 14px;
+	}
+	div.headerButton {
+		float: none;
+		margin-left: 0;
+		padding: 8px 0 8px 10px;
+	}
+	div.headerButton:first-child {
+		padding-left: 0;
+	}
+	div.location {
+		width: var(--page);
+	}
+	div.button {
+		box-sizing: border-box;
+		min-height: 44px;
+		display: grid;
+		place-items: center;
+		width: 130px;
+	}
+
+	/* La habitación: tres columnas parejas para construir, fabricar y comprar. */
+	#roomPanel {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 8px;
+	}
+	#roomPanel > .button {
+		grid-column: 1 / -1;
+	}
+	div#buildBtns,
+	div#craftBtns,
+	div#buyBtns {
+		position: relative;
+		top: 0;
+		left: 0;
+		margin-top: 18px;
+		grid-row: 3;
+	}
+	div#buildBtns {
+		grid-column: 1;
+	}
+	div#craftBtns {
+		grid-column: 2;
+	}
+	div#buyBtns {
+		grid-column: 3;
+	}
+	#roomPanel > div > .button {
+		width: 100% !important;
+		padding: 5px 4px;
+	}
+
+	/* Los depósitos van debajo del panel que se está mirando: script/hub-phone.js mide dónde. */
+	div#storesContainer {
+		top: var(--stores-top, 0) !important;
+		width: var(--page);
+	}
+	div#stores,
+	div#weapons,
+	div#village,
+	div#perks,
+	div#blueprints,
+	#outfitting {
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	/* Afuera, el camino y el taller. */
+	#outsidePanel,
+	#pathPanel,
+	#fabricatorPanel {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	div#village,
+	div#perks,
+	div#blueprints {
+		order: 3;
+		position: relative;
+		right: 0;
+		margin-top: 26px;
+	}
+	div#workers {
+		order: 2;
+		position: relative;
+		top: 0;
+		left: 0;
+		width: 100%;
+		margin-top: 8px;
+	}
+	#pathScroller {
+		width: 100%;
+		max-height: none;
+		overflow: visible;
+	}
+
+	/* Las flechas de más y de menos, con lugar para el dedo. El dibujo queda igual. */
+	.workerRow,
+	div.outfitRow {
+		margin: 0;
+		padding: 13px 0;
+	}
+	.workerRow > .row_val,
+	div.outfitRow > .row_val {
+		position: relative;
+		padding-right: 82px;
+	}
+	.upBtn,
+	.dnBtn,
+	.upManyBtn,
+	.dnManyBtn {
+		width: 38px;
+		height: 22px;
+	}
+	.upBtn,
+	.dnBtn {
+		right: 40px;
+	}
+	.upManyBtn,
+	.dnManyBtn {
+		right: 0;
+	}
+	.upBtn,
+	.upManyBtn {
+		top: -13px;
+	}
+	.dnBtn,
+	.dnManyBtn {
+		bottom: -13px;
+	}
+
+	/* El mapa: 61 letras de ancho que entran justas. */
+	#worldOuter {
+		width: var(--page);
+	}
+	#map {
+		--cell: calc((var(--page) - 2px) / 61);
+		box-sizing: border-box;
+		width: var(--page);
+		font-size: calc(var(--cell) / 0.6);
+		line-height: var(--cell);
+		letter-spacing: 0;
+		white-space: nowrap;
+		touch-action: none;
+	}
+	#map .tooltip {
+		font: 16px/1.2 "Times New Roman", Times, serif;
+	}
+	#bagspace-world {
+		box-sizing: border-box;
+		width: auto !important;
+		height: auto;
+		min-height: 62px;
+	}
+
+	/* Lo que pasa: encuentros, peleas y preguntas. */
+	.eventPanel {
+		box-sizing: border-box;
+		left: 0;
+		right: 0;
+		top: 24px;
+		width: auto !important;
+	}
+	.eventPanel::before {
+		position: fixed;
+		inset: 0;
+		width: auto;
+		height: auto;
+	}
+	.eventPanel .button {
+		width: 122px !important;
+	}
+	#buttons > .button {
+		margin: 0 8px 8px 0;
+	}
+
+	/* El espacio y el final. */
+	#spacePanel {
+		height: 700px !important;
+		touch-action: none;
+	}
+	#theEnd {
+		margin-left: 0;
+	}
+	.outroContainer {
+		width: auto;
+		padding: 10% 16px 0;
+	}
+
+	/* El menú y el logo del autor: al pie, sin tapar el juego. */
+	.menu {
+		position: static;
+		width: var(--page);
+		margin: 24px auto 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 18px;
+	}
+	.menu span {
+		float: none;
+		margin-left: 0;
+	}
+	.menu > .menuBtn {
+		padding: 12px 0;
+	}
+	.menu > .customSelect {
+		position: relative;
+		width: 90px;
+	}
+	.customSelectOptions > ul {
+		left: 0;
+		right: auto;
+		bottom: 12px;
+		background-color: inherit;
+	}
+	.logo {
+		position: static;
+		display: block;
+		width: var(--page);
+		margin: 0 auto;
+		padding: 0 0 20px;
+	}
+}

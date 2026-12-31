@@ -351,6 +351,9 @@ export const es = {
   },
 
   play: {
+    another: "Otro juego",
+    anotherTitle: "Jugá a otro",
+    allGames: "Ver todos los juegos",
     report: "Reportar",
     reportLabel: "Reportar este juego o pedir su baja",
     exit: (title: string) => `Salir de ${title}`,

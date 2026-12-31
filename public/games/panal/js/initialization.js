@@ -152,10 +152,14 @@ function initialize(a) {
 			e.preventDefault();
 		}, false);
 		$(window).resize(scaleCanvas);
-		$(window).unload(function() {
-
-			if (gameState == 1 || gameState == -1 || gameState === 0) localStorage.setItem("saveState", exportSaveState());
-			else localStorage.setItem("saveState", "{}");
+		var keepGame = function() {
+			if (gameState == 1 || gameState == -1) localStorage.setItem("saveState", exportSaveState());
+		};
+		window.addEventListener('pagehide', keepGame);
+		document.addEventListener('visibilitychange', function() {
+			if (!document.hidden) return;
+			if (gameState == 1) pause();
+			keepGame();
 		});
 
 		addKeyListeners();

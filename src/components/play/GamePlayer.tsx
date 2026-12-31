@@ -15,6 +15,7 @@ import { hasVerifiedRuns } from "@/lib/daily/game";
 import { hubInit, parseHubMessage, type DailyInit, type ReplayInit, type RunMessage, type VerifiedMessage } from "@/lib/hub-protocol";
 import { recordAchievement, recordLaunch, recordScore, usePlayerProgress } from "@/lib/progress";
 import { reportScore } from "@/lib/rankings/client";
+import { NextGames } from "./NextGames";
 import { FAKE_ARCADE } from "@/lib/stellar/arcade";
 
 /**
@@ -386,6 +387,8 @@ export function GamePlayer({
         <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{heading ?? game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
           {action}
+          {/* El tablero del día y las repeticiones tienen su propio recorrido. En un celular guarda además pestaña y reportar. */}
+          {!played && <NextGames game={game} tabHref={external && !blocked && open ? src : null} />}
           {game.sdk && sdkSeen && !watching && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
@@ -408,7 +411,7 @@ export function GamePlayer({
             </ToolButton>
           )}
           {external && !blocked && open && (
-            <a href={src} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className="btn btn-ghost btn-sm px-2 lg:px-3">
+            <a href={src} target="_blank" rel="noreferrer" aria-label={t.newTabLabel} title={t.newTabHint} className={`btn btn-ghost btn-sm px-2 lg:px-3 ${played ? "" : "max-sm:hidden"}`}>
               <ToolIcon>
                 <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
               </ToolIcon>
@@ -422,7 +425,7 @@ export function GamePlayer({
             rel="noreferrer"
             aria-label={t.reportLabel}
             title={t.reportLabel}
-            className="btn btn-ghost btn-sm px-2 lg:px-3"
+            className={`btn btn-ghost btn-sm px-2 lg:px-3 ${played ? "" : "max-sm:hidden"}`}
           >
             <ToolIcon>
               <path d="M5 21V4M5 4h11l-2 4 2 4H5" />

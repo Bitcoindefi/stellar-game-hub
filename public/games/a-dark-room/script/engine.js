@@ -125,7 +125,7 @@
         var optionsList = $('<ul>')
           .appendTo(selectOptions);
         $('<li>')
-          .text("language.")
+          .text(_("language."))
           .appendTo(optionsList);
 
         $.each(langs, function(name,display){
@@ -232,6 +232,7 @@
       
       Engine.saveLanguage();
       Engine.travelTo(Room);
+      HubPhone.init();
 
       setTimeout(notifyAboutSound, 3000);
 
@@ -515,11 +516,11 @@
       var stores = $('#storesContainer');
       var panelIndex = $('.location').index(module.panel);
       var diff = Math.abs(panelIndex - currentIndex);
-      slider.animate({left: -(panelIndex * 700) + 'px'}, 300 * diff);
+      slider.animate({left: -(panelIndex * HubPhone.page()) + 'px'}, 300 * diff);
 
       if($SM.get('stores.wood') !== undefined) {
         // FIXME Why does this work if there's an animation queue...?
-        stores.animate({right: -(panelIndex * 700) + 'px'}, 300 * diff);
+        stores.animate({right: -(panelIndex * HubPhone.page()) + 'px'}, 300 * diff);
       }
 
       if(Engine.activeModule == Room || Engine.activeModule == Path || Engine.activeModule == Fabricator) {
@@ -536,6 +537,7 @@
 
       Engine.activeModule = module;
       module.onArrival(diff);
+      HubPhone.layout();
       Notifications.printQueue(module);
     },
 
@@ -575,12 +577,12 @@
 
     updateSlider: function() {
       var slider = $('#locationSlider');
-      slider.width((slider.children().length * 700) + 'px');
+      slider.width((slider.children().length * HubPhone.page()) + 'px');
     },
 
     updateOuterSlider: function() {
       var slider = $('#outerSlider');
-      slider.width((slider.children().length * 700) + 'px');
+      slider.width((slider.children().length * HubPhone.page()) + 'px');
     },
 
     getIncomeMsg: function(num, delay) {
