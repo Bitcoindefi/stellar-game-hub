@@ -103,7 +103,7 @@ export function searchGames(query: string, list: GameManifest[] = generalGames, 
 }
 
 /** Con quién se compara un juego para recomendar: su sección, y en Web3, su cadena. */
-function shelfOf(game: GameManifest) {
+export function shelfOf(game: GameManifest) {
   if (section(game) === "juegos") return "juegos";
   return isStellarWeb3(game) ? "stellar" : "otras";
 }

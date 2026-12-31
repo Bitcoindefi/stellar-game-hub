@@ -1,4 +1,10 @@
+from pathlib import Path
+
 from common import Edit, Game, ofl
+
+# Los archivos propios del hub: se escriben enteros en el build, con la misma ruta.
+EXTRA = Path(__file__).resolve().parents[1] / "extra" / "panal"
+OWN = {f.relative_to(EXTRA).as_posix(): f.read_text(encoding="utf-8") for f in sorted(EXTRA.rglob("*")) if f.is_file()}
 
 GAME = Game(
     id="panal",
@@ -46,17 +52,42 @@ GAME = Game(
         Edit("js/view.js", '"#2c3e50", "Hextris");', '"#2c3e50", "Panal");', count=2),
         Edit("index.html", r"[ \t]*<link rel=\"manifest\" href=\"manifest\.webmanifest\">\n", "", regex=True),
         Edit("index.html", r"[ \t]*<link href='http://fonts\.googleapis\.com/css\?family=Exo\+2' rel='stylesheet' type='text/css'>\n", "", regex=True),
-        Edit("js/main.js", "<p>The goal of Hextris is to stop blocks", "<p>The goal of Panal is to stop blocks"),
+        # Sin el juego de caracteres, los acentos salen rotos.
+        Edit("index.html", "\t<head>\n", "\t<head>\n\t\t<meta charset=\"utf-8\">\n"),
+        # Los textos salen de js/hub-texts.js, en español e inglés.
+        Edit("index.html", "\t\t<script type='text/javascript' src=\"js/save-state.js\"></script>\n", "\t\t<script type='text/javascript' src=\"js/hub-texts.js\"></script>\n\t\t<script type='text/javascript' src=\"js/save-state.js\"></script>\n"),
+        Edit("index.html", '\t\t<link rel="stylesheet" type="text/css" href="style/style.css">\n', '\t\t<link rel="stylesheet" type="text/css" href="style/style.css">\n\t\t<link rel="stylesheet" type="text/css" href="style/hub.css">\n'),
+        Edit("index.html", "<img id='restart' src='./images/btn_restart.svg' height='57px'>", "<button id='restart' type='button'>Play again</button>"),
+        Edit("js/main.js", r'\$\("#inst_main_body"\)\.html\([^\n]*\);\n', '$("#inst_main_body").html(HubTexts.help(settings.platform == \'mobile\'));\n', regex=True),
+        Edit("js/view.js", "'Play!');", "HubTexts.play);", count=2),
+        Edit("js/view.js", "'paused': \"<div class='centeredHeader unselectable'>Game Paused</div>\",", "'paused': \"<div class='centeredHeader unselectable'>\" + HubTexts.paused + \"</div>\","),
+        Edit("js/view.js", "Press enter to start</div>\"", "\" + HubTexts.start + \"</div>\""),
+        Edit("js/render.js", "'Tap the screen\\'s left and right'", "HubTexts.firstTouch[0]"),
+        Edit("js/render.js", "'sides to rotate the hexagon'", "HubTexts.firstTouch[1]"),
+        Edit("js/render.js", "'Match 3+ blocks to score'", "HubTexts.score"),
+        Edit("js/render.js", "'Use the right and left arrow keys'", "HubTexts.firstKeys[0]"),
+        Edit("js/render.js", "'to rotate the hexagon'", "HubTexts.firstKeys[1]"),
+        Edit("js/render.js", "'Match 3+ blocks to score!'", "HubTexts.score"),
+        # "Jugar de nuevo": un solo click, que también anda con teclado.
+        Edit("js/input.js", r"\tif\(/Android[^\n]*\n\t\t\t\$\(\"#restart\"\)\.on\('touchstart'.*?\n\t\}\n\telse \{\n.*?\n\n\t\}\n", "\t$(\"#restart\").on('click', function() {\n\t\tinit();\n\t\tcanRestart = false;\n\t\t$(\"#gameoverscreen\").fadeOut();\n\t});\n", regex=True),
+        # Los navegadores ya no avisan "unload": sin esto la partida a medias se perdía.
         Edit(
-            "js/main.js",
-            "<br>Find Hextris on <a href = 'https://itunes.apple.com/us/app/id903769553?mt=8' target='_blank'>iOS</a>"
-            " & <a href ='https://play.google.com/store/apps/details?id=com.hextris.hextris' target='_blank'>Android</a>"
-            "<br>More @ the <a href ='http://hextris.github.io/' target='_blank'>Hextris Website</a>",
-            "<br>Source code: <a href='https://github.com/Hextris/hextris' target='_blank'>github.com/Hextris/hextris</a> (GPL-3.0)",
+            "js/initialization.js",
+            r"\t\t\$\(window\)\.unload\(function\(\) \{\n.*?\n\t\t\}\);\n",
+            "\t\tvar keepGame = function() {\n"
+            "\t\t\tif (gameState == 1 || gameState == -1) localStorage.setItem(\"saveState\", exportSaveState());\n"
+            "\t\t};\n"
+            "\t\twindow.addEventListener('pagehide', keepGame);\n"
+            "\t\tdocument.addEventListener('visibilitychange', function() {\n"
+            "\t\t\tif (!document.hidden) return;\n"
+            "\t\t\tif (gameState == 1) pause();\n"
+            "\t\t\tkeepGame();\n"
+            "\t\t});\n",
+            regex=True,
         ),
         Edit("js/main.js", "\t\t\t$.get('http://54.183.184.126/' + String(score))\n", ""),
         Edit("js/main.js", r"\(function\(\)\{\n\s*var script = document\.createElement\('script'\);\n\s*script\.src = 'http://hextris\.io/a\.js';\n\s*document\.head\.appendChild\(script\);\n\}\)\(\)\n?", "", regex=True),
-        Edit("js/view.js", r"('paused(?:Android|iOS|Other)': )\"<div class='centeredHeader unselectable'>Game Paused</div><div [^\n]*</div>\",", "\\1\"<div class='centeredHeader unselectable'>Game Paused</div>\",", count=3, regex=True),
+        Edit("js/view.js", r"('paused(?:Android|iOS|Other)': )\"<div class='centeredHeader unselectable'>Game Paused</div><div [^\n]*</div>\",", "\\1\"<div class='centeredHeader unselectable'>\" + HubTexts.paused + \"</div>\",", count=3, regex=True),
         Edit("js/initialization.js", r"\t\t\(function\(i, s, o, g, r, a, m\) \{\n.*?ga\('send', 'pageview'\);\n", "", regex=True),
     ],
     changes=[
@@ -64,12 +95,16 @@ GAME = Game(
         "Saca la descripción y las etiquetas og:/twitter: con el nombre y la comparación con otro juego.",
         "Saca Google Analytics (index.html y js/initialization.js), el script de anuncios (adsbygoogle), el script remoto http://hextris.io/a.js y el aviso de cada puntaje a un servidor de los autores (js/main.js).",
         "Saca los botones para compartir en redes y los de las tiendas de apps (y sus imágenes y vendor/rrssb.min.js), y los links a la versión paga sin anuncios de la pantalla de pausa (js/view.js).",
-        "En \"HOW TO PLAY\" (js/main.js) cambia los links a las tiendas de apps y al sitio de Hextris por un link al código fuente.",
+        "En las instrucciones cambia los links a las tiendas de apps y al sitio de Hextris por un link al código fuente.",
+        "Suma los textos en español e inglés (js/hub-texts.js, con ?lang=es|en) y los usa en la pantalla de inicio, las instrucciones, la pausa y el final.",
+        "Al terminar, un botón \"Jugar de nuevo\" en el centro reemplaza al ícono sin texto (index.html, js/input.js y style/hub.css).",
+        "Guarda la partida a medias al salir o cambiar de pestaña, y la pausa (js/initialization.js): el original usaba el aviso \"unload\", que los navegadores ya no mandan.",
         "Saca el link al web manifest y la hoja de Google Fonts por http (la fuente Exo 2 ya viene en style/fonts).",
         "Sólo copia las fuentes que usa la hoja de estilos (Exo 2).",
         "Suma style/fonts/OFL.txt (Exo 2) y style/fa/fonts/OFL.txt (Font Awesome): la SIL OFL 1.1 tiene que viajar con la fuente.",
     ],
     extra={
+        **OWN,
         "style/fonts/OFL.txt": ofl(
             "Copyright (c) 2013, Natanael Gama (www.ndiscovered.com . info(at)ndiscovered.com),"
             " with Reserved Font Name Exo."

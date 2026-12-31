@@ -1,6 +1,11 @@
 import re
+from pathlib import Path
 
 from common import Edit, Game, Vendor, gtag_block
+
+# Los archivos propios del hub: se escriben enteros en el build, con la misma ruta.
+EXTRA = Path(__file__).resolve().parents[1] / "extra" / "evolve"
+OWN = {f.relative_to(EXTRA).as_posix(): f.read_text(encoding="utf-8") for f in sorted(EXTRA.rglob("*")) if f.is_file()}
 
 EVOLVE_LIBS = [
     Vendor("https://unpkg.com/jquery@3.6.3/dist/jquery.min.js", "lib/vendor/jquery-3.6.3.min.js",
@@ -50,11 +55,14 @@ GAME = Game(
             for page, libs in (("index.html", EVOLVE_LIBS), ("wiki.html", EVOLVE_LIBS[:4]))
             for v in libs
         ],
+        Edit("index.html", '    <link rel="stylesheet" type="text/css" href="evolve/evolve.css">\n', '    <link rel="stylesheet" type="text/css" href="evolve/evolve.css">\n    <link rel="stylesheet" type="text/css" href="evolve/hub-phone.css">\n'),
     ],
+    extra=OWN,
     vendor=EVOLVE_LIBS,
     changes=[
         "Saca Google Analytics (gtag) de index.html, wiki.html y save.html.",
         "Saca la hoja de Google Fonts (Lato): el juego usa la fuente del sistema.",
+        "En un teléfono (evolve/hub-phone.css) la columna de los avisos y los recursos ocupa lo que necesita, así el primer botón se ve sin desplazar, y el pie va al final de la página.",
         "No copia los scripts de traducción de strings/ (.py), que no se sirven.",
         "jQuery, Vue, Buefy, Popper, SortableJS y Chart.js se cargan de lib/vendor/ en vez de unpkg.com: son las mismas versiones, verificadas con el SRI que trae el original (todas MIT, con su licencia en el encabezado).",
     ],

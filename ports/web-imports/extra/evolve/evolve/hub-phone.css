@@ -1,0 +1,45 @@
+/*
+ * Evolve en un teléfono. Lo suma Stellar Game Hub, con la misma licencia que el
+ * juego (MPL-2.0). Abajo de 769px el original apila las columnas, pero la
+ * izquierda seguía ocupando una pantalla entera: el primer botón quedaba tan
+ * abajo que el juego parecía vacío. Los !important le ganan a las alturas que
+ * el juego vuelve a escribir en cada vuelta.
+ */
+@media (max-width: 768px) {
+	.main .leftColumn {
+		height: auto;
+	}
+	.main .msgQueue {
+		height: 6.5rem !important;
+		resize: none;
+	}
+	.main .bldQueue {
+		height: auto !important;
+		max-height: 8rem;
+		resize: none;
+	}
+	.main .resources {
+		height: auto !important;
+		max-height: 34vh;
+	}
+
+	/* El pie, al final de la página y en dos renglones: fijo, los links tapaban el nombre del autor. */
+	.promoBar {
+		position: static;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		height: auto;
+		margin-top: 2rem;
+		padding: 0.75rem 1rem;
+	}
+	.promoBar .right {
+		position: static;
+		margin: 0;
+		text-align: left;
+	}
+	.promoBar .right .external-links li {
+		margin: 0 0.75rem 0 0;
+		line-height: 2.2rem;
+	}
+}

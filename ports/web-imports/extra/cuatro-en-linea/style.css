@@ -1,0 +1,298 @@
+/* Cuatro en línea: los colores de su tapa. Todo entra en la pantalla, sin desplazar. */
+* {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #fdc51c;
+  --ink: #16130c;
+  --board: #efe8da;
+  --hole: #16130c;
+  --red: #d8343d;
+  --blue: #2450cf;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  height: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 10px;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.credit {
+  margin: 0;
+  font-size: 0.8rem;
+}
+a {
+  color: inherit;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.choice {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.choice[hidden] {
+  display: none;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.choice button {
+  padding: 0 6px;
+}
+.choice button + button {
+  border-left: 2px solid var(--ink);
+}
+.choice button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.choice :focus-visible,
+.columns :focus-visible {
+  outline-offset: -4px;
+}
+
+/* El tablero ocupa todo lo que queda, sin deformarse. */
+.stage {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-height: 0;
+}
+.board {
+  position: relative;
+  width: min(100cqw, 100cqh * 7 / 6);
+  aspect-ratio: 7 / 6;
+  background: var(--hole);
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.board > * {
+  position: absolute;
+  inset: 0;
+}
+/* El frente del tablero: una chapa con agujeros. Las fichas caen por detrás. */
+.mask {
+  background: radial-gradient(circle closest-side at center, transparent 83%, var(--board) 85%) 0 0 / calc(100% / 7) calc(100% / 6);
+}
+.disc,
+.mark {
+  position: absolute;
+  width: calc(100% / 7);
+  height: calc(100% / 6);
+  left: calc(var(--column) * 100% / 7);
+  top: calc(var(--row) * 100% / 6);
+  display: grid;
+  place-items: center;
+}
+.disc svg {
+  width: 90%;
+  height: 90%;
+}
+.p1 {
+  --disc: var(--red);
+}
+.p2 {
+  --disc: var(--blue);
+}
+.disc circle.body {
+  fill: var(--disc);
+}
+.disc .symbol {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.62);
+  stroke-width: 6;
+}
+.disc.falling {
+  animation: fall calc(110ms + var(--row) * 55ms) cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes fall {
+  from {
+    transform: translateY(calc((var(--row) + 1) * -100%));
+  }
+}
+.board.over .disc:not(.won) {
+  opacity: 0.42;
+}
+.mark::before {
+  content: "";
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.mark.last::before {
+  border: 4px solid #fff;
+}
+.mark.won::before {
+  border: 6px solid #fff;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.columns button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+.columns button:disabled {
+  cursor: default;
+}
+/* Dónde va a caer, para quien usa mouse o teclado. */
+.ghost {
+  opacity: 0.5;
+}
+@media (hover: hover) {
+  .columns button:not(:disabled):hover {
+    background: rgb(22 19 12 / 0.09);
+  }
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: baseline;
+}
+.status {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-height: 1.5em;
+}
+.streak {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.actions button {
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+.actions .main {
+  flex: 1;
+}
+.actions .main.invite {
+  background: var(--ink);
+  color: var(--paper);
+}
+.actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.icon {
+  width: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 24px;
+  fill: currentColor;
+}
+.icon .waves,
+.icon .muted {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.icon[aria-pressed="true"] .muted,
+.icon[aria-pressed="false"] .waves {
+  display: none;
+}
+
+/* El aviso puede ocupar dos renglones: con el lugar ya reservado, el tablero no se mueve. */
+@media (max-width: 480px) {
+  .status {
+    min-height: 2.7em;
+  }
+}
+
+/* Un teléfono acostado: el tablero a un lado y lo demás al otro. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app {
+    max-width: none;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(230px, 34%);
+    gap: 8px 14px;
+  }
+  .stage {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+  .top,
+  .options,
+  .bottom {
+    grid-column: 2;
+  }
+  .bottom {
+    align-content: end;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .actions .main {
+    flex-basis: 100%;
+  }
+  #undo {
+    flex: 1;
+  }
+  .choice button {
+    font-size: 0.85rem;
+    line-height: 1.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disc.falling {
+    animation: none;
+  }
+}

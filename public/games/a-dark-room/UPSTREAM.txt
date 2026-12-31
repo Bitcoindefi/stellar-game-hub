@@ -18,6 +18,9 @@ Cambios del hub:
   - Saca Google Analytics (gtag).
   - No manda a los celulares a mobileWarning.html: en el hub se juega también con el dedo.
   - Saca el botón "get the app." del menú (script/engine.js) y los links a las tiendas del final (script/space.js).
+  - En pantallas de menos de 940px va todo en una columna del ancho del teléfono (css/hub-phone.css y script/hub-phone.js): el original mide 920px fijos y se cortaba. En una compu queda igual.
+  - En el espacio, la nave también sigue al dedo: el original sólo tiene teclado.
+  - Suma al español (lang/es/strings.js) lo que faltaba de los primeros minutos: el aviso del sonido y el menú.
   - Saca el botón "share." del menú y las funciones getApp y share de script/engine.js (tiendas de apps y diálogos para compartir en redes).
 
 El diff exacto está en hub-changes.patch, junto a este archivo.

@@ -42,12 +42,12 @@ function drawScoreboard() {
 	if (gameState === 0) {
 		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy, 60, "rgb(236, 240, 241)", String.fromCharCode("0xf04b"), 'px FontAwesome');
 		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2.1 + gdy - 155 * settings.scale, 150, "#2c3e50", "Panal");
-		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h + 10, fontSize, "rgb(44,62,80)", 'Play!');
+		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h + 10, fontSize, "rgb(44,62,80)", HubTexts.play);
 	} else if (gameState != 0 && textOpacity > 0) {
 		textOpacity -= 0.05;
 		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy, 60, "rgb(236, 240, 241)", String.fromCharCode("0xf04b"), 'px FontAwesome');
 		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy - 155 * settings.scale, 150, "#2c3e50", "Panal");
-		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h, fontSize, "rgb(44,62,80)", 'Play!');
+		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h, fontSize, "rgb(44,62,80)", HubTexts.play);
 		ctx.globalAlpha = scoreOpacity;
 		renderText(trueCanvas.width / 2 + gdx, trueCanvas.height / 2 + gdy, scoreSize, color, score);
 	} else {
@@ -95,11 +95,11 @@ function toggleClass(element, active) {
 
 function showText(text) {
 	var messages = {
-		'paused': "<div class='centeredHeader unselectable'>Game Paused</div>",
-		'pausedAndroid': "<div class='centeredHeader unselectable'>Game Paused</div>",
-		'pausediOS': "<div class='centeredHeader unselectable'>Game Paused</div>",
-		'pausedOther': "<div class='centeredHeader unselectable'>Game Paused</div>",
-		'start': "<div class='centeredHeader unselectable' style='line-height:80px;'>Press enter to start</div>"
+		'paused': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
+		'pausedAndroid': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
+		'pausediOS': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
+		'pausedOther': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
+		'start': "<div class='centeredHeader unselectable' style='line-height:80px;'>" + HubTexts.start + "</div>"
 	};
 
 	if (text == 'paused') {

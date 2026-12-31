@@ -19,5 +19,6 @@ export default async function PlayPage({ params }: PageProps<"/[lang]/play/[id]"
   const { lang, id } = await params;
   const game = isLocale(lang) ? playGame(id, lang) : undefined;
   if (!game) notFound();
-  return <GamePlayer game={game} />;
+  // La `key`: de un juego se pasa a otro sin salir de esta página, y cada uno arranca de cero.
+  return <GamePlayer key={game.id} game={game} />;
 }

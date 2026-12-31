@@ -63,7 +63,7 @@ var Space = {
 		
 		Space.ship.css({
 			top: '350px',
-			left: '350px'
+			left: HubPhone.page() / 2 + 'px'
 		});
 		Space.startAscent();
 		Space._shipTimer = setInterval(Space.moveShip, 33);
@@ -113,7 +113,7 @@ var Space = {
 		else
 			c = 'H';
 		
-		var x = Math.floor(Math.random() * 700);
+		var x = Math.floor(Math.random() * HubPhone.page());
 		var a = $('<div>').addClass('asteroid').text(c).appendTo('#spacePanel').css('left', x + 'px');
 		a.data({
 			xMin: x,
@@ -222,8 +222,8 @@ var Space = {
 		y = y + dy;
 		if(x < 10) {
 			x = 10;
-		} else if(x > 690) {
-			x = 690;
+		} else if(x > HubPhone.page() - 10) {
+			x = HubPhone.page() - 10;
 		}
 		if(y < 10) {
 			y = 10;
@@ -405,7 +405,7 @@ var Space = {
 		$('#hullRemaining', Space.panel).animate({opacity: 0}, 500, 'linear');
 		Space.ship.animate({
 			top: '350px',
-			left: '240px'
+			left: (HubPhone.on() ? HubPhone.page() / 2 : 240) + 'px'
 		}, 3000, 'linear', function() {
 			Engine.setTimeout(function() {
 				Space.ship.animate({

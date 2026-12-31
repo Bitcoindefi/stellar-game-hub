@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -1,11 +1,9 @@
+@@ -1,11 +1,10 @@
  <!DOCTYPE html>
  <html lang='en'>
  	<head>
@@ -10,12 +10,13 @@
 -		<meta name="apple-itunes-app" content="app-id=903769553"/>
 -		<meta name="apple-mobile-web-app-title" content="Hextris">
 +<script src="/sdk/hosted-shim.js"></script>
++		<meta charset="utf-8">
 +		<title>Panal</title>
 +		<meta name="apple-mobile-web-app-title" content="Panal">
  		<meta name="apple-mobile-web-app-capable" content="yes">
  		<link rel="apple-touch-icon" sizes="120x120" href="images/icons/apple-touch-120.png">
  		<link rel="apple-touch-icon" sizes="152x152" href="images/icons/apple-touch-152.png">
-@@ -13,35 +11,7 @@
+@@ -13,42 +12,16 @@
  		<link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-180.png">
  		<link rel="apple-touch-icon" sizes="512x512" href="images/icons/apple-touch-512.png">
  		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, minimal-ui"/>
@@ -50,8 +51,17 @@
 -		<link href='http://fonts.googleapis.com/css?family=Exo+2' rel='stylesheet' type='text/css'>
  		<link rel="stylesheet" href="style/fa/css/font-awesome.min.css">
  		<link rel="stylesheet" type="text/css" href="style/style.css">
++		<link rel="stylesheet" type="text/css" href="style/hub.css">
  		<script type='text/javascript' src="vendor/hammer.min.js"></script>
-@@ -64,8 +34,6 @@
+ 		<script type='text/javascript' src="vendor/js.cookie.js"></script>
+ 		<script type='text/javascript' src="vendor/jsonfn.min.js"></script>
+ 		<script type='text/javascript' src="vendor/keypress.min.js"></script>
+ 		<script type='text/javascript' src="vendor/jquery.js"></script>
++		<script type='text/javascript' src="js/hub-texts.js"></script>
+ 		<script type='text/javascript' src="js/save-state.js"></script>
+ 		<script type='text/javascript' src="js/view.js"></script>
+ 		<script type='text/javascript' src="js/wavegen.js"></script>
+@@ -64,8 +37,6 @@
  		<script type='text/javascript' src="js/main.js"></script>
  		<script type='text/javascript' src="js/initialization.js"></script>
  		<script src="vendor/sweet-alert.min.js"></script>
@@ -60,7 +70,7 @@
  	</head>
  	<body>
  		<canvas id="canvas"></canvas>
-@@ -79,8 +47,6 @@
+@@ -79,8 +50,6 @@
  		<img id="pauseBtn" src="./images/btn_pause.svg"/>
  		<img id='restartBtn' src="./images/btn_restart.svg"/>
  		<div id='HIGHSCORE'>HIGH SCORE</div>
@@ -69,10 +79,11 @@
  		<div id='highScoreInGameText'>
  			<div id='highScoreInGameTextHeader'>HIGH SCORE</div><div id='currentHighScore'>10292</div>
  		</div>
-@@ -95,67 +61,8 @@
+@@ -94,68 +63,9 @@
+ 				<div class='score'><span class='scoreNum'>3.</span> <div id="3place" style="display:inline;">0</div></div>
  			</div>
  			<div id='bottomContainer'>
- 				<img id='restart' src='./images/btn_restart.svg' height='57px'>
+-				<img id='restart' src='./images/btn_restart.svg' height='57px'>
 -				<div id='socialShare'>
 -					<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 -					<svg width="224.6377px" height="57px"  viewBox="0 0 255 65" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -123,6 +134,7 @@
 -						<a href ="https://itunes.apple.com/us/app/hextris/id903769553?mt=8"><img id='iOSBadge'  src='images/appstore.svg'/></a>
 -					</div>
 -				</div>
++				<button id='restart' type='button'>Play again</button>
 +				<div id='buttonCont'></div>
  			</div>
  		</div>
@@ -140,7 +152,22 @@
  </html>
 --- a/js/initialization.js
 +++ b/js/initialization.js
-@@ -159,18 +159,6 @@
+@@ -152,25 +152,17 @@
+ 			e.preventDefault();
+ 		}, false);
+ 		$(window).resize(scaleCanvas);
+-		$(window).unload(function() {
+-
+-			if (gameState == 1 || gameState == -1 || gameState === 0) localStorage.setItem("saveState", exportSaveState());
+-			else localStorage.setItem("saveState", "{}");
++		var keepGame = function() {
++			if (gameState == 1 || gameState == -1) localStorage.setItem("saveState", exportSaveState());
++		};
++		window.addEventListener('pagehide', keepGame);
++		document.addEventListener('visibilitychange', function() {
++			if (!document.hidden) return;
++			if (gameState == 1) pause();
++			keepGame();
  		});
  
  		addKeyListeners();
@@ -159,6 +186,36 @@
  
  		document.addEventListener("pause", handlePause, false);
  		document.addEventListener("backbutton", handlePause, false);
+--- a/js/input.js
++++ b/js/input.js
+@@ -150,22 +150,11 @@
+ 	});
+ 
+ 
+-	if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+-			$("#restart").on('touchstart', function() {
+-			init();
+-			canRestart = false;
+-			$("#gameoverscreen").fadeOut();
+-		});
+-
+-	}
+-	else {
+-		$("#restart").on('mousedown', function() {
+-			init();
+-			canRestart = false;
+-			$("#gameoverscreen").fadeOut();
+-		});
+-
+-	}
++	$("#restart").on('click', function() {
++		init();
++		canRestart = false;
++		$("#gameoverscreen").fadeOut();
++	});
+ 	if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+ 			$("#restartBtn").on('touchstart', function() {
+ 			init(1);
 --- a/js/main.js
 +++ b/js/main.js
 @@ -337,7 +337,6 @@
@@ -174,7 +231,7 @@
  	}
  
 -	$("#inst_main_body").html("<div id = 'instructions_head'>HOW TO PLAY</div><p>The goal of Hextris is to stop blocks from leaving the inside of the outer gray hexagon.</p><p>" + (settings.platform != 'mobile' ? 'Press the right and left arrow keys' : 'Tap the left and right sides of the screen') + " to rotate the Hexagon." + (settings.platform != 'mobile' ? ' Press the down arrow to speed up the block falling': '') + " </p><p>Clear blocks and get points by making 3 or more blocks of the same color touch.</p><p>Time left before your combo streak disappears is indicated by <span style='color:#f1c40f;'>the</span> <span style='color:#e74c3c'>colored</span> <span style='color:#3498db'>lines</span> <span style='color:#2ecc71'>on</span> the outer hexagon</p> <hr> <p id = 'afterhr'></p> By <a href='http://loganengstrom.com' target='_blank'>Logan Engstrom</a> & <a href='http://github.com/garrettdreyfus' target='_blank'>Garrett Finucane</a><br>Find Hextris on <a href = 'https://itunes.apple.com/us/app/id903769553?mt=8' target='_blank'>iOS</a> & <a href ='https://play.google.com/store/apps/details?id=com.hextris.hextris' target='_blank'>Android</a><br>More @ the <a href ='http://hextris.github.io/' target='_blank'>Hextris Website</a>");
-+	$("#inst_main_body").html("<div id = 'instructions_head'>HOW TO PLAY</div><p>The goal of Panal is to stop blocks from leaving the inside of the outer gray hexagon.</p><p>" + (settings.platform != 'mobile' ? 'Press the right and left arrow keys' : 'Tap the left and right sides of the screen') + " to rotate the Hexagon." + (settings.platform != 'mobile' ? ' Press the down arrow to speed up the block falling': '') + " </p><p>Clear blocks and get points by making 3 or more blocks of the same color touch.</p><p>Time left before your combo streak disappears is indicated by <span style='color:#f1c40f;'>the</span> <span style='color:#e74c3c'>colored</span> <span style='color:#3498db'>lines</span> <span style='color:#2ecc71'>on</span> the outer hexagon</p> <hr> <p id = 'afterhr'></p> By <a href='http://loganengstrom.com' target='_blank'>Logan Engstrom</a> & <a href='http://github.com/garrettdreyfus' target='_blank'>Garrett Finucane</a><br>Source code: <a href='https://github.com/Hextris/hextris' target='_blank'>github.com/Hextris/hextris</a> (GPL-3.0)");
++	$("#inst_main_body").html(HubTexts.help(settings.platform == 'mobile'));
  	if (gameState == 1) {
  		pause();
  	}
@@ -187,33 +244,64 @@
 -	script.src = 'http://hextris.io/a.js';
 -	document.head.appendChild(script);
 -})()
+--- a/js/render.js
++++ b/js/render.js
+@@ -72,15 +72,15 @@
+     var mob, fontSize;
+     if(/mobile|Mobile|iOS|Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+         mob = true;
+-        input_text = 'Tap the screen\'s left and right'
+-        action_text = 'sides to rotate the hexagon'
+-        score_text = 'Match 3+ blocks to score'
++        input_text = HubTexts.firstTouch[0]
++        action_text = HubTexts.firstTouch[1]
++        score_text = HubTexts.score
+         fontSize = 35
+     } else {
+         mob = false
+-        input_text = 'Use the right and left arrow keys'
+-        action_text = 'to rotate the hexagon'
+-        score_text = 'Match 3+ blocks to score!'
++        input_text = HubTexts.firstKeys[0]
++        action_text = HubTexts.firstKeys[1]
++        score_text = HubTexts.score
+         fontSize = 27
+     }
+ 	renderText((trueCanvas.width)/2 + 2 * settings.scale,upperheight-0*settings.scale, fontSize, '#2c3e50', input_text);
 --- a/js/view.js
 +++ b/js/view.js
-@@ -41,12 +41,12 @@
+@@ -41,13 +41,13 @@
      var h = trueCanvas.height / 2 + gdy + 100 * settings.scale;
  	if (gameState === 0) {
  		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy, 60, "rgb(236, 240, 241)", String.fromCharCode("0xf04b"), 'px FontAwesome');
 -		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2.1 + gdy - 155 * settings.scale, 150, "#2c3e50", "Hextris");
+-		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h + 10, fontSize, "rgb(44,62,80)", 'Play!');
 +		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2.1 + gdy - 155 * settings.scale, 150, "#2c3e50", "Panal");
- 		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h + 10, fontSize, "rgb(44,62,80)", 'Play!');
++		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h + 10, fontSize, "rgb(44,62,80)", HubTexts.play);
  	} else if (gameState != 0 && textOpacity > 0) {
  		textOpacity -= 0.05;
  		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy, 60, "rgb(236, 240, 241)", String.fromCharCode("0xf04b"), 'px FontAwesome');
 -		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy - 155 * settings.scale, 150, "#2c3e50", "Hextris");
+-		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h, fontSize, "rgb(44,62,80)", 'Play!');
 +		renderText(trueCanvas.width / 2 + gdx + 6 * settings.scale, trueCanvas.height / 2 + gdy - 155 * settings.scale, 150, "#2c3e50", "Panal");
- 		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h, fontSize, "rgb(44,62,80)", 'Play!');
++		renderText(trueCanvas.width / 2 + gdx + 5 * settings.scale, h, fontSize, "rgb(44,62,80)", HubTexts.play);
  		ctx.globalAlpha = scoreOpacity;
  		renderText(trueCanvas.width / 2 + gdx, trueCanvas.height / 2 + gdy, scoreSize, color, score);
-@@ -96,9 +96,9 @@
+ 	} else {
+@@ -95,11 +95,11 @@
+ 
  function showText(text) {
  	var messages = {
- 		'paused': "<div class='centeredHeader unselectable'>Game Paused</div>",
+-		'paused': "<div class='centeredHeader unselectable'>Game Paused</div>",
 -		'pausedAndroid': "<div class='centeredHeader unselectable'>Game Paused</div><div class='unselectable centeredSubHeader' style='position:absolute;margin-left:-150px;left:50%;margin-top:20px;width:300px;font-size:16px;'><a href = 'https://play.google.com/store/apps/details?id=com.hextris.hextrisadfree' target='_blank'Want to support the developers? Don't like ads? Tap for Hextris ad-free!</a></div>",
 -		'pausediOS': "<div class='centeredHeader unselectable'>Game Paused</div><div class='unselectable centeredSubHeader' style='position:absolute;margin-left:-150px;left:50%;margin-top:20px;width:300px;font-size:16px;'><a href = 'https://itunes.apple.com/us/app/hextris-ad-free/id912895524?mt=8' target='_blank'>Want to support the developers? Don't like ads? Tap for Hextris ad-free!</a></div>",
 -		'pausedOther': "<div class='centeredHeader unselectable'>Game Paused</div><div class='unselectable centeredSubHeader' style='margin-top:10px;position:absolute;left:50%;margin-left:-190px;max-width:380px;font-size:18px;'><a href = 'http://hextris.github.io/' target='_blank'>Want to support the developers? Click here to buy one of the ad-free mobile versions!</a></div>",
-+		'pausedAndroid': "<div class='centeredHeader unselectable'>Game Paused</div>",
-+		'pausediOS': "<div class='centeredHeader unselectable'>Game Paused</div>",
-+		'pausedOther': "<div class='centeredHeader unselectable'>Game Paused</div>",
- 		'start': "<div class='centeredHeader unselectable' style='line-height:80px;'>Press enter to start</div>"
+-		'start': "<div class='centeredHeader unselectable' style='line-height:80px;'>Press enter to start</div>"
++		'paused': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
++		'pausedAndroid': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
++		'pausediOS': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
++		'pausedOther': "<div class='centeredHeader unselectable'>" + HubTexts.paused + "</div>",
++		'start': "<div class='centeredHeader unselectable' style='line-height:80px;'>" + HubTexts.start + "</div>"
  	};
  
+ 	if (text == 'paused') {

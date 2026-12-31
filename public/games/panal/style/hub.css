@@ -1,0 +1,23 @@
+/* Lo que Stellar Game Hub cambia de la hoja de Panal (GPL-3.0-or-later). */
+#restart {
+	position: fixed;
+	left: 50%;
+	bottom: clamp(20px, 7vh, 64px);
+	z-index: 4000;
+	margin: 0;
+	padding: 0 28px;
+	min-height: 52px;
+	border-radius: 10px;
+	background: #2c3e50;
+	color: #ecf0f1;
+	font: bold 20px Exo, sans-serif;
+	white-space: nowrap;
+	transform: translate(-50%, 0);
+}
+#restart:focus-visible {
+	outline: 3px solid #3498db;
+	outline-offset: 3px;
+}
+#highScoreInGameTextHeader {
+	color: #66757f;
+}
