@@ -47,7 +47,7 @@ export function withRun(list: StoredRun[], run: NewRun): { list: StoredRun[]; st
   if (repeated) return { list, stored: repeated };
 
   const stored: StoredRun = { ...run, id: `${run.day}-${run.savedAt}-${run.count}`, state: "saved", hash: null, sentAt: null, receipt: null };
-  const kept = list.filter((other) => !(same(other) && other.state === "saved" && continuesRun(run, other)));
+  const kept = list.filter((other) => !(same(other) && other.state === "saved" && continuesRun(run.gameId, run, other)));
   const next = [stored, ...kept];
   if (next.length > MAX_RUNS) {
     const worst = [...next]

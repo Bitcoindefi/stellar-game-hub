@@ -139,12 +139,12 @@ export function usesHubSdk(game: GameManifest, config: OriginConfig = ORIGINS) {
 
 /**
  * true si a este juego se le puede repartir una partida diaria: un build que
- * sirve el hub, con el SDK habilitado a mano en su ficha (`sdk` y `hostedSdk`).
+ * sirve el hub y que habla con él por el SDK (ver `usesHubSdk`).
  * Un juego de otro sitio, no: ahí el hub no controla qué código la juega. Falta
  * además que tenga contrato de reglas (ver lib/daily/game.ts).
  */
 export function canPlayDaily(game: GameManifest, config: OriginConfig = ORIGINS) {
-  return game.sdk && game.hostedSdk === true && isHosted(game, config);
+  return usesHubSdk(game, config) && isHosted(game, config);
 }
 
 /**

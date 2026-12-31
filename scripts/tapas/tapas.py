@@ -121,6 +121,36 @@ def t_2048():
     return s
 
 
+def t_apagon():
+    noche, ladrillo, piedra = "#121731", "#7d4250", "#c9a98a"
+    s = [rect(0, 0, W, H, noche)]
+    r = azar(17)
+    for _ in range(34):
+        x, y = next(r) * W, next(r) * 700
+        s.append(circ(x, y, 3 + next(r) * 5, "#fdf3dd"))
+    s.append(circ(1370, 190, 92, "#fdf3dd"))
+    s.append(circ(1328, 166, 84, noche))
+    # Los vecinos, que ya se durmieron.
+    for x, alto, ancho in ((-60, 420, 300), (1290, 360, 380), (210, 270, 260), (1130, 210, 240)):
+        s.append(rect(x, H - alto, ancho, alto, "#1d2446"))
+        s += [rect(x + 34 + i * 74, H - alto + 44 + j * 96, 40, 56, "#262f58", 18) for i in range(int((ancho - 60) / 74) + 1) for j in range(int(alto / 96)) if x + 34 + i * 74 + 40 < x + ancho - 16]
+    # El edificio: queda una cruz prendida, a un toque de la noche.
+    lado, x0, y0 = 620, CX - 310, 96
+    s += [rect(x0 - 34, y0 - 34, lado + 68, 46, piedra, 8), rect(x0, y0, lado, H - y0, ladrillo)]
+    luz = {(2, 2): "#ffd34d", (1, 2): "#ffc163", (3, 2): "#ffe08a", (2, 1): "#f7b04a", (2, 3): "#ffd34d"}
+    paso, ancho, alto = 116, 82, 100
+    for fila in range(5):
+        for col in range(5):
+            x, y = CX + (col - 2) * paso - ancho / 2, 150 + fila * 142
+            color = luz.get((fila, col), "#222b52")
+            marco = "#ffffff" if (fila, col) == (2, 2) else piedra
+            borde = 12 if (fila, col) == (2, 2) else 9
+            arco = lambda a, b, w, h: f"M{n(a)} {n(b + h)}V{n(b + w / 2)}A{n(w / 2)} {n(w / 2)} 0 0 1 {n(a + w)} {n(b + w / 2)}V{n(b + h)}Z"
+            s.append(camino(arco(x - borde, y - borde, ancho + 2 * borde, alto + 2 * borde), marco))
+            s.append(camino(arco(x, y, ancho, alto), color))
+    return s
+
+
 def t_panal():
     c = ["#e74c3c", "#f1c40f", "#3498db", "#2ecc71"]
     s = [rect(0, 0, W, H, "#ecf0f1"), poli(regular(CX, CY, 412, 6), "#d5dce0")]
@@ -549,22 +579,6 @@ def t_zk_seep():
     return s[:2] + cartas + [palo("d", 170, 170, 1.5, "#0c4a30"), palo("c", 1430, 170, 1.5, "#0c4a30"), palo("t", 120, 640, 1.2, "#0c4a30"), palo("p", 1490, 620, 1.2, "#0c4a30")]
 
 
-def t_zk_scotland_yard():
-    s = [rect(0, 0, W, H, "#101317")]
-    pts = [(110, 140), (380, 90), (650, 200), (960, 110), (1250, 180), (1500, 90), (210, 400), (500, 430), (800, 450), (1110, 400), (1420, 420), (120, 720), (400, 760), (690, 720), (980, 760), (1260, 690), (1500, 780)]
-    lin = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (0, 6), (6, 7), (7, 8), (8, 9), (9, 10), (6, 11), (11, 12), (12, 13), (13, 14), (14, 15), (15, 16), (2, 7), (3, 9), (4, 10), (7, 12), (8, 13), (8, 14), (9, 15), (2, 8), (5, 10), (10, 16)]
-    for k, (a, b) in enumerate(lin):
-        s.append(linea([pts[a], pts[b]], ["#2b7f96", "#8a5a34", "#3a424d"][k % 3], 14))
-    rastro = [0, 6, 7, 8]
-    s.append(linea([pts[i] for i in rastro], "#e8a45c", 12, stroke_dasharray="2 34"))
-    for i, (x, y) in enumerate(pts):
-        if i != 8:
-            s += [circ(x, y, 34, "#101317"), circ(x, y, 27, "#46c3dd" if i in (3, 13, 15) else "#d8cbb8")]
-    # El que se escapa: sombrero, solapas y nada en el medio.
-    s += ['<clipPath id="q"><circle cx="800" cy="450" r="206"/></clipPath>', circ(800, 450, 228, "#101317"), circ(800, 450, 214, "#e8a45c"), camino("M590 700C600 570 690 528 740 520L800 580L860 520C910 528 1000 570 1010 700Z", "#101317", clip_path="url(#q)"), camino("M668 398H932C940 420 900 436 800 436C700 436 660 420 668 398Z", "#101317"), camino("M706 396C704 330 722 284 758 286C780 288 790 300 800 300C810 300 820 288 842 286C878 284 896 330 894 396Z", "#101317"), rect(706, 372, 188, 22, "#c0392b"), circ(764, 478, 13, "#101317"), circ(836, 478, 13, "#101317")]
-    return s
-
-
 def t_zkombat():
     s = [rect(0, 0, W, H, "#0d3c44"), poli([(0, 0), (900, 0), (700, H), (0, H)], "#d8412f")]
     for k in range(16):
@@ -713,11 +727,11 @@ def t_cosmic_coder():
 
 
 TAPAS = {
-    "2048": t_2048, "panal": t_panal, "a-dark-room": t_a_dark_room, "evolve": t_evolve, "particle-clicker": t_particle_clicker,
+    "2048": t_2048, "apagon": t_apagon, "panal": t_panal, "a-dark-room": t_a_dark_room, "evolve": t_evolve, "particle-clicker": t_particle_clicker,
     "cuatro-en-linea": t_cuatro_en_linea, "rompecabezas": t_rompecabezas, "neverball": t_neverball, "hex-a-hop": t_hex_a_hop,
     "passage": t_passage, "pingus": t_pingus,
     "chickenz": t_chickenz, "zkarcade": t_zkarcade, "kalien": t_kalien, "splicers": t_splicers, "zk-mastermind": t_zk_mastermind,
-    "lantern-chess": t_lantern_chess, "zk-seep": t_zk_seep, "zk-scotland-yard": t_zk_scotland_yard, "zkombat": t_zkombat,
+    "lantern-chess": t_lantern_chess, "zk-seep": t_zk_seep, "zkombat": t_zkombat,
     "alpha-duel": t_alpha_duel, "battle-zero": t_battle_zero, "stellar-explorer": t_stellar_explorer, "zero-trust": t_zero_trust,
     "fren-pet": t_fren_pet, "pixels": t_pixels, "xray-games": t_xray_games, "stellar-poker": t_stellar_poker, "cosmic-coder": t_cosmic_coder,
 }

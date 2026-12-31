@@ -1,5 +1,6 @@
 import { create } from "./create/es";
 import { studioEs } from "./studio/es";
+import { lowerFirst } from "../text";
 
 /**
  * Textos de la interfaz en español (rioplatense, como el resto del proyecto).
@@ -400,7 +401,8 @@ export const es = {
     playHint: "Gratis y sin instalar nada. Para verificarla firmás una sola vez, al final.",
     bestToday: "Tu mejor de hoy",
     bestTodayNone: "Ninguna",
-    gameEntry: "2048 tiene un desafío por día, con el puntaje calculado por un contrato de Stellar.",
+    gameEntry: (game: string) => `${game} tiene un desafío por día, con el puntaje calculado por un contrato de Stellar.`,
+    chooseGame: "Elegir el juego",
 
     offTitle: "El Desafío diario todavía no está encendido",
     offBody: "Falta desplegar en testnet los contratos que verifican las partidas. El resto del hub anda como siempre.",
@@ -450,7 +452,7 @@ export const es = {
     verifiedBody: "Este puntaje lo calculó el contrato.",
     verifiedBest: "Es tu mejor partida de hoy y ya está en la tabla.",
     verifiedNotBest: "Hoy ya tenías una partida mejor: en la tabla queda esa.",
-    newBadges: (tiles: string) => `Logro nuevo: llegaste a ${tiles}`,
+    newBadges: (earned: string[]) => `${earned.length > 1 ? "Logros nuevos" : "Logro nuevo"}: ${earned.map(lowerFirst).join(", ")}`,
     place: "Puesto de hoy",
     transaction: "Transacción",
     seeTx: "Ver la transacción",
@@ -527,6 +529,21 @@ export const es = {
     badges: "Logros verificados",
     badgeEarned: (tile: string) => `Llegaste a ${tile}`,
     badgeMissing: (tile: string) => `Todavía no llegaste a ${tile}`,
+
+    // Lo que cambia en el desafío de Apagón
+    apagon: {
+      metaTitle: "Desafío diario de Apagón",
+      metaDescription:
+        "Un edificio por día, distinto para cada cuenta. Apagalo con la menor cantidad de toques, y un contrato de Stellar vuelve a jugar tu partida y calcula el puntaje él mismo.",
+      pitch: "Un edificio por día, distinto para cada cuenta. Apagalo con la menor cantidad de toques: después, un contrato de Stellar vuelve a jugar tu partida y calcula el puntaje él mismo.",
+      press: (done: number, total: number) => `Toque ${done} de ${total}`,
+      sample: (done: number, total: number) => `Partida de muestra, toque ${done} de ${total}`,
+      badge: {
+        label: "100",
+        earned: "Lo apagaste con la menor cantidad de toques posible",
+        missing: "Todavía no lo apagaste con la menor cantidad de toques posible",
+      },
+    },
 
     /** Un mensaje por cada código de lib/stellar/arcade.ts: qué pasó y qué se puede hacer. */
     // Con el arcade falso (desarrollo): nada de esto puede sonar a que hay un contrato.
@@ -711,6 +728,11 @@ export const es = {
     walletBody: "Varial (ex Freighter), xBull, LOBSTR, Albedo, Hana y más.",
     cosmosTitle: "Con Cosmos Pay Wallet",
     cosmosBody: "Extensión o versión web: si no la tenés, se abre en una ventana.",
+    passportTitle: "Con tu Stellar Passport",
+    passportBody: "Firmás con la wallet que figura en tu perfil de builder.",
+    passportHow: "Escribí tu usuario y firmá con esa wallet. La firma es gratis y no mueve fondos.",
+    passportWallet: "Firmar con mi wallet",
+    passportCosmos: "Firmar con Cosmos Pay Wallet",
     waiting: "Esperando confirmación…",
     guestName: "Invitado",
     playerName: (suffix: string) => `Jugador ${suffix}`,
@@ -744,6 +766,8 @@ export const es = {
       no_address: "Ese perfil de Passport no tiene una dirección de Stellar cargada.",
       passport_unreachable: "Passport no responde. Probá de nuevo en un rato.",
       passport_error: "Passport devolvió un error. Probá de nuevo en un rato.",
+      invalid_address: "Para entrar con Passport hace falta una wallet con dirección que empiece con G.",
+      bad_signature: "No se pudo comprobar la firma, o pasaron más de cinco minutos. Probá de nuevo.",
     } as Record<string, string>,
   },
 

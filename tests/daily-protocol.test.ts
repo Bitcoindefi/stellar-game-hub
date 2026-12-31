@@ -10,7 +10,14 @@ const message = { type: "sgh:run", day: 20_815, moves: run.moves, count: run.cou
 
 describe("sgh:run", () => {
   it("con la forma acordada, pasa y no arrastra nada más", () => {
-    expect(parseHubMessage({ ...message, player: "G...", extra: 1 })).toEqual(message);
+    expect(parseHubMessage({ ...message, player: "G...", extra: 1 }, "2048")).toEqual(message);
+  });
+
+  it("si el hub no sabe de qué juego es, o no es la de ese juego, se descarta", () => {
+    expect(parseHubMessage(message)).toBeNull();
+    expect(parseHubMessage(message, "panal")).toBeNull();
+    // Las de 2048 ocupan dos bits por jugada, y las de Apagón, un byte.
+    expect(parseHubMessage(message, "apagon")).toBeNull();
   });
 
   it("con cualquier otra forma, se descarta", () => {
@@ -20,7 +27,7 @@ describe("sgh:run", () => {
       { moves: "" }, { moves: null }, { moves: `${run.moves}==` }, { moves: run.moves.slice(1) }, { moves: "<".repeat(run.moves.length) }, { moves: "A".repeat(1_000_000) },
       { score: -1 }, { score: 1.5 }, { score: Number.NaN }, { score: "10" }, { score: undefined },
     ];
-    for (const change of bad) expect(parseHubMessage({ ...message, ...change }), JSON.stringify(change).slice(0, 60)).toBeNull();
+    for (const change of bad) expect(parseHubMessage({ ...message, ...change }, "2048"), JSON.stringify(change).slice(0, 60)).toBeNull();
   });
 });
 
@@ -36,7 +43,13 @@ describe("a quién se le acepta una partida", () => {
   const answered = { loads: 1, readyAnswered: true };
   const dealt = { day: 20_815 };
 
-  it("sólo a un build alojado con sdk y hostedSdk", () => {
+  it("a un juego propio que sirve el hub, sin nada más que el SDK", () => {
+    expect(canPlayDaily({ ...hosted, origin: "original", hostedSdk: undefined })).toBe(true);
+    expect(canPlayDaily({ ...hosted, origin: "original", hostedSdk: undefined, sdk: false })).toBe(false);
+    expect(canPlayDaily({ ...hosted, origin: "community-build" })).toBe(false);
+  });
+
+  it("de los de terceros, sólo a un build alojado con sdk y hostedSdk", () => {
     expect(canPlayDaily(hosted)).toBe(true);
     expect(canPlayDaily({ ...hosted, sdk: false })).toBe(false);
     expect(canPlayDaily({ ...hosted, hostedSdk: undefined })).toBe(false);

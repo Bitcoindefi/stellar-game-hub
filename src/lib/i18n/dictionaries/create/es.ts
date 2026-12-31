@@ -32,8 +32,9 @@ export const create = {
   getsTitle: "Lo que recibe tu agente",
   gets: {
     guide: { title: "La guía", body: "Qué puede hacer un juego adentro del hub, cuánto puede pesar y qué hace que uno sea bueno." },
-    directory: { title: (count: number) => `${count} recursos`, body: "Pantallas y personajes de OpenGame, íconos, sonidos, fuentes y herramientas de Blender. Cada uno con su licencia.", link: "Ver el directorio" },
-    models: { title: "Modelos 3D", body: "Busca en el catálogo gratis de Polyfork y se baja el archivo.", link: "Buscar modelos" },
+    directory: { title: (count: number) => `${count} recursos`, body: "Pantallas de OpenGame, íconos, sonidos, fuentes y herramientas de Blender. Cada uno con su licencia.", link: "Ver el directorio" },
+    models: { title: "Modelos 3D y sonidos", body: "Busca modelos en el catálogo gratis de Polyfork y genera efectos de sonido: saltos, monedas, golpes.", link: "Buscar modelos" },
+    characters: { title: "Personajes 3D animados", body: "Le explica cómo conectarse a la base de OpenGame, con más de 2.300 personajes gratis para tu juego, y cuáles entran en el hub.", link: "Ver los personajes" },
     starter: { title: "Un juego entero", body: "Apagón: cinco archivos chicos, sin nada que compilar, para mirar cómo está hecho.", link: "Jugar a Apagón" },
     check: { title: "Un revisor", body: "Antes de publicar, le dice qué se rompería en el hub: archivos que faltan, cosas que cargan de otro sitio, tamaños." },
     stellar: { title: "Puntajes en Stellar", body: "Si tu juego se puede repetir jugada por jugada, cómo hacer que un contrato compruebe el puntaje.", link: "Ver uno funcionando" },

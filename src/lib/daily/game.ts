@@ -4,30 +4,36 @@ import type { GameManifest } from "@/lib/games/types";
 import { ARCADE_ADDRESSES, ARCADE_ON, FAKE_ARCADE } from "@/lib/stellar/arcade";
 
 /**
- * El juego del Desafío diario: 2048 y, en desarrollo, la página de prueba del
- * protocolo si 2048 todavía no está habilitado (ver games/dev-games.ts).
+ * Los juegos del Desafío diario. El principal es 2048 y, en desarrollo, la
+ * página de prueba del protocolo si 2048 todavía no está habilitado (ver
+ * games/dev-games.ts). Los demás van después, cada uno en `/desafio/<id>`.
  */
-const CANDIDATES = ["2048", "_diario"];
+const MAIN = ["2048", "_diario"];
+const OTHERS = ["apagon"];
 
-function findDailyGame(): GameManifest | null {
-  if (!ARCADE_ON) return null;
-  for (const id of CANDIDATES) {
-    const game = getGame(id);
-    // Sin contrato de reglas no hay contra qué verificar.
-    if (game && canPlayDaily(game) && (FAKE_ARCADE || ARCADE_ADDRESSES?.rules[id])) return game;
-  }
-  return null;
+/** El juego, si tiene todo para repartir partidas. Sin contrato de reglas no hay contra qué verificar. */
+function playable(id: string): GameManifest | null {
+  const game = getGame(id);
+  return ARCADE_ON && game && canPlayDaily(game) && (FAKE_ARCADE || ARCADE_ADDRESSES?.rules[id]) ? game : null;
 }
 
 /** null si el Desafío diario está apagado: sin contratos desplegados, o sin un juego habilitado. */
-export const dailyGame = findDailyGame();
+export const dailyGame = MAIN.map(playable).find((game) => game !== null) ?? null;
+
+/** Todos, con el principal adelante. Vacía si el desafío está apagado. */
+export const dailyGames: GameManifest[] = dailyGame ? [dailyGame, ...OTHERS.map(playable).filter((game) => game !== null)] : [];
+
+export const getDailyGame = (id: string) => dailyGames.find((game) => game.id === id) ?? null;
 
 /** true si el juego habla de partidas verificadas con el hub (ver `hubInit`). */
-export const hasVerifiedRuns = (game: GameManifest) => dailyGame?.id === game.id;
+export const hasVerifiedRuns = (game: GameManifest) => getDailyGame(game.id) !== null;
 
-/** La ficha de cada logro del contrato, en el orden de sus bits. */
-export const BADGE_TILES = [512, 1024, 2048, 4096, 8192] as const;
+const isMain = (gameId: string) => gameId === (dailyGame?.id ?? MAIN[0]);
 
-export const badgeTiles = (mask: number): number[] => BADGE_TILES.filter((_, bit) => mask & (1 << bit));
-
-export const replayHref = (day: number, player: string) => `/desafio/ver?dia=${day}&jugador=${player}`;
+/** La pantalla del desafío de un juego. */
+export const dailyHref = (gameId: string) => (isMain(gameId) ? "/desafio" : `/desafio/${gameId}`);
+/** El tablero de hoy, listo para jugar. */
+export const dailyPlayHref = (gameId: string) => `${dailyHref(gameId)}/jugar`;
+/** Su tabla verificada, adentro del ranking. */
+export const dailyRankingHref = (gameId: string) => `/ranking?verificado=${isMain(gameId) ? 1 : gameId}`;
+export const replayHref = (gameId: string, day: number, player: string) => `/desafio/ver?dia=${day}&jugador=${player}${isMain(gameId) ? "" : `&juego=${gameId}`}`;

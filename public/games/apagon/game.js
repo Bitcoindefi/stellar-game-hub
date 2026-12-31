@@ -121,6 +121,26 @@
   }
   const lullaby = () => [392, 494, 587, 784, 988].forEach((f, i) => note(f, 0.25 + i * 0.13, 1.4, 0.11, "sine"));
 
+  /* ---------- Pressing ---------- */
+
+  let lifted = -Infinity;
+  for (const type of ["pointerup", "pointercancel"]) {
+    document.addEventListener(type, (event) => (lifted = event.timeStamp), true);
+  }
+
+  /**
+   * Answers when the finger lands, not when it lifts: it feels quicker. The click that follows
+   * the same touch is skipped. A keyboard or a screen reader only sends the click, and it counts.
+   */
+  function onPress(button, action) {
+    button.addEventListener("pointerdown", (event) => {
+      if (event.isPrimary && event.button === 0) action();
+    });
+    button.addEventListener("click", (event) => {
+      if (event.detail === 0 || event.timeStamp - lifted > 500) action();
+    });
+  }
+
   /* ---------- The building ---------- */
 
   // What there is behind each window. Shapes of 40 by 42, seen against the light.
@@ -143,7 +163,7 @@
     button.type = "button";
     button.className = "window";
     button.tabIndex = cell === 12 ? 0 : -1;
-    button.addEventListener("click", () => press(cell));
+    onPress(button, () => press(cell));
     $("windows").append(button);
     return button;
   });
@@ -252,7 +272,8 @@
     }
     say(message);
     draw();
-    if (!$("next").hidden) $("next").focus({ preventScroll: true });
+    // A moment later: right after this, the browser gives the focus to the window that was pressed.
+    if (!$("next").hidden) setTimeout(() => $("next").focus({ preventScroll: true }));
   }
 
   function next() {
@@ -442,7 +463,8 @@
     windows[cell].focus({ preventScroll: true });
   }
 
-  document.addEventListener("pointerdown", wakeAudio);
+  // Both: a mouse may play sound when it goes down, and a finger only when it lifts.
+  for (const type of ["pointerdown", "pointerup"]) document.addEventListener(type, wakeAudio, true);
   document.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     wakeAudio();
@@ -460,12 +482,12 @@
     event.preventDefault();
   });
 
-  $("next").addEventListener("click", next);
-  $("restart").addEventListener("click", restart);
+  onPress($("next"), next);
+  onPress($("restart"), restart);
   $("sound").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="cross" d="m17 10 4 4m0-4-4 4"/></svg>';
   $("sound").setAttribute("aria-label", t.sound);
   $("sound").setAttribute("aria-pressed", String(soundOn));
-  $("sound").addEventListener("click", () => {
+  onPress($("sound"), () => {
     soundOn = !soundOn;
     saved.set("sound", soundOn);
     $("sound").setAttribute("aria-pressed", String(soundOn));

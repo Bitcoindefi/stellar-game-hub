@@ -14,9 +14,9 @@ cuenta vive en Stellar, pero los juegos no tienen por qué tocar una cadena.
 - **Web3**: aparte, los juegos que tocan una cadena: `/web3` (Stellar, con el
   podio de ZK Gaming y filtros de wallet, red y gasto) y `/web3/otras-cadenas`.
   Cada ficha dice qué pide antes de jugar (ver "Juegos y Web3").
-- **Desafío diario** (`/desafio`): un tablero de 2048 por día y por cuenta. Al
-  terminar, un contrato de Stellar vuelve a jugar la partida y calcula el
-  puntaje (ver "Desafío diario").
+- **Desafío diario** (`/desafio`): un tablero por día y por cuenta, de 2048 o de
+  Apagón (`/desafio/apagon`). Al terminar, un contrato de Stellar vuelve a jugar
+  la partida y calcula el puntaje (ver "Desafío diario").
 - **Juegos de la comunidad** (`/comunidad`, `/publicar`, `/estudio`): cualquiera
   con una cuenta del hub sube su juego web y lo firma en Stellar. Se publica
   cuando lo aprueba el dueño (ver "Juegos de la comunidad").
@@ -482,6 +482,9 @@ claude mcp add --transport http stellar-game-hub https://stellargame.vercel.app/
 | [`src/app/mcp/route.ts`](src/app/mcp/route.ts) | La dirección: origen, tamaño del pedido y CORS |
 | [`src/lib/agents/protocol.ts`](src/lib/agents/protocol.ts) | El protocolo, sin SDK: la versión actual y las tres anteriores |
 | [`src/lib/agents/tools.ts`](src/lib/agents/tools.ts) | Las herramientas, los prompts y los documentos |
+| [`src/lib/gamedev/sfx.ts`](src/lib/gamedev/sfx.ts) | Los efectos de sonido, hechos en el hub con [jsfxr](https://github.com/chr15m/jsfxr). Salen de su código, en `/api/sfx/<código>.wav`, y quedan en la CDN |
+| [`src/lib/gamedev/setup.ts`](src/lib/gamedev/setup.ts) | Los pasos para instalar los servidores MCP que corren en la máquina del dev (Godot, Blender) |
+| [`public/agents/characters.md`](public/agents/characters.md) | Personajes 3D: cómo conecta cada agente la base de OpenGame, qué archivos entran en el hub y qué no permite la licencia. El hub no busca ni guarda esos archivos |
 | [`src/lib/agents/check.ts`](src/lib/agents/check.ts) | El revisor: los mismos topes que la subida y lo que corta el sandbox |
 | [`src/lib/agents/prompt.ts`](src/lib/agents/prompt.ts) | El pedido para copiar |
 | [`public/agents/`](public/agents) | Las guías que lee un agente, en inglés |
@@ -547,7 +550,7 @@ StellarHub.achievement("score-500"); // id declarado en el manifiesto
 Un juego con partidas verificadas ([`docs/verified-runs.md`](docs/verified-runs.md))
 recibe además `daily` y `replay` en `onInit` (cada uno, o null) y manda la
 partida entera al terminar. Si el tablero no estaba listo, `daily` llega null y
-`onInit` se vuelve a llamar cuando está. Hoy lo usa 2048:
+`onInit` se vuelve a llamar cuando está. Hoy lo usan 2048 y Apagón:
 
 ```js
 StellarHub.onInit(({ daily, replay }) => {
@@ -689,19 +692,19 @@ no se sirve en el origen del hub.
 
 ## Desafío diario
 
-Un tablero de 2048 por día. Las reglas, los contratos y los mensajes entre el
-juego y el hub están en [`docs/verified-runs.md`](docs/verified-runs.md); acá va
-lo que hace el hub:
+Un tablero por día de cada juego: 2048 (`/desafio`) y Apagón (`/desafio/apagon`).
+Las reglas, los contratos y los mensajes entre el juego y el hub están en
+[`docs/verified-runs.md`](docs/verified-runs.md); acá va lo que hace el hub:
 
-1. **Reparte el tablero.** `/desafio/jugar` lee del contrato la semilla de esa
-   cuenta y ese día, y se la pasa al juego. Si nadie jugó todavía, el hub abre el
-   día solo, apenas entra alguien con cuenta: no hace falta firmar, y mientras
+1. **Reparte el tablero.** `/desafio/jugar` (o `/desafio/apagon/jugar`) lee del
+   contrato la semilla de esa cuenta y ese día, y se la pasa al juego. Si nadie jugó
+   todavía, el hub abre el día solo, apenas entra alguien con cuenta: no hace falta firmar, y mientras
    tanto se puede practicar. Un invitado también puede practicar, pero se le avisa
    antes que ese tablero no es de su cuenta y no se va a poder verificar.
-2. **Vuelve a jugar la partida** con el motor compartido
-   ([`engine-2048.js`](src/lib/replay/engine-2048.js)) antes de pedir nada. El
+2. **Vuelve a jugar la partida** con las reglas del juego
+   ([`replay/games.ts`](src/lib/replay/games.ts)) antes de pedir nada. El
    puntaje que dice el juego no se usa, y la partida (`sgh:run`) se acepta sólo de
-   un build alojado con `sdk` y `hostedSdk`, para el tablero que este mismo
+   un build alojado con `sdk` (y `hostedSdk`, si es de terceros), para el tablero que este mismo
    launcher repartió.
 3. **La guarda en el dispositivo** ([`runs.ts`](src/lib/daily/runs.ts)) hasta que
    se verifica o vence su día, aunque se cancele la firma o se corte la red.
@@ -943,21 +946,31 @@ fondear con Friendbot.
 
 ### Stellar Passport
 
-Passport no ofrece "Sign in with Passport" para terceros: su API sólo lee
-perfiles de builder con una key de organización. El hub la usa para
-**vincular** el perfil: el jugador pone su usuario de GitHub y
-`/api/passport/[username]` comprueba en el servidor que la `stellar_address`
-del perfil sea la misma con la que entró. La dirección del perfil nunca llega
-al navegador, y si no coincide no se devuelve nada del perfil.
+Passport no ofrece "Sign in with Passport" para otros sitios: su API sólo lee
+perfiles de builder con una key de organización (revisado el 28 de diciembre de
+2026). El hub la usa de dos maneras:
 
-Se habilita con `STELLAR_PASSPORT_API_KEY` (key `pk_...`, sólo servidor, se
-crea en Admin, API Keys). Sin esa variable la tarjeta avisa que no está
-habilitada.
+- **Entrar.** El jugador escribe su usuario de GitHub en Passport y firma con la
+  wallet que figura en ese perfil. `/api/passport-login` arma el desafío
+  (SEP-10: una transacción que la red nunca aceptaría), comprueba la firma y
+  recién entonces compara la cuenta con la del perfil. Con el usuario o la
+  dirección de otro no se entra. La sesión es la de esa wallet, con el perfil ya
+  vinculado.
+- **Vincular.** Quien ya entró pone su usuario y `/api/passport/[username]`
+  comprueba que la `stellar_address` del perfil sea la misma con la que entró.
+
+La dirección del perfil nunca llega al navegador, y si no coincide no se
+devuelve nada del perfil. Una passkey creada en Passport no sirve acá: las
+passkeys funcionan sólo en el sitio que las creó.
+
+Las dos se habilitan con `STELLAR_PASSPORT_API_KEY` (key `pk_...`, sólo
+servidor, se crea en Admin, API Keys) y un deploy nuevo. Sin esa variable la
+opción de entrar no aparece y la tarjeta del perfil avisa que no está habilitada.
 
 ## Qué falta (fase 2)
 
 - Récords y logros **on-chain** para todos los juegos: hoy están en el contrato
-  los del Desafío diario de 2048. Los demás viven en `localStorage` por cuenta, y
+  los del Desafío diario de 2048 y de Apagón. Los demás viven en `localStorage` por cuenta, y
   su ranking confía en lo que reporta el navegador. Cada juego que se sume
   necesita su propio contrato de reglas.
 - Conectar Runa al ranking (su sitio se publica a mano, fuera de Git).

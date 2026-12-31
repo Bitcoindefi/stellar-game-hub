@@ -1,6 +1,7 @@
 import type { Dictionary } from "./es";
 import { create } from "./create/en";
 import { studioEn } from "./studio/en";
+import { lowerFirst } from "../text";
 
 /** Interface copy in English. Same keys as `es.ts`; TypeScript enforces it. */
 export const en: Dictionary = {
@@ -394,7 +395,8 @@ export const en: Dictionary = {
     playHint: "Free, with nothing to install. You sign just once, at the end, to verify it.",
     bestToday: "Your best today",
     bestTodayNone: "None",
-    gameEntry: "2048 has a challenge every day, scored by a Stellar contract.",
+    gameEntry: (game) => `${game} has a challenge every day, scored by a Stellar contract.`,
+    chooseGame: "Choose the game",
 
     offTitle: "The Daily Challenge isn't switched on yet",
     offBody: "The contracts that verify the games still have to be deployed to testnet. The rest of the hub works as usual.",
@@ -442,7 +444,7 @@ export const en: Dictionary = {
     verifiedBody: "The contract worked out this score.",
     verifiedBest: "It's your best game today and it's already on the leaderboard.",
     verifiedNotBest: "You already had a better game today: that one stays on the leaderboard.",
-    newBadges: (tiles) => `New achievement: you reached ${tiles}`,
+    newBadges: (earned) => `${earned.length > 1 ? "New achievements" : "New achievement"}: ${earned.map(lowerFirst).join(", ")}`,
     place: "Today's place",
     transaction: "Transaction",
     seeTx: "See the transaction",
@@ -514,6 +516,20 @@ export const en: Dictionary = {
     badges: "Verified achievements",
     badgeEarned: (tile) => `You reached ${tile}`,
     badgeMissing: (tile) => `You haven't reached ${tile} yet`,
+
+    apagon: {
+      metaTitle: "Apagón Daily Challenge",
+      metaDescription:
+        "One building a day, different for every account. Turn it off with the fewest presses, and a Stellar contract plays your game again and works out the score itself.",
+      pitch: "One building a day, different for every account. Turn it off with the fewest presses: then a Stellar contract plays your game again and works out the score itself.",
+      press: (done, total) => `Press ${done} of ${total}`,
+      sample: (done, total) => `Sample game, press ${done} of ${total}`,
+      badge: {
+        label: "100",
+        earned: "You turned it off with the fewest presses possible",
+        missing: "You haven't turned it off with the fewest presses possible yet",
+      },
+    },
 
     simulated: "Simulated: there is no contract behind this and nothing is sent to Stellar.",
     simulatedTag: "Simulated, no contract",
@@ -696,6 +712,11 @@ export const en: Dictionary = {
     walletBody: "Varial (formerly Freighter), xBull, LOBSTR, Albedo, Hana and more.",
     cosmosTitle: "With Cosmos Pay Wallet",
     cosmosBody: "Extension or web version: if you don't have it, it opens in a window.",
+    passportTitle: "With your Stellar Passport",
+    passportBody: "Sign with the wallet listed on your builder profile.",
+    passportHow: "Enter your username and sign with that wallet. Signing is free and moves no funds.",
+    passportWallet: "Sign with my wallet",
+    passportCosmos: "Sign with Cosmos Pay Wallet",
     waiting: "Waiting for confirmation…",
     guestName: "Guest",
     playerName: (suffix) => `Player ${suffix}`,
@@ -729,6 +750,8 @@ export const en: Dictionary = {
       no_address: "That Passport profile has no Stellar address set.",
       passport_unreachable: "Passport isn't responding. Try again in a while.",
       passport_error: "Passport returned an error. Try again in a while.",
+      invalid_address: "Signing in with Passport needs a wallet whose address starts with G.",
+      bad_signature: "Couldn't check the signature, or more than five minutes went by. Try again.",
     },
   },
 

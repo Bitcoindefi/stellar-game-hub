@@ -47,6 +47,6 @@ export async function checkTransaction(hash: string): Promise<CheckedTransaction
   const game = Object.entries(ARCADE_ADDRESSES.rules).find(([, rules]) => rules === sent.rules)?.[0];
   if (!game) throw new NotARun(`the hub does not know the rules of that game: ${sent.rules}`);
 
-  const check = await checkRun(chainArcade(ARCADE_ADDRESSES), sent, await publishedScore(hash, ARCADE_ADDRESSES.arcade, sent));
+  const check = await checkRun(chainArcade(ARCADE_ADDRESSES), game, sent, await publishedScore(hash, ARCADE_ADDRESSES.arcade, sent));
   return { hash, game, createdAt: new Date(tx.created_at).toISOString(), sent, check };
 }

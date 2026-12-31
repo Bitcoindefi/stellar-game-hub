@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GameShelf, GameTagLine } from "@/components/games/GameCard";
 import { GameStage } from "@/components/games/GameStage";
 import { GameProgressPanel } from "@/components/games/GameProgressPanel";
-import { dailyGame } from "@/lib/daily/game";
+import { dailyHref, hasVerifiedRuns } from "@/lib/daily/game";
 import { LicensePanel } from "@/components/games/LicensePanel";
 import { Leaderboard } from "@/components/rankings/Leaderboard";
 import { ScreenGallery } from "@/components/games/ScreenGallery";
@@ -192,11 +192,11 @@ export default async function GamePage({ params }: PageProps<"/[lang]/games/[id]
             </section>
           )}
 
-          {game.id === dailyGame?.id && (
+          {hasVerifiedRuns(game) && (
             <div className="mb-6 rounded-(--radius-panel) bg-accent p-5 text-accent-ink">
               <p className="heading text-lg">{t.daily.name}</p>
-              <p className="mt-1 text-[0.9375rem]">{t.daily.gameEntry}</p>
-              <Link href="/desafio" className="btn btn-secondary mt-4">
+              <p className="mt-1 text-[0.9375rem]">{t.daily.gameEntry(game.title)}</p>
+              <Link href={dailyHref(game.id)} className="btn btn-secondary mt-4">
                 {t.daily.rankingLink}
               </Link>
             </div>

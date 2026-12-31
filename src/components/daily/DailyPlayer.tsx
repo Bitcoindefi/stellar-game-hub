@@ -8,7 +8,7 @@ import { Link } from "@/components/i18n/Link";
 import { GamePlayer } from "@/components/play/GamePlayer";
 import type { Board } from "@/lib/daily/board";
 import { closesAt, dayOf } from "@/lib/daily/days";
-import { dailyGame } from "@/lib/daily/game";
+import { dailyHref } from "@/lib/daily/game";
 import { rateLimit } from "@/lib/daily/limit";
 import { replayRun } from "@/lib/daily/moves";
 import { saveRun, useStoredRuns } from "@/lib/daily/runs";
@@ -16,6 +16,7 @@ import { localize } from "@/lib/games/i18n";
 import type { GameManifest } from "@/lib/games/types";
 import type { RunMessage } from "@/lib/hub-protocol";
 import { FAKE_ARCADE } from "@/lib/stellar/arcade";
+import { useDailyGame } from "./DailyGame";
 import { DailyOff } from "./DailyOff";
 import { Spinner } from "./icons";
 import { DemoPlayer, SimulatedNotice } from "./Simulated";
@@ -45,7 +46,8 @@ export function DailyPlayer() {
   // Quién está practicando: una cuenta, "guest" o nadie. Al entrar con una cuenta, la práctica de invitado termina.
   const [practicing, setPracticing] = useState<string | null>(null);
   const [practiceBoard, setPracticeBoard] = useState({ seed: "", day: 0 });
-  const game = useMemo(() => (dailyGame ? localize(dailyGame, lang) : null), [lang]);
+  const daily = useDailyGame();
+  const game = useMemo(() => (daily ? localize(daily, lang) : null), [daily, lang]);
   const { board, step, code, deal } = useBoard(address);
 
   const practice = useCallback(() => {
@@ -193,7 +195,7 @@ function DealtGame({
     (message: RunMessage) => {
       if (!runAllowed()) return;
       // El puntaje del mensaje no se usa: vale el de volver a jugarla.
-      const played = replayRun(seed, message.moves, message.count);
+      const played = replayRun(game.id, seed, message.moves, message.count);
       if (busy.current) {
         // Se guarda, porque una partida terminada no se pierde, pero no se mete en el medio de una firma.
         if (played && board) keep(board, game.id, message, played);
@@ -229,8 +231,8 @@ function DealtGame({
       key={round}
       game={game}
       session={session}
-      heading={board ? t.name : `${t.name} · ${t.practiceTag}`}
-      exitHref="/desafio"
+      heading={[game.title, board ? t.name : t.practiceTag].join(" · ")}
+      exitHref={dailyHref(game.id)}
       exitLabel={t.exit}
       onRun={onRun}
       verified={verified}
@@ -297,10 +299,11 @@ function DealtGame({
 /** Una pantalla del launcher antes de que haya juego: un recuadro en el centro y la salida arriba. */
 export function Screen({ children }: { children: React.ReactNode }) {
   const t = useT().daily;
+  const game = useDailyGame();
   return (
     <div className="flex min-h-dvh flex-col bg-black">
       <header className="flex h-12 items-center bg-surface px-2 sm:px-3">
-        <Link href="/desafio" className="btn btn-ghost btn-sm px-2">
+        <Link href={game ? dailyHref(game.id) : "/desafio"} className="btn btn-ghost btn-sm px-2">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 5l-7 7 7 7" />
           </svg>

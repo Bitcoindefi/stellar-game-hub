@@ -8,6 +8,7 @@ import { replayHref } from "@/lib/daily/game";
 import { ARCADE_ADDRESSES, FAKE_ARCADE, type Row } from "@/lib/stellar/arcade";
 import { explorerAccountUrl, shortAddress } from "@/lib/stellar/config";
 import { PlayIcon } from "./icons";
+import { useDailyGame } from "./DailyGame";
 import { SourceTag } from "./SourceTag";
 import { useArcadeQuery } from "./useDaily";
 
@@ -110,6 +111,7 @@ function Rows({ rows, day }: { rows: Row[]; day: number }) {
   const dict = useT();
   const t = dict.daily;
   const { session, profile } = useAuth();
+  const gameId = useDailyGame()?.id ?? "";
   const format = (n: number) => n.toLocaleString(dict.locale);
   const me = session?.address;
   return (
@@ -137,7 +139,7 @@ function Rows({ rows, day }: { rows: Row[]; day: number }) {
               </span>
             </span>
             <span className={`cifra shrink-0 text-right ${i < 3 ? "text-2xl" : "text-lg"}`}>{format(row.score)}</span>
-            <Link href={replayHref(day, row.player)} aria-label={t.watchLabel(mine ? profile.displayName : address, format(row.score))} className="btn btn-secondary btn-sm shrink-0 max-sm:w-9 max-sm:p-0">
+            <Link href={replayHref(gameId, day, row.player)} aria-label={t.watchLabel(mine ? profile.displayName : address, format(row.score))} className="btn btn-secondary btn-sm shrink-0 max-sm:w-9 max-sm:p-0">
               <PlayIcon size={12} />
               <span className="max-sm:hidden">{t.watch}</span>
             </Link>

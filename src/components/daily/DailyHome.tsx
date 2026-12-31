@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Link } from "@/components/i18n/Link";
 import { closesAt, countdown, liveStreak } from "@/lib/daily/days";
-import { dailyGame } from "@/lib/daily/game";
+import { dailyGame, dailyPlayHref } from "@/lib/daily/game";
 import { rememberProfile, useCachedProfile } from "@/lib/daily/profile-cache";
 import type { FeaturedRun } from "@/lib/daily/featured";
+import { SAMPLE_LIGHTS } from "@/lib/daily/sample";
 import { BoardView } from "./BoardView";
+import { useDailyGame } from "./DailyGame";
 import { DailyOff } from "./DailyOff";
 import { DailyTable } from "./DailyTable";
 import { CheckIcon, DashIcon } from "./icons";
+import { LightsRun } from "./LightsView";
 import { PendingRuns } from "./PendingRuns";
 import { Tape, useTape } from "./Tape";
 import { RunCounter, RunCredit, useFeaturedTape } from "./TapeCaption";
@@ -24,11 +27,13 @@ const READER = 140;
 export function DailyHome({ featured }: { /** La partida que se muestra andando (ver featured.ts). */ featured: FeaturedRun | null }) {
   const dict = useT();
   const t = dict.daily;
+  const game = useDailyGame();
   const { session } = useAuth();
   const address = session?.address ?? null;
   const now = useNow();
-  const tape = useFeaturedTape(featured);
-  const { ref, run } = useTape<HTMLElement>(tape);
+
+  // El perfil que recuerda el dispositivo es el del juego principal: es el que muestra la portada.
+  const main = game !== null && game.id === dailyGame?.id;
 
   // Con una cuenta, si nadie abrió el día se abre acá mismo, sin avisar: cuando toca "Jugar" ya está.
   useBoard(address);
@@ -40,14 +45,14 @@ export function DailyHome({ featured }: { /** La partida que se muestra andando 
     return { profile, run };
   });
   useEffect(() => {
-    if (address && mine.data) rememberProfile(address, mine.data.profile);
-  }, [address, mine.data]);
+    if (main && address && mine.data) rememberProfile(address, mine.data.profile);
+  }, [main, address, mine.data]);
 
-  const cached = useCachedProfile(address);
+  const cached = useCachedProfile(main ? address : null);
   const streak = today === null ? 0 : liveStreak(mine.data?.profile ?? cached, today);
   const best = mine.data?.run?.score ?? null;
 
-  if (!dailyGame) {
+  if (!game) {
     return (
       <div className="mt-6">
         <DailyOff />
@@ -55,39 +60,30 @@ export function DailyHome({ featured }: { /** La partida que se muestra andando 
     );
   }
 
+  const Hero = game.id === "apagon" ? LightsHero : TapeHero;
   return (
     <div className="mt-7 grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
-        <section ref={ref} aria-label={t.today} className="flex gap-6 sm:gap-8">
-          <Tape moves={tape.moves} at={run.count} reader={READER} className="shrink-0 max-sm:-ml-1" />
-          <div className="flex min-w-0 flex-1 flex-col gap-x-8 gap-y-5 py-1 xl:flex-row">
-            <div className="w-full max-w-[272px] shrink-0">
-              <BoardView board={run.board} />
-              <RunCounter featured={featured} run={run} className="mt-2" />
-              {featured && <RunCredit featured={featured} className="mt-1.5" />}
-            </div>
-            <div className="min-w-0 flex-1">
-              <dl className="flex flex-wrap gap-x-9 gap-y-4 xl:flex-col xl:gap-y-3">
-                <Fact label={t.closesIn} value={now !== null && today !== null ? countdown(closesAt(today) - now) : "--:--:--"} big />
-                {address && (
-                  <div className="flex gap-x-9">
-                    <Fact label={t.streak} value={streak > 0 ? t.streakDays(streak) : t.streakNone} dim={streak === 0} />
-                    <Fact label={t.bestToday} value={best === null ? t.bestTodayNone : best.toLocaleString(dict.locale)} dim={best === null} />
-                  </div>
-                )}
-              </dl>
-              <Link href="/desafio/jugar" className="btn btn-primary btn-lg mt-5 max-sm:w-full">
-                {t.playToday}
-              </Link>
-              {!address && (
-                <Link href="/desafio/jugar?practica" className="link mt-1 flex min-h-11 w-fit items-center font-semibold">
-                  {dict.ux.tape.practice}
-                </Link>
-              )}
-              <p className={`max-w-[34ch] text-sm text-muted ${address ? "mt-3" : "mt-1"}`}>{t.playHint}</p>
-            </div>
-          </div>
-        </section>
+        <Hero featured={featured}>
+          <dl className="flex flex-wrap gap-x-9 gap-y-4 xl:flex-col xl:gap-y-3">
+            <Fact label={t.closesIn} value={now !== null && today !== null ? countdown(closesAt(today) - now) : "--:--:--"} big />
+            {address && (
+              <div className="flex gap-x-9">
+                <Fact label={t.streak} value={streak > 0 ? t.streakDays(streak) : t.streakNone} dim={streak === 0} />
+                <Fact label={t.bestToday} value={best === null ? t.bestTodayNone : best.toLocaleString(dict.locale)} dim={best === null} />
+              </div>
+            )}
+          </dl>
+          <Link href={dailyPlayHref(game.id)} className="btn btn-primary btn-lg mt-5 max-sm:w-full">
+            {t.playToday}
+          </Link>
+          {!address && (
+            <Link href={`${dailyPlayHref(game.id)}?practica`} className="link mt-1 flex min-h-11 w-fit items-center font-semibold">
+              {dict.ux.tape.practice}
+            </Link>
+          )}
+          <p className={`max-w-[34ch] text-sm text-muted ${address ? "mt-3" : "mt-1"}`}>{t.playHint}</p>
+        </Hero>
 
         <PendingRuns />
 
@@ -111,6 +107,53 @@ export function DailyHome({ featured }: { /** La partida que se muestra andando 
 
       <HowItWorks />
     </div>
+  );
+}
+
+type HeroProps = { featured: FeaturedRun | null; /** Lo de hoy: cuánto falta, cómo venís y el botón. */ children: ReactNode };
+
+/** 2048: la partida pasa por la cinta y el tablero hace lo que dice. */
+function TapeHero({ featured, children }: HeroProps) {
+  const t = useT().daily;
+  const tape = useFeaturedTape(featured);
+  const { ref, run } = useTape<HTMLElement>(tape);
+  return (
+    <section ref={ref} aria-label={t.today} className="flex gap-6 sm:gap-8">
+      <Tape moves={tape.moves} at={run.count} reader={READER} className="shrink-0 max-sm:-ml-1" />
+      <div className="flex min-w-0 flex-1 flex-col gap-x-8 gap-y-5 py-1 xl:flex-row">
+        <div className="w-full max-w-[272px] shrink-0">
+          <BoardView board={run.board} />
+          <RunCounter featured={featured} run={run} className="mt-2" />
+          {featured && <RunCredit featured={featured} className="mt-1.5" />}
+        </div>
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+/** Apagón: la partida apaga el edificio, toque por toque. */
+function LightsHero({ featured, children }: HeroProps) {
+  const t = useT().daily;
+  const run = featured ?? SAMPLE_LIGHTS;
+  return (
+    <section aria-label={t.today} className="flex gap-5 sm:gap-10">
+      <div className="w-[38%] max-w-[300px] shrink-0 sm:w-full">
+        <LightsRun
+          loop
+          seed={run.seed}
+          moves={run.moves}
+          count={run.count}
+          caption={(done) => (
+            <p aria-hidden="true" className="score mt-2 text-[0.8125rem] text-muted">
+              {featured ? t.apagon.press(done, run.count) : t.apagon.sample(done, run.count)}
+            </p>
+          )}
+        />
+        {featured && <RunCredit featured={featured} className="mt-1.5" />}
+      </div>
+      <div className="min-w-0 flex-1 py-1">{children}</div>
+    </section>
   );
 }
 

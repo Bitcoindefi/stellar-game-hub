@@ -52,7 +52,7 @@ describe("SDK del hub", () => {
       { type: "sgh:gameover", score: 300 },
       { type: "sgh:achievement", id: "score-500" },
     ]);
-    for (const msg of posted) expect(parseHubMessage(msg), JSON.stringify(msg)).not.toBeNull();
+    for (const msg of posted) expect(parseHubMessage(msg, "2048"), JSON.stringify(msg)).not.toBeNull();
   });
 
   it("entrega los datos del jugador, también a quien se suscribe tarde", () => {

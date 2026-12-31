@@ -22,6 +22,10 @@ const GIST: Record<string, Record<Locale, [string, string, string]>> = {
     es: ["Deslizás el tablero entero para un lado.", "Dos fichas iguales se hacen una, que vale el doble.", "Cuando no entra una más, se terminó."],
     en: ["Slide the whole board to one side.", "Two matching tiles become one, worth double.", "When not one more fits, it's over."],
   },
+  apagon: {
+    es: ["Tocás una ventana y cambia ella, y también las de al lado.", "Apagás el edificio entero con la menor cantidad de toques.", "Cuando no queda ninguna prendida, salen las estrellas."],
+    en: ["Press a window: it flips, and so do the ones next to it.", "Turn off the whole building with the fewest presses.", "Once none of them is on, the stars come out."],
+  },
   panal: {
     es: ["Girás un hexágono con dos teclas.", "Tres del mismo color se tocan y desaparecen.", "Los bloques vienen cada vez más rápido."],
     en: ["Spin a hexagon with two keys.", "Three of a color touch and they're gone.", "The blocks keep coming faster."],
