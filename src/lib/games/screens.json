@@ -73,7 +73,14 @@
       "/screens/cuatro-en-linea/wide-1.jpg",
       "/screens/cuatro-en-linea/wide-2.jpg"
     ],
-    "tall": "/screens/cuatro-en-linea/tall.jpg"
+    "tall": "/screens/cuatro-en-linea/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/cuatro-en-linea/wide-1.jpg",
+        "/screens/en/cuatro-en-linea/wide-2.jpg"
+      ],
+      "tall": "/screens/en/cuatro-en-linea/tall.jpg"
+    }
   },
   "cyberbrawl": {
     "wide": [
@@ -175,7 +182,14 @@
       "/screens/panal/wide-1.jpg",
       "/screens/panal/wide-2.jpg"
     ],
-    "tall": "/screens/panal/tall.jpg"
+    "tall": "/screens/panal/tall.jpg",
+    "en": {
+      "wide": [
+        "/screens/en/panal/wide-1.jpg",
+        "/screens/en/panal/wide-2.jpg"
+      ],
+      "tall": "/screens/en/panal/tall.jpg"
+    }
   },
   "particle-clicker": {
     "wide": [
