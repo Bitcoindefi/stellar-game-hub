@@ -53,14 +53,13 @@ function open({ lang = "es", saved = {} }: { lang?: string; saved?: Record<strin
 
 describe("lo que se sirve", () => {
   it("los archivos propios de cada juego alojado son los de ports/web-imports/extra", () => {
-    for (const id of readdirSync(EXTRA)) {
+    // 2048 y neverball arman su build de otra forma y tienen sus propias pruebas.
+    for (const id of ["a-dark-room", "cuatro-en-linea", "evolve", "panal"]) {
       const files = readdirSync(path.join(EXTRA, id), { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
       expect(files.length, id).toBeGreaterThan(0);
       for (const file of files) {
         const source = path.join(file.parentPath, file.name);
         const relative = path.relative(path.join(EXTRA, id), source);
-        // La receta de 2048 arma index.html con body.html: ése no viaja suelto.
-        if (id === "2048" && relative === "body.html") continue;
         expect(readFileSync(path.join(ROOT, "public/games", id, relative), "utf8"), `${id}/${relative}`).toBe(readFileSync(source, "utf8"));
       }
     }

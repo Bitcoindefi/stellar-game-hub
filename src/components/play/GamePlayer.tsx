@@ -134,6 +134,19 @@ export function GamePlayer({
   const [score, setScore] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
+  // Al salir de esta página Next la guarda escondida, y el juego seguía andando
+  // y sonando debajo de la siguiente. Con otra `key` el iframe se va de verdad;
+  // si el jugador vuelve, el juego se abre de nuevo.
+  const [visit, setVisit] = useState(0);
+  useEffect(
+    () => () => {
+      setVisit((n) => n + 1);
+      setLoaded(false);
+      setSlow(false);
+      setScore(null);
+    },
+    [],
+  );
   const [hintDismissed, setHintDismissed] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   // El SDK del juego ya habló: recién ahí se muestran puntaje y récord.
@@ -231,7 +244,7 @@ export function GamePlayer({
     frameDoc.current = freshFrameDoc();
     tell.current = null;
     frameRef.current.src = src;
-  }, [src, open, hubOrigin]);
+  }, [src, open, hubOrigin, visit]);
 
   useEffect(() => {
     if (loaded || blocked || !open) return;
@@ -387,8 +400,8 @@ export function GamePlayer({
         <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{heading ?? game.title}</p>
         <div className="ml-auto flex items-center gap-1.5">
           {action}
-          {/* El tablero del día y las repeticiones tienen su propio recorrido. En un celular guarda además pestaña y reportar. */}
-          {!played && <NextGames game={game} tabHref={external && !blocked && open ? src : null} />}
+          {/* El tablero del día y las repeticiones tienen su propio recorrido. En un celular guarda además reiniciar, pestaña y reportar. */}
+          {!played && <NextGames game={game} tabHref={external && !blocked && open ? src : null} onRestart={!blocked && open ? restart : null} />}
           {game.sdk && sdkSeen && !watching && (
             <dl className="mr-1 flex items-center gap-4 text-xs">
               <div className="flex items-baseline gap-1.5">
@@ -397,7 +410,7 @@ export function GamePlayer({
               </div>
               {/* El récord es el del juego de siempre: con el tablero del día no dice nada. */}
               {!played && (
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-1.5 max-sm:hidden">
                   <dt className="text-faint">{t.record}</dt>
                   <dd className="score text-sm text-accent">{formatScore(progress?.bestScore ?? 0)}</dd>
                 </div>
@@ -405,7 +418,7 @@ export function GamePlayer({
             </dl>
           )}
           {!blocked && open && (
-            <ToolButton onClick={restart} label={t.restart}>
+            <ToolButton onClick={restart} label={t.restart} className={played ? "" : "max-sm:hidden"}>
               <path d="M20 12a8 8 0 1 1-2.34-5.66" />
               <path d="M20 4v5h-5" />
             </ToolButton>
@@ -561,6 +574,7 @@ export function GamePlayer({
               </div>
             )}
             <iframe
+              key={visit}
               ref={frameRef}
               title={game.title}
               onLoad={() => {
@@ -609,15 +623,17 @@ function ToolButton({
   onClick,
   label,
   children,
+  className = "",
   ref,
 }: {
   onClick: () => void;
   label: string;
+  className?: string;
   children: React.ReactNode;
   ref?: React.Ref<HTMLButtonElement>;
 }) {
   return (
-    <button ref={ref} type="button" onClick={onClick} aria-label={label} title={label} className="btn btn-ghost btn-sm px-2 lg:px-3">
+    <button ref={ref} type="button" onClick={onClick} aria-label={label} title={label} className={`btn btn-ghost btn-sm px-2 lg:px-3 ${className}`}>
       <ToolIcon>{children}</ToolIcon>
       <span className="hidden lg:inline">{label}</span>
     </button>

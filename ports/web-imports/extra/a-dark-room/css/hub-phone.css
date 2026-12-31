@@ -56,16 +56,14 @@
 		height: auto;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 10px;
+		gap: 0 20px;
 		padding-bottom: 14px;
 	}
 	div.headerButton {
 		float: none;
 		margin-left: 0;
-		padding: 8px 0 8px 10px;
-	}
-	div.headerButton:first-child {
-		padding-left: 0;
+		border-left: 0;
+		padding: 10px 0;
 	}
 	div.location {
 		width: var(--page);
@@ -190,16 +188,20 @@
 		bottom: -13px;
 	}
 
-	/* El mapa: 61 letras de ancho que entran justas. */
+	/*
+	 * El mapa. Entero, cada letra medía 6px y no se leía: se ve una parte, de
+	 * unos veinte pasos para cada lado, que sigue al jugador (script/hub-phone.js).
+	 */
 	#worldOuter {
 		width: var(--page);
 	}
 	#map {
-		--cell: calc((var(--page) - 2px) / 61);
 		box-sizing: border-box;
 		width: var(--page);
-		font-size: calc(var(--cell) / 0.6);
-		line-height: var(--cell);
+		height: min(var(--page), 100vh - 260px);
+		min-height: 240px;
+		font-size: 15px;
+		line-height: 9px;
 		letter-spacing: 0;
 		white-space: nowrap;
 		touch-action: none;

@@ -22,9 +22,9 @@ function subscribePointer(cb: () => void) {
  * "Otro juego", en la barra del launcher: cuatro juegos que se abren de una,
  * sin volver a la tienda. El juego sigue cargado atrás, así que cerrarlo no
  * pierde nada. En un celular guarda también lo que no entra en la barra:
- * abrir en una pestaña (`tabHref`) y reportar.
+ * reiniciar, abrir en una pestaña (`tabHref`) y reportar.
  */
-export function NextGames({ game, tabHref }: { game: GameManifest; tabHref: string | null }) {
+export function NextGames({ game, tabHref, onRestart }: { game: GameManifest; tabHref: string | null; onRestart: (() => void) | null }) {
   const dict = useT();
   const t = dict.play;
   const lang = useLang();
@@ -83,6 +83,18 @@ export function NextGames({ game, tabHref }: { game: GameManifest; tabHref: stri
             </button>
           </div>
           <div className="mt-4 flex flex-wrap gap-x-5 border-t border-line pt-2 text-sm sm:hidden">
+            {onRestart && (
+              <button
+                type="button"
+                onClick={() => {
+                  dialog.current?.close();
+                  onRestart();
+                }}
+                className="link py-2"
+              >
+                {t.restart}
+              </button>
+            )}
             {tabHref && (
               <a href={tabHref} target="_blank" rel="noreferrer" title={t.newTabHint} className="link py-2">
                 {t.newTab}

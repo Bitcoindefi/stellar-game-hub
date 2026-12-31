@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -1,11 +1,9 @@
+@@ -1,11 +1,10 @@
  <!DOCTYPE html>
  <html lang='en'>
  	<head>
@@ -10,12 +10,13 @@
 -		<meta name="apple-itunes-app" content="app-id=903769553"/>
 -		<meta name="apple-mobile-web-app-title" content="Hextris">
 +<script src="/sdk/hosted-shim.js"></script>
++		<meta charset="utf-8">
 +		<title>Panal</title>
 +		<meta name="apple-mobile-web-app-title" content="Panal">
  		<meta name="apple-mobile-web-app-capable" content="yes">
  		<link rel="apple-touch-icon" sizes="120x120" href="images/icons/apple-touch-120.png">
  		<link rel="apple-touch-icon" sizes="152x152" href="images/icons/apple-touch-152.png">
-@@ -13,42 +11,16 @@
+@@ -13,42 +12,16 @@
  		<link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-180.png">
  		<link rel="apple-touch-icon" sizes="512x512" href="images/icons/apple-touch-512.png">
  		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, minimal-ui"/>
@@ -60,7 +61,7 @@
  		<script type='text/javascript' src="js/save-state.js"></script>
  		<script type='text/javascript' src="js/view.js"></script>
  		<script type='text/javascript' src="js/wavegen.js"></script>
-@@ -64,8 +36,6 @@
+@@ -64,8 +37,6 @@
  		<script type='text/javascript' src="js/main.js"></script>
  		<script type='text/javascript' src="js/initialization.js"></script>
  		<script src="vendor/sweet-alert.min.js"></script>
@@ -69,7 +70,7 @@
  	</head>
  	<body>
  		<canvas id="canvas"></canvas>
-@@ -79,8 +49,6 @@
+@@ -79,8 +50,6 @@
  		<img id="pauseBtn" src="./images/btn_pause.svg"/>
  		<img id='restartBtn' src="./images/btn_restart.svg"/>
  		<div id='HIGHSCORE'>HIGH SCORE</div>
@@ -78,7 +79,7 @@
  		<div id='highScoreInGameText'>
  			<div id='highScoreInGameTextHeader'>HIGH SCORE</div><div id='currentHighScore'>10292</div>
  		</div>
-@@ -94,68 +62,9 @@
+@@ -94,68 +63,9 @@
  				<div class='score'><span class='scoreNum'>3.</span> <div id="3place" style="display:inline;">0</div></div>
  			</div>
  			<div id='bottomContainer'>

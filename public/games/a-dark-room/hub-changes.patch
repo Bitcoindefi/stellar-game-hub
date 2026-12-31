@@ -315,3 +315,33 @@
  	},
  	
  	keyDown: function(event) {
+--- a/script/world.js
++++ b/script/world.js
+@@ -437,8 +437,9 @@
+       // measure clicks relative to the centre of the current location
+       centreX = map.offset().left + map.width() * World.curPos[0] / (World.RADIUS * 2),
+       centreY = map.offset().top + map.height() * World.curPos[1] / (World.RADIUS * 2),
+-      clickX = event.pageX - centreX,
+-      clickY = event.pageY - centreY;
++      player = HubPhone.on() && HubPhone.player(map[0]),
++      clickX = event.pageX - (player ? player.x : centreX),
++      clickY = event.pageY - (player ? player.y : centreY);
+     if (clickX > clickY && clickX < -clickY) {
+       World.moveNorth();
+     }
+@@ -913,6 +914,7 @@
+       mapString += '<br/>';
+     }
+     map.html(mapString);
++    HubPhone.follow(map[0]);
+   },
+ 
+   die: function() {
+@@ -1093,6 +1095,7 @@
+     $('div#bagspace-world > div').empty();
+     World.updateSupplies();
+     $('#bagspace-world').width($('#map').width());
++    if (HubPhone.on()) window.scrollTo(0, 0);
+   },
+ 
+   setTitle: function() {

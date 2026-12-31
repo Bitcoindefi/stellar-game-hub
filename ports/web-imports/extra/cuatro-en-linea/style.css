@@ -251,6 +251,13 @@ button {
   display: none;
 }
 
+/* El aviso puede ocupar dos renglones: con el lugar ya reservado, el tablero no se mueve. */
+@media (max-width: 480px) {
+  .status {
+    min-height: 2.7em;
+  }
+}
+
 /* Un teléfono acostado: el tablero a un lado y lo demás al otro. */
 @media (orientation: landscape) and (max-height: 560px) {
   .app {

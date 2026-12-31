@@ -24,6 +24,8 @@ var HubPhone = {
 		};
 		new MutationObserver(watch).observe(document.getElementById('outerSlider'), {childList: true, subtree: true});
 		watch();
+		// El camino, el mapa y el espacio se pasan corriendo #outerSlider: ahí también cambia el alto.
+		new MutationObserver(HubPhone.layout).observe(document.getElementById('outerSlider'), {attributes: true, attributeFilter: ['style']});
 
 		// Un encuentro se abre arriba de todo: si la página estaba más abajo, no se vería.
 		new MutationObserver(function(changes) {
@@ -41,12 +43,41 @@ var HubPhone = {
 	layout: function() {
 		var module = Engine.activeModule;
 		var panel = module && module.panel && module.panel[0];
-		if (!HubPhone.on() || !panel || !$.contains(document.getElementById('locationSlider'), panel)) return;
+		if (!HubPhone.on() || !panel) return;
+		if (!$.contains(document.getElementById('locationSlider'), panel)) {
+			// En el mapa y en el espacio manda el alto de su propio panel.
+			document.documentElement.style.setProperty('--main-height', '0px');
+			return;
+		}
 		var stores = document.getElementById('storesContainer');
 		var top = panel.offsetHeight + 26;
 		var height = document.getElementById('locationSlider').offsetTop + top + (stores ? stores.offsetHeight : 0) + 10;
 		document.documentElement.style.setProperty('--stores-top', top + 'px');
 		document.documentElement.style.setProperty('--main-height', height + 'px');
+	},
+
+	/** Deja al jugador en el centro de la parte del mapa que se ve. */
+	follow: function(map) {
+		if (!HubPhone.on()) return;
+		var cell = HubPhone.cell(map);
+		map.scrollLeft = (World.curPos[0] + 0.5) * cell.x - map.clientWidth / 2;
+		map.scrollTop = (World.curPos[1] + 0.5) * cell.y - map.clientHeight / 2;
+	},
+
+	/** Lo que mide un paso en el mapa. */
+	cell: function(map) {
+		var steps = World.RADIUS * 2 + 1;
+		return {x: map.scrollWidth / steps, y: map.scrollHeight / steps};
+	},
+
+	/** Dónde está el jugador en la página, para saber hacia qué lado tocaron. */
+	player: function(map) {
+		var box = map.getBoundingClientRect();
+		var cell = HubPhone.cell(map);
+		return {
+			x: box.left + window.pageXOffset + (World.curPos[0] + 0.5) * cell.x - map.scrollLeft,
+			y: box.top + window.pageYOffset + (World.curPos[1] + 0.5) * cell.y - map.scrollTop
+		};
 	},
 
 	/** Al girar el teléfono cambia el ancho del panel, y con él dónde va cada uno. */
@@ -59,6 +90,7 @@ var HubPhone = {
 		Engine.updateOuterSlider();
 		if (module == World) {
 			$('#outerSlider').css('left', -page + 'px');
+			HubPhone.follow(document.getElementById('map'));
 		} else if (module != Space) {
 			$('#locationSlider').css('left', -(index * page) + 'px');
 			$('#storesContainer').css('right', -(index * page) + 'px');

@@ -65,7 +65,8 @@ describe("otro juego, desde el launcher", () => {
       expect(new Set(next.map((g) => g.id)).size, game.id).toBe(next.length);
       for (const g of next) {
         expect(g.id).not.toBe(game.id);
-        expect(shelfOf(g), `${game.id} -> ${g.id}`).toBe(shelfOf(game));
+        // Los de una cadena con un solo juego que abra acá mandan a "Juegos"; al revés, nunca.
+        expect([shelfOf(game), "juegos"], `${game.id} -> ${g.id}`).toContain(shelfOf(g));
         expect(g.embeddable, `${game.id} -> ${g.id}`).not.toBe(false);
       }
     }

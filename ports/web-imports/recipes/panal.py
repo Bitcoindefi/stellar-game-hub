@@ -52,6 +52,8 @@ GAME = Game(
         Edit("js/view.js", '"#2c3e50", "Hextris");', '"#2c3e50", "Panal");', count=2),
         Edit("index.html", r"[ \t]*<link rel=\"manifest\" href=\"manifest\.webmanifest\">\n", "", regex=True),
         Edit("index.html", r"[ \t]*<link href='http://fonts\.googleapis\.com/css\?family=Exo\+2' rel='stylesheet' type='text/css'>\n", "", regex=True),
+        # Sin el juego de caracteres, los acentos salen rotos.
+        Edit("index.html", "\t<head>\n", "\t<head>\n\t\t<meta charset=\"utf-8\">\n"),
         # Los textos salen de js/hub-texts.js, en español e inglés.
         Edit("index.html", "\t\t<script type='text/javascript' src=\"js/save-state.js\"></script>\n", "\t\t<script type='text/javascript' src=\"js/hub-texts.js\"></script>\n\t\t<script type='text/javascript' src=\"js/save-state.js\"></script>\n"),
         Edit("index.html", '\t\t<link rel="stylesheet" type="text/css" href="style/style.css">\n', '\t\t<link rel="stylesheet" type="text/css" href="style/style.css">\n\t\t<link rel="stylesheet" type="text/css" href="style/hub.css">\n'),

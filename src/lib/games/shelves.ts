@@ -38,7 +38,8 @@ export function shelf(key: ShelfKey): GameManifest[] {
  * después los que se entienden al vuelo. Los que el jugador todavía no abrió
  * van adelante, y en una pantalla táctil los que se juegan bien con el dedo.
  * Como los parecidos, no salen de la sección: un juego de "Juegos" nunca lleva
- * a uno Web3. Tampoco ofrece uno que no abre adentro del hub.
+ * a uno Web3. Tampoco ofrece uno que no abre adentro del hub. Si en su sección
+ * no hay otro, van los de "Juegos".
  */
 export function nextGames(
   game: GameManifest,
@@ -47,8 +48,9 @@ export function nextGames(
   const mine = shelfOf(game);
   const pool = new Set([...relatedGames(game, games.length), ...shelf("quick"), ...heroGames, ...games]);
   const later = (g: GameManifest) => (progress[g.id]?.plays ? 2 : 0) + (touch && g.touch !== "yes" ? 1 : 0);
-  return [...pool]
-    .filter((g) => g.id !== game.id && shelfOf(g) === mine && g.embeddable !== false && !removed.has(g.id))
+  const open = [...pool].filter((g) => g.id !== game.id && g.embeddable !== false && !removed.has(g.id));
+  const near = open.filter((g) => shelfOf(g) === mine);
+  return (near.length > 0 ? near : open.filter((g) => shelfOf(g) === "juegos"))
     .sort((a, b) => later(a) - later(b))
     .slice(0, limit);
 }
