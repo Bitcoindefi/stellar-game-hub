@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GameIcon } from "@/components/games/GameCard";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
@@ -35,6 +35,11 @@ export function NextGames({ game, tabHref, onRestart }: { game: GameManifest; ta
   const dialog = useRef<HTMLDialogElement>(null);
   // La lista se arma al abrir: las tapas no se bajan mientras el juego carga.
   const [open, setOpen] = useState(false);
+  // Next guarda escondida la página que se deja: sin esto, al volver atrás el panel seguía abierto.
+  useEffect(() => {
+    const panel = dialog.current;
+    return () => panel?.close();
+  }, []);
   const show = () => {
     setOpen(true);
     dialog.current?.showModal();
