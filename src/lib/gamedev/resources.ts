@@ -1,14 +1,17 @@
 /**
  * Recursos de desarrollo de juegos, curados para quien hace juegos para el hub.
  *
- * Dos listas de recomendaciones públicas, cada una creditada a su autor:
+ * Tres listas de recomendaciones públicas, cada una creditada a su autor:
  *   - 20 sitios gratis de @theozguratillay (arte, UI, audio, aprendizaje, mercado).
  *   - 13 repos open source de @0xKense1 para el pipeline 3D (Blender a glTF/Three.js).
+ *   - 20 repos de @JamesDa55049936 para armar el juego web en sí: motores,
+ *     calidad visual, mundos procedurales, controles y publicación.
  * Los que suma el hub (`source: "hub"`):
  *   - 5 repos para hacer un juego 3D o un FPS en Godot que después corra en la web.
  *     Los que se descartaron, y por qué, están en la guía.
- *   - 10 más: catálogos y herramientas que un agente puede usar por MCP, y repos
- *     para Blender.
+ *   - 14 más: catálogos y herramientas que un agente puede usar por MCP, repos
+ *     para Blender, Bob (un modelador 3D por código que exporta GLB) y skills de
+ *     agente para crear juegos 3D, con un code2video opcional para los trailers.
  *
  * Es un módulo de datos tipado y neutro al idioma: nombres propios y URLs. Las
  * etiquetas de cada categoría y los textos de la página viven en los
@@ -22,7 +25,9 @@
  * conocidas.
  */
 
-/** Las dos recomendaciones públicas, con su autor. */
+import { WEB_GAME_LIBRARIES } from "./web-libraries";
+
+/** Las recomendaciones públicas, cada una con su autor. */
 export const RESOURCE_SOURCES = {
   theozguratillay: {
     handle: "@theozguratillay",
@@ -31,6 +36,10 @@ export const RESOURCE_SOURCES = {
   "0xKense1": {
     handle: "@0xKense1",
     url: "https://x.com/0xKense1/status/2134300535754805653",
+  },
+  JamesDa55049936: {
+    handle: "@JamesDa55049936",
+    url: "https://x.com/JamesDa55049936/status/2138417351460864376",
   },
 } as const;
 
@@ -49,6 +58,11 @@ export const RESOURCE_CATEGORIES = [
   "market",
   "pipeline3d",
   "godot",
+  "engine",
+  "visual",
+  "world",
+  "controls",
+  "ship",
 ] as const;
 
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
@@ -64,6 +78,8 @@ export type ResourceBadge =
   | "in-game-only"
   /** De uso libre, salvo revender los archivos. */
   | "free-use"
+  /** Licencia no comercial: hay que pagar o pedir permiso para publicar o vender. */
+  | "noncommercial"
   /** Pide una cuenta propia y gasta créditos. */
   | "paid-account"
   /** Sin una licencia estándar a la vista: hay que leerla o preguntar. */
@@ -152,6 +168,10 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "expy-kit", name: "Expy Kit", url: "https://github.com/pKrime/Expy-Kit", category: "pipeline3d", source: "hub", badge: "check-license" },
   { id: "pymeshfix", name: "PyMeshFix", url: "https://github.com/pyvista/pymeshfix", category: "pipeline3d", source: "hub", badge: "open-source" },
   { id: "camera-shakify", name: "Camera Shakify", url: "https://github.com/EatTheFuture/camera_shakify", category: "pipeline3d", source: "hub", badge: "check-license" },
+  { id: "bob", name: "Bob", url: "https://github.com/Bndrwe/bob", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "mengto-skills", name: "MengTo Skills", url: "https://github.com/MengTo/Skills", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "blender-skills", name: "Blender Skills", url: "https://github.com/EL4CTEO/blender-skills", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "nanolize", name: "Nanolize", url: "https://github.com/NVlabs/nanolize", category: "pipeline3d", source: "hub", badge: "open-source" },
 
   // --- Godot: 3D y FPS para la web (repos open source, revisados por el hub) ---
   { id: "godot-mcp", name: "Godot MCP", url: "https://github.com/tugcantopaloglu/godot-mcp", category: "godot", source: "hub", badge: "open-source" },
@@ -159,6 +179,11 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "limboai", name: "LimboAI", url: "https://github.com/limbonaut/limboai", category: "godot", source: "hub", badge: "open-source" },
   { id: "sky3d", name: "Sky3D", url: "https://github.com/TokisanGames/Sky3D", category: "godot", source: "hub", badge: "open-source" },
   { id: "gut", name: "GUT (Godot Unit Test)", url: "https://github.com/bitwes/Gut", category: "godot", source: "hub", badge: "open-source" },
+
+  // Los 20 repos de @JamesDa55049936 para armar el juego web (motores, calidad
+  // visual, mundos procedurales, controles y publicación) salen de una sola tabla
+  // en web-libraries.ts, junto con su "para qué sirve" bilingüe.
+  ...WEB_GAME_LIBRARIES,
 ];
 
 /** Cantidad total de recursos. Útil para el intro de la página y los tests. */

@@ -1,3 +1,4 @@
+import { WEB_CATEGORY_LABELS } from "@/lib/gamedev/web-libraries";
 import type { Dictionary } from "./es";
 import { create } from "./create/en";
 import { studioEn } from "./studio/en";
@@ -866,6 +867,9 @@ export const en: Dictionary = {
         title: "Godot: 3D and FPS games for the web",
         body: "An MCP server so your AI agent can drive Godot, FPS weapons, enemies with behavior trees, a day and night sky, and tests. Mind the size: a Godot 4 game is over 30 MB and doesn't fit in Publish. The guide explains how to add it anyway.",
       },
+      // The five categories for the @JamesDa55049936 repos get their title and
+      // body from the same table where those repos are defined.
+      ...WEB_CATEGORY_LABELS.en,
     },
     badges: {
       "open-source": "Open source",
@@ -875,13 +879,14 @@ export const en: Dictionary = {
       "per-file-license": "Per-file license",
       "in-game-only": "Inside the game only",
       "free-use": "Free, no reselling",
+      "noncommercial": "Noncommercial",
       "paid-account": "Account and credits",
       "check-license": "Check the license",
     },
     openLabel: (name: string) => `Open ${name} (opens in a new tab)`,
     sourcesTitle: "Where this list comes from",
     sourcesBody:
-      "Two public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
+      "Three public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
     sourceCredit: (handle: string) => `Compiled by ${handle} on X`,
   },
 

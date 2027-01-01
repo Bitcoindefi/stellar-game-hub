@@ -24,8 +24,8 @@ Mi idea: ${mine || "todavía no tengo una. Proponeme tres, distintas entre sí y
 
 Cómo trabajar:
 1. Usá el servidor MCP "${MCP_NAME}" (${MCP_URL}). Si no lo tenés conectado, leé ${LLMS_URL} y seguí sus links.
-2. Empezá por la guía (get_game_guide): dice qué puede hacer un juego adentro del hub.
-3. Buscá arte, sonido y modelos en el directorio (search_resources, search_3d_models). Si lleva personajes 3D, seguí get_3d_characters. Respetá la licencia de cada uno.
+2. Empezá por la guía (get_game_guide): dice qué puede hacer un juego adentro del hub. Después leé la guía de oficio (get_craft_guide): cómo dirigir al modelo, los playtests y qué herramienta usar según el tipo de juego.
+3. Buscá arte, sonido y modelos en el directorio (search_resources, search_3d_models). Si lleva personajes 3D, seguí get_3d_characters. Si hace falta un motor, física o un joystick, get_web_libraries dice qué archivos copiar. Respetá la licencia de cada uno.
 4. Mirá el juego de ejemplo (get_starter_game) para la estructura, pero que el mío tenga reglas, arte y nombre propios.
 5. Hacé primero una versión chica que se pueda jugar de punta a punta. Después mejorala.
 6. Revisá los archivos con check_game hasta que no queden errores, y jugalo en un navegador, en tamaño de computadora y de celular.
@@ -38,8 +38,8 @@ My idea: ${mine || "I don't have one yet. Suggest three small ones, different fr
 
 How to work:
 1. Use the MCP server "${MCP_NAME}" (${MCP_URL}). If it isn't connected, read ${LLMS_URL} and follow its links.
-2. Start with the guide (get_game_guide): it says what a game can do inside the hub.
-3. Look for art, sound and models in the directory (search_resources, search_3d_models). If it has 3D characters, follow get_3d_characters. Respect the license of each one.
+2. Start with the guide (get_game_guide): it says what a game can do inside the hub. Then read the craft guide (get_craft_guide): how to direct the model, playtesting, and which tool fits each kind of game.
+3. Look for art, sound and models in the directory (search_resources, search_3d_models). If it has 3D characters, follow get_3d_characters. If it needs an engine, physics or a joystick, get_web_libraries says which files to copy. Respect the license of each one.
 4. Look at the example game (get_starter_game) for the structure, but give mine its own rules, art and name.
 5. Make a small version first that can be played from start to end. Then improve it.
 6. Check the files with check_game until there are no errors left, and play it in a browser, at computer and phone size.

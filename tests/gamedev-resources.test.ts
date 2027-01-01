@@ -12,13 +12,14 @@ import {
 import { RESOURCE_USES } from "@/lib/gamedev/uses";
 
 describe("recursos de desarrollo de juegos", () => {
-  it("están las dos recomendaciones y lo que sumó el hub: 20, 13 y 15", () => {
-    expect(RESOURCE_COUNT).toBe(48);
-    expect(GAMEDEV_RESOURCES).toHaveLength(48);
+  it("están las tres recomendaciones y lo que sumó el hub: 20, 13, 20 y 19", () => {
+    expect(RESOURCE_COUNT).toBe(72);
+    expect(GAMEDEV_RESOURCES).toHaveLength(72);
     const bySource = (source: string) => GAMEDEV_RESOURCES.filter((r) => r.source === source).length;
     expect(bySource("theozguratillay")).toBe(20);
     expect(bySource("0xKense1")).toBe(13);
-    expect(bySource("hub")).toBe(15);
+    expect(bySource("JamesDa55049936")).toBe(20);
+    expect(bySource("hub")).toBe(19);
   });
 
   it("cada uno dice para qué sirve, en los dos idiomas y sin sobrantes", () => {
@@ -64,7 +65,7 @@ describe("recursos de desarrollo de juegos", () => {
     }
   });
 
-  it("las dos recomendaciones llevan a su post en X", () => {
+  it("cada recomendación lleva a su post en X", () => {
     for (const { handle, url } of Object.values(RESOURCE_SOURCES)) {
       expect(handle).toMatch(/^@/);
       expect(new URL(url).protocol).toBe("https:");
@@ -107,6 +108,34 @@ describe("repos de Godot", () => {
   it("la guía explica cada uno, con su link", () => {
     const guide = readFileSync("docs/recursos-para-crear-juegos.md", "utf8");
     for (const r of godot) expect(guide, r.id).toContain(`<${r.url}>`);
+  });
+});
+
+describe("repos para armar el juego web (@JamesDa55049936)", () => {
+  const webgame = GAMEDEV_RESOURCES.filter((r) => r.source === "JamesDa55049936");
+  const categories = new Set(["engine", "visual", "world", "controls", "ship"]);
+
+  it("son 20, de github.com y en las categorías de juego web", () => {
+    expect(webgame).toHaveLength(20);
+    for (const r of webgame) {
+      expect(resourceHost(r.url), r.id).toBe("github.com");
+      expect(categories.has(r.category), r.id).toBe(true);
+    }
+  });
+
+  it("están marcados open source, salvo LYGIA que es no comercial", () => {
+    for (const r of webgame) {
+      const expected = r.id === "lygia" ? "noncommercial" : "open-source";
+      expect(r.badge, r.id).toBe(expected);
+    }
+    // LYGIA tiene licencia Prosperity (no comercial): dejamos a mano su licencia.
+    const lygia = webgame.find((r) => r.id === "lygia");
+    expect(lygia?.licenseUrl, "lygia licenseUrl").toBeTruthy();
+  });
+
+  it("la guía explica cada uno, con su link", () => {
+    const guide = readFileSync("docs/recursos-para-crear-juegos.md", "utf8");
+    for (const r of webgame) expect(guide, r.id).toContain(`<${r.url}>`);
   });
 });
 
