@@ -859,8 +859,8 @@ export const en: Dictionary = {
         body: "Game jams to finish games and open Steam data to understand the market before you publish.",
       },
       pipeline3d: {
-        title: "3D pipeline: model and bring it to the web",
-        body: "Tools to model, clean, rig, simulate and export to GLB, ready for Three.js, in Blender or on their own.",
+        title: "3D pipeline: from Blender to the web",
+        body: "Repos to model, clean, rig, simulate and export to GLB, ready for Three.js.",
       },
       godot: {
         title: "Godot: 3D and FPS games for the web",
