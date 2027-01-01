@@ -185,6 +185,18 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     es: "Modelador 3D por código: tu agente escribe un script corto y Bob modela, ilumina, renderiza y exporta GLB con clips de animación, física (caídas, bisagras, soga, tela, soft body), pelaje, clima y esqueletos con ciclos de caminata, listo para Three.js. Para props, objetos, escenas y assets procedurales de un juego 3D, no para personajes orgánicos (ahí suele ganar Tripo) ni para 2D.",
     en: "Code-driven 3D modeler: your agent writes a short script and Bob models, lights, renders and exports GLB with animation clips, physics (drop, hinge, rope, cloth, soft body), fur, weather and skeletons with walk cycles, ready for Three.js. For props, objects, scenes and procedural assets in a 3D game, not for organic characters (Tripo tends to win there) or for 2D.",
   },
+  "mengto-skills": {
+    es: "Biblioteca MIT de skills de agente (Codex, Claude, Cursor) para armar juegos, personajes 3D, animación e interacción. La recomendación principal del hub para un agente que construye un juego: el agente lee la skill que necesita y sigue sus pasos.",
+    en: "MIT library of agent skills (Codex, Claude, Cursor) for building games, 3D characters, animation and interaction. The hub's main pick for an agent that builds a game: the agent reads the skill it needs and follows its steps.",
+  },
+  "blender-skills": {
+    es: "Skills MIT de Blender (5.2 LTS y 5.3) para un agente: modelado, materiales, rigging, física, cámara y QA automático. Necesita Blender instalado y es pipeline de assets offline, no runtime web: generá el GLB acá y cargalo en Three.js. Para un asset rápido, Bob (https://github.com/Bndrwe/bob) es más liviano; dejá estas skills para el trabajo fino.",
+    en: "MIT Blender skills (5.2 LTS and 5.3) for an agent: modeling, materials, rigging, physics, camera and automated QA. Needs Blender installed and is an offline asset pipeline, not a web runtime: build the GLB here and load it in Three.js. For a quick asset, Bob (https://github.com/Bndrwe/bob) is lighter; keep these skills for the fine work.",
+  },
+  nanolize: {
+    es: "Opcional, para los trailers: code2video con licencia Apache 2.0 que coordina agentes para armar la escena en Blender y exportar un video. Su harness multiagente corre en un cluster Linux con Slurm, no es local simple; la skill suelta de Nano Code2Video sí le sirve a un solo agente. Úsalo solo para el tráiler, no para los assets que cargás en la web.",
+    en: "Optional, for the trailers: Apache 2.0 code2video that coordinates agents to build the scene in Blender and export a video. Its multi-agent harness runs on a Linux Slurm cluster, not a simple local tool; the standalone Nano Code2Video skill does help a single agent. Use it only for the trailer, not for the assets you load on the web.",
+  },
   "godot-mcp": {
     es: "Deja que tu agente maneje Godot: arma escenas, corre el juego, lee los errores y exporta. Corre en tu computadora; tené el proyecto en git.",
     en: "Lets your agent drive Godot: it builds scenes, runs the game, reads the errors and exports. It runs on your computer; keep the project in git.",

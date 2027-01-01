@@ -100,10 +100,23 @@ Use `search_resources` for the directory of tools and `search_3d_models` for fre
 models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
 database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
 For 3D props, scenes and procedural or physics pieces you build from scratch, Bob
-(`get_mcp_servers`) is a small and very new MIT tool that runs as an MCP server: from a short script it
-models, lights and renders, then exports a GLB with named clips, ready for Three.js. It
-suits objects and procedural assets, not 2D and not organic characters (for those, reuse a
-model or use Tripo). `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
+(`get_mcp_servers`) is a small and very new MIT tool that runs as an MCP server: from a
+short script it models, lights and renders, then exports a GLB with named clips, ready for
+Three.js. It suits objects and procedural assets, not 2D and not organic characters (for
+those, reuse a model or use Tripo).
+
+For agent skills that teach building games, 3D characters, animation and interaction step
+by step (all in `search_resources`), MengTo Skills is an MIT pack for Codex, Claude and
+Cursor and the main pick when you build a game; its README has skills like
+`image-to-rigged-character`, `build-game-camera-controls`, `build-elemental-spells`,
+`optimize-threejs-games` and `ship-web-games`. EL4CTEO's Blender Skills (MIT) cover
+modeling, rigging, physics and export but need Blender installed and run offline, not in
+the browser, so build the GLB with them and load it in Three.js. Nanolize is an optional
+code2video for the trailer only, and its multi-agent harness runs on a Linux Slurm
+cluster, not a simple local tool. Installing a skill adds other people's instructions to
+the agent: show the person which one and wait for their yes.
+
+`generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.
 - Credit what asks for credit, inside the game or in its page.

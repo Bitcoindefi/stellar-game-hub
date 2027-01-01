@@ -1,6 +1,6 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 69 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
+Una guía de 72 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
 del arte y el audio al game feel, la accesibilidad, el pasaje de 3D a la web y
 los motores y librerías para armar el juego en sí.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
@@ -26,9 +26,10 @@ para un juego de la tienda:
 - **Fuente 4: 20 repos para armar el juego web en sí** (motores, calidad visual,
   mundos procedurales, controles y publicación), recopilados por
   [@JamesDa55049936](https://x.com/JamesDa55049936/status/2138417351460864376).
-- **Lo que sumó el hub: 11** más, entre catálogos para conectar a un agente,
-  herramientas de Blender y Bob, un modelador 3D por código que corre como
-  servidor MCP.
+- **Lo que sumó el hub: 14** más, entre catálogos para conectar a un agente,
+  herramientas de Blender, Bob (un modelador 3D por código que corre como
+  servidor MCP) y skills de agente para crear juegos 3D, con un code2video
+  opcional para los trailers.
 
 No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
 Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
@@ -559,6 +560,52 @@ Tienen servidor MCP: tu agente busca ahí solo.
     [@bndrw88](https://x.com/bndrw88) (el repo es de
     [Bndrwe](https://github.com/Bndrwe)). Complementa los catálogos 3D de
     esta guía (OpenGame y Polyfork para modelos ya hechos, Tripo para personajes).
+
+### Skills de agente y video para crear juegos 3D
+
+Dos paquetes de skills que un agente lee y sigue paso a paso, más un code2video
+opcional para el tráiler. Los encontramos por un post de
+[@mugen_drift](https://x.com/mugen_drift/status/2138866809675583619).
+
+12. **MengTo Skills**: <https://github.com/MengTo/Skills>
+    Biblioteca de skills de agente para quien diseña y construye con Codex, Claude
+    o Cursor, con licencia **MIT**. Son cientos de skills ordenadas por categoría,
+    con pasos, fragmentos de código y límites; cubren desarrollo de juegos,
+    personajes 3D, animación, interacción y combate, entre otras.
+    Algunas skills concretas para armar un juego, según su README:
+    - Desarrollo de juegos: `build-game-camera-controls`, `image-to-rigged-character`,
+      `build-3d-character-selector`, `build-game-inventory`, `optimize-threejs-games`,
+      `test-playable-web-games` y `ship-web-games`.
+    - Combate: `build-elemental-spells`, `game-dev-combat-animation` y
+      `game-dev-combat-skill-polish`.
+    - Render 3D e interacción: `rig-modular-characters`, `simulate-character-cloth`,
+      `control-camera-lenses`, `hover-particle-dissolve` e `interactive-topography`.
+    *En el hub:* es la recomendación principal para un agente que arma un juego.
+    El agente abre la skill que necesita (un personaje riggeado, una animación
+    procedural, un sistema de combate) y sigue sus pasos, en vez de improvisar.
+13. **Blender Skills**: <https://github.com/EL4CTEO/blender-skills>
+    Skills profesionales de Blender para un agente de IA, con licencia **MIT**,
+    para **Blender 5.2 LTS y 5.3** (los splats gaussianos nativos piden la 5.3).
+    Cubren modelado, materiales, rigging, física, cámara, iluminación, render, QA
+    automático, optimización de assets y export a FBX/GLB/USD con verificación.
+    *En el hub:* necesita Python 3.9+ y **Blender instalado**, y es un pipeline de
+    assets **offline**, no un runtime web: generá el GLB con estas skills y
+    cargalo en Three.js. Para un asset rápido suele convenir reusar un modelo ya
+    hecho (OpenGame, Polyfork) o Tripo, o **Bob**
+    (<https://github.com/Bndrwe/bob>), un motor 3D para agentes que viene en un
+    binario liviano y sin dependencias: es más liviano para assets rápidos. Dejá
+    estas skills de Blender para el trabajo fino.
+14. **Nanolize**: <https://github.com/NVlabs/nanolize>
+    Code2video con licencia **Apache 2.0**: convierte un brief escrito en un
+    video, coordinando agentes para armar la escena en Blender, animar la cámara y
+    sincronizar el audio. Dice gastar menos tokens, pero esas mediciones son del
+    propio repo: tomalas con pinzas.
+    Ojo con la escala: según su README, el harness multiagente corre sobre un
+    cluster Linux con Slurm, no es una herramienta local simple. La skill suelta
+    de Nano Code2Video sí le sirve a un solo agente para escribir el código que
+    arma la escena 3D, anima la cámara y sincroniza el sonido.
+    *En el hub:* **opcional**, y solo para el tráiler del juego, no para los
+    assets que cargás en la web.
 
 ---
 

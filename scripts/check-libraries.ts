@@ -11,13 +11,12 @@
  * (src/lib/studio/serve.ts). Falla si hay un error, si la CSP corta algo o si el
  * ejemplo no hace lo que dice. No guarda nada en el disco.
  */
-import http from "node:http";
 import { chromium, type Browser } from "playwright";
 import { READY_LIBRARIES, importMapOf, libraryFileUrl, withNeeds, type ReadyLibrary } from "../src/lib/gamedev/ready-libraries";
 import { gameCsp } from "../src/lib/studio/serve";
 
-const PORT = Number(process.env.PORT ?? 4480);
-const ORIGIN = `http://juegos.localhost:${PORT}`;
+/** No existe: todo lo que se pide ahí sale de la memoria. */
+const ORIGIN = "https://juegos.test";
 
 /** Qué tiene que ser cierto un rato después. Se agrega al final del ejemplo, así ve sus variables. */
 const PROBES: Record<string, string> = {
@@ -52,30 +51,29 @@ const fileOf = (url: string) => bodies.get(url) ?? bodies.set(url, fetchFile(url
 
 function pageOf(library: ReadyLibrary): string {
   const imports = importMapOf(library);
+  const importMap = imports ? `<script type="importmap">${JSON.stringify({ imports })}</script>` : "";
   return `<!doctype html><html><head><meta charset="utf-8"><title>${library.name}</title><style>html,body{margin:0;height:100%;overflow:hidden}</style>
-${imports ? `<script type="importmap">${JSON.stringify({ imports })}</script>` : ""}</head><body><script type="module" src="main.js"></script></body></html>`;
+${importMap}</head><body><script type="module" src="main.js"></script></body></html>`;
 }
 
 const asked = process.argv.slice(2);
 const libraries = READY_LIBRARIES.filter((l) => asked.length === 0 || asked.includes(l.id));
 if (libraries.length === 0) throw new Error(`Ninguna se llama así. Hay: ${READY_LIBRARIES.map((l) => l.id).join(", ")}`);
 
-const server = http.createServer(async (request, response) => {
-  const [, id, ...rest] = new URL(request.url!, ORIGIN).pathname.split("/");
-  const library = READY_LIBRARIES.find((l) => l.id === id);
-  const path = rest.join("/") || "index.html";
-  const send = (type: string, body: string | Buffer) =>
-    response
-      .writeHead(200, { "Content-Type": type, "Content-Security-Policy": gameCsp(ORIGIN, `/${id}/`, null), "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" })
-      .end(body);
-  if (!library) return void response.writeHead(404).end();
-  if (path === "index.html") return void send("text/html; charset=utf-8", pageOf(library));
-  if (path === "main.js") return void send("text/javascript; charset=utf-8", `${library.code}\n;window.__probe = () => ${PROBES[id]};`);
-  const owner = withNeeds(library).find((l) => l.files.some((f) => f.to === path));
-  const file = owner?.files.find((f) => f.to === path);
-  if (!owner || !file) return void response.writeHead(404).end();
-  send("text/javascript; charset=utf-8", await fileOf(libraryFileUrl(owner, file.from)));
-});
+type Served = { type: string; body: string | Buffer };
+
+/** Lo que hay en cada dirección de la carpeta de una librería, o null. */
+async function serve(library: ReadyLibrary, path: string): Promise<Served | null> {
+  if (path === "index.html") return { type: "text/html; charset=utf-8", body: pageOf(library) };
+  const type = "text/javascript; charset=utf-8";
+  if (path === "main.js") return { type, body: [library.code, `;window.__probe = () => ${PROBES[library.id]};`].join("\n") };
+  for (const owner of withNeeds(library)) {
+    const file = owner.files.find((f) => f.to === path);
+    if (file) return { type, body: await fileOf(libraryFileUrl(owner, file.from)) };
+  }
+  return null;
+}
+
 /** Los problemas de una, o nada si anda. */
 async function check(browser: Browser, library: ReadyLibrary): Promise<string[]> {
   const problems: string[] = [];
@@ -89,8 +87,17 @@ async function check(browser: Browser, library: ReadyLibrary): Promise<string[]>
     const page = await browser.newPage({ viewport: { width: 400, height: 300 } });
     page.on("pageerror", (e) => problems.push(`error: ${e.message.slice(0, 200)}`));
     page.on("console", (m) => m.type() === "error" && problems.push(`consola: ${m.text().slice(0, 200)}`));
-    page.on("request", (r) => !/^(?:data|blob):/.test(r.url()) && !r.url().startsWith(ORIGIN) && problems.push(`pidió ${r.url()}`));
-    await page.goto(`${ORIGIN}/${library.id}/index.html`, { waitUntil: "load" });
+    // Nada sale a la red: lo que no es de la carpeta se corta y se anota.
+    const folder = `${ORIGIN}/${library.id}/`;
+    const headers = { "Content-Security-Policy": gameCsp(ORIGIN, `/${library.id}/`, null), "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff" };
+    await page.route("**/*", async (route) => {
+      const url = route.request().url();
+      const found = url.startsWith(folder) ? await serve(library, url.slice(folder.length)) : null;
+      if (found) return route.fulfill({ body: found.body, headers: { ...headers, "Content-Type": found.type } });
+      problems.push(`pidió ${url}`);
+      return route.abort();
+    });
+    await page.goto(`${folder}index.html`, { waitUntil: "load" });
     await page.waitForFunction("typeof window.__probe === 'function'", undefined, { timeout: 15_000 });
     // Un dedo que aprieta y arrastra hacia arriba a la derecha: lo que esperan el sonido y el joystick.
     await page.mouse.move(80, 220);
@@ -105,7 +112,6 @@ async function check(browser: Browser, library: ReadyLibrary): Promise<string[]>
 }
 
 async function main() {
-  await new Promise<void>((resolve) => server.listen(PORT, resolve));
   const browser = await chromium.launch({ executablePath: process.env.CAPTURE_EXECUTABLE || undefined, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=user-gesture-required"] });
   const queue = [...libraries];
   let failed = 0;
@@ -113,12 +119,11 @@ async function main() {
     for (let library = queue.shift(); library; library = queue.shift()) {
       const problems = await check(browser, library);
       if (problems.length > 0) failed++;
-      console.log(`${problems.length === 0 ? "bien " : "MAL  "} ${library.id} ${library.version}${problems.map((p) => `\n       ${p}`).join("")}`);
+      console.log([`${problems.length === 0 ? "bien" : "MAL "} ${library.id} ${library.version}`, ...problems].join("\n       "));
     }
   };
   await Promise.all([work(), work(), work()]);
   await browser.close();
-  server.close();
   console.log(failed === 0 ? `\nLas ${libraries.length} andan con la CSP del hub.` : `\n${failed} con problemas.`);
   process.exit(failed === 0 ? 0 : 1);
 }
