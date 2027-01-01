@@ -111,5 +111,5 @@ export const config = {
   // 2. De los builds alojados, sólo la entrada y los binarios grandes, para
   //    poder darlos de baja sin pagar una función por cada imagen o audio.
   //    Tiene que coincidir con TAKEDOWN_CHECKED_EXT (src/lib/takedowns/model.ts).
-  matcher: ["/((?!api/|mcp$|_next/|.*\\.[\\w]+$).*)", "/games/(.+\\.(?:html|htm|wasm|pck|data))"],
+  matcher: ["/((?!api/|mcp$|_next/|_vercel/|.*\\.[\\w]+$).*)", "/games/(.+\\.(?:html|htm|wasm|pck|data))"],
 };

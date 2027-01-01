@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { Analytics } from "@/components/shell/Analytics";
 import { ServiceWorker } from "@/components/shell/ServiceWorker";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, LOCALES } from "@/lib/i18n/config";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <AuthProvider passport={passportKey() !== null}>{children}</AuthProvider>
         </I18nProvider>
         <ServiceWorker />
+        <Analytics />
       </body>
     </html>
   );
