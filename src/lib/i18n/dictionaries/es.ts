@@ -57,15 +57,8 @@ export const es = {
     home: {
       h1: "Fichines sin fichas",
       intro: "Juegos gratis que se abren acá mismo. Sin cuenta y sin instalar nada.",
-      showcase: {
-        label: "Juegos hechos por nosotros",
-        ours: "Hecho por nosotros",
-        watch: "Ver los videos",
-        pause: "Parar los videos",
-        resume: "Seguir con los videos",
-      },
-      all: "Ver todos los juegos",
-      allBody: "Por género, por rato o por título.",
+      showcase: { ours: "Hecho por nosotros", watch: "Ver los videos", pause: "Parar los videos" },
+      all: { title: "Ver todos los juegos", body: "Por género, por rato o por título." },
       about: "Ver el juego",
       quick: "¿Tenés dos minutos?",
       long: "Cancelá los planes",

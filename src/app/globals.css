@@ -465,7 +465,11 @@ dialog::backdrop {
       max-height: none;
     }
     .vidriera-margen {
-      padding-left: max(2rem, calc((100vw - 92rem) / 2 + 2rem));
+      --margen: max(2rem, calc((100vw - 92rem) / 2 + 2rem));
+      padding-left: var(--margen);
+    }
+    .vidriera-ficha {
+      max-width: calc(var(--margen) + 42rem);
     }
   }
   /* Cuánto va del video, en la tira. Avanza de a saltos de `timeupdate`: la transición los une. */

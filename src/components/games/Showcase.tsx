@@ -99,7 +99,7 @@ export function Showcase({ games: all, intro }: Readonly<{ games: GameManifest[]
   const hold = { onFocus: () => (holding.current = true), onBlur: () => (holding.current = false), onPointerEnter: () => (holding.current = true), onPointerLeave: () => (holding.current = false) };
 
   return (
-    <section aria-label={t.label} className="mx-[calc(50%-50vw)] -mt-4 md:-mt-6">
+    <section aria-label={t.ours} className="mx-[calc(50%-50vw)] -mt-4 md:-mt-6">
       <div ref={stage} className="relative" {...swipe}>
         <div className="muesca muesca-arr muesca-texto vidriera-margen lg:pb-4 lg:pr-8">{intro}</div>
 
@@ -135,7 +135,7 @@ export function Showcase({ games: all, intro }: Readonly<{ games: GameManifest[]
                 if (!paused) rememberVideos(false);
                 setPaused(!paused);
               }}
-              aria-label={paused ? t.resume : t.pause}
+              aria-label={paused ? t.watch : t.pause}
               className="btn btn-secondary btn-icon absolute bottom-4 right-4 z-[2] md:right-8"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
@@ -151,7 +151,7 @@ export function Showcase({ games: all, intro }: Readonly<{ games: GameManifest[]
           )}
         </div>
 
-        <div className="muesca muesca-izq muesca-texto vidriera-margen lg:max-w-[46rem] lg:pr-9 lg:pt-5" {...hold}>
+        <div className="muesca muesca-izq muesca-texto vidriera-margen vidriera-ficha lg:pr-9 lg:pt-5" {...hold}>
           {/* Al pasar sola no se anuncia: sólo cuando la persona cambia. */}
           <div aria-live={chosen ? "polite" : "off"}>
             <p className="flex flex-wrap items-center gap-x-2.5 text-[0.9375rem] text-muted">
@@ -201,11 +201,12 @@ export function Showcase({ games: all, intro }: Readonly<{ games: GameManifest[]
                   <span className="mb-2 block h-1 overflow-hidden rounded-full bg-hueco">
                     {current && <span ref={bar} key={g.id} className={`block h-full origin-left bg-accent ${calm ? "" : "vidriera-avance"}`} />}
                   </span>
+                  {/* El nombre sale al lado cuando entra entero; si no, ya está en grande arriba. */}
                   <span className="flex items-center gap-3">
-                    <span className="ventana block aspect-[4/3] w-full shrink-0 lg:aspect-video lg:w-28">
+                    <span className="ventana block aspect-[4/3] w-full shrink-0 lg:aspect-[2/1] xl:aspect-video xl:w-20 min-[90rem]:w-28">
                       <CoverArt game={g} alt="" sizes="180px" />
                     </span>
-                    <span className="min-w-0 max-lg:hidden">
+                    <span className="min-w-0 max-xl:hidden">
                       <span className={`heading block truncate pt-0.5 text-[1.0625rem] ${current ? "text-text" : "text-muted group-hover:text-text"}`}>{title}</span>
                       <span className="mt-0.5 block truncate text-sm text-faint">{genres[0] && genreLabel(genres[0], lang)}</span>
                     </span>

@@ -43,7 +43,7 @@ export function Storefront({
         games={heroGames}
         intro={
           <div className="max-lg:pb-4 lg:flex lg:items-baseline lg:gap-5">
-            <h1 className="title text-[2rem] md:text-[2.5rem]">{t.h1}</h1>
+            <h1 className="title text-[2rem] md:text-[2.5rem] lg:whitespace-nowrap">{t.h1}</h1>
             <p className="text-[0.9375rem] leading-snug text-muted max-lg:mt-1">{t.intro}</p>
           </div>
         }
@@ -76,8 +76,8 @@ function AllGames() {
       <span className="ventana grid aspect-video place-items-center bg-hueco">
         <span className="cifra text-[4.5rem] text-text group-hover:text-accent">{games.length}</span>
       </span>
-      <span className="heading mt-3 block text-[1.1875rem]">{t.all}</span>
-      <span className="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-muted">{t.allBody}</span>
+      <span className="heading mt-3 block text-[1.1875rem]">{t.all.title}</span>
+      <span className="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-muted">{t.all.body}</span>
     </Link>
   );
 }

@@ -52,15 +52,8 @@ export const en: Dictionary = {
     home: {
       h1: "An arcade with no coin slot",
       intro: "Free games that open right here. No account, nothing to install.",
-      showcase: {
-        label: "Games we made",
-        ours: "Made by us",
-        watch: "Watch the videos",
-        pause: "Stop the videos",
-        resume: "Resume the videos",
-      },
-      all: "See every game",
-      allBody: "By genre, by mood or by title.",
+      showcase: { ours: "Made by us", watch: "Watch the videos", pause: "Stop the videos" },
+      all: { title: "See every game", body: "By genre, by mood or by title." },
       about: "About this game",
       quick: "Got two minutes?",
       long: "Cancel your plans",
