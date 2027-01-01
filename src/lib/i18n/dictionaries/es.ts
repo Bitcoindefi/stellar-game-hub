@@ -876,8 +876,8 @@ export const es = {
         body: "Game jams para terminar juegos y datos abiertos de Steam para entender el mercado antes de publicar.",
       },
       pipeline3d: {
-        title: "Pipeline 3D: de Blender a la web",
-        body: "Repos para modelar, limpiar, poner esqueleto, simular y exportar a GLB, listos para Three.js.",
+        title: "Pipeline 3D: modelar y llevarlo a la web",
+        body: "Herramientas para modelar, limpiar, poner esqueleto, simular y exportar a GLB, listas para Three.js, en Blender o por su cuenta.",
       },
       godot: {
         title: "Godot: 3D y FPS para la web",
