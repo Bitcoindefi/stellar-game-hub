@@ -5,6 +5,9 @@ in the page: no install, no account. This guide is for a coding agent that makes
 game with a person. It says what a game can do inside the hub, and what tends to
 separate a good one from a demo.
 
+For the craft of directing the model, playtesting, and picking a tool by game
+type (browser, 3D, pixel, UI and HUD, motion, sound), read `get_craft_guide`.
+
 ## Work in this order
 
 1. Agree on the idea with the person in two or three lines: what the player does,

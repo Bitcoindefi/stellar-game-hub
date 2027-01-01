@@ -127,6 +127,14 @@ export function hubTools(data: AgentData): Tool[] {
       run: () => data.doc("guide"),
     },
     {
+      name: "get_craft_guide",
+      title: "Build a game with AI: direction and a toolbox",
+      description:
+        "The craft of making a web game with a model: how to direct it instead of saying 'better', how to playtest it, and which tool fits each kind of game: browser games, 3D on the web, pixel and 2D, UI and HUD, motion and sound. A curated reading list by game type. Complements get_game_guide and search_resources.",
+      inputSchema: NOTHING,
+      run: () => data.doc("craft"),
+    },
+    {
       name: "search_resources",
       title: "Search the resource directory",
       description:
@@ -313,7 +321,7 @@ function summary({ game, createdAt, sent, check }: CheckedTransaction) {
 
 const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
 
-Call get_game_guide first. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_starter_game for the structure, and check_game before you say it is done.
+Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_starter_game for the structure, and check_game before you say it is done.
 
 Everything here is public and read-only: no account, no key. generate_sound makes simple sound effects right here. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
 
@@ -347,6 +355,7 @@ export function hubServer(data: AgentData, version: string): McpServer {
     ],
     resources: [
       doc("guide", "Make a game for the hub", "Order of work, limits, what works inside the hub and how a game gets published."),
+      doc("craft", "Build a game with AI", "Directing the model, playtests and a toolbox by game type."),
       doc("sdk", "The hub's SDK", "Player's name, scores, achievements and verified runs."),
       doc("stellar", "Scores checked by a Stellar contract", "Which games fit and what to implement."),
       doc("characters", "3D characters for your game", "How to connect OpenGame's character database, which files fit in the hub and what the license allows."),

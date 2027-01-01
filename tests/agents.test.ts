@@ -62,8 +62,9 @@ describe("herramientas del servidor MCP", () => {
     expect(names).not.toContain("verify_run");
   });
 
-  it("da la guía, el SDK y la de Stellar", async () => {
+  it("da la guía, el oficio, el SDK y la de Stellar", async () => {
     expect(await run("get_game_guide")).toContain("Work in this order");
+    expect(await run("get_craft_guide")).toContain("everyonebpup");
     expect(await run("get_sdk")).toContain("StellarHub");
     expect(await run("get_stellar_guide")).toContain("open_day");
   });
