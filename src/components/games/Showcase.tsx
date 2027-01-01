@@ -13,8 +13,8 @@ import { CoverArt } from "./CoverArt";
 import { SoundTrailer } from "./SoundTrailer";
 import { rememberVideos, useCalm } from "./useCalm";
 import { usePageLoaded } from "./usePageLoaded";
+import { useSwipe } from "./useSwipe";
 
-const SWIPE_PX = 48;
 /** Qué parte de la ventana tiene que verse para que el video corra. */
 const IN_VIEW = 0.35;
 
@@ -31,7 +31,7 @@ const IN_VIEW = 0.35;
  * y un botón que dice lo que hace. Quien lo aprieta no tiene que volver a pedirlo
  * en la próxima visita (ver useCalm.ts).
  */
-export function Showcase({ games: all, intro }: { games: GameManifest[]; intro: React.ReactNode }) {
+export function Showcase({ games: all, intro }: Readonly<{ games: GameManifest[]; intro: React.ReactNode }>) {
   const games = useVisibleGames(all);
   const lang = useLang();
   const dict = useT();
@@ -51,7 +51,6 @@ export function Showcase({ games: all, intro }: { games: GameManifest[]; intro: 
   const video = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const holding = useRef(false);
-  const touchX = useRef<number | null>(null);
 
   useEffect(() => {
     if (!stage.current) return;
@@ -76,13 +75,15 @@ export function Showcase({ games: all, intro }: { games: GameManifest[]; intro: 
     else el.pause();
   }, [running, game?.id]);
 
-  if (!game) return null;
-
   const pick = (i: number) => {
     setChosen(true);
     setPaused(false);
     setIndex((i + count) % count);
   };
+  const swipe = useSwipe((step) => pick(at + step));
+
+  if (!game) return null;
+
   const ended = () => {
     const el = video.current;
     if (!el) return;
@@ -99,20 +100,7 @@ export function Showcase({ games: all, intro }: { games: GameManifest[]; intro: 
 
   return (
     <section aria-label={t.label} className="mx-[calc(50%-50vw)] -mt-4 md:-mt-6">
-      <div
-        ref={stage}
-        className="relative"
-        onTouchStart={(e) => {
-          touchX.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          const start = touchX.current;
-          touchX.current = null;
-          if (start === null) return;
-          const dx = e.changedTouches[0].clientX - start;
-          if (Math.abs(dx) > SWIPE_PX) pick(at + (dx < 0 ? 1 : -1));
-        }}
-      >
+      <div ref={stage} className="relative" {...swipe}>
         <div className="muesca muesca-arr muesca-texto vidriera-margen lg:pb-4 lg:pr-8">{intro}</div>
 
         <div className="ventana vidriera">
