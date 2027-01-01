@@ -1,6 +1,6 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 48 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
+Una guía de 51 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
 del arte y el audio al game feel, la accesibilidad y el pasaje de 3D a la web.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
 (web/2D/3D/terminal, HUD/UI, accesibilidad, audio procedural, pipeline de
@@ -22,8 +22,9 @@ para un juego de la tienda:
   [@0xKense1](https://x.com/0xKense1/status/2134300535754805653).
 - **Fuente 3: 5 repos para hacer un 3D o un FPS en Godot** que después corra en
   la web, elegidos y revisados por el hub de una lista de 9 que no traía autor.
-- **Lo que sumó el hub: 10** más, entre catálogos para conectar a un agente y
-  herramientas de Blender.
+- **Lo que sumó el hub: 13** más, entre catálogos para conectar a un agente,
+  herramientas de Blender y skills de agente para crear juegos 3D (con un
+  code2video opcional para los trailers).
 
 No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
 Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
@@ -387,6 +388,36 @@ Tienen servidor MCP: tu agente busca ahí solo.
    Cierra agujeros y arregla mallas rotas antes de exportar.
 10. **Camera Shakify**: <https://github.com/EatTheFuture/camera_shakify>
     Temblor de cámara natural, para tráilers y escenas. Revisá la licencia.
+
+### Skills de agente para crear juegos 3D
+
+Paquetes de skills que un agente lee y sigue paso a paso. Los encontramos por un
+post de [@mugen_drift](https://x.com/mugen_drift/status/2138866809675583619).
+
+11. **MengTo Skills**: <https://github.com/MengTo/Skills>
+    Biblioteca de skills de agente para quien diseña y construye con Codex, Claude
+    o Cursor, con licencia **MIT**. Son cientos de skills ordenadas por categoría,
+    con pasos, fragmentos de código y límites; cubren desarrollo de juegos,
+    personajes 3D, animación, interacción y combate, entre otras.
+    *En el hub:* es la recomendación principal para un agente que arma un juego.
+    El agente abre la skill que necesita (un personaje riggeado, una animación
+    procedural, un sistema de combate) y sigue sus pasos, en vez de improvisar.
+12. **Blender Skills**: <https://github.com/EL4CTEO/blender-skills>
+    Skills profesionales de Blender para un agente de IA, con licencia **MIT**,
+    para **Blender 5.2 LTS y 5.3** (los splats gaussianos nativos piden la 5.3).
+    Cubren modelado, materiales, rigging, física, cámara, iluminación, render, QA
+    automático, optimización de assets y export a FBX/GLB/USD con verificación.
+    *En el hub:* necesita Python 3.9+ y **Blender instalado**, y es un pipeline de
+    assets **offline**, no un runtime web: generá el GLB con estas skills y
+    cargalo en Three.js. Para un asset rápido suele convenir reusar un modelo ya
+    hecho (OpenGame, Polyfork) o Tripo; dejá estas skills para el trabajo fino.
+13. **Nanolize**: <https://github.com/NVlabs/nanolize>
+    Code2video con licencia **Apache 2.0**: convierte un brief escrito en un
+    video, coordinando agentes para armar la escena en Blender, animar la cámara y
+    sincronizar el audio. Dice gastar menos tokens, pero esas mediciones son del
+    propio repo: tomalas con pinzas.
+    *En el hub:* **opcional**, y solo para el tráiler del juego, no para los
+    assets que cargás en la web.
 
 ---
 

@@ -12,13 +12,13 @@ import {
 import { RESOURCE_USES } from "@/lib/gamedev/uses";
 
 describe("recursos de desarrollo de juegos", () => {
-  it("están las dos recomendaciones y lo que sumó el hub: 20, 13 y 15", () => {
-    expect(RESOURCE_COUNT).toBe(48);
-    expect(GAMEDEV_RESOURCES).toHaveLength(48);
+  it("están las dos recomendaciones y lo que sumó el hub: 20, 13 y 18", () => {
+    expect(RESOURCE_COUNT).toBe(51);
+    expect(GAMEDEV_RESOURCES).toHaveLength(51);
     const bySource = (source: string) => GAMEDEV_RESOURCES.filter((r) => r.source === source).length;
     expect(bySource("theozguratillay")).toBe(20);
     expect(bySource("0xKense1")).toBe(13);
-    expect(bySource("hub")).toBe(15);
+    expect(bySource("hub")).toBe(18);
   });
 
   it("cada uno dice para qué sirve, en los dos idiomas y sin sobrantes", () => {

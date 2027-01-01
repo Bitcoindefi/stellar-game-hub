@@ -95,6 +95,11 @@ back to `navigator.language`. The hub is in Spanish and English.
 Use `search_resources` for the directory of tools and `search_3d_models` for free 3D
 models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
 database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
+For agent skills that teach building games, 3D characters, animation and interaction step
+by step (all in `search_resources`), MengTo Skills is an MIT pack for Codex, Claude and
+Cursor and the main pick when you build a game; EL4CTEO's Blender Skills (MIT) cover
+modeling, rigging, physics and export but need Blender installed and run offline, not in
+the browser, so build the GLB with them and load it in Three.js.
 `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.

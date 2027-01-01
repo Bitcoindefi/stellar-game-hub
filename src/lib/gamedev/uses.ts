@@ -180,6 +180,18 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     es: "Movimiento de cámara en mano para el tráiler, dentro de Blender. Revisá su licencia: no es una estándar.",
     en: "Handheld camera motion for the trailer, inside Blender. Check its license: it isn't a standard one.",
   },
+  "mengto-skills": {
+    es: "Biblioteca MIT de skills de agente (Codex, Claude, Cursor) para armar juegos, personajes 3D, animación e interacción. La recomendación principal del hub para un agente que construye un juego: el agente lee la skill que necesita y sigue sus pasos.",
+    en: "MIT library of agent skills (Codex, Claude, Cursor) for building games, 3D characters, animation and interaction. The hub's main pick for an agent that builds a game: the agent reads the skill it needs and follows its steps.",
+  },
+  "blender-skills": {
+    es: "Skills MIT de Blender (5.2 LTS y 5.3) para un agente: modelado, materiales, rigging, física, cámara y QA automático. Necesita Blender instalado y es pipeline de assets offline, no runtime web: generá el GLB acá y cargalo en Three.js.",
+    en: "MIT Blender skills (5.2 LTS and 5.3) for an agent: modeling, materials, rigging, physics, camera and automated QA. Needs Blender installed and is an offline asset pipeline, not a web runtime: build the GLB here and load it in Three.js.",
+  },
+  nanolize: {
+    es: "Opcional, para los trailers: code2video con licencia Apache 2.0 que, a partir de un brief, coordina agentes para armar la escena en Blender y exportar un video. Úsalo solo para el tráiler del juego, no para los assets que cargás en la web.",
+    en: "Optional, for the trailers: Apache 2.0 code2video that, from a brief, coordinates agents to build the scene in Blender and export a video. Use it only for the game trailer, not for the assets you load on the web.",
+  },
   "godot-mcp": {
     es: "Deja que tu agente maneje Godot: arma escenas, corre el juego, lee los errores y exporta. Corre en tu computadora; tené el proyecto en git.",
     en: "Lets your agent drive Godot: it builds scenes, runs the game, reads the errors and exports. It runs on your computer; keep the project in git.",

@@ -7,8 +7,9 @@
  * Los que suma el hub (`source: "hub"`):
  *   - 5 repos para hacer un juego 3D o un FPS en Godot que después corra en la web.
  *     Los que se descartaron, y por qué, están en la guía.
- *   - 10 más: catálogos y herramientas que un agente puede usar por MCP, y repos
- *     para Blender.
+ *   - 13 más: catálogos y herramientas que un agente puede usar por MCP, repos
+ *     para Blender y skills de agente para crear juegos 3D, con un code2video
+ *     opcional para los trailers.
  *
  * Es un módulo de datos tipado y neutro al idioma: nombres propios y URLs. Las
  * etiquetas de cada categoría y los textos de la página viven en los
@@ -152,6 +153,9 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "expy-kit", name: "Expy Kit", url: "https://github.com/pKrime/Expy-Kit", category: "pipeline3d", source: "hub", badge: "check-license" },
   { id: "pymeshfix", name: "PyMeshFix", url: "https://github.com/pyvista/pymeshfix", category: "pipeline3d", source: "hub", badge: "open-source" },
   { id: "camera-shakify", name: "Camera Shakify", url: "https://github.com/EatTheFuture/camera_shakify", category: "pipeline3d", source: "hub", badge: "check-license" },
+  { id: "mengto-skills", name: "MengTo Skills", url: "https://github.com/MengTo/Skills", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "blender-skills", name: "Blender Skills", url: "https://github.com/EL4CTEO/blender-skills", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "nanolize", name: "Nanolize", url: "https://github.com/NVlabs/nanolize", category: "pipeline3d", source: "hub", badge: "open-source" },
 
   // --- Godot: 3D y FPS para la web (repos open source, revisados por el hub) ---
   { id: "godot-mcp", name: "Godot MCP", url: "https://github.com/tugcantopaloglu/godot-mcp", category: "godot", source: "hub", badge: "open-source" },
