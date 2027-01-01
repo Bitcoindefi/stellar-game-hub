@@ -24,23 +24,23 @@ function tape(rows, pitch) {
     .join("");
 }
 
-const style = `@font-face{font-family:S;src:url(${data("src/app/fonts/sacabocado.woff2", "font/woff2")})}*{margin:0;box-sizing:border-box}body{background:#b7ace8;color:#0f0f0f;font-family:S;text-rendering:geometricPrecision;overflow:hidden}`;
+const style = `@font-face{font-family:S;src:url(${data("src/app/fonts/sacabocado.woff2", "font/woff2")})}*{margin:0;box-sizing:border-box}body{background:#0d2f38;color:#f6f2e6;font-family:S;text-rendering:geometricPrecision;overflow:hidden}`;
 
 const og = `<style>${style}
-.win{position:absolute;left:56px;top:286px;width:560px;height:344px;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:inset 0 8px 0 #8274c2}
-.win img{width:100%;height:100%;object-fit:cover;display:block;border-top:7px solid #8274c2}
+.win{position:absolute;left:56px;top:286px;width:560px;height:344px;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:inset 0 8px 0 #041419}
+.win img{width:100%;height:100%;object-fit:cover;display:block;border-top:7px solid #041419}
 </style><body style="width:1200px;height:630px;position:relative">
 <h1 style="font-size:104px;line-height:.98;font-weight:400;position:absolute;left:52px;top:48px;width:860px">An arcade with no coin slot</h1>
 <div class="win"><img src="${data("public/covers/human-vs-bots.webp", "image/webp")}"></div>
 <div class="win" style="left:640px;width:270px"><img src="${data("public/covers/pingus.svg", "image/svg+xml")}" style="object-position:62% 50%"></div>
-<svg style="position:absolute;left:950px;top:0" width="190" height="630"><rect width="190" height="630" fill="#fdda24"/><g fill="#b7ace8">${tape(17, 38)}</g></svg>
+<svg style="position:absolute;left:950px;top:0" width="190" height="630"><rect width="190" height="630" fill="#fdda24"/><g fill="#0d2f38">${tape(17, 38)}</g></svg>
 <svg style="position:absolute;left:930px;top:328px" width="230" height="62"><rect width="230" height="62" rx="31"/><g transform="translate(${20 + [0.35, 0.85, 0.65, 0.15][moves[49]] * 190} 33)"><circle r="22" fill="#fdda24"/><path d="M0-13 12 1H4.4V13H-4.4V1H-12Z" transform="rotate(${[0, 90, 180, -90][moves[49]]})"/></g></svg>
 </body>`;
 
 const mark = (size, pad) => {
   const k = size / 32;
   const inner = 32 - pad * 2;
-  return `<style>*{margin:0}</style><svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" fill="#b7ace8"/><g transform="translate(${pad} ${pad}) scale(${inner / 32})"><circle cx="14.5" cy="17.5" r="12.5" fill="#0f0f0f"/><path d="M8 21.2 21 13.8" stroke="#b7ace8" stroke-width="4.6" stroke-linecap="round"/><circle cx="28" cy="5" r="3.4" fill="#fdda24"/></g></svg><!--${k}-->`;
+  return `<style>*{margin:0}</style><svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" fill="#0d2f38"/><g transform="translate(${pad} ${pad}) scale(${inner / 32})"><circle cx="14.5" cy="17.5" r="12.5" fill="#f6f2e6"/><path d="M8 21.2 21 13.8" stroke="#0d2f38" stroke-width="4.6" stroke-linecap="round"/><circle cx="28" cy="5" r="3.4" fill="#fdda24"/></g></svg><!--${k}-->`;
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CAPTURE_EXECUTABLE || undefined });

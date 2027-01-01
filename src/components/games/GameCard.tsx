@@ -265,6 +265,7 @@ export function GameShelf({
   compact,
   lead,
   extra,
+  beside = false,
 }: {
   title: string;
   subtitle?: string;
@@ -278,6 +279,8 @@ export function GameShelf({
   lead?: "one" | "pair";
   /** Una pieza más al final de la fila (la ventana vacía de "tu juego acá"). */
   extra?: React.ReactNode;
+  /** Va al lado de otra cosa, que ya pone el margen: de a tres en pantallas anchas. */
+  beside?: boolean;
 }) {
   const t = useT();
   const visible = useVisibleGames(games);
@@ -286,9 +289,9 @@ export function GameShelf({
   const ranks = useMemo(() => rankMap(games), [games]);
   const count = visible.length + (extra ? 1 : 0);
   if (count === 0) return null;
-  const columns = lead ? "lg:grid-cols-4" : count % 3 === 0 ? "lg:grid-cols-3" : count === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
+  const columns = beside ? "xl:grid-cols-3" : lead ? "lg:grid-cols-4" : count % 3 === 0 ? "lg:grid-cols-3" : count === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
   return (
-    <section className="mt-14 md:mt-20">
+    <section className={beside ? "min-w-0" : "mt-14 md:mt-20"}>
       <SectionHeader title={title} subtitle={subtitle} href={href} hrefLabel={t.common.viewAll} />
       <ul className={`no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-9 md:overflow-visible md:px-0 ${columns}`}>
         {visible.map((g, i) => (

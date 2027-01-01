@@ -335,7 +335,7 @@ def muestra(png):
     f.flavor = None
     ttf = png + ".ttf"
     f.save(ttf)
-    im = Image.new("RGB", (1500, 1180), "#b7ace8")
+    im = Image.new("RGB", (1500, 1180), "#0d2f38")
     d = ImageDraw.Draw(im)
     y = 20
     for tam, texto in (
@@ -345,7 +345,7 @@ def muestra(png):
         (18, "Daily challenge  Leaderboards  Library  Publish a game  1.208  Rompecabezas  Jugar  Play  \u00bfHiciste un juego?"),
     ):
         fuente = ImageFont.truetype(ttf, tam)
-        d.text((20, y), texto, font=fuente, fill="#0f0f0f")
+        d.text((20, y), texto, font=fuente, fill="#f6f2e6")
         y += int(tam * 1.12) + 12
     im.save(png)
     os.remove(ttf)

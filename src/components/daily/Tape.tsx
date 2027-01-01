@@ -95,11 +95,11 @@ export function Tape({ moves, at, reader, rows = 44, className = "" }: { moves: 
           <path d={holes} strokeWidth={HOLE} />
         </svg>
       </div>
-      <div className="absolute -left-2 -right-2 rounded-full bg-[#0f0f0f]" style={{ top: reader - 17, height: 34 }}>
+      <div className="absolute -left-2 -right-2 rounded-full bg-canto" style={{ top: reader - 17, height: 34 }}>
         <svg width={WIDTH + 16} height="34" viewBox={`-8 0 ${WIDTH + 16} 34`}>
           {TRACK.map((x, move) => (
             <g key={move} transform={`translate(${x} 17)`}>
-              <circle r={move === now ? 11 : 3} fill={move === now ? "#fdda24" : "#4a4458"} />
+              <circle r={move === now ? 11 : 3} fill={move === now ? "#fdda24" : "var(--line-strong)"} />
               {move === now && <path d="M0-6.5 6 .5H2.2V6.5H-2.2V.5H-6Z" fill="#0f0f0f" transform={`rotate(${TURN[move]})`} />}
             </g>
           ))}
@@ -112,7 +112,7 @@ export function Tape({ moves, at, reader, rows = 44, className = "" }: { moves: 
 
 /** El tajo por el que la cinta entra y sale de la cartulina. */
 function Slit({ className }: { className: string }) {
-  return <span className={`absolute -left-2.5 -right-2.5 z-[1] h-1 rounded-full bg-[#0f0f0f] ${className}`} />;
+  return <span className={`absolute -left-2.5 -right-2.5 z-[1] h-1 rounded-full bg-canto ${className}`} />;
 }
 
 /** La partida de muestra acostada, de la primera jugada a la última, entre `from` y `to`. */

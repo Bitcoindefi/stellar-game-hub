@@ -4,16 +4,17 @@
  * Stellar Game Hub: sistema visual. La dirección completa está en el README,
  * sección Diseño.
  *
- * El hub es una cartulina perforada. Hay un solo material (cartulina lila) y
- * una sola herramienta (un sacabocado): con ella están hechas la letra, los
- * íconos, los botones y los controles, y las tapas de los juegos se ven a
- * través de ventanas troqueladas. Lo único que se mueve por su cuenta es la
- * cinta, que es una partida de verdad, perforada jugada por jugada.
+ * El hub es una cartulina perforada. Hay un solo material (cartulina petróleo)
+ * y una sola herramienta (un sacabocado): con ella están hechas la letra, los
+ * íconos, los botones y los controles, y los juegos se ven a través de ventanas
+ * troqueladas. Se mueven solas dos cosas: los videos de los juegos de la casa,
+ * en la vidriera de la portada, y la cinta, que es una partida de verdad,
+ * perforada jugada por jugada.
  *
- * Tres colores con un trabajo cada uno: el lila es el hub, el negro es lo que
- * está dicho o elegido, y el amarillo es una ficha: jugar, o la cinta de una
- * partida. Todo lo demás lo ponen los juegos. Sin degradados, sin sombras
- * difusas, sin bordes gruesos.
+ * Tres colores con un trabajo cada uno: el petróleo es el hub, oscuro para que
+ * la luz la pongan los juegos; el hueso es lo que está dicho o elegido; y el
+ * amarillo es una ficha: jugar, o la cinta de una partida. Todo lo demás lo
+ * ponen los juegos. Sin degradados, sin sombras difusas, sin bordes gruesos.
  *
  * Los colores tienen dos juegos de valores con los mismos nombres: `:root` es
  * la sala a oscuras (el launcher, donde manda el juego) y `.cartulina` es la
@@ -23,21 +24,21 @@
  * usan por nombre. Un botón nuevo es una de esas variantes, no clases sueltas.
  */
 :root {
-  --bg: #0f0f0f;
-  --surface: #1a181f;
-  --surface-2: #26232e;
-  --surface-3: #373243;
-  --line: #322e3c;
-  --line-strong: #6b6480;
-  --text: #f6f7f8;
-  --muted: #b3aec2;
-  --faint: #928ca5;
+  --bg: #0b1012;
+  --surface: #141c1f;
+  --surface-2: #1d282c;
+  --surface-3: #2b3a3f;
+  --line: #27343a;
+  --line-strong: #667b81;
+  --text: #f5f4ee;
+  --muted: #afbec1;
+  --faint: #8c9da1;
   /** El hueco de una ranura y el canto de la cartulina que se ve al cortarla. */
-  --hueco: #26232e;
+  --hueco: #1d282c;
   --canto: #000000;
   /** Lo elegido: tinta plena. */
-  --on: #f6f7f8;
-  --on-ink: #0f0f0f;
+  --on: #f5f4ee;
+  --on-ink: #0b1012;
   --accent: #fdda24;
   --accent-hover: #ffe75c;
   --accent-active: #e8c40c;
@@ -60,21 +61,21 @@
 }
 
 .cartulina {
-  --bg: #b7ace8;
-  --surface: #c6bdee;
-  --surface-2: #d2caf3;
-  --surface-3: #a093d9;
-  --line: #9a8dd3;
-  --line-strong: #5b4f92;
-  --text: #0f0f0f;
-  --muted: #2d2745;
-  --faint: #332c4d;
-  --hueco: #a295da;
-  --canto: #8274c2;
-  --on: #0f0f0f;
-  --on-ink: #f6f7f8;
-  --ok: #08452c;
-  --danger: #7a1010;
+  --bg: #0d2f38;
+  --surface: #153d48;
+  --surface-2: #1c4a57;
+  --surface-3: #285c6a;
+  --line: #24525f;
+  --line-strong: #7fa8b0;
+  --text: #f6f2e6;
+  --muted: #b9cfd2;
+  --faint: #98b5ba;
+  --hueco: #08222a;
+  --canto: #041419;
+  --on: #f6f2e6;
+  --on-ink: #0d2f38;
+  --ok: #6fdc9a;
+  --danger: #ff9a90;
   color: var(--text);
   background: var(--bg);
 }
@@ -113,8 +114,7 @@ html {
 }
 /* La tienda tiñe la página entera, también al estirar el scroll. */
 html:has(.cartulina) {
-  color-scheme: light;
-  background: #b7ace8;
+  background: #0d2f38;
 }
 
 body {
@@ -128,8 +128,8 @@ body {
 }
 
 ::selection {
-  background: #0f0f0f;
-  color: #fdda24;
+  background: #fdda24;
+  color: #0f0f0f;
 }
 
 :focus-visible {
@@ -279,8 +279,7 @@ dialog::backdrop {
     color: var(--on-ink);
   }
   .btn-secondary:hover:not(:disabled) {
-    background: var(--line-strong);
-    color: #ffffff;
+    background: color-mix(in srgb, var(--on) 82%, var(--bg));
   }
 
   .btn-get {
@@ -412,6 +411,25 @@ dialog::backdrop {
     bottom: 0;
   }
 
+  /* La de arriba a la izquierda: sale de la barra y lleva el nombre de la portada. */
+  .muesca-arr {
+    left: 0;
+    top: 0;
+    border-bottom-right-radius: 26px;
+  }
+  .muesca-arr::before,
+  .muesca-arr::after {
+    mask: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), #000 var(--r));
+  }
+  .muesca-arr::before {
+    left: 0;
+    top: 100%;
+  }
+  .muesca-arr::after {
+    left: 100%;
+    top: 0;
+  }
+
   /* La muesca con texto: en pantallas angostas no entra en la ventana y va debajo. */
   @media (max-width: 63.99rem) {
     .muesca-texto {
@@ -422,6 +440,38 @@ dialog::backdrop {
     .muesca-texto::after {
       display: none;
     }
+  }
+
+  /*
+   * La vidriera de la portada: una ventana de lado a lado. Deja lugar en la
+   * primera pantalla para la tira de juegos de abajo, y sus muescas arrancan
+   * donde arranca el resto de la página.
+   */
+  .vidriera {
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+  }
+  @media (min-width: 40rem) {
+    .vidriera {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-height: 70svh;
+    }
+  }
+  @media (min-width: 64rem) {
+    .vidriera {
+      aspect-ratio: auto;
+      height: clamp(30rem, calc(100svh - 11.5rem), 56rem);
+      max-height: none;
+    }
+    .vidriera-margen {
+      padding-left: max(2rem, calc((100vw - 92rem) / 2 + 2rem));
+    }
+  }
+  /* Cuánto va del video, en la tira. Avanza de a saltos de `timeupdate`: la transición los une. */
+  .vidriera-avance {
+    transform: scaleX(var(--visto, 0));
+    transition: transform 260ms linear;
   }
 
   /*
