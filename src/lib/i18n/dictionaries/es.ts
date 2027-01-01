@@ -1,3 +1,4 @@
+import { WEB_CATEGORY_LABELS } from "@/lib/gamedev/web-libraries";
 import { create } from "./create/es";
 import { studioEs } from "./studio/es";
 import { lowerFirst } from "../text";
@@ -883,6 +884,9 @@ export const es = {
         title: "Godot: 3D y FPS para la web",
         body: "Un MCP para que tu agente de IA maneje Godot, armas de FPS, enemigos con árboles de comportamiento, cielo con día y noche, y tests. Ojo con el peso: un juego de Godot 4 pasa los 30 MB y no entra en Publicar. La guía explica cómo sumarlo igual.",
       },
+      // Las cinco categorías de los repos de @JamesDa55049936 traen su título y
+      // texto desde la misma tabla donde se definen esos repos.
+      ...WEB_CATEGORY_LABELS.es,
     },
     badges: {
       "open-source": "Open source",
@@ -892,13 +896,14 @@ export const es = {
       "per-file-license": "Licencia por archivo",
       "in-game-only": "Sólo dentro del juego",
       "free-use": "Gratis, sin revender",
+      "noncommercial": "No comercial",
       "paid-account": "Con cuenta y créditos",
       "check-license": "Revisá la licencia",
     },
     openLabel: (name: string) => `Abrir ${name} (se abre en otra pestaña)`,
     sourcesTitle: "De dónde sale esta lista",
     sourcesBody:
-      "Dos recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
+      "Tres recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
     sourceCredit: (handle: string) => `Recopilado por ${handle} en X`,
   },
 

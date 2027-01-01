@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n/config";
+import { WEB_GAME_LIBRARY_USES } from "./web-libraries";
 
 /**
  * Para qué sirve cada recurso en un juego del hub, en una línea y en los dos
@@ -200,4 +201,7 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     es: "Tests para Godot: tu agente comprueba solo que el daño y el puntaje dan lo que tienen que dar. Dejalos fuera del export.",
     en: "Tests for Godot: your agent can check by itself that damage and score come out right. Leave them out of the export.",
   },
+  // Los 20 repos de @JamesDa55049936 traen su "para qué sirve" bilingüe en la
+  // misma tabla de web-libraries.ts donde se definen.
+  ...WEB_GAME_LIBRARY_USES,
 };

@@ -13,6 +13,43 @@ help build browser games and dropped where it went into CAD or film. The tools
 it names that already live in the hub's directory are not repeated here: reach
 for them with `search_resources` and `search_3d_models`.
 
+## Reuse before you generate
+
+The most expensive habit in vibe coding a game is writing a collision system, a
+lighting pass or a map generator from scratch. A mature open-source library
+almost always exists, costs no tokens to write, and has been tested by more
+people than your project ever will. Knowing which wheel to pull off GitHub beats
+a longer prompt.
+
+- Before you generate, search. The hub's directory now carries a set of web-game
+  libraries picked for exactly this: `search_resources` surfaces engines
+  (three.js, Babylon.js, PlayCanvas, LittleJS), physics and camera (Rapier,
+  camera-controls), visual quality (postprocessing, shaders, VFX, fluid),
+  procedural worlds (map, tree and terrain generators), sound (ZzFX), HUD motion
+  (anime), a mobile joystick (nipplejs) and shipping (single-file bundling).
+  Reach for those by name instead of reinventing them. The hub's
+  `docs/recursos-para-crear-juegos.md` has the full list with per-tool notes.
+- A classic combo for a 3D browser game is three.js for the scene, Rapier for
+  physics, postprocessing for the finish and ZzFX for sound. A reusable way to
+  ask for it: name the engine and libraries, then the genre, then the mechanics,
+  then two standing rules: "favor mature open-source libraries" and "when it's
+  done, open the browser, playtest it yourself, screenshot it, check FPS and
+  collisions, keep optimizing, and package it as a single shareable page". Reuse
+  is what makes that possible: the tokens you don't spend reinventing physics or
+  shaders go into feel and self-playtesting instead.
+- Check the license before you ship, not after. Most of these are permissive
+  (MIT, Apache-2.0, zlib). Watch two in particular: LYGIA is the real exception,
+  under the Prosperity license, which is noncommercial (a 30-day commercial trial
+  only), so swap it for something else in a paid game or get a license from the
+  author; and WaveFunctionCollapse ships MIT code, but its sample images and tiles
+  are outside that license, so bring your own art. Inside the hub, keep multiplayer
+  (Trystero) for a game hosted on its own site: the sandbox blocks WebSockets and
+  outside requests, so an uploaded game is single player.
+
+This set of web-game libraries is curated from a post by @JamesDa55049936
+(https://x.com/JamesDa55049936/status/2138417351460864376). Credit and check
+each project's license and current state before you rely on it.
+
 ## Direct the model, don't say "better"
 
 The most expensive word in a creative conversation is "better": it gives
