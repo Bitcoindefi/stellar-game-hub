@@ -1,6 +1,6 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 68 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
+Una guía de 69 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
 del arte y el audio al game feel, la accesibilidad, el pasaje de 3D a la web y
 los motores y librerías para armar el juego en sí.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
@@ -26,8 +26,9 @@ para un juego de la tienda:
 - **Fuente 4: 20 repos para armar el juego web en sí** (motores, calidad visual,
   mundos procedurales, controles y publicación), recopilados por
   [@JamesDa55049936](https://x.com/JamesDa55049936/status/2138417351460864376).
-- **Lo que sumó el hub: 10** más, entre catálogos para conectar a un agente y
-  herramientas de Blender.
+- **Lo que sumó el hub: 11** más, entre catálogos para conectar a un agente,
+  herramientas de Blender y Bob, un modelador 3D por código que corre como
+  servidor MCP.
 
 No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
 Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
@@ -534,6 +535,30 @@ Tienen servidor MCP: tu agente busca ahí solo.
    Cierra agujeros y arregla mallas rotas antes de exportar.
 10. **Camera Shakify**: <https://github.com/EatTheFuture/camera_shakify>
     Temblor de cámara natural, para tráilers y escenas. Revisá la licencia.
+
+### 3D por código (Bob)
+
+11. **Bob**: <https://github.com/Bndrwe/bob>
+    Modelador 3D por código, pensado para agentes y con licencia **MIT**. Es un
+    solo binario estático de unos 1,3 MB, sin dependencias, para Linux, macOS y
+    Windows (64 bits), y renderiza en la CPU: no hace falta GPU. El agente corre
+    `bob spec` (unos 1.200 tokens para aprender el lenguaje), escribe un script corto y
+    Bob modela, ilumina, renderiza y devuelve chequeos compactos (si la malla
+    cierra, cuántas piezas, agujeros, volumen, caja). Exporta **GLB con clips de
+    animación nombrados** para motores de juego (probado en three.js y Godot),
+    además de STL, imágenes y GIF/video. Trae física (caídas, bisagras, soga,
+    tela, soft body), pelaje, clima y esqueletos con ciclos de caminata. Corre
+    desde la terminal o como **servidor MCP**.
+    *En el hub:* úsalo para props, objetos, escenas y assets procedurales o con
+    física de un juego 3D en la web (three.js y demás, cargando el GLB). No sirve
+    para juegos 2D, y para personajes orgánicos suele convenir Tripo. El autor
+    compara contra Blender y dice que es mucho más rápido, pero son **mediciones
+    del propio autor**: tomalas con pinzas. Es **muy nuevo** (diciembre de 2026).
+    Lo encontramos por un post de
+    [@guyu_inst](https://x.com/guyu_inst/status/2138922326926201045); el autor es
+    [@bndrw88](https://x.com/bndrw88) (el repo es de
+    [Bndrwe](https://github.com/Bndrwe)). Complementa los catálogos 3D de
+    esta guía (OpenGame y Polyfork para modelos ya hechos, Tripo para personajes).
 
 ---
 

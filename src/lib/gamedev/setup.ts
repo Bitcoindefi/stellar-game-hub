@@ -16,6 +16,20 @@ export type LocalMcp = {
 
 /** Por id de recurso. Los comandos salen del README de cada uno: no sumar uno sin haberlo leído. */
 export const LOCAL_MCP: Readonly<Record<string, LocalMcp>> = {
+  bob: {
+    server: "bob",
+    config: { command: "python3", args: ["~/.local/bin/bob-mcp.py"] },
+    steps: [
+      "Install Bob from https://github.com/Bndrwe/bob: the installer (`tools/install.sh` or `tools/install.ps1`) puts `bob` on your PATH and drops `bob-mcp.py` next to it in ~/.local/bin. A binary downloaded by hand from the releases page does not include the MCP server, so get `bob-mcp.py` by running the installer or by copying it as tools/mcp/README.md explains.",
+      "Install Python 3.8 or newer. The MCP server is one file with no dependencies, standard library only.",
+      "On a desktop app, replace ~ with the full home path: it does not expand ~. On Windows use `py` with `-3` instead of `python3`.",
+      "Add the server to the agent and restart the agent so its tools load.",
+    ],
+    notes: [
+      "MIT. Bob is one static binary of about 1.3 MB with no dependencies, and it renders on the CPU, so no GPU is needed.",
+      "Run `bob spec` (about 1,200 tokens) to learn the language, then write a short script that models, lights and renders and returns compact checks.",
+    ],
+  },
   "godot-mcp": {
     server: "godot",
     config: { command: "npx", args: ["--yes", "@tugcantopaloglu/godot-mcp"], env: { GODOT_PATH: "/path/to/godot" } },

@@ -181,6 +181,10 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     es: "Movimiento de cámara en mano para el tráiler, dentro de Blender. Revisá su licencia: no es una estándar.",
     en: "Handheld camera motion for the trailer, inside Blender. Check its license: it isn't a standard one.",
   },
+  bob: {
+    es: "Modelador 3D por código: tu agente escribe un script corto y Bob modela, ilumina, renderiza y exporta GLB con clips de animación, física (caídas, bisagras, soga, tela, soft body), pelaje, clima y esqueletos con ciclos de caminata, listo para Three.js. Para props, objetos, escenas y assets procedurales de un juego 3D, no para personajes orgánicos (ahí suele ganar Tripo) ni para 2D.",
+    en: "Code-driven 3D modeler: your agent writes a short script and Bob models, lights, renders and exports GLB with animation clips, physics (drop, hinge, rope, cloth, soft body), fur, weather and skeletons with walk cycles, ready for Three.js. For props, objects, scenes and procedural assets in a 3D game, not for organic characters (Tripo tends to win there) or for 2D.",
+  },
   "godot-mcp": {
     es: "Deja que tu agente maneje Godot: arma escenas, corre el juego, lee los errores y exporta. Corre en tu computadora; tené el proyecto en git.",
     en: "Lets your agent drive Godot: it builds scenes, runs the game, reads the errors and exports. It runs on your computer; keep the project in git.",

@@ -98,7 +98,11 @@ back to `navigator.language`. The hub is in Spanish and English.
 Use `search_resources` for the directory of tools and `search_3d_models` for free 3D
 models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
 database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
-`generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
+For 3D props, scenes and procedural or physics pieces you build from scratch, Bob (in
+`search_resources`) is a small MIT tool that runs as an MCP server: from a short script it
+models, lights and renders, then exports a GLB with named clips, ready for Three.js. It
+suits objects and procedural assets, not 2D and not organic characters (for those, reuse a
+model or use Tripo). `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.
 - Credit what asks for credit, inside the game or in its page.
