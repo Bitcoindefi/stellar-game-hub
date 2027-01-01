@@ -185,12 +185,12 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     en: "MIT library of agent skills (Codex, Claude, Cursor) for building games, 3D characters, animation and interaction. The hub's main pick for an agent that builds a game: the agent reads the skill it needs and follows its steps.",
   },
   "blender-skills": {
-    es: "Skills MIT de Blender (5.2 LTS y 5.3) para un agente: modelado, materiales, rigging, física, cámara y QA automático. Necesita Blender instalado y es pipeline de assets offline, no runtime web: generá el GLB acá y cargalo en Three.js.",
-    en: "MIT Blender skills (5.2 LTS and 5.3) for an agent: modeling, materials, rigging, physics, camera and automated QA. Needs Blender installed and is an offline asset pipeline, not a web runtime: build the GLB here and load it in Three.js.",
+    es: "Skills MIT de Blender (5.2 LTS y 5.3) para un agente: modelado, materiales, rigging, física, cámara y QA automático. Necesita Blender instalado y es pipeline de assets offline, no runtime web: generá el GLB acá y cargalo en Three.js. Para un asset rápido, Bob (https://github.com/Bndrwe/bob) es más liviano; dejá estas skills para el trabajo fino.",
+    en: "MIT Blender skills (5.2 LTS and 5.3) for an agent: modeling, materials, rigging, physics, camera and automated QA. Needs Blender installed and is an offline asset pipeline, not a web runtime: build the GLB here and load it in Three.js. For a quick asset, Bob (https://github.com/Bndrwe/bob) is lighter; keep these skills for the fine work.",
   },
   nanolize: {
-    es: "Opcional, para los trailers: code2video con licencia Apache 2.0 que, a partir de un brief, coordina agentes para armar la escena en Blender y exportar un video. Úsalo solo para el tráiler del juego, no para los assets que cargás en la web.",
-    en: "Optional, for the trailers: Apache 2.0 code2video that, from a brief, coordinates agents to build the scene in Blender and export a video. Use it only for the game trailer, not for the assets you load on the web.",
+    es: "Opcional, para los trailers: code2video con licencia Apache 2.0 que coordina agentes para armar la escena en Blender y exportar un video. Su harness multiagente corre en un cluster Linux con Slurm, no es local simple; la skill suelta de Nano Code2Video sí le sirve a un solo agente. Úsalo solo para el tráiler, no para los assets que cargás en la web.",
+    en: "Optional, for the trailers: Apache 2.0 code2video that coordinates agents to build the scene in Blender and export a video. Its multi-agent harness runs on a Linux Slurm cluster, not a simple local tool; the standalone Nano Code2Video skill does help a single agent. Use it only for the trailer, not for the assets you load on the web.",
   },
   "godot-mcp": {
     es: "Deja que tu agente maneje Godot: arma escenas, corre el juego, lee los errores y exporta. Corre en tu computadora; tené el proyecto en git.",

@@ -389,16 +389,25 @@ Tienen servidor MCP: tu agente busca ahí solo.
 10. **Camera Shakify**: <https://github.com/EatTheFuture/camera_shakify>
     Temblor de cámara natural, para tráilers y escenas. Revisá la licencia.
 
-### Skills de agente para crear juegos 3D
+### Skills de agente y video para crear juegos 3D
 
-Paquetes de skills que un agente lee y sigue paso a paso. Los encontramos por un
-post de [@mugen_drift](https://x.com/mugen_drift/status/2138866809675583619).
+Dos paquetes de skills que un agente lee y sigue paso a paso, más un code2video
+opcional para el tráiler. Los encontramos por un post de
+[@mugen_drift](https://x.com/mugen_drift/status/2138866809675583619).
 
 11. **MengTo Skills**: <https://github.com/MengTo/Skills>
     Biblioteca de skills de agente para quien diseña y construye con Codex, Claude
     o Cursor, con licencia **MIT**. Son cientos de skills ordenadas por categoría,
     con pasos, fragmentos de código y límites; cubren desarrollo de juegos,
     personajes 3D, animación, interacción y combate, entre otras.
+    Algunas skills concretas para armar un juego, según su README:
+    - Desarrollo de juegos: `build-game-camera-controls`, `image-to-rigged-character`,
+      `build-3d-character-selector`, `build-game-inventory`, `optimize-threejs-games`,
+      `test-playable-web-games` y `ship-web-games`.
+    - Combate: `build-elemental-spells`, `game-dev-combat-animation` y
+      `game-dev-combat-skill-polish`.
+    - Render 3D e interacción: `rig-modular-characters`, `simulate-character-cloth`,
+      `control-camera-lenses`, `hover-particle-dissolve` e `interactive-topography`.
     *En el hub:* es la recomendación principal para un agente que arma un juego.
     El agente abre la skill que necesita (un personaje riggeado, una animación
     procedural, un sistema de combate) y sigue sus pasos, en vez de improvisar.
@@ -410,12 +419,19 @@ post de [@mugen_drift](https://x.com/mugen_drift/status/2138866809675583619).
     *En el hub:* necesita Python 3.9+ y **Blender instalado**, y es un pipeline de
     assets **offline**, no un runtime web: generá el GLB con estas skills y
     cargalo en Three.js. Para un asset rápido suele convenir reusar un modelo ya
-    hecho (OpenGame, Polyfork) o Tripo; dejá estas skills para el trabajo fino.
+    hecho (OpenGame, Polyfork) o Tripo, o **Bob**
+    (<https://github.com/Bndrwe/bob>), un motor 3D para agentes que viene en un
+    binario liviano y sin dependencias: es más liviano para assets rápidos. Dejá
+    estas skills de Blender para el trabajo fino.
 13. **Nanolize**: <https://github.com/NVlabs/nanolize>
     Code2video con licencia **Apache 2.0**: convierte un brief escrito en un
     video, coordinando agentes para armar la escena en Blender, animar la cámara y
     sincronizar el audio. Dice gastar menos tokens, pero esas mediciones son del
     propio repo: tomalas con pinzas.
+    Ojo con la escala: según su README, el harness multiagente corre sobre un
+    cluster Linux con Slurm, no es una herramienta local simple. La skill suelta
+    de Nano Code2Video sí le sirve a un solo agente para escribir el código que
+    arma la escena 3D, anima la cámara y sincroniza el sonido.
     *En el hub:* **opcional**, y solo para el tráiler del juego, no para los
     assets que cargás en la web.
 

@@ -97,9 +97,14 @@ models. For 3D characters that move, `get_3d_characters` says how to connect Ope
 database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
 For agent skills that teach building games, 3D characters, animation and interaction step
 by step (all in `search_resources`), MengTo Skills is an MIT pack for Codex, Claude and
-Cursor and the main pick when you build a game; EL4CTEO's Blender Skills (MIT) cover
+Cursor and the main pick when you build a game; its README has skills like
+`image-to-rigged-character`, `build-game-camera-controls`, `build-elemental-spells`,
+`optimize-threejs-games` and `ship-web-games`. EL4CTEO's Blender Skills (MIT) cover
 modeling, rigging, physics and export but need Blender installed and run offline, not in
-the browser, so build the GLB with them and load it in Three.js.
+the browser, so build the GLB with them and load it in Three.js; for a quick asset, Bob
+(https://github.com/Bndrwe/bob) is lighter. Nanolize is an optional code2video for the
+trailer only, and its multi-agent harness runs on a Linux Slurm cluster, not a simple
+local tool.
 `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.
