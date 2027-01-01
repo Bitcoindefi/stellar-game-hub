@@ -29,6 +29,17 @@ el directorio de recursos (`search_resources`, `docs/recursos-para-crear-juegos.
 complementalo. Si sumás una herramienta nueva, acordate del test
 (`tests/agents.test.ts` compara los nombres de herramientas y los links).
 
+## Librerías listas para copiar
+
+`get_web_libraries` entrega lo de
+[`src/lib/gamedev/ready-libraries.ts`](src/lib/gamedev/ready-libraries.ts): versión
+fija, archivos con su peso y un ejemplo por librería. Si sumás una o cambiás una
+versión, corré `pnpm check:libraries`: baja cada archivo y corre el ejemplo en un
+navegador con la CSP de los juegos subidos. No entra nada que ahí no ande.
+
+`get_mcp_servers` sale solo de los datos del directorio: un recurso con `mcp` en
+`resources.ts`, o con sus pasos en `setup.ts`.
+
 ## Personajes 3D para juegos: OpenGame primero
 
 Cuando un juego del hub necesite un personaje 3D o una animación, buscá primero

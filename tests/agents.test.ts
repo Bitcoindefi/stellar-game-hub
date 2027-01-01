@@ -4,11 +4,12 @@ import { pathToRegexp } from "next/dist/compiled/path-to-regexp";
 import { GET as resourcesMd } from "@/app/agents/resources.md/route";
 import { checkGame, reportText, type GivenFile } from "@/lib/agents/check";
 import { CLIENTS } from "@/lib/agents/clients";
-import { directoryText, findResources } from "@/lib/agents/directory";
+import { MCP_RESOURCES, directoryText, findResources } from "@/lib/agents/directory";
 import { DOCS, STARTER_FILES, readDoc, readStarter } from "@/lib/agents/files";
 import { CORS, originAllowed, readBody } from "@/lib/agents/http";
 import { MAX_IDEA, MCP_URL, STARTER_DIR, buildPrompt, verifiedPrompt } from "@/lib/agents/prompt";
 import { hubServer, type AgentData } from "@/lib/agents/tools";
+import { LIBRARY_JOBS, READY_LIBRARIES, withNeeds } from "@/lib/gamedev/ready-libraries";
 import { GAMEDEV_RESOURCES } from "@/lib/gamedev/resources";
 import { games } from "@/lib/games/catalog";
 import { getDictionary } from "@/lib/i18n";
@@ -78,6 +79,42 @@ describe("herramientas del servidor MCP", () => {
     await expect(run("search_resources", { category: "nada" })).rejects.toThrow("must be one of");
     const everything = await run("search_resources");
     for (const r of GAMEDEV_RESOURCES) expect(everything, r.id).toContain(r.url);
+  });
+
+  it("da las librerías con los archivos para copiar", async () => {
+    const list = String(await run("get_web_libraries"));
+    for (const l of READY_LIBRARIES) expect(list).toContain(`[${l.id}]`);
+    for (const job of LIBRARY_JOBS) expect(await run("get_web_libraries", { job }), job).toMatch(/^- /m);
+    const bloom = String(await run("get_web_libraries", { library: "postprocessing" }));
+    // Trae también lo que necesita, y el import map para que se encuentren.
+    expect(bloom).toMatch(/lib\/three\.module\.js .*from https:\/\/cdn\.jsdelivr\.net\/npm\/three@\d/);
+    expect(bloom).toContain('<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>');
+    await expect(run("get_web_libraries", { library: "jquery" })).rejects.toThrow("must be one of");
+  });
+
+  it("lo que dan las librerías entra en el hub y pasa check_game", () => {
+    for (const library of READY_LIBRARIES) {
+      const files = withNeeds(library).flatMap((l) => l.files.map((f) => ({ path: f.to, size: f.bytes })));
+      const page = PAGE.replace('src="game.js"', 'type="module" src="game.js"');
+      const { errors, bytes } = checkGame([{ path: "index.html", content: page }, { path: "game.js", content: library.code }, ...files]);
+      expect(errors, library.id).toEqual([]);
+      expect(bytes, library.id).toBeLessThan(LIMITS.buildBytes / 2);
+      // Lo que importa el ejemplo está entre los archivos.
+      for (const [, path] of library.code.matchAll(/from "\.\/([^"]+)"/g)) expect(files.some((f) => f.path === path), `${library.id}: ${path}`).toBe(true);
+      expect(library.version, library.id).toMatch(/^\d+\.\d+\.\d+$/);
+    }
+  });
+
+  it("dice cómo sumar cada servidor MCP del directorio", async () => {
+    expect(MCP_RESOURCES.map((r) => r.id)).toEqual(expect.arrayContaining(["bob", "blender-mcp", "godot-mcp", "opengame-gui", "opengame-characters"]));
+    const list = String(await run("get_mcp_servers"));
+    for (const r of MCP_RESOURCES) {
+      expect(list).toContain(`[${r.id}]`);
+      expect(await run("get_mcp_servers", { id: r.id }), r.id).toContain("claude mcp add");
+    }
+    expect(await run("get_mcp_servers", { id: "bob" })).toContain("has not audited it");
+    expect(await run("get_mcp_servers", { id: "tripo" })).toContain("spends credits");
+    await expect(run("get_mcp_servers", { id: "nada" })).rejects.toThrow("must be one of");
   });
 
   it("avisa la licencia de los personajes de OpenGame", async () => {
@@ -184,7 +221,7 @@ describe("el pedido para copiar", () => {
       expect(prompt).toContain("Un farero que sopla");
       expect(prompt).toContain(MCP_URL);
       expect(prompt).toContain("llms.txt");
-      for (const name of ["get_game_guide", "search_resources", "search_3d_models", "get_3d_characters", "get_starter_game", "check_game"]) {
+      for (const name of ["get_game_guide", "search_resources", "search_3d_models", "get_3d_characters", "get_web_libraries", "get_starter_game", "check_game"]) {
         expect(prompt).toContain(name);
         expect(server.tools.some((t) => t.name === name)).toBe(true);
       }
@@ -234,7 +271,7 @@ describe("los textos para agentes", () => {
   });
 
   it("no llevan rayas largas", async () => {
-    const texts = [...AGENT_TEXTS.map(publicText), directoryText(), ...server.tools.map((t) => t.description), server.instructions];
+    const texts = [...AGENT_TEXTS.map(publicText), directoryText(), ...server.tools.map((t) => t.description), server.instructions, ...READY_LIBRARIES.flatMap((l) => [l.pick, l.code, ...(l.notes ?? [])])];
     for (const text of texts) expect(text).not.toMatch(/[\u2013\u2014]/);
   });
 

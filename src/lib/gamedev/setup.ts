@@ -26,6 +26,7 @@ export const LOCAL_MCP: Readonly<Record<string, LocalMcp>> = {
       "Add the server to the agent and restart the agent so its tools load.",
     ],
     notes: [
+      "Bob is very new (December 2026) and the hub has not audited it. Say so to the person, and let them decide before you run its installer.",
       "MIT. Bob is one static binary of about 1.3 MB with no dependencies, and it renders on the CPU, so no GPU is needed.",
       "Run `bob spec` (about 1,200 tokens) to learn the language, then write a short script that models, lights and renders and returns compact checks.",
     ],

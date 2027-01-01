@@ -31,7 +31,8 @@ server behind it.
 - Relative paths only: `art/ship.png`, not `/art/ship.png`. Upper and lower case
   matter.
 - Everything the game uses is inside the folder: libraries, fonts, sounds, models.
-- Plain JavaScript, Three.js, Phaser or PixiJS fit well. Big engines rarely fit: the
+- Plain JavaScript, Three.js, Phaser or PixiJS fit well. `get_web_libraries` gives the exact
+  files to copy, with a fixed version and an example that runs under the hub's rules. Big engines rarely fit: the
   web engine of Godot 4 weighs 30 MB by itself. A game like that can live on its own
   site and be added to the catalog from there. Export it without threads.
 - No build step is needed. If you use one, deliver its output.
@@ -98,8 +99,8 @@ back to `navigator.language`. The hub is in Spanish and English.
 Use `search_resources` for the directory of tools and `search_3d_models` for free 3D
 models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
 database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
-For 3D props, scenes and procedural or physics pieces you build from scratch, Bob (in
-`search_resources`) is a small MIT tool that runs as an MCP server: from a short script it
+For 3D props, scenes and procedural or physics pieces you build from scratch, Bob
+(`get_mcp_servers`) is a small and very new MIT tool that runs as an MCP server: from a short script it
 models, lights and renders, then exports a GLB with named clips, ready for Three.js. It
 suits objects and procedural assets, not 2D and not organic characters (for those, reuse a
 model or use Tripo). `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:

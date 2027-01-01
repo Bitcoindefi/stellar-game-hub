@@ -27,7 +27,9 @@ a longer prompt.
   camera-controls), visual quality (postprocessing, shaders, VFX, fluid),
   procedural worlds (map, tree and terrain generators), sound (ZzFX), HUD motion
   (anime), a mobile joystick (nipplejs) and shipping (single-file bundling).
-  Reach for those by name instead of reinventing them. The hub's
+  Reach for those by name instead of reinventing them. For the ones you will use
+  most, `get_web_libraries` gives the files to copy and a module that already runs
+  inside the hub, where a game can't load anything from a CDN. The hub's
   `docs/recursos-para-crear-juegos.md` has the full list with per-tool notes.
 - A classic combo for a 3D browser game is three.js for the scene, Rapier for
   physics, postprocessing for the finish and ZzFX for sound. A reusable way to

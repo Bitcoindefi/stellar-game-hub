@@ -42,6 +42,32 @@ function entry(r: GamedevResource, lang: Locale): string {
   ].join("\n");
 }
 
+/** Los recursos que son un servidor MCP: alojados, o que corren en la máquina de la persona. */
+export const MCP_RESOURCES: readonly GamedevResource[] = GAMEDEV_RESOURCES.filter((r) => r.mcp || LOCAL_MCP[r.id]);
+
+/** Cómo sumar uno alojado. Los nombres de cada comando son los mismos que en clients.ts. */
+function hostedSetup({ id, mcp }: GamedevResource): string {
+  return [
+    "- Setup (tell the person what you are adding and wait for their yes):",
+    `  Claude Code: \`claude mcp add --transport http ${id} ${mcp}\``,
+    `  Codex: \`codex mcp add ${id} --url ${mcp}\``,
+    `  Gemini CLI: \`gemini mcp add --transport http ${id} ${mcp}\``,
+    "  Claude on the web or the app: the person adds the address as a custom connector.",
+    `  Other agents: \`${JSON.stringify({ mcpServers: { [id]: { type: "http", url: mcp } } })}\``,
+  ].join("\n");
+}
+
+/** La lista corta de servidores, o uno solo con sus pasos. */
+export function mcpServersText(id: string | undefined, lang: Locale): string {
+  const one = MCP_RESOURCES.find((r) => r.id === id);
+  if (one) return [entry(one, lang), ...(one.mcp ? [hostedSetup(one)] : []), "The new tools may only show up after the agent is restarted."].join("\n");
+  return [
+    "MCP servers that help with a game, besides this one. Ask for one by its id to get the setup.",
+    MCP_RESOURCES.map((r) => `- ${r.name} [${r.id}], ${r.mcp ? "hosted, nothing to install" : "runs on the person's computer"}${r.badge === "paid-account" ? ", needs their own account and spends credits" : ""}. ${RESOURCE_USES[r.id][lang]}`).join("\n"),
+    "Add only what the game needs, and only after the person says yes.",
+  ].join("\n\n");
+}
+
 const heading = (category: ResourceCategory, lang: Locale) => `## ${getDictionary(lang).resources.categories[category].title} [${category}]`;
 
 /** Los recursos que nombran todas las palabras buscadas, en cualquiera de los dos idiomas. */
