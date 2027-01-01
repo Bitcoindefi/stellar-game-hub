@@ -20,7 +20,7 @@ export const LOCAL_MCP: Readonly<Record<string, LocalMcp>> = {
     server: "bob",
     config: { command: "python3", args: ["~/.local/bin/bob-mcp.py"] },
     steps: [
-      "Download the Bob binary for your system from https://github.com/Bndrwe/bob and put `bob` on your PATH. The installer also drops `bob-mcp.py` next to it in ~/.local/bin.",
+      "Install Bob from https://github.com/Bndrwe/bob: the installer (`tools/install.sh` or `tools/install.ps1`) puts `bob` on your PATH and drops `bob-mcp.py` next to it in ~/.local/bin. A binary downloaded by hand from the releases page does not include the MCP server, so get `bob-mcp.py` by running the installer or by copying it as tools/mcp/README.md explains.",
       "Install Python 3.8 or newer. The MCP server is one file with no dependencies, standard library only.",
       "On a desktop app, replace ~ with the full home path: it does not expand ~. On Windows use `py` with `-3` instead of `python3`.",
       "Add the server to the agent and restart the agent so its tools load.",

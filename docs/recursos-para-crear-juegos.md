@@ -395,12 +395,12 @@ Tienen servidor MCP: tu agente busca ahí solo.
     Modelador 3D por código, pensado para agentes y con licencia **MIT**. Es un
     solo binario estático de unos 1,3 MB, sin dependencias, para Linux, macOS y
     Windows (64 bits), y renderiza en la CPU: no hace falta GPU. El agente corre
-    `bob spec` (unos 1.200 tokens aprende el lenguaje), escribe un script corto y
+    `bob spec` (unos 1.200 tokens para aprender el lenguaje), escribe un script corto y
     Bob modela, ilumina, renderiza y devuelve chequeos compactos (si la malla
     cierra, cuántas piezas, agujeros, volumen, caja). Exporta **GLB con clips de
     animación nombrados** para motores de juego (probado en three.js y Godot),
     además de STL, imágenes y GIF/video. Trae física (caídas, bisagras, soga,
-    tela, soft body), piel, clima y esqueletos con ciclos de caminata. Corre
+    tela, soft body), pelaje, clima y esqueletos con ciclos de caminata. Corre
     desde la terminal o como **servidor MCP**.
     *En el hub:* úsalo para props, objetos, escenas y assets procedurales o con
     física de un juego 3D en la web (three.js y demás, cargando el GLB). No sirve
@@ -409,7 +409,8 @@ Tienen servidor MCP: tu agente busca ahí solo.
     del propio autor**: tomalas con pinzas. Es **muy nuevo** (diciembre de 2026).
     Lo encontramos por un post de
     [@guyu_inst](https://x.com/guyu_inst/status/2138922326926201045); el autor es
-    [@bndrw88](https://github.com/Bndrwe/bob). Complementa los catálogos 3D de
+    [@bndrw88](https://x.com/bndrw88) (el repo es de
+    [Bndrwe](https://github.com/Bndrwe)). Complementa los catálogos 3D de
     esta guía (OpenGame y Polyfork para modelos ya hechos, Tripo para personajes).
 
 ---
