@@ -75,9 +75,9 @@ export function Avatar({ seed, size = 32 }: { seed: string; size?: number }) {
   const gold = h % 9;
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className="shrink-0">
-      <circle cx="16" cy="16" r="16" fill="#0f0f0f" />
+      <circle cx="16" cy="16" r="16" fill="var(--canto)" />
       {Array.from({ length: 9 }, (_, i) => (
-        <circle key={i} cx={9 + (i % 3) * 7} cy={9 + Math.floor(i / 3) * 7} r={i === gold || (h >>> (i + 5)) & 1 ? 2.8 : 0.9} fill={i === gold ? "#fdda24" : "#b7ace8"} />
+        <circle key={i} cx={9 + (i % 3) * 7} cy={9 + Math.floor(i / 3) * 7} r={i === gold || (h >>> (i + 5)) & 1 ? 2.8 : 0.9} fill={i === gold ? "#fdda24" : "var(--line-strong)"} />
       ))}
     </svg>
   );

@@ -9,22 +9,22 @@ import { CREATE_HREF, PUBLISH_HREF } from "@/components/shell/nav";
 import { dailyGame } from "@/lib/daily/game";
 import type { FeaturedRun } from "@/lib/daily/featured";
 import { SAMPLE_RUN } from "@/lib/daily/sample";
-import { getGame, zkGamingWinners } from "@/lib/games/catalog";
+import { games, getGame, zkGamingWinners } from "@/lib/games/catalog";
 import { heroGames, shelf } from "@/lib/games/shelves";
 import type { GameManifest } from "@/lib/games/types";
 import { STUDIO_ON } from "@/lib/stellar/studio";
 import { ContinuePlaying } from "./ContinuePlaying";
 import { GameShelf } from "./GameCard";
-import { HeroCarousel } from "./HeroCarousel";
+import { Showcase } from "./Showcase";
 import { YourGameHere } from "./YourGameHere";
 
 /** Los dos nuestros, que se juegan en testnet y van en grande, y después el podio de ZK Gaming. */
 const onStellar = [getGame("runa"), getGame("katsociety"), ...zkGamingWinners].filter((g): g is GameManifest => g !== undefined).slice(0, 6);
 
 /**
- * La portada, de arriba a abajo: qué es esto, un juego andando con su botón, la
- * partida que se vuelve a jugar sola, lo tuyo, y los estantes por el rato que
- * tenés. Es de cliente entera para que el HTML no lleve los manifiestos dos
+ * La portada, de arriba a abajo: los juegos de la casa con sus videos, lo tuyo,
+ * los de dos minutos al lado del desafío del día, y los demás estantes por el
+ * rato que tenés. Es de cliente entera para que el HTML no lleve los manifiestos dos
  * veces: el navegador ya tiene el catálogo.
  */
 export function Storefront({
@@ -39,18 +39,23 @@ export function Storefront({
   const t = useT().ux.home;
   return (
     <>
-      <h1 className={`title ${t.h1Size}`}>{t.h1}</h1>
-      <p className="mt-2.5 text-[1.0625rem] leading-snug text-muted max-lg:max-w-[44rem]">{dailyGame ? t.introDaily : t.intro}</p>
-
-      {/* El desafío va primero en el celular y en el orden de lectura: es lo que este salón tiene y otro no. */}
-      <div className="mt-5 grid gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22.75rem]">
-        <DailyBanner featured={featured} className="lg:order-last" />
-        <HeroCarousel games={heroGames} />
-      </div>
+      <Showcase
+        games={heroGames}
+        intro={
+          <div className="max-lg:pb-4 lg:flex lg:items-baseline lg:gap-5">
+            <h1 className="title text-[2rem] md:text-[2.5rem] lg:whitespace-nowrap">{t.h1}</h1>
+            <p className="text-[0.9375rem] leading-snug text-muted max-lg:mt-1">{t.intro}</p>
+          </div>
+        }
+      />
 
       <ContinuePlaying />
 
-      <GameShelf title={t.quick} games={shelf("quick")} href="/explorar" />
+      <div className="mt-16 grid gap-x-12 gap-y-16 md:mt-20 lg:grid-cols-[minmax(0,1fr)_22.75rem]">
+        <GameShelf title={t.quick} games={shelf("quick")} beside extra={<AllGames />} />
+        <DailyBanner featured={featured} />
+      </div>
+
       <GameShelf title={t.stellar} subtitle={t.stellarBody} games={onStellar} href="/web3" compact lead="pair" />
       {community}
       {/* Con la fila de la comunidad, el lugar para el tuyo está ahí. */}
@@ -60,6 +65,20 @@ export function Storefront({
       <WholeGame />
       <TwoDoors />
     </>
+  );
+}
+
+/** La última ventana del primer estante: cuántos hay, y la puerta al catálogo. */
+function AllGames() {
+  const t = useT().ux.home;
+  return (
+    <Link href="/explorar" className="group block rounded-(--radius-screen)">
+      <span className="ventana grid aspect-video place-items-center bg-hueco">
+        <span className="cifra text-[4.5rem] text-text group-hover:text-accent">{games.length}</span>
+      </span>
+      <span className="heading mt-3 block text-[1.1875rem]">{t.all.title}</span>
+      <span className="mt-1 line-clamp-2 text-[0.9375rem] leading-snug text-muted">{t.all.body}</span>
+    </Link>
   );
 }
 
@@ -145,9 +164,9 @@ function TwoDoors() {
 function BoxArt() {
   return (
     <svg viewBox="0 0 144 144" className="block w-full max-w-28 shrink-0 md:max-w-56" aria-hidden="true">
-      <circle cx="72" cy="72" r="72" fill="#0f0f0f" />
-      <rect x="32" y="38" width="80" height="68" rx="10" fill="#b7ace8" />
-      <rect x="44" y="50" width="56" height="44" rx="6" fill="#0f0f0f" />
+      <circle cx="72" cy="72" r="72" fill="var(--on)" />
+      <rect x="32" y="38" width="80" height="68" rx="10" fill="var(--bg)" />
+      <rect x="44" y="50" width="56" height="44" rx="6" fill="var(--canto)" />
       <path d="M65 61.5c0-2 2-3.2 3.8-2.2l15 8.8c1.7 1 1.7 3.5 0 4.5l-15 8.7c-1.7 1-3.8-.2-3.8-2.2Z" fill="#fdda24" />
     </svg>
   );

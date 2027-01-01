@@ -56,9 +56,9 @@ export const es = {
     tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas", agent: "Con tu agente", publish: "Publicar" },
     home: {
       h1: "Fichines sin fichas",
-      h1Size: "text-[16vw] md:text-[min(10vw,7.75rem,17svh)]",
       intro: "Juegos gratis que se abren acá mismo. Sin cuenta y sin instalar nada.",
-      introDaily: "Juegos gratis que se abren acá mismo, sin cuenta. Y un puntaje por día que nadie puede inventar.",
+      showcase: { ours: "Hecho por nosotros", watch: "Ver los videos", pause: "Parar los videos" },
+      all: { title: "Ver todos los juegos", body: "Por género, por rato o por título." },
       about: "Ver el juego",
       quick: "¿Tenés dos minutos?",
       long: "Cancelá los planes",

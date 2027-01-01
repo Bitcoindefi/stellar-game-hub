@@ -49,7 +49,7 @@ el build no depende de ningún servicio externo.
 
 **El hub es una cartulina perforada.** En el Desafío diario cada jugada es un
 agujero en una cinta, y un contrato lee esa cinta. La interfaz sale de ahí: un
-material (cartulina lila) y una herramienta (un sacabocado). Los juegos se ven
+material (cartulina petróleo) y una herramienta (un sacabocado). Los juegos se ven
 por ventanas troqueladas; lo que falta (un logro, un puesto sin nadie) es un
 agujero vacío; lo que se juega o se ganó es una ficha amarilla.
 
@@ -58,10 +58,10 @@ agujero vacío; lo que se juega o se ganó es una ficha amarilla.
   les saca lo que sobra.
   Pesa menos de 3 KB. Va en títulos, botones, navegación y cifras, siempre en
   mayúsculas; el texto corrido usa la fuente de cada sistema.
-- **Color.** Lila es el hub, negro es lo dicho o elegido, amarillo es una ficha
-  (jugar, tu fila en una tabla, la cinta de una partida). Los demás colores los
-  ponen los juegos. El launcher (`/play/...`) usa los mismos nombres con valores
-  oscuros: ahí manda el juego.
+- **Color.** Petróleo es el hub, hueso es lo dicho o elegido, amarillo es una
+  ficha (jugar, tu fila en una tabla, la cinta de una partida). El fondo es
+  oscuro para que la luz la pongan los juegos. El launcher (`/play/...`) usa los
+  mismos nombres con valores casi negros: ahí manda el juego.
 - **Materiales.** Todo plano: sin degradados, sombras difusas ni bordes gruesos.
   El único volumen es el canto de la cartulina en cada corte.
 - **Movimiento.** Corto y seco. La cinta avanza de a una jugada y es una partida
@@ -70,7 +70,11 @@ agujero vacío; lo que se juega o se ganó es una ficha amarilla.
   para mirarla entera. Si no hay ninguna o la red no contesta, es una de las que
   el contrato vuelve a jugar en sus pruebas
   ([`src/lib/daily/sample.ts`](src/lib/daily/sample.ts)), y dice que es de prueba.
-  Los destacados no pasan solos. Con movimiento reducido no se mueve nada.
+- **Vidriera.** La portada abre con los juegos hechos en la casa y su video
+  ([`src/components/games/Showcase.tsx`](src/components/games/Showcase.tsx)).
+  Cuando un video termina pasa al juego que sigue, salvo que la persona esté
+  encima o haya elegido uno. Con movimiento reducido no arranca nada: queda la
+  tapa y un botón para ver los videos.
 - **Navegación.** Una sola lista, en
   [`src/components/shell/nav.ts`](src/components/shell/nav.ts): va arriba en
   computadora y abajo en el celular, con los mismos nombres y en el mismo orden.

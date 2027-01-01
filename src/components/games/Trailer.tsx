@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang, useT } from "@/components/i18n/I18nProvider";
 import { getScreens } from "@/lib/games/screens";
 import { trailerOf, type TrailerFiles } from "@/lib/games/trailers";
 import { FallbackImage } from "./FallbackImage";
+import { useCalm } from "./useCalm";
 
 /** Cuánto se queda el mouse sobre una card antes de bajar su video: pasar de largo no cuenta. */
 const HOVER_DELAY_MS = 220;
@@ -179,29 +180,5 @@ function StageTrailer({ id, trailer, auto, withStill, className }: { id: string;
         </button>
       )}
     </div>
-  );
-}
-
-const REDUCED = "(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)";
-
-type Connection = EventTarget & { saveData?: boolean };
-const connection = () => (navigator as Navigator & { connection?: Connection }).connection;
-
-function subscribeCalm(onChange: () => void) {
-  const query = window.matchMedia(REDUCED);
-  query.addEventListener("change", onChange);
-  connection()?.addEventListener?.("change", onChange);
-  return () => {
-    query.removeEventListener("change", onChange);
-    connection()?.removeEventListener?.("change", onChange);
-  };
-}
-
-/** true si la persona pidió menos movimiento o gastar menos datos. En el servidor, true: nada arranca antes de saberlo. */
-function useCalm() {
-  return useSyncExternalStore(
-    subscribeCalm,
-    () => window.matchMedia(REDUCED).matches || connection()?.saveData === true,
-    () => true,
   );
 }

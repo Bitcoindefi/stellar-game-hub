@@ -44,8 +44,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 const sacabocado = localFont({ src: "../fonts/sacabocado.woff2", variable: "--font-sacabocado", weight: "400", display: "swap", adjustFontFallback: false });
 
 export const viewport: Viewport = {
-  themeColor: "#b7ace8",
-  colorScheme: "light",
+  themeColor: "#0d2f38",
+  colorScheme: "dark",
   viewportFit: "cover",
 };
 

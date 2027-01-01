@@ -51,9 +51,9 @@ export const en: Dictionary = {
     tabs: { all: "Games", stellar: "On Stellar", others: "Other chains", agent: "With your agent", publish: "Publish" },
     home: {
       h1: "An arcade with no coin slot",
-      h1Size: "text-[12.2vw] md:text-[min(6.8vw,6.4rem)]",
       intro: "Free games that open right here. No account, nothing to install.",
-      introDaily: "Free games that open right here, no account needed. And one score a day that nobody can make up.",
+      showcase: { ours: "Made by us", watch: "Watch the videos", pause: "Stop the videos" },
+      all: { title: "See every game", body: "By genre, by mood or by title." },
       about: "About this game",
       quick: "Got two minutes?",
       long: "Cancel your plans",

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { trailerFor } from "@/lib/games/trailers";
 import type { GameManifest } from "@/lib/games/types";
 import { CoverArt } from "./CoverArt";
 import { SoundTrailer } from "./SoundTrailer";
 import { Trailer } from "./Trailer";
+import { usePageLoaded } from "./usePageLoaded";
 
 /**
  * La ventana grande de un juego: su tapa y, apenas la página terminó de cargar,
@@ -14,18 +15,9 @@ import { Trailer } from "./Trailer";
  */
 export function GameStage({ game, sizes, className = "", href, sound = false, children }: { game: GameManifest; sizes: string; className?: string; href?: React.ReactNode; sound?: boolean; children?: React.ReactNode }) {
   const trailer = trailerFor(game);
-  const [started, setStarted] = useState(false);
+  const started = usePageLoaded();
   /** Mientras suena el largo, el corto no gasta. */
   const [resting, setResting] = useState(false);
-  useEffect(() => {
-    const start = () => setStarted(true);
-    if (document.readyState === "complete") {
-      const timer = setTimeout(start, 200);
-      return () => clearTimeout(timer);
-    }
-    window.addEventListener("load", start, { once: true });
-    return () => window.removeEventListener("load", start);
-  }, []);
 
   return (
     <div className="relative -mx-4 md:mx-0">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { GameManifest } from "@/lib/games/types";
 import { localize } from "@/lib/games/i18n";
 import { useVisibleGames } from "@/lib/takedowns/client";
@@ -10,8 +10,7 @@ import { IconPlay } from "@/components/shell/icons";
 import { CoverArt } from "./CoverArt";
 import { GameTagLine } from "./GameCard";
 import { GameStage } from "./GameStage";
-
-const SWIPE_PX = 48;
+import { useSwipe } from "./useSwipe";
 
 /**
  * Los destacados: una ventana grande con el juego en movimiento, y debajo una
@@ -28,27 +27,15 @@ export function HeroCarousel({ games: all, label, className = "" }: { games: Gam
   const lang = useLang();
   const t = useT();
   const [index, setIndex] = useState(0);
-  const touchX = useRef<number | null>(null);
+  const swipe = useSwipe((step) => setIndex((i) => (i + step + games.length) % games.length));
 
   if (games.length === 0) return null;
   // Si una baja achicó la lista, el índice puede haber quedado afuera.
   const active = localize(games[index % games.length], lang);
-  const go = (step: number) => setIndex((i) => (i + step + games.length) % games.length);
 
   return (
     <section aria-label={label ?? t.hero.label} className={`min-w-0 ${className}`}>
-      <div
-        onTouchStart={(e) => {
-          touchX.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          const start = touchX.current;
-          touchX.current = null;
-          if (start === null) return;
-          const dx = e.changedTouches[0].clientX - start;
-          if (Math.abs(dx) > SWIPE_PX) go(dx < 0 ? 1 : -1);
-        }}
-      >
+      <div {...swipe}>
         <GameStage
           game={active}
           sizes="(min-width: 1280px) 920px, 100vw"

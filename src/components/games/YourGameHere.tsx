@@ -10,8 +10,8 @@ export function YourGameHere() {
   const t = useT().ux.home;
   return (
     <Link href={CREATE_HREF} className="group block rounded-(--radius-screen)">
-      <span className="ventana grid aspect-video place-items-center bg-[#0f0f0f]">
-        <span className="heading flex flex-col items-center gap-2 text-center text-[1.375rem] text-[#b7ace8] group-hover:text-[#fdda24]">
+      <span className="ventana grid aspect-video place-items-center bg-hueco">
+        <span className="heading flex flex-col items-center gap-2 text-center text-[1.375rem] text-muted group-hover:text-[#fdda24]">
           <IconCreate />
           {t.yours}
         </span>
