@@ -220,6 +220,7 @@ connect can start from [llms.txt](https://stellargame.vercel.app/llms.txt).
 | `search_resources` | 72 tools and catalogs, each with its use and its license |
 | `get_web_libraries` | Engines, physics, camera, effects, sound and a joystick: the files to copy, and an example that runs in the hub |
 | `get_mcp_servers` | Other servers an agent can add (OpenGame, Bob, Blender, Godot), with the setup for each |
+| `list_jams` | Game jams and hackathons, open and coming up: dates, prizes and what their rules say about AI |
 | `search_3d_models` | Free low poly models from Polyfork |
 | `get_3d_characters` | How to connect [OpenGame's character database](https://opengame.io/gcd), which files fit in the hub and what the license allows |
 | `generate_sound` | Retro sound effects as WAV files, made on the hub with [jsfxr](https://github.com/chr15m/jsfxr) |

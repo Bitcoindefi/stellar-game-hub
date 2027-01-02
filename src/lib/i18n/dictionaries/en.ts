@@ -815,6 +815,28 @@ export const en: Dictionary = {
     licenseLink: "Read the full license",
   },
 
+  jams: {
+    title: "Jams and hackathons",
+    metaTitle: "Game jams and hackathons to enter your game",
+    metaDescription: "Game jams and hackathons, open and coming up: when they close, what they award, if they take web games and if you can use AI.",
+    intro: "Where to enter a game, with the dates and rules from each event's own page. Read them before you join: they can change.",
+    strip: "One theme, a few days and a game at the end. These are the closest ones.",
+    groups: { open: "Open now", soon: "Coming up", pending: "Back every year, no date yet" },
+    filterLabel: "Which ones to show",
+    filters: { all: "All", jam: "Game jams", hackathon: "Hackathons", ai: "AI allowed", web: "Web games" },
+    kinds: { jam: "Game jam", hackathon: "Hackathon" },
+    ai: { required: "AI required", allowed: "AI allowed", "code-only": "No AI art or audio", banned: "No AI" },
+    web: "Web games",
+    closes: (left) => `Closes ${left}`,
+    starts: (left) => `Starts ${left}`,
+    range: (from, to) => `${from} to ${to}`,
+    openLabel: (name) => `${name}: open its page in a new tab`,
+    missing: "Is one missing?",
+    suggest: "Tell us which",
+    start: "No game yet?",
+    startLink: "Make one with your agent",
+  },
+
   resources: {
     title: "Resources for making games",
     metaTitle: "Free resources for making web games",

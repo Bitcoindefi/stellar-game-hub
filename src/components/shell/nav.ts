@@ -34,6 +34,7 @@ export const TABS: Partial<Record<NavKey, Tab[]>> = {
       : []),
     { href: "/recursos", label: (t) => t.nav.resources },
     { href: "/modelos", label: (t) => t.nav.models },
+    { href: "/jams", label: () => "Jams" },
   ],
 };
 

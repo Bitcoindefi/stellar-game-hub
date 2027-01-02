@@ -22,7 +22,8 @@
     "studio": "tsx scripts/studio.ts",
     "verify:game": "tsx scripts/verify-game.ts",
     "check:sandbox": "tsx scripts/check-sandbox.ts",
-    "check:libraries": "tsx scripts/check-libraries.ts"
+    "check:libraries": "tsx scripts/check-libraries.ts",
+    "check:jams": "tsx scripts/check-jams.ts"
   },
   "dependencies": {
     "@cosmosapp/pay_sdk": "^2.5.0",

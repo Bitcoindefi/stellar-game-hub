@@ -832,6 +832,28 @@ export const es = {
     licenseLink: "Leer la licencia completa",
   },
 
+  jams: {
+    title: "Jams y hackathons",
+    metaTitle: "Game jams y hackathons para presentar tu juego",
+    metaDescription: "Game jams y hackathons abiertos y por venir: cuándo cierran, qué premian, si aceptan juegos web y si se puede usar IA.",
+    intro: "Dónde presentar un juego, con las fechas y las reglas que dice cada evento en su página. Leelas antes de anotarte: pueden cambiar.",
+    strip: "Un tema, unos días y un juego al final. Estos son los que apuran.",
+    groups: { open: "Abiertos ahora", soon: "Los que vienen", pending: "Vuelven siempre, sin fecha todavía" },
+    filterLabel: "Cuáles mostrar",
+    filters: { all: "Todos", jam: "Game jams", hackathon: "Hackathons", ai: "Se puede usar IA", web: "Juegos web" },
+    kinds: { jam: "Game jam", hackathon: "Hackathon" },
+    ai: { required: "Hay que usar IA", allowed: "Se puede usar IA", "code-only": "Sin arte ni audio con IA", banned: "Sin IA" },
+    web: "Juegos web",
+    closes: (left: string) => `Cierra ${left}`,
+    starts: (left: string) => `Empieza ${left}`,
+    range: (from: string, to: string) => `Del ${from} al ${to}`,
+    openLabel: (name: string) => `${name}: abrir su página en otra pestaña`,
+    missing: "¿Falta uno?",
+    suggest: "Contanos cuál",
+    start: "¿Todavía no tenés juego?",
+    startLink: "Hacelo con tu agente",
+  },
+
   resources: {
     title: "Recursos para crear juegos",
     metaTitle: "Recursos gratis para crear juegos web",
