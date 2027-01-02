@@ -1,0 +1,47 @@
+== restaurar: BIEN
+
+== lint: BIEN
+
+/home/runner/work/stellar-game-hub/stellar-game-hub/tests/studio-chain.test.ts
+  82:35  warning  '_tx' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+$ eslint
+
+== tests: BIEN
+[2m Test Files [22m [1m[32m53 passed[39m[22m[90m (53)[39m
+[2m      Tests [22m [1m[32m842 passed[39m[22m[90m (842)[39m
+[2m   Start at [22m 07:08:57
+[2m   Duration [22m 9.27s[2m (tests 41%, import 36%, transform 11%, environment 11%, worker 1%)[22m
+
+[2m    Isolate [22m [33m53 workers spawned[39m[2m · ~154ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~2.57s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+$ vitest run
+
+== typecheck: BIEN
+Generating route types...
+✓ Types generated successfully
+$ next typegen && tsc --noEmit
+
+== build: BIEN
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+$ next build
+
+señal en la portada: undefined
+portada: grande /es/play/human-vs-bots estante /es/play/human-vs-bots
+visitas stellargame.vercel.app gpc=false: ["https://stellargame.vercel.app/es","https://stellargame.vercel.app/es/play/human-vs-bots","https://stellargame.vercel.app/es/play/human-vs-bots","https://stellargame.vercel.app/es/jams","https://stellargame.vercel.app/es/explorar","https://stellargame.vercel.app/es/play/2048","https://stellargame.vercel.app/es/play/apagon"] errores []
+señal en la portada: true
+portada: grande /es/play/human-vs-bots estante /es/play/human-vs-bots
+visitas stellargame.vercel.app gpc=true: [] errores []
+señal en la portada: undefined
+portada: grande /es/play/human-vs-bots estante /es/play/human-vs-bots
+visitas otro.vercel.app gpc=false: [] errores []
