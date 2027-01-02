@@ -172,6 +172,7 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "mengto-skills", name: "MengTo Skills", url: "https://github.com/MengTo/Skills", category: "pipeline3d", source: "hub", badge: "open-source" },
   { id: "blender-skills", name: "Blender Skills", url: "https://github.com/EL4CTEO/blender-skills", category: "pipeline3d", source: "hub", badge: "open-source" },
   { id: "nanolize", name: "Nanolize", url: "https://github.com/NVlabs/nanolize", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "ajian-motion", name: "Ajian Motion", url: "https://github.com/Ajian-Motion/ajian-motion", category: "pipeline3d", source: "hub", badge: "open-source", licenseUrl: "https://github.com/Ajian-Motion/ajian-motion/blob/main/NOTICE.md" },
 
   // --- Godot: 3D y FPS para la web (repos open source, revisados por el hub) ---
   { id: "godot-mcp", name: "Godot MCP", url: "https://github.com/tugcantopaloglu/godot-mcp", category: "godot", source: "hub", badge: "open-source" },

@@ -233,6 +233,14 @@ export function hubTools(data: AgentData): Tool[] {
       run: () => data.doc("characters"),
     },
     {
+      name: "get_character_motion",
+      title: "Generate custom character animation",
+      description:
+        "Read this when a game needs a specific human animation that no ready set has: a custom turn, a vault, parkour or a timed gesture. How to use Ajian Motion, an open-source (MIT) engine that generates procedural human motion and exports it as BVH or JSON to retarget onto a humanoid rig, including OpenGame characters. Says how to set it up, generate and export, and what its noncommercial character license doesn't allow. Complements get_3d_characters.",
+      inputSchema: NOTHING,
+      run: () => data.doc("motion"),
+    },
+    {
       name: "generate_sound",
       title: "Generate retro sound effects",
       description: `Makes 8-bit style sound effects for a game, with jsfxr. Free to use, no credit needed. Returns WAV links to download into the game's folder. Kinds: ${SOUND_NAMES.map((kind) => `${kind} (${SOUND_KINDS[kind].use})`).join(", ")}. To get closer to one the person liked, pass its code as variation_of.`,
@@ -369,7 +377,7 @@ function summary({ game, createdAt, sent, check }: CheckedTransaction) {
 
 const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
 
-Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_web_libraries for an engine, physics or a joystick with the exact files to copy, get_starter_game for the structure, and check_game before you say it is done. get_mcp_servers lists other servers you can add, such as Bob, Blender or Godot. list_jams has the game jams and hackathons where the person can enter the game.
+Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters and get_character_motion to generate a custom animation for them, get_web_libraries for an engine, physics or a joystick with the exact files to copy, get_starter_game for the structure, and check_game before you say it is done. get_mcp_servers lists other servers you can add, such as Bob, Blender or Godot. list_jams has the game jams and hackathons where the person can enter the game.
 
 The server also offers prompts to start from: create_game goes from an idea to a folder, and build_from_libraries plans a game by reusing these libraries instead of rewriting them.
 
@@ -419,6 +427,7 @@ export function hubServer(data: AgentData, version: string): McpServer {
       doc("sdk", "The hub's SDK", "Player's name, scores, achievements and verified runs."),
       doc("stellar", "Scores checked by a Stellar contract", "Which games fit and what to implement."),
       doc("characters", "3D characters for your game", "How to connect OpenGame's character database, which files fit in the hub and what the license allows."),
+      doc("motion", "Custom character motion", "How to generate custom human animation with Ajian Motion, export it as BVH or JSON, and what its noncommercial character license allows."),
       { uri: "hub://directory", name: "directory", title: "Resource directory", description: "Every tool, catalog and guide, with its license.", mimeType: "text/markdown", read: async () => directoryText() },
     ],
   };

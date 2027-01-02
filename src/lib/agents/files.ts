@@ -10,7 +10,7 @@ import { STARTER_DIR } from "./prompt";
  * La lista es fija, y next.config.ts la incluye en la función (`/mcp` en
  * `outputFileTracingIncludes`). Un test comprueba que existan todos.
  */
-export const DOCS = { guide: "agents/guide.md", craft: "agents/craft.md", sdk: "agents/sdk.md", stellar: "agents/stellar.md", characters: "agents/characters.md" } as const;
+export const DOCS = { guide: "agents/guide.md", craft: "agents/craft.md", sdk: "agents/sdk.md", stellar: "agents/stellar.md", characters: "agents/characters.md", motion: "agents/motion.md" } as const;
 export type DocName = keyof typeof DOCS;
 
 export const STARTER_FILES = ["index.html", "style.css", "rules.js", "game.js", "icon.svg"] as const;
