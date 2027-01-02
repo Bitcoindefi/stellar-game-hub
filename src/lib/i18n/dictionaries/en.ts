@@ -1,3 +1,4 @@
+import { WEB_CATEGORY_LABELS } from "@/lib/gamedev/web-libraries";
 import type { Dictionary } from "./es";
 import { create } from "./create/en";
 import { studioEn } from "./studio/en";
@@ -50,9 +51,9 @@ export const en: Dictionary = {
     tabs: { all: "Games", stellar: "On Stellar", others: "Other chains", agent: "With your agent", publish: "Publish" },
     home: {
       h1: "An arcade with no coin slot",
-      h1Size: "text-[12.2vw] md:text-[min(6.8vw,6.4rem)]",
       intro: "Free games that open right here. No account, nothing to install.",
-      introDaily: "Free games that open right here, no account needed. And one score a day that nobody can make up.",
+      showcase: { ours: "Made by us", watch: "Watch the videos", pause: "Stop the videos" },
+      all: { title: "See every game", body: "By genre, by mood or by title." },
       about: "About this game",
       quick: "Got two minutes?",
       long: "Cancel your plans",
@@ -814,6 +815,28 @@ export const en: Dictionary = {
     licenseLink: "Read the full license",
   },
 
+  jams: {
+    closes: (left) => `Closes ${left}`,
+    starts: (left) => `Starts ${left}`,
+    title: "Jams and hackathons",
+    metaTitle: "Game jams and hackathons to enter your game",
+    metaDescription: "Game jams and hackathons, open and coming up: when they close, what they award, if they take web games and if you can use AI.",
+    intro: "Where to enter a game, with the dates and rules from each event's own page. Read them before you join: they can change.",
+    strip: "One theme, a few days and a game at the end. These are the closest ones.",
+    groups: { open: "Open now", soon: "Coming up", pending: "Back every year, no date yet" },
+    openLabel: (name) => `${name}: open its page in a new tab`,
+    filterLabel: "Which ones to show",
+    filters: { all: "All", jam: "Game jams", hackathon: "Hackathons", ai: "AI allowed", web: "Web games" },
+    kinds: { jam: "Game jam", hackathon: "Hackathon" },
+    ai: { required: "AI required", allowed: "AI allowed", "code-only": "No AI art or audio", banned: "No AI" },
+    web: "Web games",
+    missing: "Is one missing?",
+    suggest: "Tell us which",
+    start: "No game yet?",
+    startLink: "Make one with your agent",
+    range: (from, to) => `${from} to ${to}`,
+  },
+
   resources: {
     title: "Resources for making games",
     metaTitle: "Free resources for making web games",
@@ -866,6 +889,9 @@ export const en: Dictionary = {
         title: "Godot: 3D and FPS games for the web",
         body: "An MCP server so your AI agent can drive Godot, FPS weapons, enemies with behavior trees, a day and night sky, and tests. Mind the size: a Godot 4 game is over 30 MB and doesn't fit in Publish. The guide explains how to add it anyway.",
       },
+      // The five categories for the @JamesDa55049936 repos get their title and
+      // body from the same table where those repos are defined.
+      ...WEB_CATEGORY_LABELS.en,
     },
     badges: {
       "open-source": "Open source",
@@ -875,13 +901,14 @@ export const en: Dictionary = {
       "per-file-license": "Per-file license",
       "in-game-only": "Inside the game only",
       "free-use": "Free, no reselling",
+      "noncommercial": "Noncommercial",
       "paid-account": "Account and credits",
       "check-license": "Check the license",
     },
     openLabel: (name: string) => `Open ${name} (opens in a new tab)`,
     sourcesTitle: "Where this list comes from",
     sourcesBody:
-      "Two public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
+      "Three public recommendations, each with its author, plus the ones we added along the way. The hub gathered them, ordered them by stage and wrote what each one is for. The Godot repos came from a list without an author.",
     sourceCredit: (handle: string) => `Compiled by ${handle} on X`,
   },
 

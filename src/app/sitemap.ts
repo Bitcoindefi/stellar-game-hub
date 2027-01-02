@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/crear", priority: 0.7, changeFrequency: "weekly" },
     { path: "/modelos", priority: 0.5, changeFrequency: "weekly" },
     { path: "/recursos", priority: 0.4, changeFrequency: "monthly" },
+    { path: "/jams", priority: 0.6, changeFrequency: "weekly" },
     { path: "/creditos", priority: 0.3, changeFrequency: "monthly" },
     { path: "/legal/takedown", priority: 0.2, changeFrequency: "monthly" },
     { path: "/publicar/reglas", priority: 0.3, changeFrequency: "monthly" },

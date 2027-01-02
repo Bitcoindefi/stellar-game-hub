@@ -1,10 +1,13 @@
 import { RESOURCE_CATEGORIES, type ResourceCategory } from "@/lib/gamedev/resources";
+import { LIBRARY_JOBS, READY_LIBRARIES, librariesFor, libraryLine, libraryText, type LibraryJob } from "@/lib/gamedev/ready-libraries";
 import { SOUND_KINDS, newSound, parseSound, soundEditor, soundPath, type SoundKind } from "@/lib/gamedev/sfx";
 import { searchGames } from "@/lib/games/catalog";
 import { genreLabel, localize } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
 import type { GameManifest } from "@/lib/games/types";
 import { LOCALES, isLocale, localePath, type Locale } from "@/lib/i18n/config";
+import { jamsText } from "@/lib/jams/agent";
+import { JAM_KINDS } from "@/lib/jams/events";
 import { MAX_PAGE, MODEL_KINDS, POLYFORK_LICENSE, parseSearch, type ModelResults, type ModelSearch } from "@/lib/models/polyfork";
 import type { ModelsFailure } from "@/lib/models/search";
 import { SITE_URL } from "@/lib/site";
@@ -12,7 +15,7 @@ import type { Row } from "@/lib/stellar/arcade";
 import { VERDICTS, isTransactionHash, type CheckedTransaction } from "@/lib/stellar/verify-tx";
 import { LIMITS, MB } from "@/lib/studio/limits";
 import { checkGame, reportText, type GivenFile } from "./check";
-import { directoryText, findResources, resourcesText } from "./directory";
+import { MCP_RESOURCES, directoryText, findResources, mcpServersText, resourcesText } from "./directory";
 import type { DocName } from "./files";
 import { ToolError, type McpServer, type Tool } from "./protocol";
 import { MAX_IDEA, MCP_NAME, buildPrompt, verifiedPrompt } from "./prompt";
@@ -127,6 +130,14 @@ export function hubTools(data: AgentData): Tool[] {
       run: () => data.doc("guide"),
     },
     {
+      name: "get_craft_guide",
+      title: "Build a game with AI: direction and a toolbox",
+      description:
+        "The craft of making a web game with a model: how to direct it instead of saying 'better', how to playtest it, and which tool fits each kind of game: browser games, 3D on the web, pixel and 2D, UI and HUD, motion and sound. A curated reading list by game type. Complements get_game_guide and search_resources.",
+      inputSchema: NOTHING,
+      run: () => data.doc("craft"),
+    },
+    {
       name: "search_resources",
       title: "Search the resource directory",
       description:
@@ -143,6 +154,51 @@ export function hubTools(data: AgentData): Tool[] {
         if (found.length === 0) return `Nothing for "${query}"${category ? ` in ${category}` : ""}. Try one word, or a category: ${RESOURCE_CATEGORIES.join(", ")}.`;
         return resourcesText(found, langOf(args));
       },
+    },
+    {
+      name: "list_jams",
+      title: "List game jams and hackathons",
+      description:
+        "Game jams and hackathons where the person can enter a game: open now and coming up, with submission dates in UTC, prizes, the official page, if they take browser games and what their rules say about AI. Several ban anything made with AI, so check this before you help someone enter.",
+      inputSchema: object({
+        kind: { type: "string", enum: [...JAM_KINDS], description: "Only jams or only hackathons." },
+        ai: { type: "string", enum: ["allowed"], description: "allowed: only the ones whose rules accept games made with AI." },
+        lang: LANG,
+      }),
+      async run(args) {
+        return jamsText(Date.now(), { kind: oneOf(args, "kind", JAM_KINDS), ai: oneOf(args, "ai", ["allowed"] as const) !== undefined, lang: langOf(args) });
+      },
+    },
+    {
+      name: "get_web_libraries",
+      title: "Get libraries ready for the game's folder",
+      description:
+        "Libraries for a web game with the exact files to copy, because inside the hub a game can't load anything from a CDN: 3D and 2D engines, physics, camera, effects, sound, HUD motion and a touch joystick. Each one comes with a fixed version, its weight, its license, the import map if it needs one and a short module that was run under the hub's own rules. Without arguments it lists them. Use it before you write an engine, a physics system or a joystick by hand.",
+      inputSchema: object({
+        job: { type: "string", enum: [...LIBRARY_JOBS], description: "What it is for. Returns the ones that do it, to compare." },
+        library: { type: "string", enum: READY_LIBRARIES.map((l) => l.id), description: "One of them, with its files and its example." },
+      }),
+      async run(args) {
+        const id = oneOf(args, "library", READY_LIBRARIES.map((l) => l.id));
+        const job = oneOf<LibraryJob>(args, "job", LIBRARY_JOBS);
+        if (id) return libraryText(READY_LIBRARIES.find((l) => l.id === id)!);
+        return [
+          job ? `Libraries for ${job}:` : "Libraries ready to copy into a game:",
+          librariesFor(job).map(libraryLine).join("\n"),
+          `Call this again with "library" to get the files and an example. A game can weigh ${LIMITS.buildBytes / MB} MB in total, and a small one often needs none: canvas and plain JavaScript are enough.`,
+        ].join("\n\n");
+      },
+    },
+    {
+      name: "get_mcp_servers",
+      title: "Get other MCP servers for making games",
+      description:
+        "Other MCP servers this agent can add to work on a game, and how to set up each one: interface references and 3D characters from OpenGame, models from Polyfork, 3D props made by code with Bob, Blender, Godot, and paid ones for 3D and sound. Without an id it returns the list; with one, the commands for each agent. Ask the person before adding any.",
+      inputSchema: object({
+        id: { type: "string", enum: MCP_RESOURCES.map((r) => r.id), description: "The server to set up." },
+        lang: LANG,
+      }),
+      run: async (args) => mcpServersText(oneOf(args, "id", MCP_RESOURCES.map((r) => r.id)), langOf(args)),
     },
     {
       name: "search_3d_models",
@@ -313,7 +369,7 @@ function summary({ game, createdAt, sent, check }: CheckedTransaction) {
 
 const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
 
-Call get_game_guide first. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_starter_game for the structure, and check_game before you say it is done.
+Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_web_libraries for an engine, physics or a joystick with the exact files to copy, get_starter_game for the structure, and check_game before you say it is done. get_mcp_servers lists other servers you can add, such as Bob, Blender or Godot. list_jams has the game jams and hackathons where the person can enter the game.
 
 Everything here is public and read-only: no account, no key. generate_sound makes simple sound effects right here. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
 
@@ -347,6 +403,7 @@ export function hubServer(data: AgentData, version: string): McpServer {
     ],
     resources: [
       doc("guide", "Make a game for the hub", "Order of work, limits, what works inside the hub and how a game gets published."),
+      doc("craft", "Build a game with AI", "Directing the model, playtests and a toolbox by game type."),
       doc("sdk", "The hub's SDK", "Player's name, scores, achievements and verified runs."),
       doc("stellar", "Scores checked by a Stellar contract", "Which games fit and what to implement."),
       doc("characters", "3D characters for your game", "How to connect OpenGame's character database, which files fit in the hub and what the license allows."),

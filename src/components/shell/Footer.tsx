@@ -7,7 +7,7 @@ const REPO = "https://github.com/Bitcoindefi/stellar-game-hub";
 /** La guía para sumar un juego, en el README de cada idioma. */
 const ADD_GAME = { en: "#add-your-game", es: "/blob/main/README.es.md#cómo-sumar-un-juego" };
 
-/** El pie: una base negra con el nombre a todo el ancho y los links que no son de todos los días. */
+/** El pie: una base casi negra con el nombre a todo el ancho y los links que no son de todos los días. */
 export function Footer() {
   const t = useT();
   const lang = useLang();
@@ -27,6 +27,7 @@ export function Footer() {
         { href: `${REPO}${ADD_GAME[lang]}`, label: t.ux.footer.addGame },
         { href: "/recursos", label: t.nav.resources },
         { href: "/modelos", label: t.nav.models },
+        { href: "/jams", label: t.jams.title },
       ],
     },
     {
@@ -40,12 +41,12 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-[#0f0f0f] text-[#d2caf3]">
+    <footer className="bg-canto text-muted">
       <div className="mx-auto max-w-[92rem] px-4 pb-6 pt-10 md:px-8 md:pt-14">
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_22rem]">
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <p className="heading text-[1.0625rem] text-[#f6f7f8]">{column.title}</p>
+              <p className="heading text-[1.0625rem] text-text">{column.title}</p>
               <ul className="mt-1.5">
                 {column.links.map((link) => (
                   <li key={link.href}>
@@ -58,7 +59,7 @@ export function Footer() {
           <p className="max-w-[44ch] text-[0.9375rem] sm:col-span-3 lg:col-span-1">{t.ux.footer.testnet}</p>
         </div>
         {/* El nombre, tan ancho como la página: el alto de la letra sale del ancho. */}
-        <p aria-hidden="true" className="heading mt-10 select-none whitespace-nowrap text-[min(10.6vw,10rem)] leading-[0.8] text-[#b7ace8] md:mt-14">
+        <p aria-hidden="true" className="heading mt-10 select-none whitespace-nowrap text-[min(10.6vw,10rem)] leading-[0.8] text-bg md:mt-14">
           Stellar Game Hub
         </p>
       </div>

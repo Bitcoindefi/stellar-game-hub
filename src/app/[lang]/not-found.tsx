@@ -18,7 +18,7 @@ export default function NotFound() {
       </Link>
       {/* Una ventana sin juego. */}
       <p className="ventana mt-10 grid aspect-video w-full max-w-sm place-items-center">
-        <span className="cifra absolute inset-0 grid place-items-center bg-[#0f0f0f] text-[5.5rem] text-[#b7ace8]">404</span>
+        <span className="cifra absolute inset-0 grid place-items-center bg-hueco text-[5.5rem] text-line-strong">404</span>
       </p>
       <h1 className="title mt-8 text-[2.5rem]">{t.notFound.title}</h1>
       <p className="mt-3 max-w-md text-muted">{t.notFound.body}</p>

@@ -135,12 +135,15 @@ describe("secciones: Juegos y Web3", () => {
     for (const g of generalGames) expect(g.realMoney, g.id).toBeUndefined();
   });
 
-  it("Katsociety lleva el aviso de dinero real y premios al azar, sin 18+; Kale Grab Rush sigue con 18+", () => {
-    // Decisiones del dueño, 2026-12-18. Katsociety: el Farol Dorado es un
-    // premio al azar pagado con Huellitas compradas con dinero real, y sólo
-    // lleva el aviso. Kale: token de mainnet con la red sin confirmar.
+  it("Katsociety cobra en la red real: pide 18+ y lleva el aviso de premios al azar; Kale Grab Rush sigue con 18+", () => {
+    // Decisiones del dueño. Katsociety (2027-01-02): su tienda cobra USDC en la
+    // red pública, y eso pide 18+. El Farol Dorado, un premio al azar pagado con
+    // Huellitas, sólo suma el aviso (2026-12-18). Kale: token de mainnet con la
+    // red sin confirmar.
     const kat = getGame("katsociety")!;
-    expect(needsAgeGate(kat)).toBe(false);
+    expect(kat.chain?.network).toBe("mainnet");
+    expect(needsAgeGate(kat)).toBe(true);
+    for (const text of [kat.description, localize(kat, "en").description, ...kat.chain!.features]) expect(text).not.toMatch(/testnet|Cosmos Pay/);
     expect(realMoneyNotice(kat)).toEqual({ randomRewards: true });
     const kale = getGame("kale-grab-rush")!;
     expect(kale.chain?.network).toBe("sin confirmar");

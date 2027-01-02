@@ -15,6 +15,12 @@ import { HeaderSearch } from "./HeaderSearch";
 import { IconBack, IconSearch } from "./icons";
 import { communityGameIn, NAV, TABS, whereAmI } from "./nav";
 
+/** En el celular las pestañas no entran todas: la elegida se corre hasta quedar a la vista. */
+function bringIntoRail(tab: HTMLElement | null) {
+  const rail = tab?.closest("ul");
+  if (tab && rail) rail.scrollLeft += tab.getBoundingClientRect().left - rail.getBoundingClientRect().left - 16;
+}
+
 /**
  * El marco del hub: una barra arriba y nada a los costados, para que el ancho
  * sea de los juegos. En el celular, las mismas entradas van abajo, al alcance
@@ -82,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav aria-label={t.ux.nav[key!]} className="mx-auto w-full max-w-[92rem] px-4 pt-4 md:px-8 md:pt-6">
           <ul className={`no-scrollbar -mx-4 flex gap-x-6 overflow-x-auto px-4 md:mx-0 md:px-0 ${many ? "md:gap-x-8" : "md:gap-x-10"}`}>
             {tabs.map((item) => (
-              <li key={item.href} className="shrink-0">
+              <li key={item.href} ref={tab === item.href ? bringIntoRail : undefined} className="shrink-0">
                 <Link
                   href={item.href}
                   aria-current={tab === item.href ? "page" : undefined}

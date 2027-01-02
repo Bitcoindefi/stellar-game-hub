@@ -131,7 +131,7 @@ export function HeaderSearch() {
           id={listId}
           role="listbox"
           aria-label={t.search.results}
-          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) bg-[#0f0f0f] p-1.5 text-[#f6f7f8]"
+          className="absolute left-0 top-full mt-2 w-80 overflow-hidden rounded-(--radius-panel) bg-canto p-1.5 text-text"
         >
           {results.length === 0 ? (
             <p className="px-3 py-2.5 text-sm">{t.search.none}</p>
@@ -146,14 +146,14 @@ export function HeaderSearch() {
                   href={`/games/${g.id}`}
                   onClick={reset}
                   onMouseEnter={() => setCursor(i)}
-                  className={`flex items-center gap-3 rounded-(--radius-screen) p-2 ${i === cursor ? "bg-[#373243]" : ""}`}
+                  className={`flex items-center gap-3 rounded-(--radius-screen) p-2 ${i === cursor ? "bg-surface" : ""}`}
                 >
                   <span className="h-10 w-10 shrink-0 overflow-hidden rounded-[8px]">
                     <CoverArt game={g} shape="tall" alt="" />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{localize(g, lang).title}</span>
-                    <span className="block truncate text-[0.8125rem] text-[#d2caf3]">
+                    <span className="block truncate text-[0.8125rem] text-muted">
                       {isWeb3(g) && g.chain ? `${t.chip.web3(g.chain.name)}, ` : ""}
                       {g.genres.slice(0, 2).map((genre) => genreLabel(genre, lang)).join(", ")}
                     </span>
@@ -164,7 +164,7 @@ export function HeaderSearch() {
                 <Link
                   href={`${catalogPath}?q=${encodeURIComponent(term)}`}
                   onClick={reset}
-                  className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm hover:bg-[#373243]"
+                  className="mt-1 block rounded-(--radius-screen) px-3 py-2.5 text-sm hover:bg-surface"
                 >
                   {t.search.all}
                 </Link>

@@ -1,3 +1,4 @@
+import { WEB_CATEGORY_LABELS } from "@/lib/gamedev/web-libraries";
 import { create } from "./create/es";
 import { studioEs } from "./studio/es";
 import { lowerFirst } from "../text";
@@ -55,9 +56,9 @@ export const es = {
     tabs: { all: "Juegos", stellar: "En Stellar", others: "Otras cadenas", agent: "Con tu agente", publish: "Publicar" },
     home: {
       h1: "Fichines sin fichas",
-      h1Size: "text-[16vw] md:text-[min(10vw,7.75rem,17svh)]",
       intro: "Juegos gratis que se abren acá mismo. Sin cuenta y sin instalar nada.",
-      introDaily: "Juegos gratis que se abren acá mismo, sin cuenta. Y un puntaje por día que nadie puede inventar.",
+      showcase: { ours: "Hecho por nosotros", watch: "Ver los videos", pause: "Parar los videos" },
+      all: { title: "Ver todos los juegos", body: "Por género, por rato o por título." },
       about: "Ver el juego",
       quick: "¿Tenés dos minutos?",
       long: "Cancelá los planes",
@@ -831,6 +832,28 @@ export const es = {
     licenseLink: "Leer la licencia completa",
   },
 
+  jams: {
+    closes: (left: string) => `Cierra ${left}`,
+    starts: (left: string) => `Empieza ${left}`,
+    title: "Jams y hackathons",
+    metaTitle: "Game jams y hackathons para presentar tu juego",
+    metaDescription: "Game jams y hackathons abiertos y por venir: cuándo cierran, qué premian, si aceptan juegos web y si se puede usar IA.",
+    intro: "Dónde presentar un juego, con las fechas y las reglas que dice cada evento en su página. Leelas antes de anotarte: pueden cambiar.",
+    strip: "Un tema, unos días y un juego al final. Estos son los que apuran.",
+    groups: { open: "Abiertos ahora", soon: "Los que vienen", pending: "Vuelven siempre, sin fecha todavía" },
+    openLabel: (name: string) => `${name}: abrir su página en otra pestaña`,
+    filterLabel: "Cuáles mostrar",
+    filters: { all: "Todos", jam: "Game jams", hackathon: "Hackathons", ai: "Se puede usar IA", web: "Juegos web" },
+    kinds: { jam: "Game jam", hackathon: "Hackathon" },
+    ai: { required: "Hay que usar IA", allowed: "Se puede usar IA", "code-only": "Sin arte ni audio con IA", banned: "Sin IA" },
+    web: "Juegos web",
+    missing: "¿Falta uno?",
+    suggest: "Contanos cuál",
+    start: "¿Todavía no tenés juego?",
+    startLink: "Hacelo con tu agente",
+    range: (from: string, to: string) => `Del ${from} al ${to}`,
+  },
+
   resources: {
     title: "Recursos para crear juegos",
     metaTitle: "Recursos gratis para crear juegos web",
@@ -883,6 +906,9 @@ export const es = {
         title: "Godot: 3D y FPS para la web",
         body: "Un MCP para que tu agente de IA maneje Godot, armas de FPS, enemigos con árboles de comportamiento, cielo con día y noche, y tests. Ojo con el peso: un juego de Godot 4 pasa los 30 MB y no entra en Publicar. La guía explica cómo sumarlo igual.",
       },
+      // Las cinco categorías de los repos de @JamesDa55049936 traen su título y
+      // texto desde la misma tabla donde se definen esos repos.
+      ...WEB_CATEGORY_LABELS.es,
     },
     badges: {
       "open-source": "Open source",
@@ -892,13 +918,14 @@ export const es = {
       "per-file-license": "Licencia por archivo",
       "in-game-only": "Sólo dentro del juego",
       "free-use": "Gratis, sin revender",
+      "noncommercial": "No comercial",
       "paid-account": "Con cuenta y créditos",
       "check-license": "Revisá la licencia",
     },
     openLabel: (name: string) => `Abrir ${name} (se abre en otra pestaña)`,
     sourcesTitle: "De dónde sale esta lista",
     sourcesBody:
-      "Dos recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
+      "Tres recomendaciones públicas, cada una con su autor, más lo que fuimos sumando nosotros. El hub las juntó, las ordenó por etapa y les agregó para qué sirve cada una. Los repos de Godot salieron de una lista que no traía autor.",
     sourceCredit: (handle: string) => `Recopilado por ${handle} en X`,
   },
 

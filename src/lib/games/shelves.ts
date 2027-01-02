@@ -19,8 +19,8 @@ const SHELVES: Record<ShelfKey, string[]> = {
   classics: ["neverball", "hex-a-hop", "pingus", "passage"],
 };
 
-/** Los que abren la portada, en orden: primero los hechos en la casa, después los que se aprenden al vuelo. */
-const FEATURED = ["human-vs-bots", "space-tokens", "martiall", "panal", "2048"];
+/** Los que abren la portada, en orden: los hechos en la casa, cada uno con su tráiler. */
+const FEATURED = ["human-vs-bots", "space-tokens", "martiall", "runa", "katsociety"];
 
 const pick = (ids: string[]) => ids.map(getGame).filter((g): g is GameManifest => g !== undefined);
 

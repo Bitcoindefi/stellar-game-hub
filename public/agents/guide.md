@@ -5,6 +5,9 @@ in the page: no install, no account. This guide is for a coding agent that makes
 game with a person. It says what a game can do inside the hub, and what tends to
 separate a good one from a demo.
 
+For the craft of directing the model, playtesting, and picking a tool by game
+type (browser, 3D, pixel, UI and HUD, motion, sound), read `get_craft_guide`.
+
 ## Work in this order
 
 1. Agree on the idea with the person in two or three lines: what the player does,
@@ -28,7 +31,8 @@ server behind it.
 - Relative paths only: `art/ship.png`, not `/art/ship.png`. Upper and lower case
   matter.
 - Everything the game uses is inside the folder: libraries, fonts, sounds, models.
-- Plain JavaScript, Three.js, Phaser or PixiJS fit well. Big engines rarely fit: the
+- Plain JavaScript, Three.js, Phaser or PixiJS fit well. `get_web_libraries` gives the exact
+  files to copy, with a fixed version and an example that runs under the hub's rules. Big engines rarely fit: the
   web engine of Godot 4 weighs 30 MB by itself. A game like that can live on its own
   site and be added to the catalog from there. Export it without threads.
 - No build step is needed. If you use one, deliver its output.
@@ -95,6 +99,23 @@ back to `navigator.language`. The hub is in Spanish and English.
 Use `search_resources` for the directory of tools and `search_3d_models` for free 3D
 models. For 3D characters that move, `get_3d_characters` says how to connect OpenGame's
 database and which files fit here (https://stellargame.vercel.app/agents/characters.md).
+For 3D props, scenes and procedural or physics pieces you build from scratch, Bob
+(`get_mcp_servers`) is a small and very new MIT tool that runs as an MCP server: from a
+short script it models, lights and renders, then exports a GLB with named clips, ready for
+Three.js. It suits objects and procedural assets, not 2D and not organic characters (for
+those, reuse a model or use Tripo).
+
+For agent skills that teach building games, 3D characters, animation and interaction step
+by step (all in `search_resources`), MengTo Skills is an MIT pack for Codex, Claude and
+Cursor and the main pick when you build a game; its README has skills like
+`image-to-rigged-character`, `build-game-camera-controls`, `build-elemental-spells`,
+`optimize-threejs-games` and `ship-web-games`. EL4CTEO's Blender Skills (MIT) cover
+modeling, rigging, physics and export but need Blender installed and run offline, not in
+the browser, so build the GLB with them and load it in Three.js. Nanolize is an optional
+code2video for the trailer only, and its multi-agent harness runs on a Linux Slurm
+cluster, not a simple local tool. Installing a skill adds other people's instructions to
+the agent: show the person which one and wait for their yes.
+
 `generate_sound` makes simple effects (jumps, coins, hits) as WAV files. Then:
 
 - Read the license of every file and keep a list: name, author, link, license.
