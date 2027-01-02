@@ -25,20 +25,20 @@ export function JamBoard({ clock }: Readonly<{ clock: number }>) {
   const keep = FILTERS[filter];
   const { open, soon } = jamsAt(now);
   const groups = [
-    { key: "open" as const, jams: open.filter(keep) },
-    { key: "soon" as const, jams: soon.filter(keep) },
+    { key: "open" as const, jams: open.filter((jam) => keep(jam)) },
+    { key: "soon" as const, jams: soon.filter((jam) => keep(jam)) },
   ];
-  const pending = PENDING_JAMS.filter(keep);
+  const pending = PENDING_JAMS.filter((jam) => keep(jam));
 
   return (
     <>
-      <div role="group" aria-label={t.filterLabel} className="mt-6 flex flex-wrap gap-2">
+      <fieldset aria-label={t.filterLabel} className="mt-6 flex min-w-0 flex-wrap gap-2">
         {(Object.keys(FILTERS) as Filter[]).map((key) => (
           <button key={key} type="button" className="tag" aria-pressed={filter === key} onClick={() => setFilter(key)}>
             {t.filters[key]}
           </button>
         ))}
-      </div>
+      </fieldset>
       <div className="mt-10 flex flex-col gap-12 md:mt-12 md:gap-14">
         {groups.map(
           ({ key, jams }) =>

@@ -12,9 +12,11 @@ const AI_RULE: Record<AiRule, string> = {
 };
 
 function entry(jam: Jam, lang: Locale): string {
+  const place = jam.place ? ` In person: ${jam.place[lang]}.` : "";
+  const prize = jam.prize ? ` Prize: ${jam.prize[lang]}.` : "";
   return [
     `- ${jam.name} [${jam.kind}], by ${jam.host}. ${jam.about[lang]}`,
-    `  Submissions: ${jam.starts} to ${jam.ends}.${jam.place ? ` In person: ${jam.place[lang]}.` : ""}${jam.prize ? ` Prize: ${jam.prize[lang]}.` : ""}`,
+    `  Submissions: ${jam.starts} to ${jam.ends}.${place}${prize}`,
     `  AI: ${jam.ai ? AI_RULE[jam.ai] : "not confirmed, read the rules"}.${jam.web ? " Takes browser games." : ""}`,
     `  ${jam.url}`,
   ].join("\n");

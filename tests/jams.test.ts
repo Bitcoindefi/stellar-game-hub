@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { whereAmI } from "@/components/shell/nav";
 import { LOCALES } from "@/lib/i18n/config";
 import { jamsText } from "@/lib/jams/agent";
-import { JAMS, PENDING_JAMS, type Jam } from "@/lib/jams/events";
+import { AI_RULES, JAM_KINDS, JAMS, JAMS_CHECKED_ON, PENDING_JAMS, type Jam } from "@/lib/jams/events";
 import { dayAndMonth, daysOf, endOf, howLong, jamsAt, moment, nextJams, startOf } from "@/lib/jams/when";
 
 const NOW = Date.parse("2027-01-02T00:00:00Z");
@@ -18,6 +18,23 @@ describe("los datos de las jams", () => {
       for (const at of [j.starts, j.ends]) expect(at, j.id).toMatch(/^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\dZ)?$/);
       expect(endOf(j), j.id).toBeGreaterThan(startOf(j));
     }
+  });
+
+  it("el archivo de datos no trae nada que el sitio no entienda", () => {
+    const shared = ["id", "name", "kind", "host", "url", "about"];
+    const check = (j: object, must: string[], may: string[]) => {
+      const keys = Object.keys(j);
+      expect(must.filter((key) => !keys.includes(key)), JSON.stringify(j)).toEqual([]);
+      expect(keys.filter((key) => ![...must, ...may].includes(key)), JSON.stringify(j)).toEqual([]);
+    };
+    for (const j of JAMS) check(j, [...shared, "starts", "ends"], ["place", "prize", "ai", "web"]);
+    for (const j of PENDING_JAMS) check(j, [...shared, "usually"], ["ai", "web"]);
+    for (const j of [...JAMS, ...PENDING_JAMS]) {
+      expect(JAM_KINDS, j.id).toContain(j.kind);
+      if ("ai" in j) expect(AI_RULES, j.id).toContain(j.ai);
+      if ("web" in j) expect(j.web, j.id).toBe(true);
+    }
+    expect(JAMS_CHECKED_ON).toMatch(/^\d{4}-\d\d-\d\d$/);
   });
 
   it("los textos están en los dos idiomas", () => {

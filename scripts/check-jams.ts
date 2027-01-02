@@ -1,5 +1,5 @@
 /**
- * Compara las fechas de src/lib/jams/events.ts con la página de cada evento:
+ * Compara las fechas de src/lib/jams/events.json con la página de cada evento:
  *
  *   pnpm check:jams
  *
@@ -20,7 +20,7 @@ async function look(jam: { name: string; url: string; starts?: string; ends?: st
     if (answer.status === 403 || answer.status === 405) return { bad: false, line: `a mano  ${jam.name}: no deja entrar a un programa. ${jam.url}` };
     if (!answer.ok) return { bad: true, line: `MAL     ${jam.name}: contesta ${answer.status}. ${jam.url}` };
     if (!jam.url.startsWith("https://itch.io/jam/") || !jam.starts || !jam.ends) return { bad: false, line: `en pie  ${jam.name}` };
-    const text = (await answer.text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const text = (await answer.text()).replace(/<[^<>]*>/g, " ").replace(/\s+/g, " ");
     const found = DATES.exec(text);
     if (!found) return { bad: true, line: `MAL     ${jam.name}: la página ya no dice las fechas. ${jam.url}` };
     const [starts, ends] = [iso(found[1]), iso(found[2])];

@@ -43,7 +43,7 @@ navegador con la CSP de los juegos subidos. No entra nada que ahí no ande.
 ## Jams y hackathons
 
 `/jams`, la fila de la portada y la herramienta `list_jams` salen de
-[`src/lib/jams/events.ts`](src/lib/jams/events.ts). Cada evento se carga a mano
+[`src/lib/jams/events.json`](src/lib/jams/events.json). Cada evento se carga a mano
 desde su página oficial: fechas en UTC, premio y qué dicen sus reglas de la IA. Lo
 que no está confirmado no se pone. `pnpm check:jams` compara las fechas con las
 páginas; los que terminan dejan de mostrarse solos.
