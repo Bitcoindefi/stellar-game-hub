@@ -11,6 +11,13 @@ export const MAX_IDEA = 600;
 export const STARTER_DIR = "games/apagon";
 
 /**
+ * El post de @Linwzot con las 20 librerías y el prompt del juego de carreras. Las
+ * librerías ya estaban en el hub (las trajo @JamesDa55049936, ver web-libraries.ts);
+ * lo que suma es la forma de combinarlas y el ejemplo, que acredita este prompt.
+ */
+export const LINWZOT_POST = "https://x.com/Linwzot/status/2139100600415740043";
+
+/**
  * El pedido para crear un juego. Lo arma la página /crear, para copiar y pegar,
  * y es también el prompt `create_game` del servidor MCP. Sirve en un agente
  * conectado al hub y en uno que sólo puede leer páginas.
@@ -70,4 +77,69 @@ The rules of my game: ${mine || "read them from the code you have at hand."}
 3. Move the rules to a pure JavaScript module and write them in Rust too, as a rules contract.
 4. Generate runs with the JavaScript module and check that the contract gives the same score for all of them, and that it rejects the illegal ones.
 5. Work on testnet only. Don't deploy anything or use any key without asking me.`;
+}
+
+/**
+ * El prompt `build_from_libraries`: armar un juego reusando componentes open source
+ * maduros en vez de reescribirlos, con el juego de carreras 3D del post como ejemplo.
+ * No repite la lista de 20 librerías (sale de get_web_libraries y search_resources):
+ * reparte cada tarea a una librería y manda a buscarla con las herramientas del hub.
+ */
+export function buildFromLibrariesPrompt({ idea, lang }: { idea: string; lang: Locale }): string {
+  const mine = idea.replace(/\s+/g, " ").trim().slice(0, MAX_IDEA);
+  return lang === "es"
+    ? `Hagamos un videojuego web para Stellar Game Hub reusando componentes open source maduros en vez de reescribirlos.
+
+Mi idea: ${mine || "un juego de carreras 3D de mundo abierto que se juegue en el navegador"}.
+
+La regla es no reescribir lo que ya existe: por cada tarea, traé una librería ya hecha en vez de programarla. Para un juego de carreras 3D de mundo abierto el reparto es:
+- Escena y render 3D: Three.js.
+- Física del auto y colisiones: Rapier.
+- Pista de montaña y terreno: Procedural Terrains.
+- Vegetación: EZ-Tree.
+- Acabado visual (glow, profundidad de campo, color): Postprocessing.
+- Sonido del motor, nitro y choques: ZzFX, o generate_sound para archivos WAV.
+- Cámara en tercera persona que sigue al auto: Camera Controls.
+- Control táctil en el celular: nipplejs.
+
+Cómo traerlas:
+1. Usá el servidor MCP "${MCP_NAME}" (${MCP_URL}). Si no está conectado, leé ${LLMS_URL} y seguí sus links.
+2. get_web_libraries te da los archivos exactos para copiar (motor, física, cámara, efectos, sonido, HUD, joystick): en el hub un juego no puede pedir nada a otro sitio, así que copiá cada archivo a la carpeta del juego. search_resources tiene el resto (mundos procedurales, shaders, VFX) y get_mcp_servers, otros servidores (modelos, personajes). Pedime lo que falte.
+3. Respetá la licencia de cada una: get_web_libraries y search_resources la dicen. La excepción es LYGIA: su licencia Prosperity es no comercial, así que cambiala por otra cosa en un juego pago.
+4. El sandbox del hub bloquea los pedidos afuera, así que un juego subido es de a uno: dejá el multijugador (Trystero) sólo para un juego alojado en tu sitio. Cuidá el tope de tamaño y revisá con check_game antes de darlo por listo.
+
+Qué hacer en el juego: ciclo de día y noche, manejar con lluvia, derrape, rivales con IA, nitro y cámara en tercera persona. Que ande con teclado y con el dedo, en computadora y en celular.
+
+Hacé primero una versión chica que se juegue de punta a punta. Cuando esté, abrí el navegador, jugalo vos mismo, sacá capturas y medí las colisiones, el tacto y el FPS; corregí lo que esté mal y seguí. No reescribas una función que una librería madura ya resuelve.
+
+No gastes plata, no crees cuentas y no publiques nada sin preguntarme.
+
+La forma de combinar y el ejemplo salen de un post de @Linwzot (${LINWZOT_POST}).`
+    : `Let's make a web game for Stellar Game Hub by reusing mature open-source components instead of rewriting them.
+
+My idea: ${mine || "a 3D open-world racing game you can play in the browser"}.
+
+The rule is not to rewrite what already exists: for each job, pull in a ready-made library instead of coding it. For a 3D open-world racing game the split is:
+- 3D scene and rendering: Three.js.
+- Car physics and collisions: Rapier.
+- Mountain track and terrain: Procedural Terrains.
+- Vegetation: EZ-Tree.
+- Visual finish (glow, depth of field, color): Postprocessing.
+- Engine, nitro and crash sound: ZzFX, or generate_sound for WAV files.
+- A third-person camera that follows the car: Camera Controls.
+- Touch controls on a phone: nipplejs.
+
+How to pull them in:
+1. Use the MCP server "${MCP_NAME}" (${MCP_URL}). If it isn't connected, read ${LLMS_URL} and follow its links.
+2. get_web_libraries gives the exact files to copy (engine, physics, camera, effects, sound, HUD, joystick): inside the hub a game can't load anything from another site, so copy every file into the game's folder. search_resources has the rest (procedural worlds, shaders, VFX) and get_mcp_servers lists other servers (models, characters). Ask me for whatever is missing.
+3. Respect each one's license: get_web_libraries and search_resources state it. The exception is LYGIA: its Prosperity license is noncommercial, so swap it for something else in a paid game.
+4. The hub's sandbox blocks outside requests, so an uploaded game is single player: keep multiplayer (Trystero) for a game hosted on your own site. Watch the size cap and run check_game before you call it done.
+
+What to build: a day and night cycle, driving in the rain, drifting, AI opponents, nitro and a third-person camera. Make it work with a keyboard and with a thumb, on computer and on phone.
+
+Make a small version first that plays from start to end. When it's there, open the browser, play it yourself, take screenshots and measure collisions, feel and FPS; fix what's wrong and keep going. Don't rewrite a feature a mature library already solves.
+
+Don't spend money, create accounts or publish anything without asking me.
+
+The way to combine them and the example come from a post by @Linwzot (${LINWZOT_POST}).`;
 }

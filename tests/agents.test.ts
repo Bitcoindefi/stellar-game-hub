@@ -7,7 +7,7 @@ import { CLIENTS } from "@/lib/agents/clients";
 import { MCP_RESOURCES, directoryText, findResources } from "@/lib/agents/directory";
 import { DOCS, STARTER_FILES, readDoc, readStarter } from "@/lib/agents/files";
 import { CORS, originAllowed, readBody } from "@/lib/agents/http";
-import { MAX_IDEA, MCP_URL, STARTER_DIR, buildPrompt, verifiedPrompt } from "@/lib/agents/prompt";
+import { LINWZOT_POST, MAX_IDEA, MCP_URL, STARTER_DIR, buildFromLibrariesPrompt, buildPrompt, verifiedPrompt } from "@/lib/agents/prompt";
 import { hubServer, type AgentData } from "@/lib/agents/tools";
 import { LIBRARY_JOBS, READY_LIBRARIES, withNeeds } from "@/lib/gamedev/ready-libraries";
 import { GAMEDEV_RESOURCES } from "@/lib/gamedev/resources";
@@ -239,6 +239,41 @@ describe("el pedido para copiar", () => {
   });
 });
 
+describe("el prompt para reusar librerías", () => {
+  it("reparte cada tarea a una librería, manda a buscarla al hub y acredita a @Linwzot", () => {
+    for (const lang of LOCALES) {
+      const prompt = buildFromLibrariesPrompt({ idea: "", lang });
+      // El reparto del ejemplo de carreras nombra las librerías del post.
+      for (const lib of ["Three.js", "Rapier", "Procedural Terrains", "EZ-Tree", "Postprocessing", "ZzFX", "Camera Controls", "nipplejs"]) expect(prompt, `${lang}: ${lib}`).toContain(lib);
+      // Los archivos se traen con las herramientas del hub, que existen, no con links sueltos.
+      for (const tool of ["get_web_libraries", "search_resources", "get_mcp_servers", "generate_sound", "check_game"]) {
+        expect(prompt, `${lang}: ${tool}`).toContain(tool);
+        expect(server.tools.some((t) => t.name === tool), tool).toBe(true);
+      }
+      expect(prompt).toContain(MCP_URL);
+      expect(prompt).toContain("llms.txt");
+      // Avisa la licencia restrictiva de LYGIA y el sandbox que deja un juego subido de a uno.
+      expect(prompt).toContain("LYGIA");
+      expect(prompt).toContain("Trystero");
+      expect(prompt).toContain(LINWZOT_POST);
+      expect(prompt).not.toMatch(/[–—]/);
+    }
+    // Toma una idea propia, la recorta y no duplica la lista de las 20 librerías.
+    expect(buildFromLibrariesPrompt({ idea: "  un juego de naves\n ", lang: "es" })).toContain("un juego de naves");
+    expect(buildFromLibrariesPrompt({ idea: "a".repeat(MAX_IDEA * 2), lang: "en" }).length).toBeLessThan(MAX_IDEA + 2500);
+  });
+
+  it("el servidor lista sus prompts y los arma, con un esquema cerrado", () => {
+    expect(server.prompts.map((p) => p.name)).toEqual(expect.arrayContaining(["create_game", "add_verified_scores", "build_from_libraries"]));
+    expect(new Set(server.prompts.map((p) => p.name)).size).toBe(server.prompts.length);
+    for (const prompt of server.prompts) {
+      expect(prompt.name).toMatch(/^[a-z][a-z0-9_]{2,40}$/);
+      expect(prompt.description.length, prompt.name).toBeGreaterThan(40);
+      for (const lang of LOCALES) expect(typeof prompt.build({ lang }), prompt.name).toBe("string");
+    }
+  });
+});
+
 describe("los textos para agentes", () => {
   it("la guía dice los mismos topes que la subida", () => {
     const guide = publicText(DOCS.guide);
@@ -271,7 +306,8 @@ describe("los textos para agentes", () => {
   });
 
   it("no llevan rayas largas", async () => {
-    const texts = [...AGENT_TEXTS.map(publicText), directoryText(), ...server.tools.map((t) => t.description), server.instructions, ...READY_LIBRARIES.flatMap((l) => [l.pick, l.code, ...(l.notes ?? [])])];
+    const prompts = LOCALES.flatMap((lang) => [buildPrompt({ idea: "", lang }), verifiedPrompt({ rules: "", lang }), buildFromLibrariesPrompt({ idea: "", lang })]);
+    const texts = [...AGENT_TEXTS.map(publicText), directoryText(), ...server.tools.map((t) => t.description), ...server.prompts.map((p) => p.description), server.instructions, ...prompts, ...READY_LIBRARIES.flatMap((l) => [l.pick, l.code, ...(l.notes ?? [])])];
     for (const text of texts) expect(text).not.toMatch(/[\u2013\u2014]/);
   });
 

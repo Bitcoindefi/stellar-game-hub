@@ -15,7 +15,7 @@ import { hubServer } from "./tools";
  */
 
 /** Cambia cuando cambian las herramientas. */
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 
 async function leaderboard(gameId: string, day: number | null): Promise<{ day: number; rows: Row[] }> {
   "use cache";

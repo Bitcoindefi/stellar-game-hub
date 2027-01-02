@@ -40,6 +40,19 @@ navegador con la CSP de los juegos subidos. No entra nada que ahí no ande.
 `get_mcp_servers` sale solo de los datos del directorio: un recurso con `mcp` en
 `resources.ts`, o con sus pasos en `setup.ts`.
 
+## Prompts del servidor: armar reusando librerías
+
+El prompt `build_from_libraries` (en `prompt.ts`, registrado en `tools.ts`) arma un
+juego repartiendo cada tarea a una librería madura en vez de reescribirla, con el
+juego de carreras 3D de mundo abierto como ejemplo. No repite la lista de librerías:
+manda a buscarlas con `get_web_libraries` y `search_resources`, avisa la licencia no
+comercial de LYGIA y que el sandbox deja un juego subido de a uno. Sale de un post de
+[@Linwzot](https://x.com/Linwzot/status/2139100600415740043), que repite las mismas 20
+librerías que ya había traído @JamesDa55049936 (`web-libraries.ts`): lo nuevo es la
+forma de combinarlas y el ejemplo, así que no se duplican los recursos. Como los otros
+prompts (`create_game`, `add_verified_scores`), lleva los dos idiomas en una sola
+función para no tocar los diccionarios i18n.
+
 ## Jams y hackathons
 
 `/jams`, la fila de la portada y la herramienta `list_jams` salen de
