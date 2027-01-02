@@ -39,12 +39,12 @@ describe("aviso antes de un juego Web3", () => {
     expect(parseAcks('{"runa":"visto","kalien":"18","otro":true,"x":"sí"}')).toEqual({ runa: "visto", kalien: "18" });
   });
 
-  it("Katsociety muestra el aviso una vez, sin pedir 18+ (dinero real y premios al azar sólo se avisan)", () => {
+  it("Katsociety cobra en la red real: pide 18+ también a quien ya había visto el aviso de testnet", () => {
     const kat = getGame("katsociety")!;
-    expect(gateStatus(kat, {})).toBe("notice");
-    const acks = acknowledge({}, kat, false);
-    expect(acks).toEqual({ katsociety: "visto" });
-    expect(gateStatus(kat, acks)).toBe("open");
+    expect(gateStatus(kat, {})).toBe("age");
+    expect(gateStatus(kat, { katsociety: "visto" })).toBe("age");
+    expect(acknowledge({}, kat, false)).toEqual({});
+    expect(gateStatus(kat, acknowledge({}, kat, true))).toBe("open");
   });
 
   it("Kale Grab Rush, con la red sin confirmar, sigue pidiendo 18+", () => {
