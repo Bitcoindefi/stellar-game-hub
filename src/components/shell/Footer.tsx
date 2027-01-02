@@ -27,6 +27,7 @@ export function Footer() {
         { href: `${REPO}${ADD_GAME[lang]}`, label: t.ux.footer.addGame },
         { href: "/recursos", label: t.nav.resources },
         { href: "/modelos", label: t.nav.models },
+        { href: "/jams", label: t.jams.title },
       ],
     },
     {

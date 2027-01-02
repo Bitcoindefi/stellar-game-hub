@@ -30,11 +30,14 @@ const onStellar = [getGame("runa"), getGame("katsociety"), ...zkGamingWinners].f
 export function Storefront({
   featured,
   community,
+  jams,
 }: {
   /** La partida verificada que se ve andando (ver lib/daily/featured.ts). */
   featured: FeaturedRun | null;
   /** La fila de juegos subidos por la gente. */
   community?: React.ReactNode;
+  /** Los eventos con la fecha más cerca. */
+  jams?: React.ReactNode;
 }) {
   const t = useT().ux.home;
   return (
@@ -61,6 +64,7 @@ export function Storefront({
       {/* Con la fila de la comunidad, el lugar para el tuyo está ahí. */}
       <GameShelf title={t.long} games={STUDIO_ON ? [...shelf("long"), getGame("human-vs-bots")!] : shelf("long")} lead="one" extra={STUDIO_ON ? undefined : <YourGameHere />} />
       <GameShelf title={t.classics} games={shelf("classics")} />
+      {jams}
 
       <WholeGame />
       <TwoDoors />

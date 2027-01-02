@@ -6,6 +6,8 @@ import { genreLabel, localize } from "@/lib/games/i18n";
 import { isWeb3 } from "@/lib/games/labels";
 import type { GameManifest } from "@/lib/games/types";
 import { LOCALES, isLocale, localePath, type Locale } from "@/lib/i18n/config";
+import { jamsText } from "@/lib/jams/agent";
+import { JAM_KINDS } from "@/lib/jams/events";
 import { MAX_PAGE, MODEL_KINDS, POLYFORK_LICENSE, parseSearch, type ModelResults, type ModelSearch } from "@/lib/models/polyfork";
 import type { ModelsFailure } from "@/lib/models/search";
 import { SITE_URL } from "@/lib/site";
@@ -151,6 +153,20 @@ export function hubTools(data: AgentData): Tool[] {
         const found = findResources({ query, category });
         if (found.length === 0) return `Nothing for "${query}"${category ? ` in ${category}` : ""}. Try one word, or a category: ${RESOURCE_CATEGORIES.join(", ")}.`;
         return resourcesText(found, langOf(args));
+      },
+    },
+    {
+      name: "list_jams",
+      title: "List game jams and hackathons",
+      description:
+        "Game jams and hackathons where the person can enter a game: open now and coming up, with submission dates in UTC, prizes, the official page, if they take browser games and what their rules say about AI. Several ban anything made with AI, so check this before you help someone enter.",
+      inputSchema: object({
+        kind: { type: "string", enum: [...JAM_KINDS], description: "Only jams or only hackathons." },
+        ai: { type: "string", enum: ["allowed"], description: "allowed: only the ones whose rules accept games made with AI." },
+        lang: LANG,
+      }),
+      async run(args) {
+        return jamsText(Date.now(), { kind: oneOf(args, "kind", JAM_KINDS), ai: oneOf(args, "ai", ["allowed"] as const) !== undefined, lang: langOf(args) });
       },
     },
     {
@@ -353,7 +369,7 @@ function summary({ game, createdAt, sent, check }: CheckedTransaction) {
 
 const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server helps you make a web game with a person: a guide, a directory of free resources, a complete example and a checker.
 
-Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_web_libraries for an engine, physics or a joystick with the exact files to copy, get_starter_game for the structure, and check_game before you say it is done. get_mcp_servers lists other servers you can add, such as Bob, Blender or Godot.
+Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_web_libraries for an engine, physics or a joystick with the exact files to copy, get_starter_game for the structure, and check_game before you say it is done. get_mcp_servers lists other servers you can add, such as Bob, Blender or Godot. list_jams has the game jams and hackathons where the person can enter the game.
 
 Everything here is public and read-only: no account, no key. generate_sound makes simple sound effects right here. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
 
