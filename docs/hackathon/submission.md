@@ -35,7 +35,7 @@ Challenge, and `arcade` did not change to take it.
 
 **For people who make games with an agent.** The hub is also an MCP server, at
 https://stellargame.vercel.app/mcp, with no account and no key. It gives a coding agent
-the guide, 48 resources with their licenses, the source of Apagón, a checker,
+the guide, 73 resources with their licenses, the source of Apagón, a checker,
 and the way to have a contract check the scores of the new game.
 
 **Check it yourself.** `pnpm verify:run <hash>` downloads a transaction, replays

@@ -168,7 +168,7 @@ o, si es open source, alojado por el hub (ver "Juegos open source alojados").
 
 ¿Estás empezando un juego? La guía
 [`docs/recursos-para-crear-juegos.md`](docs/recursos-para-crear-juegos.md) junta
-72 recursos, casi todos gratis (arte, UI, accesibilidad, easing, audio, shaders, un
+73 recursos, casi todos gratis (arte, UI, accesibilidad, easing, audio, shaders, un
 pipeline 3D de Blender a glTF/Three.js, herramientas para hacer un FPS en
 Godot y motores y librerías para armar el juego web en sí), cada uno con el cómo
 usarlo para un juego del hub y un checklist por etapa. La versión navegable está en `/recursos`
