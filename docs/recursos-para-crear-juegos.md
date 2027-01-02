@@ -1,6 +1,6 @@
 # Recursos para crear juegos del Hub
 
-Una guía de 72 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
+Una guía de 73 recursos, casi todos gratis, para hacer juegos web para **Stellar Game Hub**:
 del arte y el audio al game feel, la accesibilidad, el pasaje de 3D a la web y
 los motores y librerías para armar el juego en sí.
 Cada uno dice **qué es** y **cómo usarlo** cuando armás un juego para la tienda
@@ -26,10 +26,10 @@ para un juego de la tienda:
 - **Fuente 4: 20 repos para armar el juego web en sí** (motores, calidad visual,
   mundos procedurales, controles y publicación), recopilados por
   [@JamesDa55049936](https://x.com/JamesDa55049936/status/2138417351460864376).
-- **Lo que sumó el hub: 14** más, entre catálogos para conectar a un agente,
+- **Lo que sumó el hub: 15** más, entre catálogos para conectar a un agente,
   herramientas de Blender, Bob (un modelador 3D por código que corre como
-  servidor MCP) y skills de agente para crear juegos 3D, con un code2video
-  opcional para los trailers.
+  servidor MCP), skills de agente para crear juegos 3D, con un code2video
+  opcional para los trailers, y Ajian Motion para generar animación humana.
 
 No alojamos ninguno de estos sitios ni su código: cada link apunta a su fuente.
 Revisá siempre la licencia del archivo o del repo antes de meter algo en tu
@@ -606,6 +606,28 @@ opcional para el tráiler. Los encontramos por un post de
     arma la escena 3D, anima la cámara y sincroniza el sonido.
     *En el hub:* **opcional**, y solo para el tráiler del juego, no para los
     assets que cargás en la web.
+
+### Animación humana procedural
+
+15. **Ajian Motion**: <https://github.com/Ajian-Motion/ajian-motion>
+    Motor open source (**MIT**) de animación humana procedural, de TY
+    ([@ycwdjb599-hub](https://github.com/ycwdjb599-hub)). Genera caminatas,
+    carreras, giros firmados, saltos, parkour continuo y gestos con tiempos, y
+    exporta el movimiento como **JSON o BVH** para pasarlo a cualquier esqueleto
+    humanoide, incluidos los personajes de OpenGame. No dibuja un personaje:
+    produce la animación como datos.
+    *En el hub:* úsalo cuando el movimiento que necesitás no está en un set ya
+    hecho. La herramienta `get_character_motion` del hub le explica a un agente
+    cómo instalar el motor en un entorno aislado, generar y revisar una
+    animación, exportarla y pasarla a un esqueleto, reusando los helpers de
+    retargeting que ya están en esta guía (Expy-Kit, UniRig). El motor y el
+    movimiento que generás con las entradas del propio proyecto son **MIT**. El
+    personaje **Ajian AC02** que trae el kit tiene **términos aparte y no
+    comerciales** ([AJIAN-CHARACTER.md](https://github.com/Ajian-Motion/ajian-motion/blob/main/licenses/AJIAN-CHARACTER.md)):
+    no lo modifiques, redistribuyas ni vendas, y dejá el archivo del personaje,
+    Start.html y el kit completo fuera de las subidas y del repo. El mapa de
+    licencias del upstream está en
+    [NOTICE.md](https://github.com/Ajian-Motion/ajian-motion/blob/main/NOTICE.md).
 
 ---
 

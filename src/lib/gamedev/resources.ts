@@ -9,9 +9,10 @@
  * Los que suma el hub (`source: "hub"`):
  *   - 5 repos para hacer un juego 3D o un FPS en Godot que después corra en la web.
  *     Los que se descartaron, y por qué, están en la guía.
- *   - 14 más: catálogos y herramientas que un agente puede usar por MCP, repos
- *     para Blender, Bob (un modelador 3D por código que exporta GLB) y skills de
- *     agente para crear juegos 3D, con un code2video opcional para los trailers.
+ *   - 15 más: catálogos y herramientas que un agente puede usar por MCP, repos
+ *     para Blender, Bob (un modelador 3D por código que exporta GLB), skills de
+ *     agente para crear juegos 3D con un code2video opcional para los trailers, y
+ *     Ajian Motion (animación humana procedural que exporta BVH/JSON).
  *
  * Es un módulo de datos tipado y neutro al idioma: nombres propios y URLs. Las
  * etiquetas de cada categoría y los textos de la página viven en los
@@ -172,6 +173,7 @@ export const GAMEDEV_RESOURCES: readonly GamedevResource[] = [
   { id: "mengto-skills", name: "MengTo Skills", url: "https://github.com/MengTo/Skills", category: "pipeline3d", source: "hub", badge: "open-source" },
   { id: "blender-skills", name: "Blender Skills", url: "https://github.com/EL4CTEO/blender-skills", category: "pipeline3d", source: "hub", badge: "open-source" },
   { id: "nanolize", name: "Nanolize", url: "https://github.com/NVlabs/nanolize", category: "pipeline3d", source: "hub", badge: "open-source" },
+  { id: "ajian-motion", name: "Ajian Motion", url: "https://github.com/Ajian-Motion/ajian-motion", category: "pipeline3d", source: "hub", badge: "open-source", licenseUrl: "https://github.com/Ajian-Motion/ajian-motion/blob/main/NOTICE.md" },
 
   // --- Godot: 3D y FPS para la web (repos open source, revisados por el hub) ---
   { id: "godot-mcp", name: "Godot MCP", url: "https://github.com/tugcantopaloglu/godot-mcp", category: "godot", source: "hub", badge: "open-source" },

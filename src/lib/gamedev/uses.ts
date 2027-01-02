@@ -197,6 +197,10 @@ export const RESOURCE_USES: Readonly<Record<string, Record<Locale, string>>> = {
     es: "Opcional, para los trailers: code2video con licencia Apache 2.0 que coordina agentes para armar la escena en Blender y exportar un video. Su harness multiagente corre en un cluster Linux con Slurm, no es local simple; la skill suelta de Nano Code2Video sí le sirve a un solo agente. Úsalo solo para el tráiler, no para los assets que cargás en la web.",
     en: "Optional, for the trailers: Apache 2.0 code2video that coordinates agents to build the scene in Blender and export a video. Its multi-agent harness runs on a Linux Slurm cluster, not a simple local tool; the standalone Nano Code2Video skill does help a single agent. Use it only for the trailer, not for the assets you load on the web.",
   },
+  "ajian-motion": {
+    es: "Motor open source (MIT) de animación humana procedural: genera caminatas, giros, saltos, parkour y gestos con tiempos, y los exporta a BVH o JSON para pasarlos a un esqueleto humanoide, como los de OpenGame. El personaje Ajian que trae es aparte y no comercial: dejalo fuera del juego y del repo. Úsalo cuando la animación que necesitás no está en un set ya hecho; la guía get_character_motion explica cómo.",
+    en: "Open-source (MIT) engine for procedural human animation: generates walks, turns, vaults, parkour and timed gestures, and exports them to BVH or JSON to retarget onto a humanoid rig, such as OpenGame's. Its bundled Ajian character is separate and noncommercial: keep it out of the game and the repo. Reach for it when the motion you need is not in a ready set; the get_character_motion guide explains how.",
+  },
   "godot-mcp": {
     es: "Deja que tu agente maneje Godot: arma escenas, corre el juego, lee los errores y exporta. Corre en tu computadora; tené el proyecto en git.",
     en: "Lets your agent drive Godot: it builds scenes, runs the game, reads the errors and exports. It runs on your computer; keep the project in git.",

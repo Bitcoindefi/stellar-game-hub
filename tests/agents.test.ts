@@ -132,6 +132,23 @@ describe("herramientas del servidor MCP", () => {
     expect(server.instructions).toContain("get_3d_characters");
   });
 
+  it("explica cómo generar animación propia con Ajian Motion y avisa su licencia", async () => {
+    const ajian = GAMEDEV_RESOURCES.find((r) => r.id === "ajian-motion")!;
+    // Está en el directorio, sin MCP (no es un servidor), y se encuentra por palabra.
+    expect(ajian.mcp).toBeUndefined();
+    expect(MCP_RESOURCES.map((r) => r.id)).not.toContain("ajian-motion");
+    expect(await run("search_resources", { query: "ajian" })).toContain(ajian.url);
+    const text = String(await run("get_character_motion"));
+    expect(text).toContain(ajian.url);
+    expect(text).toContain(ajian.licenseUrl!);
+    // Dice qué exporta y avisa que el personaje es aparte y no comercial.
+    expect(text).toContain("BVH");
+    expect(text).toMatch(/noncommercial/i);
+    // El personaje Ajian no se reparte: la guía no trae un link a un archivo suyo.
+    expect(text).not.toMatch(/https:\/\/\S+\.ajian/);
+    expect(server.instructions).toContain("get_character_motion");
+  });
+
   it("busca modelos y cuenta cuándo hay que esperar", async () => {
     expect(await run("search_3d_models", { query: "tree" })).toContain("https://cdn.polyfork.dev/x.glb");
     await expect(run("search_3d_models", { query: "busy" })).rejects.toThrow("30 seconds");

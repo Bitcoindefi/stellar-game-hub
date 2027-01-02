@@ -217,7 +217,7 @@ connect can start from [llms.txt](https://stellargame.vercel.app/llms.txt).
 |---|---|
 | `get_game_guide` | Order of work, size limits, what the sandbox allows, licenses |
 | `get_craft_guide` | Directing the model, playtests and a toolbox by game type |
-| `search_resources` | 72 tools and catalogs, each with its use and its license |
+| `search_resources` | 73 tools and catalogs, each with its use and its license |
 | `get_web_libraries` | Engines, physics, camera, effects, sound and a joystick: the files to copy, and an example that runs in the hub |
 | `get_mcp_servers` | Other servers an agent can add (OpenGame, Bob, Blender, Godot), with the setup for each |
 | `list_jams` | Game jams and hackathons, open and coming up: dates, prizes and what their rules say about AI |
