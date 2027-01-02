@@ -18,7 +18,7 @@ import { checkGame, reportText, type GivenFile } from "./check";
 import { MCP_RESOURCES, directoryText, findResources, mcpServersText, resourcesText } from "./directory";
 import type { DocName } from "./files";
 import { ToolError, type McpServer, type Tool } from "./protocol";
-import { MAX_IDEA, MCP_NAME, buildPrompt, verifiedPrompt } from "./prompt";
+import { MAX_IDEA, MCP_NAME, buildFromLibrariesPrompt, buildPrompt, verifiedPrompt } from "./prompt";
 
 /**
  * Lo que ofrece el servidor MCP del hub: lo que necesita un agente para hacer un
@@ -371,6 +371,8 @@ const INSTRUCTIONS = `Stellar Game Hub is a store of web games. This server help
 
 Call get_game_guide first, and get_craft_guide for how to direct the model and a toolbox by game type. Then search_resources and search_3d_models for assets, get_3d_characters if the game has 3D characters, get_web_libraries for an engine, physics or a joystick with the exact files to copy, get_starter_game for the structure, and check_game before you say it is done. get_mcp_servers lists other servers you can add, such as Bob, Blender or Godot. list_jams has the game jams and hackathons where the person can enter the game.
 
+The server also offers prompts to start from: create_game goes from an idea to a folder, and build_from_libraries plans a game by reusing these libraries instead of rewriting them.
+
 Everything here is public and read-only: no account, no key. generate_sound makes simple sound effects right here. Publishing a game is done by the person, on the hub's site. Don't spend money, create accounts or publish anything without asking them.`;
 
 export function hubServer(data: AgentData, version: string): McpServer {
@@ -399,6 +401,16 @@ export function hubServer(data: AgentData, version: string): McpServer {
           { name: "lang", description: "es or en." },
         ],
         build: ({ rules = "", lang }) => verifiedPrompt({ rules, lang: isLocale(lang) ? lang : "en" }),
+      },
+      {
+        name: "build_from_libraries",
+        title: "Build a game by reusing open-source libraries",
+        description: "Turn an idea into a plan that reuses mature open-source libraries instead of rewriting them, with a 3D open-world racing game as the worked example. It hands each job to a ready library and points you at get_web_libraries and search_resources to fetch the files, inside the hub's limits.",
+        arguments: [
+          { name: "idea", description: `The game to build. Without it, a 3D open-world racing game. ${MAX_IDEA} characters at most.` },
+          { name: "lang", description: "es or en." },
+        ],
+        build: ({ idea = "", lang }) => buildFromLibrariesPrompt({ idea, lang: isLocale(lang) ? lang : "en" }),
       },
     ],
     resources: [
